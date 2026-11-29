@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1010,4 +1011,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chooseAnotherDrop =>
       'किराया देखने के लिए क्षेत्र के अंदर कोई जगह चुनें।';
+
+  @override
+  String includesTollsFees(String amount) {
+    return '$amount टोल और शुल्क शामिल';
+  }
+
+  @override
+  String get priceDetails => 'कीमत का विवरण';
 }

@@ -609,5 +609,9 @@
   "placeOutsideServiceAreaNamed": "यह जगह हमारे सेवा क्षेत्र ({area}) से बाहर है",
   "@placeOutsideServiceAreaNamed": {"description": "needs native review"},
   "chooseAnotherDrop": "किराया देखने के लिए क्षेत्र के अंदर कोई जगह चुनें।",
-  "@chooseAnotherDrop": {"description": "needs native review"}
+  "@chooseAnotherDrop": {"description": "needs native review"},
+  "includesTollsFees": "{amount} टोल और शुल्क शामिल",
+  "@includesTollsFees": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
+  "priceDetails": "कीमत का विवरण",
+  "@priceDetails": {"description": "needs native review"}
 }

@@ -345,7 +345,13 @@ class FareBreakdown extends StatelessWidget {
           ),
         ...lines,
         if (lines.isNotEmpty) Divider(color: SgColors.lineStrong, height: 20),
-        FareLine('Estimated total', total ?? '—', bold: true),
+        FareLine(
+          (fareData?['quote_id']?.toString() ?? '').isNotEmpty
+              ? 'Total'
+              : 'Estimated total',
+          total ?? '—',
+          bold: true,
+        ),
         if (_waitingWords(fareData, currencyCode) case final words?)
           Padding(
             key: const Key('fare_waiting_terms'),
@@ -362,8 +368,11 @@ class FareBreakdown extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(top: 6),
           child: Text(
-            'An estimate. The final fare can change if the route or '
-            'waiting time does.',
+            // 29 Nov: a quote with a quote_id is the locked fare.
+            (fareData?['quote_id']?.toString() ?? '').isNotEmpty
+                ? 'Locked. Only waiting past the free minutes can add to it.'
+                : 'An estimate. The final fare can change if the route or '
+                      'waiting time does.',
             style: TextStyle(
               color: SgColors.inkMuted,
               fontSize: SgText.sizeSmall,

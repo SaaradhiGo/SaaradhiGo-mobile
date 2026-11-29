@@ -31,7 +31,13 @@ class RideOption {
     this.seats,
     this.locked = false,
     this.quoteExpiresAt,
+    this.extrasText,
   });
+
+  /// The tolls and airport/venue fees inside the locked fare ("₹42"), from
+  /// `fare_lines.extras[]` marked `on_behalf`; null when there are none
+  /// (29 Nov review: shown on the class row before booking).
+  final String? extrasText;
 
   /// True when the quote carries a `quote_id`: booking holds this fare.
   final bool locked;
@@ -134,9 +140,25 @@ class RideOption {
     return (m != null && m > 1) ? 'Higher demand right now' : null;
   }
 
+  /// The sum of the quote's on-behalf extras, or null when there are none.
+  static double? _extras(Map<String, dynamic> e) {
+    final lines = e['fare_lines'];
+    final extras = lines is Map ? lines['extras'] : null;
+    if (extras is! List) return null;
+    var sum = 0.0;
+    for (final x in extras) {
+      if (x is Map && x['on_behalf'] == true) {
+        sum += double.tryParse(x['amount']?.toString() ?? '') ?? 0;
+      }
+    }
+    return sum > 0 ? sum : null;
+  }
+
   static RideOption? fromEstimate(String type, Map<String, dynamic> e) {
     final fare = double.tryParse(e['estimated_fare']?.toString() ?? '');
     if (fare == null) return null;
+    final extras = _extras(e);
+    final symbol = currencySymbol(e['currency']?.toString());
     final eta = _num(e, _etaKeys);
     final seats = _num(e, _seatKeys) ?? vehicleClassSeats(type);
     final nearby = e['drivers_nearby'] != false;
@@ -151,7 +173,8 @@ class RideOption {
       type: type,
       name: 'Saaradhi ${vehicleClassName(type)}',
       fare: fare,
-      fareText: _money(fare, currencySymbol(e['currency']?.toString())),
+      fareText: _money(fare, symbol),
+      extrasText: extras == null ? null : _money(extras, symbol),
       meta: parts.join(' · '),
       reason: _reason(e),
       etaMin: nearby ? eta?.ceil() : null,
@@ -233,7 +256,12 @@ class ChooseRideSheet extends StatelessWidget {
     this.route,
     this.onChangePayment,
     this.footer,
+    this.onPriceDetails,
   });
+
+  /// Opens the selected class's full breakdown (29 Nov review): each toll,
+  /// the airport fee, the waiting terms and the total, before booking.
+  final VoidCallback? onPriceDetails;
 
   final List<RideOption> options;
   final String? selectedType;
@@ -290,6 +318,26 @@ class ChooseRideSheet extends StatelessWidget {
               ],
             ),
           ),
+          if (selected != null && onPriceDetails != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('choose_price_details'),
+                onPressed: onPriceDetails,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 40),
+                ),
+                child: Text(
+                  '${l.priceDetails} · ${selected.shortName}',
+                  style: SgText.caption.copyWith(
+                    color: SgColors.ink,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ),
           // The demand line: the server's reason verbatim, or "Higher demand
           // right now". Never the word surge.
           if (selected?.reason != null)
@@ -454,6 +502,12 @@ class _RideRow extends StatelessWidget {
                             : SgText.caption.copyWith(
                                 color: SgColors.inkSubtle,
                               ),
+                      ),
+                    if (option.extrasText != null)
+                      Text(
+                        l.includesTollsFees(option.extrasText!),
+                        key: Key('ride_extras_${option.type}'),
+                        style: SgText.caption,
                       ),
                   ],
                 ),

@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../../ui/sg_layout.dart';
+
 import 'package:latlong2/latlong.dart';
+
 import '../../core/maps/sg_map.dart';
+
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../providers/map_provider.dart';
 import '../components/coming_soon_overlay.dart';
 import '../components/market_overlays.dart';
+import '../../widgets/fare_breakdown.dart';
 import '../../widgets/promo_entry_section.dart';
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../core/market/booking_refusal.dart';
@@ -583,6 +589,8 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       ),
       paymentLabel: bookingPaymentLabel(sgStrings(context), payment),
       onChangePayment: () => showPaymentPicker(context, provider),
+      onPriceDetails: () =>
+          showFareBreakdownSheet(context, provider.fareEstimates[chosen]),
       onConfirm: () {
         // The city has not launched: fares stay on screen, booking says so
         // and offers to tell the rider when we do.
