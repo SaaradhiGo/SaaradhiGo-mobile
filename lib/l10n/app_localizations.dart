@@ -1905,6 +1905,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a place inside the area to see fares.'**
   String get chooseAnotherDrop;
+
+  /// Choose a ride: under a class, the tolls and airport/venue fees inside its locked fare
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {amount} tolls & fees'**
+  String includesTollsFees(String amount);
+
+  /// Choose a ride: opens the selected class's full fare breakdown
+  ///
+  /// In en, this message translates to:
+  /// **'Price details'**
+  String get priceDetails;
 }
 
 class _AppLocalizationsDelegate

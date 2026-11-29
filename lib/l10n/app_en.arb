@@ -608,5 +608,9 @@
   "placeOutsideServiceAreaNamed": "This place is outside our service area ({area})",
   "@placeOutsideServiceAreaNamed": {"description": "Fare sheet: outside the zone, naming the area, e.g. Treasure Valley", "placeholders": {"area": {"type": "String"}}},
   "chooseAnotherDrop": "Choose a place inside the area to see fares.",
-  "@chooseAnotherDrop": {"description": "Fare sheet: under the outside-area line"}
+  "@chooseAnotherDrop": {"description": "Fare sheet: under the outside-area line"},
+  "includesTollsFees": "Includes {amount} tolls & fees",
+  "@includesTollsFees": {"description": "Choose a ride: under a class, the tolls and airport/venue fees inside its locked fare", "placeholders": {"amount": {"type": "String"}}},
+  "priceDetails": "Price details",
+  "@priceDetails": {"description": "Choose a ride: opens the selected class's full fare breakdown"}
 }

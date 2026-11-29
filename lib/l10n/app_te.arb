@@ -609,5 +609,9 @@
   "placeOutsideServiceAreaNamed": "ఈ ప్రదేశం మా సేవా ప్రాంతం ({area}) బయట ఉంది",
   "@placeOutsideServiceAreaNamed": {"description": "needs native review"},
   "chooseAnotherDrop": "ఛార్జీలు చూడటానికి ప్రాంతం లోపల ఒక చోటును ఎంచుకోండి.",
-  "@chooseAnotherDrop": {"description": "needs native review"}
+  "@chooseAnotherDrop": {"description": "needs native review"},
+  "includesTollsFees": "{amount} టోల్‌లు, రుసుములు కలిపి",
+  "@includesTollsFees": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
+  "priceDetails": "ధర వివరాలు",
+  "@priceDetails": {"description": "needs native review"}
 }
