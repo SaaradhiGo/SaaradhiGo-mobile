@@ -653,8 +653,8 @@ void main() {
       // Tier 2 receipt: the ticket and the cost side by side, equal.
       expect(find.byKey(const Key('receipt_ticket')), findsOneWidget);
       expect(find.byKey(const Key('receipt_exact')), findsOneWidget);
-      expect(find.text('₹169'), findsNWidgets(2));
-      expect(find.text('Pay ₹169 by Cash'), findsOneWidget);
+      expect(find.text('₹169.02'), findsNWidgets(2));
+      expect(find.text('Pay ₹169.02 by Cash'), findsOneWidget);
       // The charge card is still there, under How it adds up.
       await t.tap(find.byKey(const Key('receipt_how')));
       await t.pumpAndSettle();
