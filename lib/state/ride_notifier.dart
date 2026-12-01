@@ -569,6 +569,7 @@ class RideNotifier extends Notifier<RideState> {
     'promo_discount',
     'promo_code',
     'currency',
+    'timezone',
     'payment_status',
     // How it was paid: a reopened receipt must know a card trip from cash.
     'payment_method',

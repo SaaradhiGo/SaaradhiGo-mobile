@@ -51,6 +51,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart' as p;
 
 import '../../utils/money.dart';
+import '../../core/market/market_dates.dart';
 import '../../widgets/safety_sheet.dart';
 import '../../state/ride_notifier.dart';
 import '../../state/ride_state.dart';
@@ -1098,7 +1099,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
         final est = ArrivalEstimate.from(
           startedAt: DateTime.tryParse(
             (rideMap['started_at'] ?? rideMap['start_time'] ?? '').toString(),
-          )?.toLocal(),
+          ),
           estimatedMinutes: num.tryParse(
             (rideMap['estimated_duration_min'] ?? '').toString(),
           ),
@@ -1109,15 +1110,26 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
         final eta = TripEtaStore.instance.etaFor(mapProvider.tripId);
         final clock = eta?.arrivalClock;
         final dropMin = eta?.phase == 'to_drop' ? eta?.dropEtaMin : null;
+        // The trip's own zone, never the phone's: its `timezone`, else
+        // Asia/Kolkata for an INR trip, else the phone's.
+        final tripZone = tripZoneFor(
+          timezone: rideMap['timezone']?.toString(),
+          currency: rideMap['currency']?.toString(),
+        );
+        final tripDates = MarketDates.forTrip(
+          currency: rideMap['currency']?.toString(),
+          timezone: tripZone,
+        );
         final headline = clock != null
             ? l.arrivingAbout(
-                clockText(DateTime(2000, 1, 1, clock.hour, clock.minute)),
+                '${tripDates.time(DateTime(2000, 1, 1, clock.hour, clock.minute))} '
+                '${zoneLabel(DateTime.now(), tripZone)}',
               )
             : est == null
             ? (drop.isEmpty ? l.arrivingSoon : l.onTheWayTo(drop))
             : est.overdue
             ? l.arrivingSoon
-            : l.arrivingAbout(clockText(est.at));
+            : l.arrivingAbout(tripDates.clockStamp(est.at, tripZone));
         final fare = _lockedFare(mapProvider);
         void sos() =>
             showSafetySheet(context, trip: _safetyContext(mapProvider));
@@ -1344,7 +1356,14 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         'fare_text': _chargedText ?? _fareText,
         'method': method ?? _payMethod,
         'paid': paid,
-        'detail': tripDetailLine(_dropName, _openedAt, _durationText),
+        'detail': tripDetailLine(
+          _dropName,
+          _openedAt,
+          _durationText,
+          zoned: true,
+          zone: _tripData?['timezone']?.toString(),
+          currency: _tripData?['currency']?.toString(),
+        ),
       },
     );
   }
@@ -1514,7 +1533,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // moved: the driver confirms collection. Say that, rather than
           // anything that reads as "paid".
           final amount =
-              formatMoney(fare, currencyCode) ?? fare.toStringAsFixed(2);
+              formatMoney(fare, currencyCode) ?? '$fare';
           await _finishCashSelection(
             'Pay $amount to your driver in cash. '
             'They will confirm it once collected.',
@@ -1597,7 +1616,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Your wallet balance (${MarketConfigStore.instance.current.currencySymbol}${walletProvider.balance.toStringAsFixed(2)}) is less than the fare (${MarketConfigStore.instance.current.currencySymbol}${fare.toStringAsFixed(2)}).',
+              'Your wallet balance (${formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode)}) is less than the fare (${formatMoney(fare, MarketConfigStore.instance.current.currencyCode)}).',
             ),
             const SizedBox(height: 16),
             Text(sgStrings(context).wouldYouLike),
@@ -1925,6 +1944,13 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       _dropName,
                       _openedAt,
                       _durationText,
+                      zoned: true,
+                      zone:
+                          (_tripData?['timezone'] ??
+                                  _receipt?['timezone'] ??
+                                  rideMap?['timezone'])
+                              ?.toString(),
+                      currency: currencyCode,
                     ),
                   ),
                   const SizedBox(height: SgSpace.s5),
@@ -1995,7 +2021,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                         title: sgStrings(context).payFromWallet,
                         subtitle: walletShort
                             ? sgStrings(context).notEnoughBalance
-                            : 'Current Balance: ${MarketConfigStore.instance.current.currencySymbol}${walletProvider.balance.toStringAsFixed(2)}',
+                            : 'Current Balance: ${formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode)}',
                         icon: SgIcons.wallet,
                         isSelected: _selectedPaymentMethod == 'wallet',
                         onTap: () =>

@@ -52,7 +52,7 @@ void main() {
         ),
       );
       expect(find.text('Collected on behalf of others'), findsOneWidget);
-      expect(find.text('₹198.00'), findsOneWidget);
+      expect(find.text('₹198'), findsOneWidget);
       expect(
         find.text(
           'Collected on behalf of the toll operator. Your driver pays it at the plaza.',
@@ -66,7 +66,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('first 3 min are free, then ₹2.00/min'),
+        find.textContaining('first 3 min are free, then ₹2/min'),
         findsOneWidget,
       );
       expect(find.textContaining('goes to your driver'), findsOneWidget);

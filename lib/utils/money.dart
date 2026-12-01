@@ -78,6 +78,27 @@ String normaliseCurrency(String? code) {
   return trimmed;
 }
 
+/// Owner rule (23 Nov): India money reads in whole rupees, rounded half up
+/// ("₹777", "₹2/min"); other currencies keep their cents.
+int defaultDecimals(String? currencyCode) =>
+    normaliseCurrency(currencyCode) == 'INR' ? 0 : 2;
+
+/// [value] to [decimals] places, halves rounded away from zero.
+String _digits(double value, int decimals) {
+  final scale = _pow10(decimals);
+  final r = ((value.abs() * scale) + 0.5 + 1e-9).floorToDouble() / scale;
+  final out = r.toStringAsFixed(decimals);
+  return value < 0 && r != 0 ? '-$out' : out;
+}
+
+double _pow10(int n) {
+  var r = 1.0;
+  for (var i = 0; i < n; i++) {
+    r *= 10;
+  }
+  return r;
+}
+
 /// `amount` rendered in `currencyCode`.
 ///
 /// [amount] may be a String (what DRF sends for a Decimal), an int or a
@@ -90,7 +111,7 @@ String normaliseCurrency(String? code) {
 String? formatMoney(
   dynamic amount,
   String? currencyCode, {
-  int decimals = 2,
+  int? decimals,
 }) {
   if (amount == null) return null;
   final value =
@@ -99,7 +120,7 @@ String? formatMoney(
 
   final code = normaliseCurrency(currencyCode);
   final symbol = currencySymbol(code);
-  final digits = value.toStringAsFixed(decimals);
+  final digits = _digits(value, decimals ?? defaultDecimals(code));
 
   return _suffixCurrencies.contains(code)
       ? '$digits $symbol'
@@ -125,6 +146,7 @@ String? formatServerMoney(dynamic amount, String? currencyCode) {
   }
 
   final code = normaliseCurrency(currencyCode);
+  if (defaultDecimals(code) == 0) return formatMoney(amount, code);
   final symbol = currencySymbol(code);
   return _suffixCurrencies.contains(code) ? '$raw $symbol' : '$symbol$raw';
 }

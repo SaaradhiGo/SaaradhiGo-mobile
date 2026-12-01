@@ -898,10 +898,10 @@ abstract class AppLocalizations {
   /// **'No Saaradhi nearby right now'**
   String get noSaaradhiNearby;
 
-  /// Rider screen text, moved from code: Cancel Search?
+  /// Rider screen text, moved from code: Cancel the search?
   ///
   /// In en, this message translates to:
-  /// **'Cancel Search?'**
+  /// **'Cancel the search?'**
   String get cancelSearchTitle;
 
   /// Rider screen text, moved from code: Are you sure you want to cancel your ride request?
@@ -916,10 +916,10 @@ abstract class AppLocalizations {
   /// **'Wait'**
   String get wait;
 
-  /// Rider screen text, moved from code: Cancel Anyway
+  /// Rider screen text, moved from code: Cancel anyway
   ///
   /// In en, this message translates to:
-  /// **'Cancel Anyway'**
+  /// **'Cancel anyway'**
   String get cancelAnyway;
 
   /// Rider screen text, moved from code: Ongoing Ride

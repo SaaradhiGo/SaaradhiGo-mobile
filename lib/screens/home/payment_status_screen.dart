@@ -1,3 +1,4 @@
+import '../../utils/money.dart' show formatMoney;
 import '../../core/market/market_config_store.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -227,7 +228,7 @@ class PaymentStatusScreen extends StatelessWidget {
 
   Widget _buildAmount() {
     return Text(
-      '${MarketConfigStore.instance.current.currencySymbol}${amount?.toStringAsFixed(2) ?? '0.00'}',
+      formatMoney(amount ?? 0, MarketConfigStore.instance.current.currencyCode) ?? '',
       style: TextStyle(
         fontSize: SgText.sizeDisplay,
         fontWeight: FontWeight.w600,
@@ -245,7 +246,7 @@ class PaymentStatusScreen extends StatelessWidget {
 
   Widget _buildNewBalance() {
     return Text(
-      'New Balance: ${MarketConfigStore.instance.current.currencySymbol}${newBalance?.toStringAsFixed(2) ?? "0.00"}',
+      'New Balance: ${formatMoney(newBalance ?? 0, MarketConfigStore.instance.current.currencyCode)}',
       style: TextStyle(fontSize: SgText.sizeBody, color: SgColors.ink),
     );
   }

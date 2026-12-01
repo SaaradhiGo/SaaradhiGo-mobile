@@ -274,7 +274,7 @@ class FareBreakdown extends StatelessWidget {
         lines.add(
           FareLine(
             'Collected on behalf of others',
-            _money(sum.toStringAsFixed(2), currencyCode: currencyCode) ?? '',
+            _money(sum, currencyCode: currencyCode) ?? '',
             note: 'Locked when you book: it does not change on the way',
             key: const Key('fare_on_behalf'),
           ),
@@ -393,7 +393,7 @@ String? _waitingWords(Map<String, dynamic>? fareData, String? currencyCode) {
   final perValue = per is num ? per : num.tryParse(per?.toString() ?? '');
   if (perValue == null || perValue <= 0) return null;
   final rate = _money(
-    (perValue / 100).toStringAsFixed(2),
+    perValue / 100,
     currencyCode: currencyCode,
   );
   return 'Waiting: the first ${w['free_minutes'] ?? 0} min are free, then $rate/min. '

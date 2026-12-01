@@ -56,13 +56,13 @@ void main() {
       await pumpPanel(tester, quote());
 
       expect(find.text('Base fare'), findsOneWidget);
-      expect(find.text('₹30.00'), findsOneWidget);
+      expect(find.text('₹30'), findsOneWidget);
       expect(find.text('Distance'), findsOneWidget);
-      expect(find.text('₹45.50'), findsOneWidget);
+      expect(find.text('₹46'), findsOneWidget);
       expect(find.text('Time'), findsOneWidget);
-      expect(find.text('₹12.00'), findsOneWidget);
+      expect(find.text('₹12'), findsOneWidget);
       expect(find.text('Estimated total'), findsOneWidget);
-      expect(find.text('₹87.50'), findsOneWidget);
+      expect(find.text('₹88'), findsOneWidget);
     });
 
     testWidgets('money arriving as a number, not a String, still renders',
@@ -72,29 +72,29 @@ void main() {
         'fare_breakdown': {'base_fare': 30, 'distance_fare': 45.5},
       });
 
-      expect(find.text('₹30.00'), findsOneWidget);
-      expect(find.text('₹45.50'), findsOneWidget);
-      expect(find.text('₹87.50'), findsOneWidget);
+      expect(find.text('₹30'), findsOneWidget);
+      expect(find.text('₹46'), findsOneWidget);
+      expect(find.text('₹88'), findsOneWidget);
     });
 
     testWidgets('a field the server omits does not render as zero',
         (tester) async {
       // The quote endpoint sends no waiting_fare or taxes today. Rendering
-      // "₹0.00" for them would read as a real charge of nothing.
+      // "₹0" for them would read as a real charge of nothing.
       await pumpPanel(tester, quote());
 
       expect(find.text('Waiting'), findsNothing);
       expect(find.text('Taxes and fees'), findsNothing);
-      expect(find.text('₹0.00'), findsNothing);
+      expect(find.text('₹0'), findsNothing);
     });
 
     testWidgets('they render once the server does send them', (tester) async {
       await pumpPanel(tester, quote(waiting: '5.00', taxes: '4.20'));
 
       expect(find.text('Waiting'), findsOneWidget);
-      expect(find.text('₹5.00'), findsOneWidget);
+      expect(find.text('₹5'), findsOneWidget);
       expect(find.text('Taxes and fees'), findsOneWidget);
-      expect(find.text('₹4.20'), findsOneWidget);
+      expect(find.text('₹4'), findsOneWidget);
     });
   });
 
@@ -120,7 +120,7 @@ void main() {
       await pumpPanel(tester, quote(discount: '15.00'));
 
       expect(find.text('Promo discount'), findsOneWidget);
-      expect(find.text('-₹15.00'), findsOneWidget);
+      expect(find.text('-₹15'), findsOneWidget);
     });
   });
 
@@ -182,7 +182,7 @@ void main() {
         (tester) async {
       await pumpPanel(tester, {'estimated_fare': '99.00'});
 
-      expect(find.text('₹99.00'), findsOneWidget);
+      expect(find.text('₹99'), findsOneWidget);
       expect(find.text('Base fare'), findsNothing);
     });
 
@@ -194,7 +194,7 @@ void main() {
       });
 
       expect(find.text('Base fare'), findsNothing);
-      expect(find.text('₹45.50'), findsOneWidget);
+      expect(find.text('₹46'), findsOneWidget);
       expect(find.text('—'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -244,7 +244,7 @@ void main() {
       });
 
       expect(find.text('Rounding'), findsOneWidget);
-      expect(find.text('₹0.01'), findsOneWidget);
+      expect(find.text('₹0'), findsOneWidget);
       expect(find.textContaining('nearest paisa'), findsOneWidget);
     });
 
@@ -265,7 +265,7 @@ void main() {
       });
 
       expect(find.text('Minimum fare adjustment'), findsOneWidget);
-      expect(find.text('₹15.60'), findsOneWidget);
+      expect(find.text('₹16'), findsOneWidget);
       // And the older valueless flag must stand down rather than saying it twice.
       expect(find.text('Minimum fare applied'), findsNothing);
     });
@@ -306,7 +306,7 @@ void main() {
       });
 
       expect(tester.takeException(), isNull);
-      expect(find.text('₹5.00'), findsOneWidget);
+      expect(find.text('₹5'), findsOneWidget);
     });
   });
 
