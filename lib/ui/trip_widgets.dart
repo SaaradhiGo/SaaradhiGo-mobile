@@ -1113,3 +1113,12 @@ String tripDetailLine(
     if (duration != null && duration.trim().isNotEmpty) minLabel(duration),
   ].join(' $_dot ');
 }
+
+/// 1 Dec review: the trip's minutes as the server decided them (`duration_min`,
+/// the same figure every screen and the receipt show). Null, never "0 min",
+/// when the server has none.
+String? tripMinutesText(Map trip, String Function(int) minutes) {
+  final m = double.tryParse('${trip['duration_min'] ?? ''}');
+  if (m == null || m <= 0) return null;
+  return minutes(m.round() < 1 ? 1 : m.round());
+}

@@ -1393,7 +1393,9 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (who.plate.isNotEmpty) who.plate,
       ].join(' · ');
       _dropName = mp.destinationAddress;
-      _durationText = mp.duration;
+      // 1 Dec review: never the map's route time (0 min at the drop); the trip's
+      // own minutes arrive with the trip record in _loadInvoice.
+      _durationText = null;
       _payMethod =
           (raw is Map ? raw['payment_method'] : null)?.toString() ??
           mp.selectedPaymentMethod;
@@ -1428,7 +1430,12 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     final body = await _rideService.getTripStatus(token, id);
     final data = body?['data'];
     final trip = data is Map ? data : body;
-    if (mounted && trip is Map) setState(() => _tripData = trip);
+    if (mounted && trip is Map) {
+      setState(() {
+        _tripData = trip;
+        _durationText = tripMinutesText(trip, sgStrings(context).minutesShort);
+      });
+    }
     final invoice = TripInvoice.fromTrip(trip);
     if (mounted && invoice != null && invoice.companyName.isNotEmpty) {
       final charged = double.tryParse(invoice.totalCharged ?? '');
