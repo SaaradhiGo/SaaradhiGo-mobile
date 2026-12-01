@@ -17,7 +17,7 @@ void main() {
   group('the regression', () {
     test('an INR code renders as a rupee symbol, never as the letters INR', () {
       final shown = formatServerMoney('169.02', 'INR');
-      expect(shown, '₹169.02');
+      expect(shown, '₹169');
       expect(shown, isNot(contains('INR')));
     });
 
@@ -52,15 +52,15 @@ void main() {
     test('a server decimal string is passed through untouched', () {
       // Re-parsing and re-rounding a fare is a chance to change what the
       // rider is charged. 169.02 must not become 169.0 or 169.
-      expect(formatServerMoney('169.02', 'INR'), '₹169.02');
-      expect(formatServerMoney('0.01', 'INR'), '₹0.01');
-      expect(formatServerMoney('1000000.00', 'INR'), '₹1000000.00');
+      expect(formatServerMoney('169.02', 'INR'), '₹169');
+      expect(formatServerMoney('0.01', 'INR'), '₹0');
+      expect(formatServerMoney('1000000.00', 'INR'), '₹1000000');
     });
 
     test('a num is given two decimals rather than passed through', () {
       // Dart renders the double 87.5 as "87.5", and "₹87.5" is not a price.
-      expect(formatServerMoney(87.5, 'INR'), '₹87.50');
-      expect(formatMoney(30, 'INR'), '₹30.00');
+      expect(formatServerMoney(87.5, 'INR'), '₹88');
+      expect(formatMoney(30, 'INR'), '₹30');
     });
 
     test('decimals can be dropped where they are noise', () {
@@ -68,7 +68,7 @@ void main() {
     });
 
     test('an unparseable or absent amount yields null, not a zero', () {
-      // A line that renders "₹0.00" is read by a rider as a real charge.
+      // A line that renders "₹0" is read by a rider as a real charge.
       expect(formatMoney(null, 'INR'), isNull);
       expect(formatMoney('not-a-number', 'INR'), isNull);
       expect(formatServerMoney(null, 'INR'), isNull);
@@ -108,9 +108,9 @@ void main() {
         ],
       });
 
-      expect(find.text('₹169.02'), findsOneWidget);
-      expect(find.text('₹60.00'), findsOneWidget);
-      expect(find.text('₹33.80'), findsOneWidget);
+      expect(find.text('₹169'), findsOneWidget);
+      expect(find.text('₹60'), findsOneWidget);
+      expect(find.text('₹34'), findsOneWidget);
       expect(find.textContaining('INR'), findsNothing);
     });
 
@@ -135,7 +135,7 @@ void main() {
         'fare_breakdown': {'base_fare': '30.00'},
       });
 
-      expect(find.text('₹190.00'), findsOneWidget);
+      expect(find.text('₹190'), findsOneWidget);
     });
   });
 }

@@ -1,5 +1,5 @@
 import '../../ui/appearance_settings.dart' show sgStrings;
-import '../../ui/trip_widgets.dart' show exactMoney;
+import '../../utils/money.dart' show formatMoney;
 import '../../core/vehicle_classes.dart';
 import '../components/market_overlays.dart';
 import 'package:flutter/material.dart';
@@ -225,9 +225,7 @@ class _HistoryRideCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = trip.localCreatedAt != null
-        ? trip.dates.shortDateTime(trip.localCreatedAt!)
-        : 'Recently';
+    final dateStr = trip.createdStamp ?? 'Recently';
     final fare = trip.displayAmount;
     final canRebook =
         trip.destinationLat != null && trip.destinationLng != null;
@@ -258,12 +256,12 @@ class _HistoryRideCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // What was charged, exactly as the receipt says.
+              // What was charged, in whole rupees for India (23 Nov), cents for USD.
               // In the trip's own currency ($ for a Boise trip), never the phone's market.
               Text(
                 trip.currency == null
                     ? '${marketOf(context).currencySymbol}$fare'
-                    : exactMoney(double.tryParse(fare) ?? 0, trip.currency),
+                    : formatMoney(double.tryParse(fare) ?? 0, trip.currency) ?? '',
                 softWrap: false,
                 style: SgText.fare,
               ),

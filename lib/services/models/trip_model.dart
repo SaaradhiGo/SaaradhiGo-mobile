@@ -100,10 +100,18 @@ class Trip {
       estimatedFare ??
       '0';
 
+  /// The zone this trip reads in: its own, else Asia/Kolkata for an INR trip,
+  /// else null (the phone's).
+  String? get zone => tripZoneFor(timezone: timezone, currency: currency);
+
   MarketDates get dates =>
       MarketDates.forTrip(currency: currency, timezone: timezone);
 
+  /// "16 Nov 2026, 9:37 PM IST" / "Nov 16, 2026, 9:37 PM MST".
+  String? get createdStamp =>
+      createdAt == null ? null : dates.stamp(createdAt!, zone);
+
   /// When the trip was booked, on the clock where it happened.
   DateTime? get localCreatedAt =>
-      createdAt == null ? null : inTripZone(createdAt!, timezone);
+      createdAt == null ? null : inTripZone(createdAt!, zone);
 }

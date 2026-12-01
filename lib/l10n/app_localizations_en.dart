@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -484,7 +483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSaaradhiNearby => 'No Saaradhi nearby right now';
 
   @override
-  String get cancelSearchTitle => 'Cancel Search?';
+  String get cancelSearchTitle => 'Cancel the search?';
 
   @override
   String get cancelSearchBody =>
@@ -494,7 +493,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wait => 'Wait';
 
   @override
-  String get cancelAnyway => 'Cancel Anyway';
+  String get cancelAnyway => 'Cancel anyway';
 
   @override
   String get ongoingRideTitle => 'Ongoing Ride';

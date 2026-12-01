@@ -26,6 +26,28 @@ DateTime inTripZone(DateTime instant, String? zone) {
   }
 }
 
+/// The zone to read a trip in: its own IANA name, else Asia/Kolkata for an
+/// INR trip, else null (the phone's).
+String? tripZoneFor({String? timezone, String? currency}) {
+  if (timezone != null && timezone.isNotEmpty) return timezone;
+  return (currency ?? '').toUpperCase() == 'INR' ? 'Asia/Kolkata' : null;
+}
+
+/// "IST", "MST": the zone's abbreviation at [instant]. Unknown zone: the
+/// phone's own abbreviation.
+String zoneLabel(DateTime instant, String? zone) {
+  if (zone != null && zone.isNotEmpty) {
+    if (!_tzReady) {
+      tzdata.initializeTimeZones();
+      _tzReady = true;
+    }
+    try {
+      return tz.TZDateTime.from(instant, tz.getLocation(zone)).timeZoneName;
+    } catch (_) {}
+  }
+  return instant.toLocal().timeZoneName;
+}
+
 class MarketDates {
   const MarketDates({required this.isUs});
 
@@ -53,6 +75,17 @@ class MarketDates {
   /// A history row's date line: "Nov 14, 7:30 PM" / "14 Nov, 7:30 PM".
   String shortDateTime(DateTime d) =>
       DateFormat(isUs ? 'MMM d, h:mm a' : 'd MMM, h:mm a').format(d);
+
+  /// The website's full stamp, in the trip's own zone and never the phone's:
+  /// "16 Nov 2026, 9:37 PM IST" / "Nov 16, 2026, 9:37 PM MST".
+  String stamp(DateTime instant, String? zone) {
+    final z = inTripZone(instant, zone);
+    return '${date(z)}, ${time(z)} ${zoneLabel(instant, zone)}';
+  }
+
+  /// "9:37 PM IST": the clock with its zone, in the trip's zone.
+  String clockStamp(DateTime instant, String? zone) =>
+      '${time(inTripZone(instant, zone))} ${zoneLabel(instant, zone)}';
 
   /// The history list's month heading: "November 2026".
   String monthYear(DateTime d) => DateFormat('MMMM yyyy').format(d);

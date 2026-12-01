@@ -520,7 +520,7 @@ void main() {
         ]);
         expect(find.byKey(const Key('wallet_pending_review')), findsOneWidget);
         expect(
-          find.text('Pending review: ₹100.00 (not spendable yet)'),
+          find.text('Pending review: ₹100 (not spendable yet)'),
           findsOneWidget,
         );
         expect(find.text('Recovery of reward (reviewed)'), findsOneWidget);

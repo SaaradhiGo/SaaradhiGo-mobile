@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/vehicle_classes.dart';
+import '../core/market/market_dates.dart';
 import '../utils/money.dart' show formatMoney;
 import 'choose_ride_sheet.dart' show minLabel;
 import 'sg_text.dart';
@@ -1083,10 +1084,25 @@ String _paidLabel(String? method) {
   return 'FARE';
 }
 
-/// "Inorbit Mall · 9:41 pm · 24 min", skipping what is unknown.
-String tripDetailLine(String? drop, DateTime? at, String? duration) {
+/// "Inorbit Mall · 9:41 PM IST · 24 min", skipping what is unknown. With
+/// [zoned] the time is the instant [at] in the trip's own zone ([zone], an IANA
+/// name; null reads the phone's) with its label, never the phone's wall clock.
+String tripDetailLine(
+  String? drop,
+  DateTime? at,
+  String? duration, {
+  bool zoned = false,
+  String? zone,
+  String? currency,
+}) {
   String? time;
-  if (at != null) {
+  if (at != null && zoned) {
+    final z = tripZoneFor(timezone: zone, currency: currency);
+    time = MarketDates.forTrip(
+      currency: currency,
+      timezone: z,
+    ).clockStamp(at, z);
+  } else if (at != null) {
     final h = at.hour % 12 == 0 ? 12 : at.hour % 12;
     time =
         '$h:${at.minute.toString().padLeft(2, '0')} ${at.hour < 12 ? 'am' : 'pm'}';

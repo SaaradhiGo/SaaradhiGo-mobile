@@ -211,8 +211,8 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.text('WELCOME50 applied'), findsOneWidget);
-      expect(find.text('Discount -₹50.00'), findsOneWidget);
-      expect(find.text('You pay ₹119.02'), findsOneWidget);
+      expect(find.text('Discount -₹50'), findsOneWidget);
+      expect(find.text('You pay ₹119'), findsOneWidget);
       // The code the booking will send.
       expect(PromoSelection.instance.code, 'WELCOME50');
 
@@ -653,8 +653,8 @@ void main() {
       // Tier 2 receipt: the ticket and the cost side by side, equal.
       expect(find.byKey(const Key('receipt_ticket')), findsOneWidget);
       expect(find.byKey(const Key('receipt_exact')), findsOneWidget);
-      expect(find.text('₹169.02'), findsNWidgets(2));
-      expect(find.text('Pay ₹169.02 by Cash'), findsOneWidget);
+      expect(find.text('₹169'), findsNWidgets(2));
+      expect(find.text('Pay ₹169 by Cash'), findsOneWidget);
       // The charge card is still there, under How it adds up.
       await t.tap(find.byKey(const Key('receipt_how')));
       await t.pumpAndSettle();
@@ -678,9 +678,9 @@ void main() {
       expect(find.byKey(const Key('receipt_unexplained')), findsNothing);
       await t.tap(find.byKey(const Key('receipt_how')));
       await t.pumpAndSettle();
-      expect(find.text('Promo WELCOME50  -₹50.00'), findsOneWidget);
+      expect(find.text('Promo WELCOME50  -₹50'), findsOneWidget);
       expect(find.byKey(const Key('you_pay_amount')), findsOneWidget);
-      expect(find.text('₹119.02'), findsWidgets);
+      expect(find.text('₹119'), findsWidgets);
       await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);
       expect(find.byKey(const Key('pay_button')), findsOneWidget);
     });
@@ -768,8 +768,8 @@ void main() {
         expect(find.text('Ride ended by SaaradhiGo support'), findsOneWidget);
         expect(find.text('Distance driven: 4.6 km'), findsOneWidget);
         // The capped fare for the distance driven, not the 169.02 quote.
-        expect(find.text('₹92.40'), findsOneWidget);
-        expect(find.text('₹169.02'), findsNothing);
+        expect(find.text('₹92'), findsOneWidget);
+        expect(find.text('₹169'), findsNothing);
         await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);
         expect(find.byKey(const Key('pay_button')), findsOneWidget);
       },
@@ -872,7 +872,7 @@ void main() {
       expect(find.text('Regulatory fee'), findsNothing);
       expect(find.textContaining('GST'), findsNothing);
       expect(find.text('Base fare'), findsOneWidget);
-      expect(find.text('₹169.02'), findsOneWidget);
+      expect(find.text('₹169'), findsOneWidget);
     });
   });
 }
