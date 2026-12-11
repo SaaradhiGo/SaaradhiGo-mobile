@@ -15,6 +15,7 @@ import 'dart:async';
 import 'core/app_config.dart';
 import 'core/market/app_http_client.dart';
 import 'core/market/market_config_store.dart';
+import 'core/market/market_hosts.dart';
 import 'package:http/http.dart' as http;
 import 'screens/components/market_overlays.dart';
 import 'screens/components/misconfigured_build_screen.dart';
@@ -121,6 +122,8 @@ Future<void> _main() async {
   // Market config: the cached copy is read before the first frame (local, fast);
   // the fresh fetch is NOT awaited, so a slow or failed fetch never delays
   // start-up. Built-in defaults equal today's India behaviour.
+  await MarketHosts.instance.restore();
+  unawaited(MarketHosts.instance.fetch());
   await MarketConfigStore.instance.restoreCached();
   unawaited(MarketConfigStore.instance.refresh());
   final prefs = await SharedPreferences.getInstance();

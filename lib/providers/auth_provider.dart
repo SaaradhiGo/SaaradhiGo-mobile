@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../ui/sg_appearance.dart';
 import '../core/market/market_config_store.dart';
+import '../core/market/market_hosts.dart';
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
@@ -879,6 +880,7 @@ class AuthProvider extends ChangeNotifier {
     _setError(null);
     try {
       await _apiService.clearSession();
+      await MarketHosts.instance.clear();
       _fullName = null;
       _avatarUrl = null;
       _rating = null;
