@@ -1363,7 +1363,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
   /// USA: paid by the card held at booking; nothing to choose here.
   bool get _cardHeld =>
-      _tripData?['card_held'] == true ||
+      paidByCardOnServer(_tripData) ||
       (_payMethod == 'card' &&
           (_tripData?['currency'] ?? '').toString().toUpperCase() == 'USD');
 
@@ -1496,7 +1496,16 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     );
     if (token == null) return;
     final body = await _rideService.getTripStatus(token, id);
-    if (isSettledCompletedTrip(body?['data'])) _onCashConfirmed();
+    final trip = body?['data'];
+    if (!isSettledCompletedTrip(trip) || _cashHandled || !mounted) return;
+    if (paidByCardOnServer(trip)) {
+      // Settled by the card, not by the driver confirming cash: show the
+      // card-paid panel (tip, Done) from the server's record.
+      _settledPoll?.cancel();
+      setState(() => _tripData = trip as Map);
+      return;
+    }
+    _onCashConfirmed();
   }
 
   @override
@@ -1508,9 +1517,24 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
   /// Paid in cash and confirmed by the driver: nothing is owed here.
   Future<void> _onCashConfirmed() async {
-    if (_cashHandled || !mounted) return;
+    if (_cashHandled || !mounted || _cardHeld) return;
     _cashHandled = true;
     _settledPoll?.cancel();
+    // A socket frame can arrive before the trip record loads: the record
+    // decides card vs cash, never the order things arrive in.
+    final id = _rateTripId;
+    final token = (await SharedPreferences.getInstance()).getString(
+      'access_token',
+    );
+    if (id != null && token != null) {
+      final trip = (await _rideService.getTripStatus(token, id))?['data'];
+      if (!mounted) return;
+      if (paidByCardOnServer(trip)) {
+        setState(() => _tripData = trip as Map);
+        return;
+      }
+    }
+    if (!mounted) return;
     await _finishCashSelection(sgStrings(context).cashReceived);
   }
 

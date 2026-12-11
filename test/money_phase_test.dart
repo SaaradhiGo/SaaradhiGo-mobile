@@ -670,6 +670,46 @@ void main() {
       expect(find.byKey(const Key('not_charged_label')), findsNothing);
     });
 
+    testWidgets(
+      'US card trip: a cash_confirmed frame before the trip loads is not cash',
+      (t) async {
+        // QA trip TV-261211-YCPG (11 Dec): paid by card, shown as PAID BY
+        // CASH. The trip record decides, not the order frames arrive in.
+        final backend = FakeBackend(
+          tripDetail: json(200, {
+            'status': 'success',
+            'data': {
+              'id': 991,
+              'status': 'completed',
+              'payment_status': 'completed',
+              'payment_method': 'card',
+              'currency': 'USD',
+              'card_held': {'status': 'captured'},
+              'estimated_fare': '25.15',
+            },
+          }),
+        );
+        await pumpSummary(
+          t,
+          backend: backend,
+          frames: [
+            {
+              'type': 'trip_created',
+              'trip_id': 991,
+              'estimated_fare': '25.15',
+              'currency': 'USD',
+              'payment_method': 'upi_card',
+              'cash_confirmed': true,
+            },
+          ],
+        );
+        await t.pump(const Duration(milliseconds: 200));
+        expect(t.takeException(), isNull);
+        expect(find.text('Cash payment received. Thank you.'), findsNothing);
+        expect(backend.to('/ride/trip/991/'), isNotEmpty);
+      },
+    );
+
     testWidgets('a promo trip shows the discount and what the rider pays', (
       t,
     ) async {
@@ -861,6 +901,30 @@ void main() {
           findsNWidgets(2),
         );
         expect(find.text('\$22.15'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'US: a fee the server already names is listed once, and the lines add up',
+      (t) async {
+        // The server's real shape (QA trip TV-261211-YCPG, 11 Dec): the fee is
+        // in fare_adjustments under the zone's label AND in the breakdown.
+        final q = usQuote();
+        (q['fare_breakdown'] as Map)['tax_amount'] = '0.00';
+        (q['fare_breakdown'] as Map)['per_trip_fee'] = '1.50';
+        q['estimated_fare'] = '21.50';
+        q['fare_adjustments'] = <dynamic>[
+          {'code': 'per_trip_fee', 'label': 'Booking fee', 'amount': '1.50'},
+        ];
+        await pumpPanel(t, q);
+        expect(find.text('Booking fee'), findsOneWidget);
+        expect(find.text('Regulatory fee'), findsNothing);
+        expect(find.text('\$1.50'), findsOneWidget);
+        expect(
+          find.text('Collected and remitted by SaaradhiGo'),
+          findsOneWidget,
+        );
+        expect(find.text('\$21.50'), findsOneWidget);
       },
     );
 
