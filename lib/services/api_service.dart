@@ -57,7 +57,7 @@ abstract class AuthApiClient {
 }
 
 class ApiService implements AuthApiClient {
-  static String baseUrl = AppConfig.baseUrl;
+  static String get baseUrl => AppConfig.baseUrl;
 
   // Singleton pattern.
   //

@@ -15,7 +15,7 @@ class WalletService {
 
   final http.Client _client;
   final ApiService? _api;
-  final String baseUrl = AppConfig.baseUrl;
+  String get baseUrl => AppConfig.baseUrl;
 
   /// GET [path] through the 401 refresh path, capped at [kLoadTimeout].
   /// Throws [LoadFailure] on no answer or a non-200, so the wallet shows an

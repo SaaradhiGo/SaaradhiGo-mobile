@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_config.dart';
 import 'market_config.dart';
+import 'market_hosts.dart';
 
 class MarketConfigStore extends ChangeNotifier {
   MarketConfigStore({
@@ -112,6 +113,7 @@ class MarketConfigStore extends ChangeNotifier {
   /// config in force is kept, so the screen never blanks.
   Future<MarketConfig> selectCountry(String country) async {
     final code = country.toUpperCase();
+    await MarketHosts.instance.select(code);
     _lastCountry = code;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -131,6 +133,7 @@ class MarketConfigStore extends ChangeNotifier {
   /// Same dialling code as the config in force -> refresh that country;
   /// otherwise ask the backend which live country owns that code.
   Future<MarketConfig> refreshForPhone(String? e164) async {
+    await MarketHosts.instance.selectForPhone(e164);
     final digits = (e164 ?? '').replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.isEmpty || digits.startsWith(_current.callingCode)) {
       return refresh();

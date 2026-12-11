@@ -72,10 +72,19 @@ class AppConfig {
     return isProduction ? '' : devFallback;
   }
 
-  static String get baseUrl =>
+  /// The API base this BUILD was compiled for.
+  static String get buildBaseUrl =>
       _resolve(_defineBaseUrl, 'BASE_URL', _devBaseUrl);
-  static String get wsBaseUrl =>
+  static String get buildWsBaseUrl =>
       _resolve(_defineWsBaseUrl, 'WS_BASE_URL', _devWsBaseUrl);
+
+  /// Set by `MarketHosts` once a country is chosen at sign-in (validated
+  /// against the host allowlist there); null means "use the build's host".
+  static String? hostOverride;
+  static String? wsHostOverride;
+
+  static String get baseUrl => hostOverride ?? buildBaseUrl;
+  static String get wsBaseUrl => wsHostOverride ?? buildWsBaseUrl;
 
   /// Hosts that must never appear in a release build.
   static const List<String> _nonProductionMarkers = <String>[
@@ -100,8 +109,8 @@ class AppConfig {
   static String? get misconfiguration => evaluate(
     isProduction: isProduction,
     allowNonProductionHost: allowNonProductionHost,
-    api: baseUrl,
-    ws: wsBaseUrl,
+    api: buildBaseUrl,
+    ws: buildWsBaseUrl,
   );
 
   /// The decision itself, with every input passed in.
@@ -220,7 +229,7 @@ class AppConfig {
   static const String activeRide = '/ride/active/';
 
   // WebSocket Endpoints
-  static String rideRequestWs = '$wsBaseUrl/ride/request/';
+  static String get rideRequestWs => '$wsBaseUrl/ride/request/';
   static String tripWs(int tripId) => '$wsBaseUrl/ride/trip/$tripId/';
 
   // Maps proxy — the Google Maps key lives on the server, never here.
