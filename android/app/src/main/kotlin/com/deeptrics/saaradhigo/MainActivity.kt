@@ -1,6 +1,7 @@
 package com.deeptrics.saaradhigo
 
 import android.content.pm.PackageManager
+import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,6 +14,19 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "hasKey") result.success(hasMapsKey())
                 else result.notImplemented()
+            }
+        // The SIM's country picks the sign-in country on a fresh install. No
+        // permission is needed for this call; empty when there is no SIM.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "saaradhigo/sim")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "simCountry") {
+                    val iso = try {
+                        (getSystemService(TELEPHONY_SERVICE) as? TelephonyManager)?.simCountryIso
+                    } catch (e: Exception) {
+                        null
+                    }
+                    result.success(iso.orEmpty())
+                } else result.notImplemented()
             }
     }
 

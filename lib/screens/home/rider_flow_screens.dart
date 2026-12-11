@@ -921,6 +921,30 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
   }
 }
 
+/// Where the trip screen goes when the ride state says the trip has ended.
+enum TrackingExit { receipt, home }
+
+/// Null while the trip is still on. A completed trip goes to the receipt; a
+/// cancelled one goes Home, and so does a ride cleared out from under the
+/// screen (the resume refetch found no trip) once it had been seen active.
+TrackingExit? trackingExitFor(
+  RideStatus? status, {
+  required bool sawActiveRide,
+}) {
+  switch (status) {
+    case RideStatus.rideCompleted:
+    case RideStatus.paymentPending:
+    case RideStatus.rated:
+      return TrackingExit.receipt;
+    case RideStatus.cancelled:
+      return TrackingExit.home;
+    case RideStatus.none:
+      return sawActiveRide ? TrackingExit.home : null;
+    default:
+      return null;
+  }
+}
+
 class FullMapTrackingScreen extends StatefulWidget {
   const FullMapTrackingScreen({super.key});
 
@@ -951,6 +975,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
 
   bool _canPop = false;
   bool _isNavigated = false;
+  bool _sawActiveRide = false;
   MapProvider? _mapProvider;
 
   /// The trip's planned route (`planned_route_polyline` on the trip detail,
@@ -1015,8 +1040,20 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
 
     final response = mapProvider.rideRequestResponse;
 
-    if (response != null) {
-      final status = response['status'];
+    // The ride state is the truth; the last socket frame is not. A trip that
+    // ended while the socket was down is learned from the trip greeting, a
+    // push or the resume refetch, none of which touch the frame's `status`
+    // -- the rider stayed here until the app was restarted (QA, 10 Dec).
+    final live = mapProvider.container?.read(rideNotifierProvider).status;
+    if (live != null && live != RideStatus.none) _sawActiveRide = true;
+    final ended = trackingExitFor(live, sawActiveRide: _sawActiveRide);
+
+    if (response != null || ended != null) {
+      final status = ended == TrackingExit.receipt
+          ? 'complete'
+          : ended == TrackingExit.home
+          ? 'cancel'
+          : response['status'];
       if (status == 'complete') {
         _isNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1539,8 +1576,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // The trip now carries a PENDING cash payment. The money has not
           // moved: the driver confirms collection. Say that, rather than
           // anything that reads as "paid".
-          final amount =
-              formatMoney(fare, currencyCode) ?? '$fare';
+          final amount = formatMoney(fare, currencyCode) ?? '$fare';
           await _finishCashSelection(
             'Pay $amount to your driver in cash. '
             'They will confirm it once collected.',

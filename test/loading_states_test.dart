@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -183,6 +184,7 @@ void main() {
         GoRoute(
           path: '/login',
           builder: (_, state) => LoginScreen(
+            countryResolver: () async => SignInCountry.india,
             sessionExpired: state.uri.queryParameters['expired'] == '1',
           ),
         ),

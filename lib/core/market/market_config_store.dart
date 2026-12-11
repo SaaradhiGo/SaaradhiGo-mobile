@@ -82,7 +82,9 @@ class MarketConfigStore extends ChangeNotifier {
       final response = await client.get(uri).timeout(timeout);
       if (response.statusCode != 200) {
         // 404 = unknown country: never a crash, never a guess. Keep what we have.
-        debugPrint('MarketConfig: HTTP ${response.statusCode}; keeping $source');
+        debugPrint(
+          'MarketConfig: HTTP ${response.statusCode}; keeping $source',
+        );
         return _current;
       }
       final body = jsonDecode(response.body);
@@ -95,11 +97,34 @@ class MarketConfigStore extends ChangeNotifier {
       await _persist(map);
       notifyListeners();
     } on Object catch (e) {
-      debugPrint('MarketConfig: fetch failed (${e.runtimeType}); keeping $source');
+      debugPrint(
+        'MarketConfig: fetch failed (${e.runtimeType}); keeping $source',
+      );
     } finally {
       if (_client == null) client.close();
     }
     return _current;
+  }
+
+  /// The rider chose a country on the sign-in screen: make it the market now
+  /// (and the one later refreshes ask for). The built-in config answers for
+  /// India at once; another country is fetched, and until it arrives the
+  /// config in force is kept, so the screen never blanks.
+  Future<MarketConfig> selectCountry(String country) async {
+    final code = country.toUpperCase();
+    _lastCountry = code;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(countryKey, code);
+    } catch (_) {}
+    if (code == _current.countryCode.toUpperCase()) return _current;
+    if (code == MarketConfig.builtIn.countryCode.toUpperCase()) {
+      _current = MarketConfig.builtIn;
+      source = 'built-in';
+      notifyListeners();
+      return _current;
+    }
+    return refresh(country: code);
   }
 
   /// After sign-in: use the country of the signed-in user's phone number.

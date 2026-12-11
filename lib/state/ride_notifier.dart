@@ -248,7 +248,7 @@ class RideNotifier extends Notifier<RideState> {
     ];
     final now = order.indexOf(state.status);
     RideStatus? next;
-    if (code == 'completed' && state.status == RideStatus.rideStarted) {
+    if (code == 'completed' && _postAccept.contains(state.status)) {
       next = RideStatus.rideCompleted;
     } else if (mapped != null && now >= 0 && order.indexOf(mapped) > now) {
       next = mapped;
@@ -890,7 +890,7 @@ class RideNotifier extends Notifier<RideState> {
         newStatus = RideStatus.driverArrived;
       } else if (status == 'start') {
         newStatus = RideStatus.rideStarted;
-      } else if (status == 'complete') {
+      } else if (status == 'complete' || status == 'completed') {
         newStatus = RideStatus.rideCompleted;
       } else if (status == 'cancel' || status == 'cancelled') {
         // The sockets send the action name ('cancel'); accept the status

@@ -190,6 +190,24 @@ abstract class AppLocalizations {
   /// **'Send code'**
   String get sendCode;
 
+  /// Sign-in: label above the country choice (India or United States).
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get signInCountry;
+
+  /// Sign-in: country option, India (+91).
+  ///
+  /// In en, this message translates to:
+  /// **'India'**
+  String get countryIndia;
+
+  /// Sign-in: country option, USA (+1).
+  ///
+  /// In en, this message translates to:
+  /// **'USA'**
+  String get countryUnitedStates;
+
   /// Sign-in: switch to email and password.
   ///
   /// In en, this message translates to:
