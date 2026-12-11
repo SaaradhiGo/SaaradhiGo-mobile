@@ -126,6 +126,15 @@ bool isSettledCompletedTrip(dynamic trip) {
   return payment == 'completed' || payment == 'not_charged';
 }
 
+/// The trip record says the fare is on a card (the USA card held at booking).
+/// A settled card trip must never read as "cash received" (US QA trip
+/// TV-261211-YCPG, 11 Dec: paid by card, shown as PAID BY CASH).
+bool paidByCardOnServer(dynamic trip) {
+  if (trip is! Map) return false;
+  if (trip['card_held'] == true) return true;
+  return trip['payment_method']?.toString().trim().toLowerCase() == 'card';
+}
+
 /// Trips whose receipt the rider has closed (Done on the receipt).
 ///
 /// A trip paid by itself (a card charged at drop, cash the driver confirmed)
