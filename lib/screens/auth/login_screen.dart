@@ -1,10 +1,14 @@
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/market/market_config_store.dart';
+import '../../core/market/sign_in_country.dart';
 import '../../providers/auth_provider.dart';
-import '../components/market_overlays.dart';
 import '../../core/legal/policy_links.dart';
 import '../profile/about_screen.dart' show openPolicy;
 
@@ -16,10 +20,18 @@ import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.sessionExpired = false});
+  const LoginScreen({
+    super.key,
+    this.sessionExpired = false,
+    this.countryResolver = resolveSignInCountry,
+  });
 
   /// Arrived here because the session ended: says to log in again.
   final bool sessionExpired;
+
+  /// Which country a fresh install starts on (SIM, then device locale).
+  /// A parameter so a test can answer without a phone.
+  final Future<SignInCountry> Function() countryResolver;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -41,6 +53,36 @@ class _LoginScreenState extends State<LoginScreen> {
 
   LoginMode _mode = LoginMode.mobile;
   bool _showPassword = false;
+
+  /// The country the number is dialled in. India until the SIM/locale answer
+  /// arrives; once the rider taps a country that answer is never applied.
+  SignInCountry _country = SignInCountry.india;
+  bool _countryPicked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.countryResolver().then((c) {
+      if (!mounted || _countryPicked) return;
+      _setCountry(c);
+    });
+  }
+
+  /// Sets the country and switches the app's market to it, so the OTP request,
+  /// validation and every later screen use that market.
+  void _setCountry(SignInCountry c) {
+    setState(() => _country = c);
+    try {
+      unawaited(
+        Provider.of<MarketConfigStore>(
+          context,
+          listen: false,
+        ).selectCountry(c.isoCode),
+      );
+    } on ProviderNotFoundException {
+      unawaited(MarketConfigStore.instance.selectCountry(c.isoCode));
+    }
+  }
 
   /// Only shown once the server has asked for it, which it does only for an
   /// operator account and only after the password was accepted.
@@ -130,10 +172,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    // India still builds +91XXXXXXXXXX exactly as before; another market uses its own
-    // dialling code from app-config.
-    final formattedPhone =
-        '${marketOf(context, listen: false).dialPrefix}$phone';
+    // India still builds +91XXXXXXXXXX exactly as before; the United States
+    // builds +1XXXXXXXXXX. The country the rider picked decides, not whatever
+    // market was cached.
+    final formattedPhone = _country.phoneFor(phone);
     final response = await authProvider.requestOtp(formattedPhone);
 
     if (!mounted) return;
@@ -270,12 +312,26 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ],
-                    if (mobile)
+                    if (mobile) ...[
+                      _CountryPicker(
+                        selected: _country,
+                        label: l.signInCountry,
+                        names: {
+                          SignInCountry.india: l.countryIndia,
+                          SignInCountry.usa: l.countryUnitedStates,
+                        },
+                        onChanged: (c) {
+                          _countryPicked = true;
+                          _setCountry(c);
+                        },
+                      ),
+                      const SizedBox(height: SgSpace.s3),
                       _PhoneField(
                         controller: _phoneController,
-                        dialPrefix: marketOf(context, listen: false).dialPrefix,
+                        dialPrefix: _country.dialPrefix,
                         hint: l.phoneHint,
                       ),
+                    ],
                     const SizedBox(height: SgSpace.s2),
                     // Mobile is first and default: it is what a pilot rider
                     // has, it needs no password, and it is the only route
@@ -430,7 +486,85 @@ class LanguageTile extends StatelessWidget {
   );
 }
 
-/// The phone field: dialling code from the market config, then the number.
+/// SIM country, then the device locale's country; see [defaultSignInCountry].
+Future<SignInCountry> resolveSignInCountry() async => defaultSignInCountry(
+  simIso: await readSimCountry(),
+  localeCountry: PlatformDispatcher.instance.locale.countryCode,
+);
+
+/// The two sign-in countries as side-by-side choices: flag, short name and
+/// dialling code, 56px tall, the selected one outlined in gold.
+class _CountryPicker extends StatelessWidget {
+  const _CountryPicker({
+    required this.selected,
+    required this.label,
+    required this.names,
+    required this.onChanged,
+  });
+
+  final SignInCountry selected;
+  final String label;
+  final Map<SignInCountry, String> names;
+  final ValueChanged<SignInCountry> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: label,
+    child: Row(
+      children: [
+        for (final c in SignInCountry.values) ...[
+          if (c != SignInCountry.values.first)
+            const SizedBox(width: SgSpace.s2),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: c == selected,
+              excludeSemantics: true,
+              label: '${names[c]} ${c.dialPrefix}',
+              child: Material(
+                color: c == selected ? SgColors.goldSoft : SgColors.bg200,
+                borderRadius: BorderRadius.circular(SgRadius.md),
+                child: InkWell(
+                  key: Key('login_country_${c.isoCode.toLowerCase()}'),
+                  onTap: () => onChanged(c),
+                  borderRadius: BorderRadius.circular(SgRadius.md),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(SgRadius.md),
+                      border: Border.all(
+                        color: c == selected ? SgColors.gold500 : SgColors.line,
+                        width: c == selected ? 2.5 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(c.flag, style: SgText.title),
+                        const SizedBox(width: SgSpace.s2),
+                        Expanded(
+                          child: Text(
+                            '${names[c]} ${c.dialPrefix}',
+                            style: SgText.body.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// The phone field: the chosen country's dialling code, then the number.
 class _PhoneField extends StatelessWidget {
   const _PhoneField({
     required this.controller,

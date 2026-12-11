@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -52,6 +53,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendCode => 'Send code';
+
+  @override
+  String get signInCountry => 'Country';
+
+  @override
+  String get countryIndia => 'India';
+
+  @override
+  String get countryUnitedStates => 'USA';
 
   @override
   String get useEmail => 'Use email instead';

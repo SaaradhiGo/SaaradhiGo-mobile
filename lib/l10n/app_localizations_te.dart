@@ -55,6 +55,15 @@ class AppLocalizationsTe extends AppLocalizations {
   String get sendCode => 'కోడ్ పంపండి';
 
   @override
+  String get signInCountry => 'దేశం';
+
+  @override
+  String get countryIndia => 'భారతదేశం';
+
+  @override
+  String get countryUnitedStates => 'అమెరికా';
+
+  @override
   String get useEmail => 'ఈమెయిల్‌తో కొనసాగండి';
 
   @override

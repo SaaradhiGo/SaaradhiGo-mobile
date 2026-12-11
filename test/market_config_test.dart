@@ -10,6 +10,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' as rp;
+import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
@@ -473,7 +474,7 @@ void main() {
   });
 
   group('screens read the market', () {
-    Future<void> pumpLogin(WidgetTester tester) async {
+    Future<void> pumpLogin(WidgetTester tester, {SignInCountry country = SignInCountry.india}) async {
       final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
       view.physicalSize = const Size(1200, 3000);
       view.devicePixelRatio = 1.0;
@@ -491,7 +492,7 @@ void main() {
               create: (_) => AuthProvider(),
             ),
           ],
-          child: const MaterialApp(home: LoginScreen()),
+          child: MaterialApp(home: LoginScreen(countryResolver: () async => country)),
         ),
       );
       await tester.pumpAndSettle();
@@ -511,7 +512,7 @@ void main() {
       MarketConfigStore.instance.debugSet(
         MarketConfig.fromData((usBody()['data'] as Map).cast<String, dynamic>()),
       );
-      await pumpLogin(tester);
+      await pumpLogin(tester, country: SignInCountry.usa);
       expect(find.text('+1'), findsOneWidget);
       expect(find.text('+91'), findsNothing);
     });

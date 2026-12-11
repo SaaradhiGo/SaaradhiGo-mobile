@@ -55,6 +55,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sendCode => 'कोड भेजें';
 
   @override
+  String get signInCountry => 'देश';
+
+  @override
+  String get countryIndia => 'भारत';
+
+  @override
+  String get countryUnitedStates => 'अमेरिका';
+
+  @override
   String get useEmail => 'ईमेल से जारी रखें';
 
   @override

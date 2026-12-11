@@ -12,6 +12,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
 import 'package:go_router/go_router.dart';
@@ -122,7 +123,11 @@ void main() {
     final router = GoRouter(
       initialLocation: '/',
       routes: [
-        GoRoute(path: '/', builder: (_, _) => const LoginScreen()),
+        GoRoute(
+          path: '/',
+          builder: (_, _) =>
+              LoginScreen(countryResolver: () async => SignInCountry.india),
+        ),
         GoRoute(
           path: '/home',
           builder: (_, _) => const Scaffold(body: Text('HOME')),
