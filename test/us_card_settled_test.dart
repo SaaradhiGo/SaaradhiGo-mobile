@@ -30,6 +30,29 @@ void main() {
       );
     });
 
+    test('the trip method wins over a leftover hold', () {
+      // A US rider who switched to cash keeps a released hold: cash.
+      expect(
+        paidByCardOnServer({
+          'payment_method': 'cash',
+          'card_held': {'status': 'released'},
+        }),
+        isFalse,
+      );
+      expect(
+        paidByCardOnServer({
+          'card_held': {'status': 'released'},
+        }),
+        isFalse,
+      );
+      expect(
+        paidByCardOnServer({
+          'card_held': {'status': 'authorised'},
+        }),
+        isTrue,
+      );
+    });
+
     test('cash, wallet and India online are not card-held', () {
       for (final m in ['cash', 'wallet', 'upi_card', 'online', '', null]) {
         expect(

@@ -1520,6 +1520,21 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     if (_cashHandled || !mounted || _cardHeld) return;
     _cashHandled = true;
     _settledPoll?.cancel();
+    // A socket frame can arrive before the trip record loads: the record
+    // decides card vs cash, never the order things arrive in.
+    final id = _rateTripId;
+    final token = (await SharedPreferences.getInstance()).getString(
+      'access_token',
+    );
+    if (id != null && token != null) {
+      final trip = (await _rideService.getTripStatus(token, id))?['data'];
+      if (!mounted) return;
+      if (paidByCardOnServer(trip)) {
+        setState(() => _tripData = trip as Map);
+        return;
+      }
+    }
+    if (!mounted) return;
     await _finishCashSelection(sgStrings(context).cashReceived);
   }
 

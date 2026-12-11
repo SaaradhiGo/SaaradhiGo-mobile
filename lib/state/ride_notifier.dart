@@ -131,11 +131,16 @@ bool isSettledCompletedTrip(dynamic trip) {
 /// TV-261211-YCPG, 11 Dec: paid by card, shown as PAID BY CASH).
 bool paidByCardOnServer(dynamic trip) {
   if (trip is! Map) return false;
+  // The trip's own method wins: a US rider who switched to cash keeps a
+  // released hold, and that trip is cash.
+  final method = trip['payment_method']?.toString().trim().toLowerCase() ?? '';
+  if (method.isNotEmpty) return method == 'card';
   // The server sends the hold as an object (`{'status': 'captured'}`); older
-  // payloads sent `true`. Either way the fare is on the card.
+  // payloads sent `true`. A released or failed hold is not a card payment.
   final held = trip['card_held'];
-  if (held == true || held is Map) return true;
-  return trip['payment_method']?.toString().trim().toLowerCase() == 'card';
+  if (held == true) return true;
+  return held is Map &&
+      const {'authorised', 'captured'}.contains(held['status']?.toString());
 }
 
 /// Trips whose receipt the rider has closed (Done on the receipt).
