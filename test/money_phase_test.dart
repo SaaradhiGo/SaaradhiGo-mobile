@@ -864,6 +864,30 @@ void main() {
       },
     );
 
+    testWidgets(
+      'US: a fee the server already names is listed once, and the lines add up',
+      (t) async {
+        // The server's real shape (QA trip TV-261211-YCPG, 11 Dec): the fee is
+        // in fare_adjustments under the zone's label AND in the breakdown.
+        final q = usQuote();
+        (q['fare_breakdown'] as Map)['tax_amount'] = '0.00';
+        (q['fare_breakdown'] as Map)['per_trip_fee'] = '1.50';
+        q['estimated_fare'] = '21.50';
+        q['fare_adjustments'] = <dynamic>[
+          {'code': 'per_trip_fee', 'label': 'Booking fee', 'amount': '1.50'},
+        ];
+        await pumpPanel(t, q);
+        expect(find.text('Booking fee'), findsOneWidget);
+        expect(find.text('Regulatory fee'), findsNothing);
+        expect(find.text('\$1.50'), findsOneWidget);
+        expect(
+          find.text('Collected and remitted by SaaradhiGo'),
+          findsOneWidget,
+        );
+        expect(find.text('\$21.50'), findsOneWidget);
+      },
+    );
+
     testWidgets('India: inclusive tax adds no line; the panel is unchanged', (
       t,
     ) async {

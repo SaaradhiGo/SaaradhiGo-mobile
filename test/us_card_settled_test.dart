@@ -21,6 +21,13 @@ void main() {
 
     test('a card hold counts even without the method', () {
       expect(paidByCardOnServer({'card_held': true}), isTrue);
+      // The shape api.qa actually sends for TV-261211-YCPG.
+      expect(
+        paidByCardOnServer({
+          'card_held': {'status': 'captured'},
+        }),
+        isTrue,
+      );
     });
 
     test('cash, wallet and India online are not card-held', () {

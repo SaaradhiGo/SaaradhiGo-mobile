@@ -259,7 +259,9 @@ class FareBreakdown extends StatelessWidget {
                   ? 'Rounded to the nearest paisa'
                   : (code == 'minimum_fare'
                         ? 'Short trips are charged a minimum'
-                        : null),
+                        : (code == 'tax' || code == 'per_trip_fee'
+                              ? 'Collected and remitted by SaaradhiGo'
+                              : null)),
               color: code == 'surge' ? SgColors.goldText : SgColors.ink,
             ),
           );
@@ -309,7 +311,12 @@ class FareBreakdown extends StatelessWidget {
       // quotes carry `tax_mode: inclusive`, which adds no line here.
       if (breakdown['tax_mode']?.toString() == 'additive') {
         const note = 'Collected and remitted by SaaradhiGo';
-        if (_isPositive(breakdown['tax_amount'])) {
+        // The server names these itself in `fare_adjustments` (the zone's own
+        // fee label, e.g. "Booking fee"); then they are already listed above.
+        // US QA trip TV-261211-YCPG (11 Dec) showed the $1.50 fee twice, as
+        // "Booking fee (QA test)" and "Regulatory fee", beside a $25.15 total.
+        if (_isPositive(breakdown['tax_amount']) &&
+            !adjustmentCodes.contains('tax')) {
           final label =
               (breakdown['tax_label']?.toString().trim().isNotEmpty ?? false)
               ? breakdown['tax_label'].toString()
@@ -321,7 +328,8 @@ class FareBreakdown extends StatelessWidget {
             note: note,
           );
         }
-        if (_isPositive(breakdown['per_trip_fee'])) {
+        if (_isPositive(breakdown['per_trip_fee']) &&
+            !adjustmentCodes.contains('per_trip_fee')) {
           add('Regulatory fee', breakdown['per_trip_fee'], note: note);
         }
       }
@@ -392,10 +400,7 @@ String? _waitingWords(Map<String, dynamic>? fareData, String? currencyCode) {
   final per = w['per_minute_minor'];
   final perValue = per is num ? per : num.tryParse(per?.toString() ?? '');
   if (perValue == null || perValue <= 0) return null;
-  final rate = _money(
-    perValue / 100,
-    currencyCode: currencyCode,
-  );
+  final rate = _money(perValue / 100, currencyCode: currencyCode);
   return 'Waiting: the first ${w['free_minutes'] ?? 0} min are free, then $rate/min. '
       'Waiting goes to your driver.';
 }

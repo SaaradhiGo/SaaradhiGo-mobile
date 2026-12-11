@@ -131,7 +131,10 @@ bool isSettledCompletedTrip(dynamic trip) {
 /// TV-261211-YCPG, 11 Dec: paid by card, shown as PAID BY CASH).
 bool paidByCardOnServer(dynamic trip) {
   if (trip is! Map) return false;
-  if (trip['card_held'] == true) return true;
+  // The server sends the hold as an object (`{'status': 'captured'}`); older
+  // payloads sent `true`. Either way the fare is on the card.
+  final held = trip['card_held'];
+  if (held == true || held is Map) return true;
   return trip['payment_method']?.toString().trim().toLowerCase() == 'card';
 }
 
