@@ -23,13 +23,20 @@ void main() {
     test('initial fetch should load first page and set hasNextPage', () async {
       final mockResponse = {
         'notifications': [
-          NotificationModel(id: 1, title: 'T1', message: 'M1', isRead: false, createdAt: DateTime.now()),
+          NotificationModel(
+            id: 1,
+            title: 'T1',
+            message: 'M1',
+            isRead: false,
+            createdAt: DateTime.now(),
+          ),
         ],
         'hasNext': true,
       };
 
-      when(mockService.fetchNotifications('fake_token', page: 1))
-          .thenAnswer((_) async => mockResponse);
+      when(
+        mockService.fetchNotifications('fake_token', page: 1),
+      ).thenAnswer((_) async => mockResponse);
 
       await provider.fetchNotifications(isRefresh: true);
 
@@ -39,81 +46,107 @@ void main() {
       verify(mockService.fetchNotifications('fake_token', page: 1)).called(1);
     });
 
-    test('fetchNotifications(isRefresh: false) should append data and increment page', () async {
-      // First fetch
-      final page1Response = {
-        'notifications': [
-          NotificationModel(id: 1, title: 'T1', message: 'M1', isRead: false, createdAt: DateTime.now()),
-        ],
-        'hasNext': true,
-      };
-      
-      when(mockService.fetchNotifications('fake_token', page: 1))
-          .thenAnswer((_) async => page1Response);
-      
-      await provider.fetchNotifications(isRefresh: true);
-      
-      // Second fetch (load more)
-      final page2Response = {
-        'notifications': [
-          NotificationModel(id: 2, title: 'T2', message: 'M2', isRead: false, createdAt: DateTime.now()),
-        ],
-        'hasNext': false,
-      };
-      
-      when(mockService.fetchNotifications('fake_token', page: 1))
-          .thenAnswer((_) async => page2Response);
+    test(
+      'fetchNotifications(isRefresh: false) should append data and increment page',
+      () async {
+        // First fetch
+        final page1Response = {
+          'notifications': [
+            NotificationModel(
+              id: 1,
+              title: 'T1',
+              message: 'M1',
+              isRead: false,
+              createdAt: DateTime.now(),
+            ),
+          ],
+          'hasNext': true,
+        };
 
-      await provider.fetchNotifications(isRefresh: false);
+        when(
+          mockService.fetchNotifications('fake_token', page: 1),
+        ).thenAnswer((_) async => page1Response);
 
-      expect(provider.notifications.length, 2);
-      expect(provider.notifications[1].id, 2);
-      expect(provider.hasNextPage, false);
-      expect(provider.isFetchingMore, false);
-    });
+        await provider.fetchNotifications(isRefresh: true);
+
+        // Second fetch (load more)
+        final page2Response = {
+          'notifications': [
+            NotificationModel(
+              id: 2,
+              title: 'T2',
+              message: 'M2',
+              isRead: false,
+              createdAt: DateTime.now(),
+            ),
+          ],
+          'hasNext': false,
+        };
+
+        when(
+          mockService.fetchNotifications('fake_token', page: 2),
+        ).thenAnswer((_) async => page2Response);
+
+        await provider.fetchNotifications(isRefresh: false);
+        // Load more reads the NEXT page; it used to read page 1 again.
+        verify(mockService.fetchNotifications('fake_token', page: 2)).called(1);
+
+        expect(provider.notifications.length, 2);
+        expect(provider.notifications[1].id, 2);
+        expect(provider.hasNextPage, false);
+        expect(provider.isFetchingMore, false);
+      },
+    );
 
     test('refresh should reset page and clear previous data', () async {
-       // Mock existing data
-       final page1Response = {
+      // Mock existing data
+      final page1Response = {
         'notifications': [
-          NotificationModel(id: 1, title: 'T1', message: 'M1', isRead: false, createdAt: DateTime.now()),
+          NotificationModel(
+            id: 1,
+            title: 'T1',
+            message: 'M1',
+            isRead: false,
+            createdAt: DateTime.now(),
+          ),
         ],
         'hasNext': true,
       };
-      
-      when(mockService.fetchNotifications('fake_token', page: 1))
-          .thenAnswer((_) async => page1Response);
-      
+
+      when(
+        mockService.fetchNotifications('fake_token', page: 1),
+      ).thenAnswer((_) async => page1Response);
+
       await provider.fetchNotifications(isRefresh: true);
       expect(provider.notifications.length, 1);
 
       // Refresh
       await provider.fetchNotifications(isRefresh: true);
-      
+
       expect(provider.notifications.length, 1);
       verify(mockService.fetchNotifications('fake_token', page: 1)).called(2);
     });
-   group('Infinite Scroll Edge Cases', () {
+    group('Infinite Scroll Edge Cases', () {
       test('should not fetch more if hasNextPage is false', () async {
-        final mockResponse = {
-          'notifications': [],
-          'hasNext': false,
-        };
+        final mockResponse = {'notifications': [], 'hasNext': false};
 
-        when(mockService.fetchNotifications(any, page: anyNamed('page')))
-            .thenAnswer((_) async => mockResponse);
+        when(
+          mockService.fetchNotifications(any, page: anyNamed('page')),
+        ).thenAnswer((_) async => mockResponse);
 
         await provider.fetchNotifications(isRefresh: true);
         clearInteractions(mockService);
 
         await provider.fetchNotifications(isRefresh: false);
 
-        verifyNever(mockService.fetchNotifications(any, page: anyNamed('page')));
+        verifyNever(
+          mockService.fetchNotifications(any, page: anyNamed('page')),
+        );
       });
 
       test('should not fetch more if already fetching more', () async {
-         // This is harder to test synchronously without Completers, 
-         // but we can trust the boolean guard.
+        // This is harder to test synchronously without Completers,
+        // but we can trust the boolean guard.
       });
     });
   });

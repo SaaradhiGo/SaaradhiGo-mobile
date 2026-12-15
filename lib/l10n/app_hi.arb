@@ -619,5 +619,11 @@
   "includesTollsFees": "{amount} टोल और शुल्क शामिल",
   "@includesTollsFees": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
   "priceDetails": "कीमत का विवरण",
-  "@priceDetails": {"description": "needs native review"}
+  "@priceDetails": {"description": "needs native review"},
+  "onlinePayUnavailableCash": "इस यात्रा के लिए ऑनलाइन भुगतान उपलब्ध नहीं है। कृपया ड्राइवर को नकद भुगतान करें।",
+  "@onlinePayUnavailableCash": {"description": "needs native review"},
+  "onlinePayUnavailable": "इस यात्रा के लिए अभी ऑनलाइन भुगतान उपलब्ध नहीं है। कृपया सहायता से संपर्क करें।",
+  "@onlinePayUnavailable": {"description": "needs native review"},
+  "onlinePayUnavailableBooking": "यहाँ अभी ऑनलाइन भुगतान उपलब्ध नहीं है। आप नकद भुगतान कर सकते हैं।",
+  "@onlinePayUnavailableBooking": {"description": "needs native review"}
 }

@@ -1039,4 +1039,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceDetails => 'Price details';
+
+  @override
+  String get onlinePayUnavailableCash =>
+      'Online payment isn\'t available for this trip. Please pay your driver in cash.';
+
+  @override
+  String get onlinePayUnavailable =>
+      'Online payment isn\'t available for this trip right now. Please contact support.';
+
+  @override
+  String get onlinePayUnavailableBooking =>
+      'Online payment isn\'t available here yet. You can pay in cash.';
 }

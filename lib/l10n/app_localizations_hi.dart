@@ -1028,4 +1028,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get priceDetails => 'कीमत का विवरण';
+
+  @override
+  String get onlinePayUnavailableCash =>
+      'इस यात्रा के लिए ऑनलाइन भुगतान उपलब्ध नहीं है। कृपया ड्राइवर को नकद भुगतान करें।';
+
+  @override
+  String get onlinePayUnavailable =>
+      'इस यात्रा के लिए अभी ऑनलाइन भुगतान उपलब्ध नहीं है। कृपया सहायता से संपर्क करें।';
+
+  @override
+  String get onlinePayUnavailableBooking =>
+      'यहाँ अभी ऑनलाइन भुगतान उपलब्ध नहीं है। आप नकद भुगतान कर सकते हैं।';
 }

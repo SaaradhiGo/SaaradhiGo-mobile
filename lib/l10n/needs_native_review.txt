@@ -29,3 +29,6 @@ placeOutsideServiceArea, placeOutsideServiceAreaNamed, chooseAnotherDrop (16 Nov
 
 Choose a ride extras, 2026-11-29:
 includesTollsFees, priceDetails
+
+Online payment not configured, 2026-12-15:
+onlinePayUnavailableCash, onlinePayUnavailable, onlinePayUnavailableBooking

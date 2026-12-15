@@ -200,6 +200,12 @@ class RideService {
         debugPrint(
           'Create Trip Payment Order API Error: ${response.statusCode} - $errorData',
         );
+        // The status goes with the body: a 503 means "no gateway for this
+        // market" (servers/payments/views.py::create_order), which the screen
+        // answers with cash, while a 502 is a gateway hiccup worth retrying.
+        if (errorData is Map<String, dynamic>) {
+          return {...errorData, 'http_status': response.statusCode};
+        }
         return errorData; // Return error data so UI can show message
       } catch (_) {
         debugPrint(

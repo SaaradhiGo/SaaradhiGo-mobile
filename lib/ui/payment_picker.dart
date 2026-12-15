@@ -54,6 +54,16 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
                   ),
                 ),
               ),
+            if (provider.onlineNotConfigured &&
+                provider.paymentMethods.contains('cash'))
+              Padding(
+                padding: const EdgeInsets.only(top: SgSpace.s2),
+                child: Text(
+                  l.onlinePayUnavailableBooking,
+                  key: const Key('pay_online_unavailable'),
+                  style: SgText.caption,
+                ),
+              ),
             if (provider.selectedPaymentMethod != 'cash')
               Padding(
                 padding: const EdgeInsets.only(top: SgSpace.s2),

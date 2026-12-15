@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
@@ -539,7 +540,7 @@ void main() {
     });
 
     test(
-      'no gateway: online payment is unavailable and nothing opens',
+      'no gateway (503): online payment is not configured and nothing opens',
       () async {
         final backend = FakeBackend(createOrder: json(503, noGateway()));
         final razorpay = FakeRazorpay(_success);
@@ -547,9 +548,32 @@ void main() {
           backend,
           razorpay,
         ).pay(token: 't', tripId: 991);
-        expect(result.outcome, OnlinePaymentOutcome.unavailable);
-        expect(result.message, 'No payment gateway configured');
+        expect(result.outcome, OnlinePaymentOutcome.notConfigured);
         expect(razorpay.opened, isEmpty);
+      },
+    );
+
+    test(
+      'the same code as a 502 is a gateway hiccup: unavailable, its message',
+      () async {
+        final backend = FakeBackend(
+          createOrder: json(
+            502,
+            failure(
+              'PAYMENT_GATEWAY_ERROR',
+              'Failed to create payment order. Please try again.',
+            ),
+          ),
+        );
+        final result = await flowFor(
+          backend,
+          FakeRazorpay(_success),
+        ).pay(token: 't', tripId: 991);
+        expect(result.outcome, OnlinePaymentOutcome.unavailable);
+        expect(
+          result.message,
+          'Failed to create payment order. Please try again.',
+        );
       },
     );
   });
@@ -595,6 +619,7 @@ void main() {
       FakeBackend? backend,
       RazorpayLauncher? razorpay,
       String status = 'complete',
+      bool routed = false,
     }) async {
       stubStartupPluginChannels();
       tester.view.devicePixelRatio = 1.0;
@@ -633,14 +658,32 @@ void main() {
               value: WalletProvider(walletService: _InstantWallet()),
             ),
           ],
-          child: MaterialApp(
-            home: RidePaymentSummaryScreen(
-              rideService: RideService(
-                client: (backend ?? FakeBackend()).client,
-              ),
-              razorpay: razorpay,
-              confirmPollInterval: Duration.zero,
-            ),
+          child: Builder(
+            builder: (_) {
+              final summary = RidePaymentSummaryScreen(
+                rideService: RideService(
+                  client: (backend ?? FakeBackend()).client,
+                ),
+                razorpay: razorpay,
+                confirmPollInterval: Duration.zero,
+              );
+              if (!routed) return MaterialApp(home: summary);
+              // The screen moves on with context.go('/rate-driver').
+              return MaterialApp.router(
+                routerConfig: GoRouter(
+                  routes: [
+                    GoRoute(path: '/', builder: (_, _) => summary),
+                    GoRoute(
+                      path: '/rate-driver',
+                      builder: (_, s) => Text(
+                        'rate, paid by ${(s.extra as Map)['method']}',
+                        key: const Key('rate_screen'),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       );
@@ -768,7 +811,7 @@ void main() {
     );
 
     testWidgets(
-      'online payment unavailable keeps the existing message and cash',
+      'no gateway: a clear sentence, cash selected, never the raw error',
       (t) async {
         final backend = FakeBackend(createOrder: json(503, noGateway()));
         final razorpay = FakeRazorpay(_success);
@@ -784,10 +827,107 @@ void main() {
         await t.pump(const Duration(milliseconds: 100));
         await t.pump(const Duration(milliseconds: 100));
 
-        expect(find.text('No payment gateway configured'), findsOneWidget);
+        expect(find.text('No payment gateway configured'), findsNothing);
+        expect(
+          find.text(
+            "Online payment isn't available for this trip. "
+            'Please pay your driver in cash.',
+          ),
+          findsOneWidget,
+        );
         expect(razorpay.opened, isEmpty);
-        // Still on the payment screen, cash still offered.
-        expect(find.text('Pay with Cash instead?'), findsOneWidget);
+        // Still on the payment screen, now set to cash.
+        expect(find.text('Pay ₹169.02 by Cash'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'no gateway where cash is not allowed: says so, never selects cash',
+      (t) async {
+        final backend = FakeBackend(
+          createOrder: json(503, noGateway()),
+          tripReads: [
+            json(
+              200,
+              success({
+                'id': 991,
+                'status': 'completed',
+                'payment_status': 'pending',
+                'market_rules': {'cash_allowed': false},
+              }),
+            ),
+          ],
+        );
+        await pumpSummary(t, frames: [tripCreatedPlain()], backend: backend);
+        await t.pump(const Duration(milliseconds: 100));
+        await t.tap(find.text('Pay via UPI/Card'));
+        await t.pump();
+        await t.tap(find.byKey(const Key('pay_button')));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(milliseconds: 100));
+
+        expect(
+          find.text(
+            "Online payment isn't available for this trip right now. "
+            'Please contact support.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Pay ₹169.02 by Cash'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'paid, still confirming: the line stays, then the webhook settles it '
+      'and the rider moves on as paid online, never "cash received"',
+      (t) async {
+        final pending = json(200, tripDetailPending());
+        final backend = FakeBackend(
+          createOrder: json(201, razorpayOrder()),
+          verify: [json(409, paymentNotCaptured())],
+          // The receipt's own read, then the flow's 8 bounded polls: all
+          // still processing. The next read (the screen's 5 s settle poll)
+          // finds it settled online.
+          tripReads: [
+            for (var i = 0; i < 9; i++) pending,
+            json(200, tripDetailPaid()),
+          ],
+        );
+        await pumpSummary(
+          t,
+          frames: [tripCreatedPlain()],
+          backend: backend,
+          razorpay: FakeRazorpay(_success),
+          routed: true,
+        );
+        await t.pump(const Duration(milliseconds: 100));
+        await t.tap(find.text('Pay via UPI/Card'));
+        await t.pump();
+        await t.tap(find.byKey(const Key('pay_button')));
+        for (var i = 0; i < 20; i++) {
+          await t.pump(const Duration(milliseconds: 10));
+        }
+
+        // Well past the old 8-second snackbar: still says it is confirming.
+        await t.pump(const Duration(seconds: 4));
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('payment_confirming')),
+            matching: find.text(kPaymentStillConfirmingMessage),
+            matchRoot: true,
+          ),
+          findsOneWidget,
+          reason: 'the rider paid; the screen must not just ask again',
+        );
+        expect(backend.to('/payments/verify/'), hasLength(1));
+
+        // The settle poll reads the trip: paid online.
+        await t.pump(const Duration(seconds: 2));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(milliseconds: 100));
+        expect(find.text('rate, paid by upi'), findsOneWidget);
+        expect(find.text('Cash payment received. Thank you.'), findsNothing);
+        expect(backend.to('/payments/verify/'), hasLength(1));
       },
     );
 

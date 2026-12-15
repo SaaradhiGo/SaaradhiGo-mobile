@@ -619,5 +619,11 @@
   "includesTollsFees": "{amount} టోల్‌లు, రుసుములు కలిపి",
   "@includesTollsFees": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
   "priceDetails": "ధర వివరాలు",
-  "@priceDetails": {"description": "needs native review"}
+  "@priceDetails": {"description": "needs native review"},
+  "onlinePayUnavailableCash": "ఈ ప్రయాణానికి ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. దయచేసి డ్రైవర్‌కు నగదు చెల్లించండి.",
+  "@onlinePayUnavailableCash": {"description": "needs native review"},
+  "onlinePayUnavailable": "ఈ ప్రయాణానికి ప్రస్తుతం ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. దయచేసి సహాయ కేంద్రాన్ని సంప్రదించండి.",
+  "@onlinePayUnavailable": {"description": "needs native review"},
+  "onlinePayUnavailableBooking": "ఇక్కడ ఇంకా ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. మీరు నగదుతో చెల్లించవచ్చు.",
+  "@onlinePayUnavailableBooking": {"description": "needs native review"}
 }

@@ -115,6 +115,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
                 final notification = provider.notifications[index];
                 return _NotificationTile(
+                  // The provider keeps one row per id, so the id is a safe key.
+                  key: ValueKey<int>(notification.id),
                   notification: notification,
                   onTap: () {
                     if (!notification.isRead) {
@@ -194,7 +196,11 @@ class _NotificationTile extends StatelessWidget {
   final NotificationModel notification;
   final VoidCallback onTap;
 
-  const _NotificationTile({required this.notification, required this.onTap});
+  const _NotificationTile({
+    super.key,
+    required this.notification,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +211,9 @@ class _NotificationTile extends StatelessWidget {
         color: SgColors.bg100,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: notification.isRead ? SgColors.line : SgColors.lineStrong, // a quiet edge, not a black outline
+          color: notification.isRead
+              ? SgColors.line
+              : SgColors.lineStrong, // a quiet edge, not a black outline
           width: 1,
         ),
       ),
@@ -227,7 +235,9 @@ class _NotificationTile extends StatelessWidget {
                   notification.isRead
                       ? Icons.notifications_none
                       : Icons.notifications_active,
-                  color: notification.isRead ? SgColors.inkSubtle : SgColors.ink,
+                  color: notification.isRead
+                      ? SgColors.inkSubtle
+                      : SgColors.ink,
                   size: 20,
                 ),
               ),

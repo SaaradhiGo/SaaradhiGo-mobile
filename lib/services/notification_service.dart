@@ -10,7 +10,12 @@ class NotificationService {
 
   final http.Client _client;
 
-  static final String _baseUrl = AppConfig.baseUrl;
+  /// Read on every request, never cached: the host is chosen from
+  /// `/api/v1/markets/` at sign-in (MarketHosts, rider #90) and can change
+  /// after this service is built. A `static final` copy froze the build-time
+  /// host, so a rider signed in to another market's server got that market's
+  /// notifications from the wrong one (or none).
+  static String get _baseUrl => AppConfig.baseUrl;
 
   /// Fetch a page of notifications.
   ///
@@ -99,7 +104,7 @@ class NotificationService {
     final String url = '$_baseUrl/rider/notifications/$notificationId/read/';
 
     try {
-      final response = await http.patch(
+      final response = await _client.patch(
         Uri.parse(url),
         headers: {
           'Content-Type': 'application/json',
@@ -118,7 +123,7 @@ class NotificationService {
     final String url = '$_baseUrl/rider/notifications/read-all/';
 
     try {
-      final response = await http.post(
+      final response = await _client.post(
         Uri.parse(url),
         headers: {
           'Content-Type': 'application/json',

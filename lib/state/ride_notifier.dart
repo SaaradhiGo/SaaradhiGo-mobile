@@ -126,6 +126,31 @@ bool isSettledCompletedTrip(dynamic trip) {
   return payment == 'completed' || payment == 'not_charged';
 }
 
+/// A completed trip whose receipt the rider already closed stays closed,
+/// unless the server says its payment FAILED.
+///
+/// Closing the receipt is the rider's answer to "how will you pay": paid
+/// online (verified), paid by the card held at booking, or cash handed to the
+/// driver. The server's `payment_status` can still read `pending` for a while
+/// after that: a USA card is captured by a task after the trip completes
+/// (servers/payments/card_hold.py, `capture_for_trip`), a Razorpay payment
+/// left `authorized` settles by webhook, and cash waits for the driver to
+/// confirm it. Recovery used to treat every such trip as unpaid, so a rider
+/// who had just paid and closed the receipt came back to Home to "Your last
+/// ride is waiting for payment" and was sent to the payment screen again.
+/// A failed payment (a card capture the bank refused) is still owed, and is
+/// the one case that reopens.
+bool closedReceiptStaysClosed(dynamic trip) {
+  if (trip is! Map || trip['status']?.toString() != 'completed') return false;
+  return trip['payment_status']?.toString() != 'failed';
+}
+
+/// The server settled the trip's fare online (verify, webhook or the
+/// reconciliation poll all write `payment_method: online`).
+bool settledOnline(dynamic trip) =>
+    isSettledCompletedTrip(trip) &&
+    trip['payment_method']?.toString().trim().toLowerCase() == 'online';
+
 /// The trip record says the fare is on a card (the USA card held at booking).
 /// A settled card trip must never read as "cash received" (US QA trip
 /// TV-261211-YCPG, 11 Dec: paid by card, shown as PAID BY CASH).
@@ -436,7 +461,8 @@ class RideNotifier extends Notifier<RideState> {
       return;
     }
     final settled = isSettledCompletedTrip(statusData['data']);
-    if (settled && await ClosedReceipts.contains(tripId)) {
+    if (closedReceiptStaysClosed(statusData['data']) &&
+        await ClosedReceipts.contains(tripId)) {
       await clearState();
       return;
     }
@@ -519,7 +545,8 @@ class RideNotifier extends Notifier<RideState> {
       return;
     }
     final settled = isSettledCompletedTrip(tripData);
-    if (settled && await ClosedReceipts.contains(tripId)) {
+    if (closedReceiptStaysClosed(tripData) &&
+        await ClosedReceipts.contains(tripId)) {
       await clearState();
       return;
     }

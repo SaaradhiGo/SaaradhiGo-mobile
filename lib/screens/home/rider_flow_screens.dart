@@ -1367,6 +1367,14 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       (_payMethod == 'card' &&
           (_tripData?['currency'] ?? '').toString().toUpperCase() == 'USD');
 
+  /// The market's cash rule for this trip (`market_rules.cash_allowed`,
+  /// servers/ride/serializers.py). Absent means allowed: cash is the default
+  /// everywhere except where a regulator forbids it (Idaho, 14 Nov).
+  bool get _cashAllowedHere {
+    final rules = _tripData?['market_rules'];
+    return rules is! Map || rules['cash_allowed'] != false;
+  }
+
   List<int> get _tipPresets {
     final rules = _tripData?['market_rules'];
     if (rules is! Map || rules['tips_enabled'] != true) return const [];
@@ -1490,14 +1498,21 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
   Future<void> _checkSettled() async {
     final id = _rateTripId;
     // A card-held trip settles by itself; "cash received" would be wrong there.
-    if (id == null || _cashHandled || _cardHeld) return;
+    // While a payment is in flight its own result decides what happens next;
+    // the poll answering too would move the rider on twice.
+    if (id == null || _cashHandled || _cardHeld || _isProcessing) return;
     final token = (await SharedPreferences.getInstance()).getString(
       'access_token',
     );
     if (token == null) return;
     final body = await _rideService.getTripStatus(token, id);
     final trip = body?['data'];
-    if (!isSettledCompletedTrip(trip) || _cashHandled || !mounted) return;
+    if (!isSettledCompletedTrip(trip) ||
+        _cashHandled ||
+        _isProcessing ||
+        !mounted) {
+      return;
+    }
     if (paidByCardOnServer(trip)) {
       // Settled by the card, not by the driver confirming cash: show the
       // card-paid panel (tip, Done) from the server's record.
@@ -1505,7 +1520,25 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       setState(() => _tripData = trip as Map);
       return;
     }
+    if (settledOnline(trip)) {
+      _cashHandled = true;
+      await _onOnlineSettled();
+      return;
+    }
     _onCashConfirmed();
+  }
+
+  /// The online payment settled on the server after the app stopped waiting
+  /// for it (a Razorpay payment left `authorized`, settled by the webhook).
+  /// It is paid: say so and move on, never "cash received".
+  /// The caller has set [_cashHandled], so this runs once.
+  Future<void> _onOnlineSettled() async {
+    if (!mounted) return;
+    _settledPoll?.cancel();
+    setState(() => _confirming = null);
+    final mapProvider = p.Provider.of<MapProvider>(context, listen: false);
+    await mapProvider.clearRideStateLocally();
+    if (mounted) _goRate(method: 'upi');
   }
 
   @override
@@ -1531,6 +1564,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       if (!mounted) return;
       if (paidByCardOnServer(trip)) {
         setState(() => _tripData = trip as Map);
+        return;
+      }
+      if (settledOnline(trip)) {
+        await _onOnlineSettled();
         return;
       }
     }
@@ -1889,6 +1926,8 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       case OnlinePaymentOutcome.paid:
         // The trip is COMPLETE and PAID. Tear down local state; do not ask the
         // server to cancel a ride that just succeeded.
+        _cashHandled = true;
+        _settledPoll?.cancel();
         final mapProvider = p.Provider.of<MapProvider>(context, listen: false);
         await mapProvider.clearRideStateLocally();
         if (mounted) _goRate(method: 'upi');
@@ -1909,9 +1948,27 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           ),
         );
       case OnlinePaymentOutcome.confirming:
+        // Paid at the gateway, not yet settled on the server. The line stays
+        // on screen (it used to be an 8-second snackbar, after which the
+        // screen asked for the fare again as if nothing had been paid); the
+        // trip poll moves on by itself once the server settles it.
+        setState(
+          () => _confirming = result.message ?? kPaymentStillConfirmingMessage,
+        );
+      case OnlinePaymentOutcome.notConfigured:
+        // No online payment in this market. Not the server's raw sentence
+        // ("No payment gateway configured"): say what the rider can do. Where
+        // the market allows cash, cash is selected, so the button reads
+        // "Pay X by Cash"; where it does not, nothing here can take the fare.
+        final l = sgStrings(context);
+        final cash = _cashAllowedHere;
+        if (cash) setState(() => _selectedPaymentMethod = 'cash');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.message ?? kPaymentStillConfirmingMessage),
+            key: const Key('online_unavailable_message'),
+            content: Text(
+              cash ? l.onlinePayUnavailableCash : l.onlinePayUnavailable,
+            ),
             duration: const Duration(seconds: 8),
           ),
         );
