@@ -172,19 +172,24 @@ void main() {
           child: const MaterialApp(home: NotificationScreen()),
         ),
       );
-      // The "more" row is a spinner, which never settles: pump in steps.
-      Future<void> settle() async {
-        for (var i = 0; i < 10; i++) {
-          await t.runAsync(() => Future<void>.delayed(Duration.zero));
+      // The "more" row is a spinner, which never settles: pump in steps
+      // until [done] (the token and HTTP reads are real async work, slower on
+      // CI), with a generous cap.
+      Future<void> settle(bool Function() done) async {
+        for (var i = 0; i < 200 && !done(); i++) {
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
           await t.pump(const Duration(milliseconds: 100));
         }
+        await t.pump(const Duration(milliseconds: 100));
       }
 
-      await settle();
+      await settle(() => provider.notifications.length == 15);
       await t.drag(find.byType(ListView), const Offset(0, -6000));
-      await settle();
+      await settle(() => !provider.hasNextPage && !provider.isFetchingMore);
       await t.drag(find.byType(ListView), const Offset(0, -6000));
-      await settle();
+      await t.pump(const Duration(milliseconds: 300));
 
       expect(t.takeException(), isNull);
       expect(provider.notifications, hasLength(30));
@@ -195,7 +200,7 @@ void main() {
       expect(find.byKey(const ValueKey<int>(1)), findsOneWidget);
       expect(t.takeException(), isNull);
       await t.drag(find.byType(ListView), const Offset(0, 9000));
-      await settle();
+      await t.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey<int>(30)), findsOneWidget);
     });
   });
