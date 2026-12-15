@@ -132,7 +132,12 @@ class HelpSupportScreen extends StatelessWidget {
                       crossAxisCount: 2,
                       mainAxisSpacing: 20,
                       crossAxisSpacing: 20,
-                      mainAxisExtent: 84 + MediaQuery.textScalerOf(context).scale(SgText.sizeSmall) * 2.9,
+                      mainAxisExtent:
+                          84 +
+                          MediaQuery.textScalerOf(
+                                context,
+                              ).scale(SgText.sizeSmall) *
+                              2.9,
                     ),
                     children: [
                       _MiniTile(
@@ -351,11 +356,15 @@ class _ContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: SgColors.bg100,
+    // A Material, not a decorated box: the ListTile paints its tap splash on the
+    // nearest Material, and a coloured box between them hides it (and trips a
+    // debug assertion once the tile can be tapped).
+    return Material(
+      color: SgColors.bg100,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: SgColors.line),
+        side: BorderSide(color: SgColors.line),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -387,6 +396,9 @@ class _ContactTile extends StatelessWidget {
           color: SgColors.inkSubtle,
           size: 20,
         ),
+        // 15 Dec RC walk: onTap was accepted and never passed on, so "Report a
+        // problem" and "Email Support" did nothing when tapped.
+        onTap: onTap,
       ),
     );
   }
