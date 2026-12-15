@@ -69,10 +69,11 @@ void main() {
     }
   });
 
-  test('the background location service declares its Android 14 type', () {
-    // The rider app runs a foreground location service while a ride is in
-    // progress. From API 34 a location service with no declared
-    // foregroundServiceType throws MissingForegroundServiceTypeException.
+  test('the ongoing-trip foreground service declares its Android 14 type (dataSync, not location)', () {
+    // The rider app runs a foreground service (a notification only; it never
+    // reads location) while a ride is in progress, so it is dataSync, not location.
+    // (Original note: From API 34 a location service with no declared
+    // foregroundServiceType throws MissingForegroundServiceTypeException.)
     final doc = XmlDocument.parse(manifest.readAsStringSync());
     final background = doc.findAllElements('service').where(
           (e) => (e.getAttribute('android:name') ?? '')
@@ -81,7 +82,19 @@ void main() {
 
     expect(background, isNotEmpty);
     expect(background.first.getAttribute('android:foregroundServiceType'),
-        'location');
+        'dataSync');
+  });
+
+  test('no advertising ID permission is declared or allowed to merge', () {
+    final doc = XmlDocument.parse(manifest.readAsStringSync());
+    final removed = doc
+        .findAllElements('uses-permission')
+        .where((e) => e.getAttribute('tools:node') == 'remove')
+        .map((e) => e.getAttribute('android:name'))
+        .toSet();
+    expect(removed, contains('com.google.android.gms.permission.AD_ID'));
+    expect(File('android/app/build.gradle.kts').readAsStringSync(),
+        isNot(contains('firebase-analytics')));
   });
 
   test('the rider app does NOT request background location', () {
