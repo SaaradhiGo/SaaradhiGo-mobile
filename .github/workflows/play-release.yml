@@ -1,0 +1,245 @@
+# Play Console release for the RIDER app (com.deeptrics.saaradhigo): builds a
+# production-host release AAB signed with the Play UPLOAD key and uploads it to
+# the Play internal testing track.
+#
+# Two jobs, deliberately separate:
+#
+#   dry-run  Runs on pull requests that touch this file or android/. Builds the
+#            same AAB with the same dart-defines but signs it with the DEBUG key
+#            (-PallowDebugSigning=true) and NEVER uploads. It uses no secret. It
+#            proves the AAB build path (host guard, R8, bundle task) without a
+#            keystore. That artifact is not a store artifact and is not kept.
+#
+#   release  Runs only on workflow_dispatch or a `play-v*` tag, inside the GitHub
+#            environment `play` (so the secrets below are protected by that
+#            environment's rules). Refuses to start when a secret is missing,
+#            builds with the upload key, checks the AAB is NOT debug-signed, then
+#            uploads. The QA/debug key is never used here.
+#
+# Secrets (environment `play`; names only, values are never printed):
+#   PLAY_UPLOAD_KEYSTORE_B64      base64 of the upload keystore (.jks)
+#   PLAY_UPLOAD_KEYSTORE_PASSWORD keystore (store) password
+#   PLAY_UPLOAD_KEY_ALIAS         key alias
+#   PLAY_UPLOAD_KEY_PASSWORD      key password
+#   PLAY_SERVICE_ACCOUNT_JSON     Google Play service account key (JSON text)
+#   MAPS_API_KEY_ANDROID          production Android Maps key (restricted)
+# Optional variable (environment `play` or repository):
+#   PLAY_UPLOAD_CERT_SHA256       expected SHA-256 of the upload certificate;
+#                                 when set, the build fails on any other signer
+#   PLAY_API_BASE_URL / PLAY_WS_BASE_URL  override the India production hosts
+#
+# versionCode = VERSION_CODE_OFFSET + github.run_number (strictly increasing;
+# the offset sits above anything used by earlier builds, whose versionCode was 1
+# from pubspec 0.1.0+1). versionName comes from pubspec.yaml.
+name: play-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: 'Release status on the internal track (draft is required until the first release of a new app has been completed in Play Console)'
+        type: choice
+        options: [draft, completed]
+        default: draft
+  push:
+    tags: ['play-v*']
+  pull_request:
+    paths:
+      - '.github/workflows/play-release.yml'
+      - 'android/**'
+      - 'pubspec.yaml'
+
+concurrency:
+  group: play-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Above every versionCode used so far (1). Never lower this.
+  VERSION_CODE_OFFSET: 10000
+  PACKAGE_NAME: com.deeptrics.saaradhigo
+  # India first. The app switches market at sign-in via the markets list, which
+  # only accepts https hosts on saaradhigo.in / saaradhigo.com.
+  # Rider convention: REST base has no trailing slash, WS base ends in /ws.
+  DEFAULT_API: https://api.saaradhigo.in/api/v1
+  DEFAULT_WS: wss://api.saaradhigo.in/ws
+
+jobs:
+  lint-workflows:
+    name: actionlint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color .github/workflows/play-release.yml
+
+  dry-run:
+    name: AAB dry run (debug-signed, no upload)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build the AAB with production hosts (debug-signed, never distributed)
+        run: |
+          flutter build appbundle --release -PallowDebugSigning=true \
+            --build-number=$((VERSION_CODE_OFFSET + GITHUB_RUN_NUMBER)) \
+            --dart-define=BASE_URL="$DEFAULT_API" \
+            --dart-define=WS_BASE_URL="$DEFAULT_WS"
+          ls -lh build/app/outputs/bundle/release/app-release.aab
+
+      - name: Production hosts are the only ones compiled in
+        run: |
+          # The app refuses to start on a non-production host in release; here
+          # we additionally assert the values this workflow passes.
+          case "$DEFAULT_API $DEFAULT_WS" in
+            *dev.*|*qa.*|*staging.*|*localhost*|*railway.app*) echo "::error::non-production host in the release defaults"; exit 1;;
+          esac
+
+  release:
+    name: Build and upload to Play internal testing
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: play
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Required secrets are present
+        env:
+          S1: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+          S2: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          S3: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          S4: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+          S5: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          S6: ${{ secrets.MAPS_API_KEY_ANDROID }}
+        run: |
+          missing=""
+          [ -n "$S1" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_B64"
+          [ -n "$S2" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_PASSWORD"
+          [ -n "$S3" ] || missing="$missing PLAY_UPLOAD_KEY_ALIAS"
+          [ -n "$S4" ] || missing="$missing PLAY_UPLOAD_KEY_PASSWORD"
+          [ -n "$S5" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
+          [ -n "$S6" ] || missing="$missing MAPS_API_KEY_ANDROID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets in the 'play' environment:$missing. See the setup steps in the PR that added this workflow. Nothing was built."
+            exit 1
+          fi
+
+      - name: Build comes from dev or main
+        run: |
+          git fetch --quiet origin dev main || true
+          if git merge-base --is-ancestor HEAD origin/dev 2>/dev/null || git merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
+            echo "ref is on dev or main"
+          else
+            echo "::error::This commit is not on dev or main; store builds come from the integration branches only."
+            exit 1
+          fi
+
+      - name: Hosts are production
+        env:
+          API: ${{ vars.PLAY_API_BASE_URL || env.DEFAULT_API }}
+          WS: ${{ vars.PLAY_WS_BASE_URL || env.DEFAULT_WS }}
+        run: |
+          echo "API=$API" >> "$GITHUB_ENV"
+          echo "WS=$WS" >> "$GITHUB_ENV"
+          case "$API" in https://*.saaradhigo.in/*|https://*.saaradhigo.com/*) ;; *) echo "::error::API host must be https on saaradhigo.in/.com"; exit 1;; esac
+          case "$API $WS" in *dev.*|*qa.*|*staging.*|*localhost*|*railway.app*) echo "::error::non-production host"; exit 1;; esac
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Test
+        run: flutter test
+
+      - name: Upload keystore (never the QA/debug key)
+        env:
+          KS_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          umask 077
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build the signed AAB
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY_ANDROID }}
+        run: |
+          code=$((VERSION_CODE_OFFSET + GITHUB_RUN_NUMBER))
+          echo "versionCode=$code"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          # No -PallowDebugSigning: with no key the Gradle guard refuses the build.
+          flutter build appbundle --release \
+            --build-number="$code" \
+            --android-project-arg maps.apiKey="$MAPS_API_KEY" \
+            --dart-define=BASE_URL="$API" \
+            --dart-define=WS_BASE_URL="$WS"
+
+      - name: The AAB is signed with the upload key, not a debug key
+        env:
+          EXPECTED: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
+        run: |
+          aab=build/app/outputs/bundle/release/app-release.aab
+          certs=$(keytool -printcert -jarfile "$aab")
+          echo "$certs" | grep -E "Owner:|SHA256:" | head -2
+          if echo "$certs" | grep -qi "Android Debug"; then
+            echo "::error::The AAB is signed with an Android debug key."; exit 1
+          fi
+          got=$(echo "$certs" | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          want=$(echo "${EXPECTED:-}" | tr -d ': ' | tr 'A-F' 'a-f')
+          if [ -n "$want" ] && [ "$got" != "$want" ]; then
+            echo "::error::The AAB signer does not match PLAY_UPLOAD_CERT_SHA256."; exit 1
+          fi
+
+      - name: Locate the R8 mapping file
+        id: mapping
+        run: |
+          f=build/app/outputs/mapping/release/mapping.txt
+          if [ -f "$f" ]; then echo "file=$f" >> "$GITHUB_OUTPUT"; else echo "file=" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload to Play internal testing
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          mappingFile: ${{ steps.mapping.outputs.file }}
+          track: internal
+          status: ${{ inputs.status || 'draft' }}
+          # Tag builds have no dispatch input, so they land as draft.
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
