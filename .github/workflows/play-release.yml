@@ -23,10 +23,16 @@
 #   PLAY_UPLOAD_KEY_PASSWORD      key password
 #   PLAY_SERVICE_ACCOUNT_JSON     Google Play service account key (JSON text)
 #   MAPS_API_KEY_ANDROID          production Android Maps key (restricted)
-# Optional variable (environment `play` or repository):
-#   PLAY_UPLOAD_CERT_SHA256       expected SHA-256 of the upload certificate;
-#                                 when set, the build fails on any other signer
-#   PLAY_API_BASE_URL / PLAY_WS_BASE_URL  override the India production hosts
+# Required variable (environment `play`):
+#   PLAY_UPLOAD_CERT_SHA256       SHA-256 of the upload certificate; the build
+#                                 fails unless the AAB signer matches it
+# Hosts are fixed to https://api.saaradhigo.in/ and wss://api.saaradhigo.in/
+# (India). A US build needs its own change.
+#
+# A re-run of a workflow run keeps the same run_number, hence the same
+# versionCode, which Play rejects: to retry, start a NEW dispatch. run_number
+# restarts if this workflow file is renamed or recreated: raise
+# VERSION_CODE_OFFSET above the highest versionCode uploaded before doing that.
 #
 # versionCode = VERSION_CODE_OFFSET + github.run_number (strictly increasing;
 # the offset sits above anything used by earlier builds, whose versionCode was 1
@@ -50,7 +56,7 @@ on:
       - 'pubspec.yaml'
 
 concurrency:
-  group: play-release-${{ github.ref }}
+  group: ${{ github.event_name == 'pull_request' && format('play-release-pr-{0}', github.ref) || 'play-release' }}
   cancel-in-progress: false
 
 permissions:
@@ -85,7 +91,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
@@ -98,6 +104,11 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Hosts are the India production hosts
+        run: |
+          case "$DEFAULT_API" in https://api.saaradhigo.in/*) ;; *) echo "::error::API host must be https://api.saaradhigo.in/"; exit 1;; esac
+          case "$DEFAULT_WS" in wss://api.saaradhigo.in/*) ;; *) echo "::error::WS host must be wss://api.saaradhigo.in/"; exit 1;; esac
+
       - name: Build the AAB with production hosts (debug-signed, never distributed)
         run: |
           flutter build appbundle --release -PallowDebugSigning=true \
@@ -106,13 +117,15 @@ jobs:
             --dart-define=WS_BASE_URL="$DEFAULT_WS"
           ls -lh build/app/outputs/bundle/release/app-release.aab
 
-      - name: Production hosts are the only ones compiled in
+      - name: Merged manifest permissions (no advertising ID)
         run: |
-          # The app refuses to start on a non-production host in release; here
-          # we additionally assert the values this workflow passes.
-          case "$DEFAULT_API $DEFAULT_WS" in
-            *dev.*|*qa.*|*staging.*|*localhost*|*railway.app*) echo "::error::non-production host in the release defaults"; exit 1;;
-          esac
+          m=$(find build/app/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)
+          echo "merged manifest: $m"
+          grep -o 'uses-permission[^>]*name="[^"]*"' "$m" | sed 's/.*name=//' | sort -u
+          if grep -q 'permission.AD_ID\|ACCESS_ADSERVICES_AD_ID' "$m"; then
+            echo "::error::The merged manifest declares an advertising-ID permission; the Play declaration says the app does not use it."
+            exit 1
+          fi
 
   release:
     name: Build and upload to Play internal testing
@@ -133,6 +146,7 @@ jobs:
           S4: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
           S5: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           S6: ${{ secrets.MAPS_API_KEY_ANDROID }}
+          V1: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
         run: |
           missing=""
           [ -n "$S1" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_B64"
@@ -141,8 +155,9 @@ jobs:
           [ -n "$S4" ] || missing="$missing PLAY_UPLOAD_KEY_PASSWORD"
           [ -n "$S5" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
           [ -n "$S6" ] || missing="$missing MAPS_API_KEY_ANDROID"
+          [ -n "$V1" ] || missing="$missing PLAY_UPLOAD_CERT_SHA256(variable)"
           if [ -n "$missing" ]; then
-            echo "::error::Missing secrets in the 'play' environment:$missing. See the setup steps in the PR that added this workflow. Nothing was built."
+            echo "::error::Missing secrets or variables in the 'play' environment:$missing. See the setup steps in the PR that added this workflow. Nothing was built."
             exit 1
           fi
 
@@ -156,17 +171,14 @@ jobs:
             exit 1
           fi
 
-      - name: Hosts are production
-        env:
-          API: ${{ vars.PLAY_API_BASE_URL || env.DEFAULT_API }}
-          WS: ${{ vars.PLAY_WS_BASE_URL || env.DEFAULT_WS }}
+      - name: Hosts are the India production hosts
         run: |
-          echo "API=$API" >> "$GITHUB_ENV"
-          echo "WS=$WS" >> "$GITHUB_ENV"
-          case "$API" in https://*.saaradhigo.in/*|https://*.saaradhigo.com/*) ;; *) echo "::error::API host must be https on saaradhigo.in/.com"; exit 1;; esac
-          case "$API $WS" in *dev.*|*qa.*|*staging.*|*localhost*|*railway.app*) echo "::error::non-production host"; exit 1;; esac
+          echo "API=$DEFAULT_API" >> "$GITHUB_ENV"
+          echo "WS=$DEFAULT_WS" >> "$GITHUB_ENV"
+          case "$DEFAULT_API" in https://api.saaradhigo.in/*) ;; *) echo "::error::API host must be https://api.saaradhigo.in/"; exit 1;; esac
+          case "$DEFAULT_WS" in wss://api.saaradhigo.in/*) ;; *) echo "::error::WS host must be wss://api.saaradhigo.in/"; exit 1;; esac
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
@@ -219,8 +231,8 @@ jobs:
           fi
           got=$(echo "$certs" | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
           want=$(echo "${EXPECTED:-}" | tr -d ': ' | tr 'A-F' 'a-f')
-          if [ -n "$want" ] && [ "$got" != "$want" ]; then
-            echo "::error::The AAB signer does not match PLAY_UPLOAD_CERT_SHA256."; exit 1
+          if [ -z "$want" ] || [ -z "$got" ] || [ "$got" != "$want" ]; then
+            echo "::error::The AAB signer SHA-256 does not match PLAY_UPLOAD_CERT_SHA256 (or one is empty)."; exit 1
           fi
 
       - name: Locate the R8 mapping file
