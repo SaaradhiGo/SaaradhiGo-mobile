@@ -1039,4 +1039,16 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get priceDetails => 'ధర వివరాలు';
+
+  @override
+  String get onlinePayUnavailableCash =>
+      'ఈ ప్రయాణానికి ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. దయచేసి డ్రైవర్‌కు నగదు చెల్లించండి.';
+
+  @override
+  String get onlinePayUnavailable =>
+      'ఈ ప్రయాణానికి ప్రస్తుతం ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. దయచేసి సహాయ కేంద్రాన్ని సంప్రదించండి.';
+
+  @override
+  String get onlinePayUnavailableBooking =>
+      'ఇక్కడ ఇంకా ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. మీరు నగదుతో చెల్లించవచ్చు.';
 }

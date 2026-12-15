@@ -52,9 +52,22 @@ class NotChargedOrder extends PaymentOrder {
 
 /// No usable order: a refusal, an unknown gateway, a missing field.
 class UnavailableOrder extends PaymentOrder {
-  const UnavailableOrder(this.message);
+  const UnavailableOrder(this.message, {this.notConfigured = false});
   final String message;
+
+  /// The market has no online payment at all (503: no gateway for the
+  /// country, or a gateway that cannot settle the trip's currency):
+  /// trying again will not help, so the screen offers cash where the market
+  /// allows it instead of the server's raw sentence.
+  final bool notConfigured;
 }
+
+/// The create-order refusals that mean "this market takes no online payment"
+/// (servers/payments/views.py::create_order, both answered with 503).
+const Set<String> kNotConfiguredCodes = {
+  'PAYMENT_GATEWAY_ERROR',
+  'CURRENCY_NOT_SUPPORTED',
+};
 
 class RazorpayOrder extends PaymentOrder {
   const RazorpayOrder({
@@ -112,7 +125,15 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
     if (code == 'NOT_CHARGED') {
       return NotChargedOrder(message ?? 'You were not charged for this trip.');
     }
-    return UnavailableOrder(message ?? kPaymentUnavailableMessage);
+    // 503 with one of these codes. The same code with 502 is the gateway
+    // failing to create one order: a retry can work, so it is not "not
+    // configured".
+    final notConfigured =
+        body?['http_status'] == 503 && kNotConfiguredCodes.contains(code);
+    return UnavailableOrder(
+      message ?? kPaymentUnavailableMessage,
+      notConfigured: notConfigured,
+    );
   }
   if (body == null) return const UnavailableOrder(kPaymentUnavailableMessage);
 
@@ -167,7 +188,9 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
     );
   }
 
-  // Unknown gateway, or none: cash only.
+  // Unknown gateway, or none, in a SUCCESS response: an order was created, so
+  // this is not "no online payment here". The retry/support message, never
+  // a switch to cash.
   return const UnavailableOrder(kPaymentUnavailableMessage);
 }
 
@@ -286,8 +309,13 @@ enum OnlinePaymentOutcome {
   /// Paid at the gateway, not yet captured: confirmation is pending.
   confirming,
 
-  /// No usable gateway: online payment is not available.
+  /// The order could not be made (a refusal or a gateway error): the
+  /// server's message.
   unavailable,
+
+  /// This market takes no online payment (no gateway configured): offer cash
+  /// where the market allows it.
+  notConfigured,
 }
 
 class OnlinePaymentResult {
@@ -337,7 +365,9 @@ class OnlinePaymentFlow {
         );
       case UnavailableOrder():
         return OnlinePaymentResult(
-          OnlinePaymentOutcome.unavailable,
+          order.notConfigured
+              ? OnlinePaymentOutcome.notConfigured
+              : OnlinePaymentOutcome.unavailable,
           order.message,
         );
       case RazorpayOrder():

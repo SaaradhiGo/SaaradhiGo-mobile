@@ -1935,6 +1935,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price details'**
   String get priceDetails;
+
+  /// Ride receipt: create-order said no gateway is configured for this market (503); cash is allowed here
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment isn\'t available for this trip. Please pay your driver in cash.'**
+  String get onlinePayUnavailableCash;
+
+  /// Ride receipt: no gateway is configured for this market (503) and the market does not allow cash
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment isn\'t available for this trip right now. Please contact support.'**
+  String get onlinePayUnavailable;
+
+  /// Pay by sheet: booking options say online payment is not configured at this pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment isn\'t available here yet. You can pay in cash.'**
+  String get onlinePayUnavailableBooking;
 }
 
 class _AppLocalizationsDelegate

@@ -271,6 +271,18 @@ class MapProvider extends ChangeNotifier {
   String get selectedPaymentMethod => _paymentMethod;
   List<String> get paymentMethods => List.unmodifiable(_paymentMethods);
 
+  /// Set when the server says this pickup has no online payment because none
+  /// is configured (`online_unavailable_reason`, servers/ride/rider_booking.py):
+  /// the Pay by sheet says so instead of silently listing only cash.
+  bool _onlineNotConfigured = false;
+  bool get onlineNotConfigured => _onlineNotConfigured;
+
+  /// True once the server listed this rider's payment methods. Until then
+  /// [paymentMethods] is only the local default and says nothing about what
+  /// the server allows (cash can be disabled per rider or per market).
+  bool _paymentOptionsLoaded = false;
+  bool get paymentOptionsLoaded => _paymentOptionsLoaded;
+
   void selectPaymentMethod(String method) {
     _paymentPicked = true;
     if (_paymentMethod == method) return;
@@ -286,12 +298,15 @@ class MapProvider extends ChangeNotifier {
       pickup.longitude,
     ))?['payment'];
     if (payment is! Map) return;
+    _onlineNotConfigured =
+        (payment['online_unavailable_reason']?.toString() ?? '').isNotEmpty;
     final methods = <String>[
       for (final m in (payment['methods'] as List? ?? const []))
         if (m is String && m.isNotEmpty) m,
     ];
     if (methods.isEmpty) return;
     _paymentMethods = methods;
+    _paymentOptionsLoaded = true;
     final def = payment['default']?.toString();
     if (!methods.contains(_paymentMethod) || !_paymentPicked) {
       _paymentMethod = (def != null && methods.contains(def))

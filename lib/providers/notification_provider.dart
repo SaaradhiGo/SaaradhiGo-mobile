@@ -53,7 +53,6 @@ class NotificationProvider extends ChangeNotifier {
   Future<void> fetchNotifications({bool isRefresh = true}) async {
     if (isRefresh) {
       _isLoading = true;
-      _currentPage = 1;
     } else {
       if (!_hasNextPage || _isFetchingMore) return;
       _isFetchingMore = true;
@@ -72,9 +71,14 @@ class NotificationProvider extends ChangeNotifier {
         return;
       }
 
+      // A refresh reads page 1; "load more" reads the page AFTER the last
+      // one shown. It used to read `_currentPage` before incrementing it, so
+      // the first scroll to the bottom fetched page 1 a second time and every
+      // notification on it appeared twice.
+      final page = isRefresh ? 1 : _currentPage + 1;
       var result = await _notificationService.fetchNotifications(
         token,
-        page: _currentPage,
+        page: page,
       );
 
       // Refresh once on 401 and retry. Access tokens live 15 minutes and
@@ -86,7 +90,7 @@ class NotificationProvider extends ChangeNotifier {
           token = refreshed;
           result = await _notificationService.fetchNotifications(
             token,
-            page: _currentPage,
+            page: page,
           );
         }
       }
@@ -109,11 +113,15 @@ class NotificationProvider extends ChangeNotifier {
       _hasNextPage = result['hasNext'] == true;
       _error = null;
 
+      // One row per notification id. Pages are offsets into a list that grows
+      // at the top, so a notification that arrives between two page reads
+      // pushes the last row of page 1 onto page 2 as well.
       if (isRefresh) {
-        _notifications = newNotifications;
+        _notifications = dedupeById(newNotifications);
+        _currentPage = 1;
       } else {
-        _notifications.addAll(newNotifications);
-        _currentPage++;
+        _notifications = dedupeById([..._notifications, ...newNotifications]);
+        _currentPage = page;
       }
 
       _updateUnreadCount();
@@ -191,6 +199,17 @@ class NotificationProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('NotificationProvider markAllAsRead error: $e');
     }
+  }
+
+  /// [items] with each notification id kept once (the first, i.e. the copy
+  /// already on screen).
+  @visibleForTesting
+  static List<NotificationModel> dedupeById(List<NotificationModel> items) {
+    final seen = <int>{};
+    return [
+      for (final n in items)
+        if (seen.add(n.id)) n,
+    ];
   }
 
   void _updateUnreadCount() {

@@ -1367,6 +1367,31 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       (_payMethod == 'card' &&
           (_tripData?['currency'] ?? '').toString().toUpperCase() == 'USD');
 
+  /// Whether this rider may pay this trip in cash, from what the SERVER said;
+  /// unknown means no (a USA rider must never be steered to cash).
+  ///
+  /// Both must hold:
+  ///  * the market takes cash: the trip record's `market_rules.cash_allowed`
+  ///    (servers/ride/serializers.py; false where a regulator forbids it,
+  ///    Idaho, 14 Nov), and the record must have loaded;
+  ///  * this rider may pay cash (`cash_disabled_for`, servers/rider/models.py):
+  ///    cash was among the booking options the server listed for them, or the
+  ///    server accepted this very trip as a cash booking.
+  bool get _cashAllowedHere {
+    final rules = _tripData?['market_rules'];
+    if (rules is! Map || rules['cash_allowed'] != true) return false;
+    final map = context.read<MapProvider>();
+    final listed =
+        map.paymentOptionsLoaded && map.paymentMethods.contains('cash');
+    final bookedCash =
+        _tripData?['payment_method']?.toString().toLowerCase() == 'cash';
+    return listed || bookedCash;
+  }
+
+  /// create-order said this market has no online payment (503). Retrying
+  /// gets the same refusal, so "Pay via UPI/Card" goes and the reason shows.
+  bool _onlineNotConfigured = false;
+
   List<int> get _tipPresets {
     final rules = _tripData?['market_rules'];
     if (rules is! Map || rules['tips_enabled'] != true) return const [];
@@ -1490,14 +1515,21 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
   Future<void> _checkSettled() async {
     final id = _rateTripId;
     // A card-held trip settles by itself; "cash received" would be wrong there.
-    if (id == null || _cashHandled || _cardHeld) return;
+    // While a payment is in flight its own result decides what happens next;
+    // the poll answering too would move the rider on twice.
+    if (id == null || _cashHandled || _cardHeld || _isProcessing) return;
     final token = (await SharedPreferences.getInstance()).getString(
       'access_token',
     );
     if (token == null) return;
     final body = await _rideService.getTripStatus(token, id);
     final trip = body?['data'];
-    if (!isSettledCompletedTrip(trip) || _cashHandled || !mounted) return;
+    if (!isSettledCompletedTrip(trip) ||
+        _cashHandled ||
+        _isProcessing ||
+        !mounted) {
+      return;
+    }
     if (paidByCardOnServer(trip)) {
       // Settled by the card, not by the driver confirming cash: show the
       // card-paid panel (tip, Done) from the server's record.
@@ -1505,7 +1537,25 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       setState(() => _tripData = trip as Map);
       return;
     }
+    if (settledOnline(trip)) {
+      _cashHandled = true;
+      await _onOnlineSettled();
+      return;
+    }
     _onCashConfirmed();
+  }
+
+  /// The online payment settled on the server after the app stopped waiting
+  /// for it (a Razorpay payment left `authorized`, settled by the webhook).
+  /// It is paid: say so and move on, never "cash received".
+  /// The caller has set [_cashHandled], so this runs once.
+  Future<void> _onOnlineSettled() async {
+    if (!mounted) return;
+    _settledPoll?.cancel();
+    setState(() => _confirming = null);
+    final mapProvider = p.Provider.of<MapProvider>(context, listen: false);
+    await mapProvider.clearRideStateLocally();
+    if (mounted) _goRate(method: 'upi');
   }
 
   @override
@@ -1531,6 +1581,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       if (!mounted) return;
       if (paidByCardOnServer(trip)) {
         setState(() => _tripData = trip as Map);
+        return;
+      }
+      if (settledOnline(trip)) {
+        await _onOnlineSettled();
         return;
       }
     }
@@ -1889,6 +1943,8 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       case OnlinePaymentOutcome.paid:
         // The trip is COMPLETE and PAID. Tear down local state; do not ask the
         // server to cancel a ride that just succeeded.
+        _cashHandled = true;
+        _settledPoll?.cancel();
         final mapProvider = p.Provider.of<MapProvider>(context, listen: false);
         await mapProvider.clearRideStateLocally();
         if (mounted) _goRate(method: 'upi');
@@ -1909,12 +1965,25 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           ),
         );
       case OnlinePaymentOutcome.confirming:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result.message ?? kPaymentStillConfirmingMessage),
-            duration: const Duration(seconds: 8),
-          ),
+        // Paid at the gateway, not yet settled on the server. The line stays
+        // on screen (it used to be an 8-second snackbar, after which the
+        // screen asked for the fare again as if nothing had been paid); the
+        // trip poll moves on by itself once the server settles it.
+        setState(
+          () => _confirming = result.message ?? kPaymentStillConfirmingMessage,
         );
+      case OnlinePaymentOutcome.notConfigured:
+        // No online payment in this market. Not the server's raw sentence
+        // ("No payment gateway configured"): say what the rider can do. Where
+        // the market allows cash, cash is selected, so the button reads
+        // "Pay X by Cash"; where it does not, nothing here can take the fare.
+        // Said on the screen, above the options, not in a snackbar that
+        // would sit over the pay button.
+        final cash = _cashAllowedHere;
+        setState(() {
+          _onlineNotConfigured = true;
+          if (cash) _selectedPaymentMethod = 'cash';
+        });
       case OnlinePaymentOutcome.unavailable:
         // Online payment is not available (no gateway, unknown gateway, or the
         // backend refused): the message the backend gave, as before.
@@ -2072,6 +2141,19 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       onDone: _finishCardPaid,
                     )
                   else ...[
+                    if (_onlineNotConfigured) ...[
+                      Text(
+                        _cashAllowedHere
+                            ? sgStrings(context).onlinePayUnavailableCash
+                            : sgStrings(context).onlinePayUnavailable,
+                        key: const Key('online_unavailable_message'),
+                        style: SgText.body.copyWith(
+                          color: SgColors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: SgSpace.s3),
+                    ],
                     _buildPaymentOption(
                       id: 'cash',
                       title: sgStrings(context).payWithCashTitle,
@@ -2094,15 +2176,18 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                         onTap: () =>
                             setState(() => _selectedPaymentMethod = 'wallet'),
                       ),
-                      const SizedBox(height: SgSpace.s3),
-                      _buildPaymentOption(
-                        id: 'upi_card',
-                        title: sgStrings(context).payViaUpiCard,
-                        icon: SgIcons.cash,
-                        isSelected: _selectedPaymentMethod == 'upi_card',
-                        onTap: () =>
-                            setState(() => _selectedPaymentMethod = 'upi_card'),
-                      ),
+                      if (!_onlineNotConfigured) ...[
+                        const SizedBox(height: SgSpace.s3),
+                        _buildPaymentOption(
+                          id: 'upi_card',
+                          title: sgStrings(context).payViaUpiCard,
+                          icon: SgIcons.cash,
+                          isSelected: _selectedPaymentMethod == 'upi_card',
+                          onTap: () => setState(
+                            () => _selectedPaymentMethod = 'upi_card',
+                          ),
+                        ),
+                      ],
                     ],
                     const SizedBox(height: SgSpace.s5),
                     if (fareKnown && _selectedPaymentMethod == 'cash')
@@ -2130,7 +2215,12 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                                 _selectedPaymentMethod,
                               ),
                             ),
-                      onPressed: _isProcessing
+                      // Online was refused as not configured: the same tap
+                      // would only be refused again.
+                      onPressed:
+                          _isProcessing ||
+                              (_onlineNotConfigured &&
+                                  _selectedPaymentMethod == 'upi_card')
                           ? null
                           : () =>
                                 (!fareKnown || _selectedPaymentMethod == 'cash')
@@ -2142,7 +2232,8 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                                   ),
                     ),
                     const SizedBox(height: SgSpace.s2),
-                    if (_selectedPaymentMethod != 'cash')
+                    if (_selectedPaymentMethod != 'cash' &&
+                        !(_onlineNotConfigured && !_cashAllowedHere))
                       Center(
                         child: TextButton(
                           onPressed: _isProcessing
