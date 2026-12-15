@@ -39,7 +39,8 @@ Future<void> _pumpHome(WidgetTester tester) async {
               ),
               GoRoute(
                 path: '/notifications',
-                builder: (_, _) => const Scaffold(),
+                builder: (_, _) =>
+                    const Scaffold(body: Text('Notifications page')),
               ),
             ],
           ),
@@ -67,6 +68,32 @@ void main() {
     expect(find.text('Current Location'), findsNothing);
     // Never a mic: voice search does not exist.
     expect(find.byIcon(Icons.mic), findsNothing);
+  });
+
+  testWidgets('a double tap on the notifications row navigates once and '
+      'leaves home under it', (tester) async {
+    await _pumpHome(tester);
+    await tester.tap(find.byKey(const Key('home_menu')));
+    await _settle(tester);
+    final bell = find.text('Notifications');
+    // The second tap lands while the drawer is still sliding out.
+    final at = tester.getCenter(bell);
+    await tester.tapAt(at);
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.tapAt(at);
+    await _settle(tester);
+    expect(tester.takeException(), isNull);
+    final router = GoRouter.of(tester.element(find.text('Notifications page')));
+    expect(
+      router.routerDelegate.currentConfiguration.matches
+          .map((m) => m.matchedLocation)
+          .toList(),
+      ['/', '/notifications'],
+    );
+    // Back lands on home, not on an empty stack.
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(find.text(headline), findsOneWidget);
   });
 
   testWidgets('the menu reaches Account; Account reaches Trips; back '

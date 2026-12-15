@@ -28,6 +28,7 @@ import 'package:saaradhigo_rider/services/wallet_service.dart';
 import 'package:saaradhigo_rider/services/websocket_service.dart';
 import 'package:saaradhigo_rider/state/ride_notifier.dart';
 import 'package:saaradhigo_rider/state/ride_state.dart';
+import 'package:saaradhigo_rider/ui/sg_widgets.dart';
 import 'package:saaradhigo_rider/widgets/fare_breakdown.dart';
 import 'package:saaradhigo_rider/widgets/promo_code_field.dart';
 import 'package:saaradhigo_rider/widgets/promo_entry_section.dart';
@@ -367,6 +368,8 @@ void main() {
       final body = cashfreeOrder();
       (body['data'] as Map<String, dynamic>)['gateway'] = 'stripe';
       expect(parseCreateOrder(body), isA<UnavailableOrder>());
+      // An order exists: retry/support, never "not configured" and cash.
+      expect((parseCreateOrder(body) as UnavailableOrder).notConfigured, false);
       expect(parseCreateOrder(null), isA<UnavailableOrder>());
       final refused = parseCreateOrder(noGateway());
       expect(refused, isA<UnavailableOrder>());
@@ -810,72 +813,92 @@ void main() {
       },
     );
 
+    // 503 "no gateway" on the receipt. Cash is offered only when the SERVER
+    // says this rider may pay cash here: the market rule from the trip record
+    // AND the rider (cash listed for them, or this trip booked as cash).
+    Future<FakeBackend> pay503(
+      WidgetTester t,
+      Map<String, dynamic>? trip,
+    ) async {
+      final backend = FakeBackend(
+        createOrder: json(503, noGateway()),
+        tripReads: [if (trip != null) json(200, success(trip))],
+      );
+      await pumpSummary(t, frames: [tripCreatedPlain()], backend: backend);
+      await t.pump(const Duration(milliseconds: 100));
+      await t.tap(find.text('Pay via UPI/Card'));
+      await t.pump();
+      await t.tap(find.byKey(const Key('pay_button')));
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 100));
+      return backend;
+    }
+
+    Map<String, dynamic> trip991({bool? cash, String method = 'cash'}) => {
+      'id': 991,
+      'status': 'completed',
+      'payment_status': 'pending',
+      'payment_method': method,
+      'market_rules': {'cash_allowed': ?cash},
+    };
+
+    const cashLine =
+        "Online payment isn't available for this trip. "
+        'Please pay your driver in cash.';
+    const supportLine =
+        "Online payment isn't available for this trip right now. "
+        'Please contact support.';
+
+    SgPrimaryButton payButton(WidgetTester t) =>
+        t.widget<SgPrimaryButton>(find.byKey(const Key('pay_button')));
+
     testWidgets(
-      'no gateway: a clear sentence, cash selected, never the raw error',
+      'no gateway, cash allowed: the reason on screen, cash selected, '
+      'UPI/Card gone, no snackbar over the button',
       (t) async {
-        final backend = FakeBackend(createOrder: json(503, noGateway()));
-        final razorpay = FakeRazorpay(_success);
-        await pumpSummary(
-          t,
-          frames: [tripCreatedPlain()],
-          backend: backend,
-          razorpay: razorpay,
-        );
-        await t.tap(find.text('Pay via UPI/Card'));
-        await t.pump();
-        await t.tap(find.byKey(const Key('pay_button')));
-        await t.pump(const Duration(milliseconds: 100));
-        await t.pump(const Duration(milliseconds: 100));
+        final backend = await pay503(t, trip991(cash: true));
 
         expect(find.text('No payment gateway configured'), findsNothing);
+        expect(find.text(cashLine), findsOneWidget);
         expect(
-          find.text(
-            "Online payment isn't available for this trip. "
-            'Please pay your driver in cash.',
-          ),
+          find.byKey(const Key('online_unavailable_message')),
           findsOneWidget,
         );
-        expect(razorpay.opened, isEmpty);
-        // Still on the payment screen, now set to cash.
-        expect(find.text('Pay ₹169.02 by Cash'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
+        expect(find.text('Pay via UPI/Card'), findsNothing);
+        await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);
+        expect(payButton(t).label, 'Pay ₹169.02 by Cash');
+        expect(payButton(t).onPressed, isNotNull);
+        expect(backend.to('/payments/create-order/'), hasLength(1));
       },
     );
 
-    testWidgets(
-      'no gateway where cash is not allowed: says so, never selects cash',
-      (t) async {
-        final backend = FakeBackend(
-          createOrder: json(503, noGateway()),
-          tripReads: [
-            json(
-              200,
-              success({
-                'id': 991,
-                'status': 'completed',
-                'payment_status': 'pending',
-                'market_rules': {'cash_allowed': false},
-              }),
-            ),
-          ],
-        );
-        await pumpSummary(t, frames: [tripCreatedPlain()], backend: backend);
-        await t.pump(const Duration(milliseconds: 100));
-        await t.tap(find.text('Pay via UPI/Card'));
-        await t.pump();
-        await t.tap(find.byKey(const Key('pay_button')));
-        await t.pump(const Duration(milliseconds: 100));
-        await t.pump(const Duration(milliseconds: 100));
+    for (final entry in <String, Map<String, dynamic>?>{
+      'the trip record never loaded': null,
+      'the market forbids cash (Idaho)': trip991(cash: false),
+      'the trip record has no cash rule': trip991(),
+      'cash is disabled for this rider (booked online, not listed)': trip991(
+        cash: true,
+        method: 'upi',
+      ),
+    }.entries) {
+      testWidgets(
+        'no gateway, ${entry.key}: never switched to cash, no retry',
+        (t) async {
+          final backend = await pay503(t, entry.value);
 
-        expect(
-          find.text(
-            "Online payment isn't available for this trip right now. "
-            'Please contact support.',
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('Pay ₹169.02 by Cash'), findsNothing);
-      },
-    );
+          expect(find.text(supportLine), findsOneWidget);
+          expect(find.text(cashLine), findsNothing);
+          expect(find.text('Pay via UPI/Card'), findsNothing);
+          await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);
+          expect(payButton(t).label, isNot(contains('Cash')));
+          expect(find.text('Pay with Cash instead?'), findsNothing);
+          // The same refusal would come back: the button does nothing.
+          expect(payButton(t).onPressed, isNull);
+          expect(backend.to('/payments/create-order/'), hasLength(1));
+        },
+      );
+    }
 
     testWidgets(
       'paid, still confirming: the line stays, then the webhook settles it '

@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:flutter/foundation.dart';
 
 import 'ride_state.dart';
+import '../core/app_config.dart';
 import '../core/market/booking_refusal.dart';
 import '../core/promo/promo_messages.dart';
 import '../core/promo/promo_selection.dart';
@@ -178,16 +179,24 @@ class ClosedReceipts {
   static const _key = 'closed_receipt_trip_ids';
   static const _keep = 20;
 
+  /// Trip ids are per server, and since #90 each market has its own server
+  /// (the host chosen from the markets list at sign-in): trip 301 in India and
+  /// trip 301 in the USA are different trips. So the entry is the API host and
+  /// the id; closing one market's receipt never closes the other's.
+  static String _entry(String tripId) =>
+      '${Uri.tryParse(AppConfig.baseUrl)?.host ?? ''}#$tripId';
+
   static Future<bool> contains(String tripId) async {
     final prefs = await SharedPreferences.getInstance();
-    return (prefs.getStringList(_key) ?? const []).contains(tripId);
+    return (prefs.getStringList(_key) ?? const []).contains(_entry(tripId));
   }
 
   static Future<void> add(String? tripId) async {
     if (tripId == null || tripId.isEmpty) return;
+    final entry = _entry(tripId);
     final prefs = await SharedPreferences.getInstance();
-    final ids = [...?prefs.getStringList(_key)]..remove(tripId);
-    ids.add(tripId);
+    final ids = [...?prefs.getStringList(_key)]..remove(entry);
+    ids.add(entry);
     await prefs.setStringList(
       _key,
       ids.length > _keep ? ids.sublist(ids.length - _keep) : ids,

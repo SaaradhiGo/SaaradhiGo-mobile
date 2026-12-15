@@ -1367,13 +1367,30 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       (_payMethod == 'card' &&
           (_tripData?['currency'] ?? '').toString().toUpperCase() == 'USD');
 
-  /// The market's cash rule for this trip (`market_rules.cash_allowed`,
-  /// servers/ride/serializers.py). Absent means allowed: cash is the default
-  /// everywhere except where a regulator forbids it (Idaho, 14 Nov).
+  /// Whether this rider may pay this trip in cash, from what the SERVER said;
+  /// unknown means no (a USA rider must never be steered to cash).
+  ///
+  /// Both must hold:
+  ///  * the market takes cash: the trip record's `market_rules.cash_allowed`
+  ///    (servers/ride/serializers.py; false where a regulator forbids it,
+  ///    Idaho, 14 Nov), and the record must have loaded;
+  ///  * this rider may pay cash (`cash_disabled_for`, servers/rider/models.py):
+  ///    cash was among the booking options the server listed for them, or the
+  ///    server accepted this very trip as a cash booking.
   bool get _cashAllowedHere {
     final rules = _tripData?['market_rules'];
-    return rules is! Map || rules['cash_allowed'] != false;
+    if (rules is! Map || rules['cash_allowed'] != true) return false;
+    final map = context.read<MapProvider>();
+    final listed =
+        map.paymentOptionsLoaded && map.paymentMethods.contains('cash');
+    final bookedCash =
+        _tripData?['payment_method']?.toString().toLowerCase() == 'cash';
+    return listed || bookedCash;
   }
+
+  /// create-order said this market has no online payment (503). Retrying
+  /// gets the same refusal, so "Pay via UPI/Card" goes and the reason shows.
+  bool _onlineNotConfigured = false;
 
   List<int> get _tipPresets {
     final rules = _tripData?['market_rules'];
@@ -1960,18 +1977,13 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         // ("No payment gateway configured"): say what the rider can do. Where
         // the market allows cash, cash is selected, so the button reads
         // "Pay X by Cash"; where it does not, nothing here can take the fare.
-        final l = sgStrings(context);
+        // Said on the screen, above the options, not in a snackbar that
+        // would sit over the pay button.
         final cash = _cashAllowedHere;
-        if (cash) setState(() => _selectedPaymentMethod = 'cash');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            key: const Key('online_unavailable_message'),
-            content: Text(
-              cash ? l.onlinePayUnavailableCash : l.onlinePayUnavailable,
-            ),
-            duration: const Duration(seconds: 8),
-          ),
-        );
+        setState(() {
+          _onlineNotConfigured = true;
+          if (cash) _selectedPaymentMethod = 'cash';
+        });
       case OnlinePaymentOutcome.unavailable:
         // Online payment is not available (no gateway, unknown gateway, or the
         // backend refused): the message the backend gave, as before.
@@ -2129,6 +2141,19 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       onDone: _finishCardPaid,
                     )
                   else ...[
+                    if (_onlineNotConfigured) ...[
+                      Text(
+                        _cashAllowedHere
+                            ? sgStrings(context).onlinePayUnavailableCash
+                            : sgStrings(context).onlinePayUnavailable,
+                        key: const Key('online_unavailable_message'),
+                        style: SgText.body.copyWith(
+                          color: SgColors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: SgSpace.s3),
+                    ],
                     _buildPaymentOption(
                       id: 'cash',
                       title: sgStrings(context).payWithCashTitle,
@@ -2151,15 +2176,18 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                         onTap: () =>
                             setState(() => _selectedPaymentMethod = 'wallet'),
                       ),
-                      const SizedBox(height: SgSpace.s3),
-                      _buildPaymentOption(
-                        id: 'upi_card',
-                        title: sgStrings(context).payViaUpiCard,
-                        icon: SgIcons.cash,
-                        isSelected: _selectedPaymentMethod == 'upi_card',
-                        onTap: () =>
-                            setState(() => _selectedPaymentMethod = 'upi_card'),
-                      ),
+                      if (!_onlineNotConfigured) ...[
+                        const SizedBox(height: SgSpace.s3),
+                        _buildPaymentOption(
+                          id: 'upi_card',
+                          title: sgStrings(context).payViaUpiCard,
+                          icon: SgIcons.cash,
+                          isSelected: _selectedPaymentMethod == 'upi_card',
+                          onTap: () => setState(
+                            () => _selectedPaymentMethod = 'upi_card',
+                          ),
+                        ),
+                      ],
                     ],
                     const SizedBox(height: SgSpace.s5),
                     if (fareKnown && _selectedPaymentMethod == 'cash')
@@ -2187,7 +2215,12 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                                 _selectedPaymentMethod,
                               ),
                             ),
-                      onPressed: _isProcessing
+                      // Online was refused as not configured: the same tap
+                      // would only be refused again.
+                      onPressed:
+                          _isProcessing ||
+                              (_onlineNotConfigured &&
+                                  _selectedPaymentMethod == 'upi_card')
                           ? null
                           : () =>
                                 (!fareKnown || _selectedPaymentMethod == 'cash')
@@ -2199,7 +2232,8 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                                   ),
                     ),
                     const SizedBox(height: SgSpace.s2),
-                    if (_selectedPaymentMethod != 'cash')
+                    if (_selectedPaymentMethod != 'cash' &&
+                        !(_onlineNotConfigured && !_cashAllowedHere))
                       Center(
                         child: TextButton(
                           onPressed: _isProcessing

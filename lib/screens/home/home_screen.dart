@@ -1,6 +1,7 @@
 import '../../utils/position.dart';
 import '../../ui/sg_layout.dart';
 
+import '../../navigation/tap_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -430,10 +431,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 }
 
 /// The menu: who is signed in, then every place the app has.
-class _MenuDrawer extends StatelessWidget {
+class _MenuDrawer extends StatefulWidget {
   const _MenuDrawer({required this.onTab});
 
   final ValueChanged<int> onTab;
+
+  @override
+  State<_MenuDrawer> createState() => _MenuDrawerState();
+}
+
+class _MenuDrawerState extends State<_MenuDrawer> {
+  /// One navigation per opening of the drawer (its State goes when it
+  /// closes), shared by every row: see TapGuard.
+  final _menuTaps = TapGuard();
+
+  ValueChanged<int> get onTab => widget.onTab;
 
   @override
   Widget build(BuildContext context) {
@@ -449,6 +461,8 @@ class _MenuDrawer extends StatelessWidget {
       label: label,
       count: count,
       onTap: () {
+        // One navigation per tap burst (see TapGuard).
+        if (!_menuTaps.allow()) return;
         Navigator.of(context).pop();
         onTap();
       },
@@ -473,6 +487,7 @@ class _MenuDrawer extends StatelessWidget {
               rating: auth.rating,
               avatarUrl: auth.avatarUrl,
               onTap: () {
+                if (!_menuTaps.allow()) return;
                 Navigator.of(context).pop();
                 onTab(3);
               },

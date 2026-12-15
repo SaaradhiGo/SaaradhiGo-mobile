@@ -14,6 +14,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:saaradhigo_rider/core/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/providers/map_provider.dart';
 import 'package:saaradhigo_rider/services/fare_service.dart';
@@ -116,6 +117,23 @@ void main() {
       );
       expect(s.status, RideStatus.paymentPending);
     });
+  });
+
+  test('a closed receipt is per server: the same trip id elsewhere is not '
+      'closed', () async {
+    addTearDown(() => AppConfig.hostOverride = null);
+    AppConfig.hostOverride = 'https://api.in-market.test/api/v1';
+    await ClosedReceipts.add('301');
+    expect(await ClosedReceipts.contains('301'), isTrue);
+
+    // Signed in to another market's server: its trip 301 is another trip.
+    AppConfig.hostOverride = 'https://api.us-market.test/api/v1';
+    expect(await ClosedReceipts.contains('301'), isFalse);
+    final s = await _recoverActive(_completed('pending'));
+    expect(s.status, RideStatus.paymentPending);
+
+    AppConfig.hostOverride = 'https://api.in-market.test/api/v1';
+    expect(await ClosedReceipts.contains('301'), isTrue);
   });
 
   test('a receipt never closed still opens as payment pending', () async {

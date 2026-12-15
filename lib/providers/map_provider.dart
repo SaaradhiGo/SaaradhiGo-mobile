@@ -277,6 +277,12 @@ class MapProvider extends ChangeNotifier {
   bool _onlineNotConfigured = false;
   bool get onlineNotConfigured => _onlineNotConfigured;
 
+  /// True once the server listed this rider's payment methods. Until then
+  /// [paymentMethods] is only the local default and says nothing about what
+  /// the server allows (cash can be disabled per rider or per market).
+  bool _paymentOptionsLoaded = false;
+  bool get paymentOptionsLoaded => _paymentOptionsLoaded;
+
   void selectPaymentMethod(String method) {
     _paymentPicked = true;
     if (_paymentMethod == method) return;
@@ -300,6 +306,7 @@ class MapProvider extends ChangeNotifier {
     ];
     if (methods.isEmpty) return;
     _paymentMethods = methods;
+    _paymentOptionsLoaded = true;
     final def = payment['default']?.toString();
     if (!methods.contains(_paymentMethod) || !_paymentPicked) {
       _paymentMethod = (def != null && methods.contains(def))

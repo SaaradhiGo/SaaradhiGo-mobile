@@ -55,8 +55,8 @@ class UnavailableOrder extends PaymentOrder {
   const UnavailableOrder(this.message, {this.notConfigured = false});
   final String message;
 
-  /// The market has no online payment at all (no gateway for the country, a
-  /// gateway that cannot settle the trip's currency, or no gateway named):
+  /// The market has no online payment at all (503: no gateway for the
+  /// country, or a gateway that cannot settle the trip's currency):
   /// trying again will not help, so the screen offers cash where the market
   /// allows it instead of the server's raw sentence.
   final bool notConfigured;
@@ -188,11 +188,10 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
     );
   }
 
-  // Unknown gateway, or none: cash only.
-  return const UnavailableOrder(
-    kPaymentUnavailableMessage,
-    notConfigured: true,
-  );
+  // Unknown gateway, or none, in a SUCCESS response: an order was created, so
+  // this is not "no online payment here". The retry/support message, never
+  // a switch to cash.
+  return const UnavailableOrder(kPaymentUnavailableMessage);
 }
 
 // ---------------------------------------------------------------------------
