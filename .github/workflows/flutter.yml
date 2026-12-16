@@ -138,6 +138,18 @@ jobs:
             echo "No QA keystore secret: runner debug key, maps will not load."
           fi
 
+      - name: Firebase config for QA push (secret; skipped when absent)
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -n "$GS_B64" ]; then
+            echo "$GS_B64" | base64 -d > android/app/google-services.json
+            grep -q '"package_name": "com.saaradhigo.rider"' android/app/google-services.json || { echo "::error::google-services.json has no com.saaradhigo.rider client"; exit 1; }
+            echo "google-services.json written: this APK has push"
+          else
+            echo "::notice::GOOGLE_SERVICES_JSON_B64 not available (e.g. a fork PR): building without push"
+          fi
+
       - name: Build debug APK
         env:
           QA_API: ${{ vars.SAARADHIGO_QA_API_BASE || 'https://backend-qa-811d.up.railway.app/api/v1' }}
