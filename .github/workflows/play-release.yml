@@ -1,6 +1,6 @@
 # Play Console release for the RIDER app (com.saaradhigo.rider): builds a
-# production-host release AAB signed with the Play UPLOAD key and uploads it to
-# the Play internal testing track.
+# release AAB signed with the Play UPLOAD key and attaches it to the run as an
+# artifact (no upload to Play; see below).
 #
 # Two jobs, deliberately separate:
 #
@@ -13,15 +13,14 @@
 #   release  Runs only on workflow_dispatch or a `play-v*` tag, inside the GitHub
 #            environment `play` (so the secrets below are protected by that
 #            environment's rules). Refuses to start when a secret is missing,
-#            builds with the upload key, checks the AAB is NOT debug-signed, then
-#            uploads. The QA/debug key is never used here.
+#            builds with the upload key, checks the signer and versionCode, then
+#            attaches the AAB as an artifact. The QA/debug key is never used here.
 #
 # Secrets (environment `play`; names only, values are never printed):
 #   PLAY_UPLOAD_KEYSTORE_B64      base64 of the upload keystore (.jks)
 #   PLAY_UPLOAD_KEYSTORE_PASSWORD keystore (store) password
 #   PLAY_UPLOAD_KEY_ALIAS         key alias
 #   PLAY_UPLOAD_KEY_PASSWORD      key password
-#   PLAY_SERVICE_ACCOUNT_JSON     Google Play service account key (JSON text)
 #   MAPS_API_KEY_ANDROID          production Android Maps key (restricted)
 #   GOOGLE_SERVICES_JSON_B64      base64 of android/app/google-services.json for
 #                                 com.saaradhigo.rider (gitignored in this repo;
@@ -30,16 +29,18 @@
 #   PLAY_UPLOAD_CERT_SHA256       SHA-256 of the upload certificate; the build
 #                                 fails unless the AAB signer matches it
 # Track and hosts (workflow_dispatch input `track`; tag pushes use `internal`):
-#   internal    -> Play internal testing, talks to QA (https://api.qa.saaradhigo.com)
-#                  until India production exists on AWS.
-#   production  -> Play production track, talks to https://api.saaradhigo.in
-#                  (India). Refused unless the commit is on main (or dry_run).
+#   internal    -> QA host (https://api.qa.saaradhigo.com), for the Play internal
+#                  testing track until India production exists on AWS.
+#   production  -> https://api.saaradhigo.in (India), for the Play production
+#                  track. Refused unless the commit is on main.
 # Only those two hosts pass the allowlist. A US build needs its own change.
 #
-# dry_run (workflow_dispatch input): builds the AAB signed with the upload key,
-# checks the signer against PLAY_UPLOAD_CERT_SHA256 and the versionCode, and
-# stops. It needs no PLAY_SERVICE_ACCOUNT_JSON or GOOGLE_SERVICES_JSON_B64,
-# uploads nothing and keeps no artifact (this repository is public).
+# The workflow does NOT talk to Google Play. The signed AAB (and the R8
+# mapping.txt, when present) is attached to the run as the artifact
+# `rider-<track>-<versionCode>.aab`, kept 7 days, and the owner uploads it to
+# Play Console by hand. This repository is public, so any signed-in GitHub user
+# can download run artifacts: the AAB holds no key (the signing keystore is
+# removed at the end of the job), only what ships in a public store build.
 #
 # A re-run of a workflow run keeps the same run_number, hence the same
 # versionCode, which Play rejects: to retry, start a NEW dispatch. run_number
@@ -54,20 +55,11 @@ name: play-release
 on:
   workflow_dispatch:
     inputs:
-      status:
-        description: 'Release status on the internal track (draft is required until the first release of a new app has been completed in Play Console)'
-        type: choice
-        options: [draft, completed]
-        default: draft
       track:
-        description: 'internal = Play internal testing, talks to QA (api.qa.saaradhigo.com). production = Play production track, talks to api.saaradhigo.in (India); main only.'
+        description: 'internal = QA-host AAB for Play internal testing, talks to QA (api.qa.saaradhigo.com). production = production AAB, talks to api.saaradhigo.in (India); main only.'
         type: choice
         options: [internal, production]
         default: internal
-      dry_run:
-        description: 'Build and verify the signed AAB (signer, versionCode) but do not upload; needs no Play service account or Firebase file'
-        type: boolean
-        default: false
   push:
     tags: ['play-v*']
   pull_request:
@@ -150,7 +142,7 @@ jobs:
           fi
 
   release:
-    name: Build and upload to Play (or dry run)
+    name: Build the signed AAB
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: play
@@ -166,22 +158,17 @@ jobs:
           S2: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
           S3: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
           S4: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
-          S5: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          S6: ${{ secrets.MAPS_API_KEY_ANDROID }}
+          S5: ${{ secrets.MAPS_API_KEY_ANDROID }}
           V1: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
-          S7: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          S6: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
         run: |
           missing=""
           [ -n "$S1" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_B64"
           [ -n "$S2" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_PASSWORD"
           [ -n "$S3" ] || missing="$missing PLAY_UPLOAD_KEY_ALIAS"
           [ -n "$S4" ] || missing="$missing PLAY_UPLOAD_KEY_PASSWORD"
-          if [ "$DRY_RUN" != "true" ]; then
-            [ -n "$S5" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
-            [ -n "$S7" ] || missing="$missing GOOGLE_SERVICES_JSON_B64"
-          fi
-          [ -n "$S6" ] || missing="$missing MAPS_API_KEY_ANDROID"
+          [ -n "$S5" ] || missing="$missing MAPS_API_KEY_ANDROID"
+          [ -n "$S6" ] || missing="$missing GOOGLE_SERVICES_JSON_B64"
           [ -n "$V1" ] || missing="$missing PLAY_UPLOAD_CERT_SHA256(variable)"
           if [ -n "$missing" ]; then
             echo "::error::Missing secrets or variables in the 'play' environment:$missing. See the setup steps in the PR that added this workflow. Nothing was built."
@@ -191,7 +178,6 @@ jobs:
       - name: Build comes from dev or main (the production track needs main)
         env:
           TRACK: ${{ inputs.track || 'internal' }}
-          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           git fetch --quiet origin dev main || true
           on_main=false; on_dev=false
@@ -201,7 +187,7 @@ jobs:
             echo "::error::This commit is not on dev or main; store builds come from the integration branches only."
             exit 1
           fi
-          if [ "$TRACK" = production ] && [ "$on_main" != true ] && [ "$DRY_RUN" != true ]; then
+          if [ "$TRACK" = production ] && [ "$on_main" != true ]; then
             echo "::error::The production track ships from main only."
             exit 1
           fi
@@ -244,7 +230,6 @@ jobs:
         run: flutter test
 
       - name: Firebase config (gitignored in this repo)
-        if: ${{ !inputs.dry_run }}
         env:
           GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
         run: |
@@ -299,29 +284,22 @@ jobs:
           if [ -z "$got" ]; then got=$(tr '\n' ' ' < "$m" | sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p'); fi
           echo "versionCode in the built manifest: $got (expected $VERSION_CODE)"
           [ "$got" = "$VERSION_CODE" ] || { echo "::error::versionCode mismatch."; exit 1; }
-          if [ "$DRY_RUN" = true ]; then
-            echo "Dry run OK: signer matches PLAY_UPLOAD_CERT_SHA256, versionCode=$VERSION_CODE, track=$TRACK. Nothing uploaded."
-          fi
-        env:
-          DRY_RUN: ${{ inputs.dry_run }}
 
-      - name: Locate the R8 mapping file
-        id: mapping
+      - name: Stage the AAB and the R8 mapping file
         run: |
+          mkdir -p dist
+          cp build/app/outputs/bundle/release/app-release.aab "dist/rider-${TRACK}-${VERSION_CODE}.aab"
           f=build/app/outputs/mapping/release/mapping.txt
-          if [ -f "$f" ]; then echo "file=$f" >> "$GITHUB_OUTPUT"; else echo "file=" >> "$GITHUB_OUTPUT"; fi
+          if [ -f "$f" ]; then cp "$f" "dist/mapping.txt"; else echo "no mapping.txt produced"; fi
+          ls -lh dist
 
-      - name: Upload to Play
-        if: ${{ !inputs.dry_run }}
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      - name: Attach the AAB to the run (7 days; upload it to Play Console by hand)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: ${{ env.PACKAGE_NAME }}
-          releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          mappingFile: ${{ steps.mapping.outputs.file }}
-          track: ${{ env.TRACK }}
-          status: ${{ inputs.status || 'draft' }}
-          # Tag builds have no dispatch input, so they land as draft.
+          name: rider-${{ env.TRACK }}-${{ env.VERSION_CODE }}.aab
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Remove the keystore
         if: always()
