@@ -23,7 +23,6 @@ class _Fake extends SharingService {
   List<TrustedContact> contacts;
   bool fail = false;
   bool hang = false;
-  bool auto = false;
   final removed = <int>[];
   SharingError? refuse;
 
@@ -33,12 +32,6 @@ class _Fake extends SharingService {
     if (fail) throw const SharingError('HTTP_500', status: 500);
     return TrustedContacts(contacts: contacts, max: 5, note: _note);
   }
-
-  @override
-  Future<bool> fetchAutoShare() async => auto;
-
-  @override
-  Future<bool> setAutoShare(bool on) async => auto = on;
 
   @override
   Future<void> deleteContact(int id) async {
@@ -72,7 +65,9 @@ void main() {
 
   const asha = TrustedContact(id: 1, name: 'Asha', phone: '+919800000001');
 
-  testWidgets('loaded: contact, opted-out line, note, switch', (tester) async {
+  testWidgets('loaded: contact, opted-out line, note, no auto-share switch', (
+    tester,
+  ) async {
     final s = _Fake([
       asha,
       const TrustedContact(
@@ -86,9 +81,7 @@ void main() {
     expect(find.text('Asha'), findsOneWidget);
     expect(find.text('Stopped getting messages'), findsOneWidget);
     expect(find.text(_note), findsOneWidget);
-    await tester.tap(find.byKey(const Key('contacts_auto_share')));
-    await tester.pump();
-    expect(s.auto, isTrue);
+    expect(find.byKey(const Key('contacts_auto_share')), findsNothing);
   });
 
   testWidgets('empty shows the message and Add', (tester) async {

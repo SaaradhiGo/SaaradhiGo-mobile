@@ -53,10 +53,8 @@ class TrustedContactsScreen extends StatefulWidget {
 class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
   late final SharingService _service = widget.service ?? SharingService();
   TrustedContacts? _data;
-  bool? _autoShare;
   bool _loading = true;
   bool _failed = false;
-  bool _savingSwitch = false;
 
   @override
   void initState() {
@@ -70,14 +68,8 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
       _failed = false;
     });
     TrustedContacts? data;
-    bool? auto;
     try {
-      final r = await Future.wait([
-        _service.fetchContacts(),
-        _service.fetchAutoShare(),
-      ]).timeout(kLoadTimeout);
-      data = r[0] as TrustedContacts;
-      auto = r[1] as bool;
+      data = await _service.fetchContacts().timeout(kLoadTimeout);
     } catch (e) {
       debugPrint('Trusted contacts failed: $e');
     }
@@ -87,23 +79,9 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
       _failed = data == null;
       if (data != null) {
         _data = data;
-        _autoShare = auto;
       }
     });
     if (data != null) widget.onChanged?.call(data.contacts.length);
-  }
-
-  Future<void> _toggle(bool on) async {
-    final l = sgStrings(context);
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _savingSwitch = true);
-    try {
-      final now = await _service.setAutoShare(on).timeout(kLoadTimeout);
-      if (mounted) setState(() => _autoShare = now);
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.autoShareFailed)));
-    }
-    if (mounted) setState(() => _savingSwitch = false);
   }
 
   Future<void> _add() async {
@@ -205,30 +183,6 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
       body = ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, SgSpace.s6),
         children: [
-          if (_autoShare != null)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: SgSpace.s2),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: SgColors.divider)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l.autoShareTrips,
-                      style: SgText.body.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  Switch(
-                    key: const Key('contacts_auto_share'),
-                    value: _autoShare!,
-                    activeThumbColor: SgColors.onGold,
-                    activeTrackColor: SgColors.gold500,
-                    onChanged: _savingSwitch ? null : _toggle,
-                  ),
-                ],
-              ),
-            ),
           const SizedBox(height: SgSpace.s3),
           if (d.contacts.isEmpty)
             Padding(

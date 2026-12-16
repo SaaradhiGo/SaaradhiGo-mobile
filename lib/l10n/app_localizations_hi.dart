@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -948,12 +947,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get trustedContactsNone => 'अभी कोई भरोसेमंद संपर्क नहीं';
-
-  @override
-  String get autoShareTrips => 'हर ट्रिप अपने आप शेयर करें';
-
-  @override
-  String get autoShareFailed => 'हम यह सेटिंग नहीं बदल सके। फिर से कोशिश करें।';
 
   @override
   String get contactAdd => 'संपर्क जोड़ें';

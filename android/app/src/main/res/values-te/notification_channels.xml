@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_rides">రైడ్లు</string>
+    <string name="channel_safety">భద్రత</string>
+    <string name="channel_payments">చెల్లింపులు</string>
+</resources>

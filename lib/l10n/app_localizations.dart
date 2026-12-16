@@ -1798,18 +1798,6 @@ abstract class AppLocalizations {
   /// **'No trusted contacts yet'**
   String get trustedContactsNone;
 
-  /// Trusted contacts: auto-share switch
-  ///
-  /// In en, this message translates to:
-  /// **'Share every trip automatically'**
-  String get autoShareTrips;
-
-  /// Trusted contacts: the switch did not save
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t change this setting. Try again.'**
-  String get autoShareFailed;
-
   /// Trusted contacts: add button and sheet title
   ///
   /// In en, this message translates to:
