@@ -1504,7 +1504,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       setState(() {
         _invoice = invoice;
         if (charged != null) {
-          _chargedText = exactMoney(charged, invoice.currency);
+          _chargedText = receiptMoney(charged, invoice.currency);
         }
       });
     }

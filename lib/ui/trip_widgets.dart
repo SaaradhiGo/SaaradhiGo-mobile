@@ -8,7 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/vehicle_classes.dart';
 import '../core/market/market_dates.dart';
-import '../utils/money.dart' show formatMoney;
+import '../utils/money.dart' show formatMoney, normaliseCurrency;
 import 'choose_ride_sheet.dart' show minLabel;
 import 'sg_text.dart';
 import 'sg_tokens.dart';
@@ -314,6 +314,13 @@ String exactMoney(num amount, String? code) =>
       decimals: (amount * 100).round() % 100 == 0 ? 0 : 2,
     ) ??
     '';
+
+/// An amount on a receipt: India reads whole rupees unless paise are due; every
+/// other currency always shows its cents ("$3.00", never "$3").
+String receiptMoney(num amount, String? code) =>
+    normaliseCurrency(code) == 'INR'
+    ? exactMoney(amount, code)
+    : formatMoney(amount, code, decimals: 2) ?? '';
 
 /// Two decimals, as printed in the design ("4.92"); null if not a number.
 String? ratingText(Object? raw) {

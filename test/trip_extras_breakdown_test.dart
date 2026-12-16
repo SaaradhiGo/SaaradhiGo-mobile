@@ -109,5 +109,9 @@ void main() {
     expect(find.text('Boise Airport fee'), findsOneWidget);
     expect(find.textContaining('SaaradhiGo pays it.'), findsOneWidget);
     expect(find.text('Waiting (4 min after 2 free)'), findsOneWidget);
+    // 15 Dec: a US receipt always shows cents, the heading sum included ($3.00, never $3).
+    expect(find.text(r'$3.00'), findsNWidgets(2));
+    expect(find.text(r'$3'), findsNothing);
+    expect(find.text(r'$26.00'), findsWidgets);
   });
 }

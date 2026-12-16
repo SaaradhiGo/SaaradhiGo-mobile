@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/models/trip_invoice.dart';
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
-import '../ui/trip_widgets.dart' show exactMoney;
+import '../ui/trip_widgets.dart' show receiptMoney;
 
 /// The receipt (or tax invoice) for a finished trip, issued by the market's
 /// legal entity. Tax lines only when the server says tax is shown.
@@ -20,8 +20,8 @@ class InvoiceCard extends StatelessWidget {
       final n = v == null ? null : double.tryParse(v);
       if (n == null) return v ?? '';
       return n < 0
-          ? '−⁠${exactMoney(-n, i.currency)}'
-          : exactMoney(n, i.currency);
+          ? '−⁠${receiptMoney(-n, i.currency)}'
+          : receiptMoney(n, i.currency);
     }
 
     Widget row(String label, String? amount, {bool bold = false}) => Padding(
