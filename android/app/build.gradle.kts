@@ -5,7 +5,28 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
+}
+
+// --- Firebase Cloud Messaging -----------------------------------------------
+//
+// Applied ONLY when android/app/google-services.json is present.
+//
+// That file is issued by the Firebase console for a specific Android client
+// (package com.saaradhigo.rider) and it is not in this repository -- it is
+// gitignored, because it belongs to a project the owner controls and has to
+// be fetched per environment (play-release.yml writes it from the secret
+// GOOGLE_SERVICES_JSON_B64 and checks the package name).
+//
+// The google-services plugin FAILS THE BUILD when the file is missing, so
+// applying it unconditionally would stop anyone without the file (including
+// CI debug builds) from building. Conditionally, the build works everywhere
+// and becomes a real FCM build the moment the file is dropped in. main.dart
+// already tolerates a failed Firebase.initializeApp(): no push, app works.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    logger.lifecycle("google-services.json found -- FCM is enabled for this build.")
+} else {
+    logger.lifecycle("google-services.json absent -- building WITHOUT FCM (no push).")
 }
 
 // --- Release signing -------------------------------------------------------
@@ -98,7 +119,7 @@ if (buildingRelease && !hasReleaseSigning) {
 }
 
 android {
-    namespace = "com.deeptrics.saaradhigo"
+    namespace = "com.saaradhigo.rider"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -158,7 +179,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.deeptrics.saaradhigo"
+        applicationId = "com.saaradhigo.rider"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

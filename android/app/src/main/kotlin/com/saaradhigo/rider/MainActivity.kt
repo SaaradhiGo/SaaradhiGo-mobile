@@ -1,4 +1,4 @@
-package com.deeptrics.saaradhigo
+package com.saaradhigo.rider
 
 import android.content.pm.PackageManager
 import android.telephony.TelephonyManager

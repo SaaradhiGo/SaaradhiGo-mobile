@@ -1,4 +1,4 @@
-# Play Console release for the RIDER app (com.deeptrics.saaradhigo): builds a
+# Play Console release for the RIDER app (com.saaradhigo.rider): builds a
 # production-host release AAB signed with the Play UPLOAD key and uploads it to
 # the Play internal testing track.
 #
@@ -23,11 +23,23 @@
 #   PLAY_UPLOAD_KEY_PASSWORD      key password
 #   PLAY_SERVICE_ACCOUNT_JSON     Google Play service account key (JSON text)
 #   MAPS_API_KEY_ANDROID          production Android Maps key (restricted)
+#   GOOGLE_SERVICES_JSON_B64      base64 of android/app/google-services.json for
+#                                 com.saaradhigo.rider (gitignored in this repo;
+#                                 without it the build has NO push)
 # Required variable (environment `play`):
 #   PLAY_UPLOAD_CERT_SHA256       SHA-256 of the upload certificate; the build
 #                                 fails unless the AAB signer matches it
-# Hosts are fixed to https://api.saaradhigo.in/ and wss://api.saaradhigo.in/
-# (India). A US build needs its own change.
+# Track and hosts (workflow_dispatch input `track`; tag pushes use `internal`):
+#   internal    -> Play internal testing, talks to QA (https://api.qa.saaradhigo.com)
+#                  until India production exists on AWS.
+#   production  -> Play production track, talks to https://api.saaradhigo.in
+#                  (India). Refused unless the commit is on main (or dry_run).
+# Only those two hosts pass the allowlist. A US build needs its own change.
+#
+# dry_run (workflow_dispatch input): builds the AAB signed with the upload key,
+# checks the signer against PLAY_UPLOAD_CERT_SHA256 and the versionCode, and
+# stops. It needs no PLAY_SERVICE_ACCOUNT_JSON or GOOGLE_SERVICES_JSON_B64,
+# uploads nothing and keeps no artifact (this repository is public).
 #
 # A re-run of a workflow run keeps the same run_number, hence the same
 # versionCode, which Play rejects: to retry, start a NEW dispatch. run_number
@@ -47,6 +59,15 @@ on:
         type: choice
         options: [draft, completed]
         default: draft
+      track:
+        description: 'internal = Play internal testing, talks to QA (api.qa.saaradhigo.com). production = Play production track, talks to api.saaradhigo.in (India); main only.'
+        type: choice
+        options: [internal, production]
+        default: internal
+      dry_run:
+        description: 'Build and verify the signed AAB (signer, versionCode) but do not upload; needs no Play service account or Firebase file'
+        type: boolean
+        default: false
   push:
     tags: ['play-v*']
   pull_request:
@@ -65,12 +86,13 @@ permissions:
 env:
   # Above every versionCode used so far (1). Never lower this.
   VERSION_CODE_OFFSET: 10000
-  PACKAGE_NAME: com.deeptrics.saaradhigo
-  # India first. The app switches market at sign-in via the markets list, which
-  # only accepts https hosts on saaradhigo.in / saaradhigo.com.
+  PACKAGE_NAME: com.saaradhigo.rider
+  # Hosts come from the `track` input (see the header). The app switches market
+  # at sign-in via the markets list, which only accepts https hosts on
+  # saaradhigo.in / saaradhigo.com.
   # Rider convention: REST base has no trailing slash, WS base ends in /ws.
-  DEFAULT_API: https://api.saaradhigo.in/api/v1
-  DEFAULT_WS: wss://api.saaradhigo.in/ws
+  API_SUFFIX: /api/v1
+  WS_SUFFIX: /ws
 
 jobs:
   lint-workflows:
@@ -106,15 +128,15 @@ jobs:
 
       - name: Hosts are the India production hosts
         run: |
-          case "$DEFAULT_API" in https://api.saaradhigo.in/*) ;; *) echo "::error::API host must be https://api.saaradhigo.in/"; exit 1;; esac
-          case "$DEFAULT_WS" in wss://api.saaradhigo.in/*) ;; *) echo "::error::WS host must be wss://api.saaradhigo.in/"; exit 1;; esac
+          echo "API=https://api.saaradhigo.in${API_SUFFIX}" >> "$GITHUB_ENV"
+          echo "WS=wss://api.saaradhigo.in${WS_SUFFIX}" >> "$GITHUB_ENV"
 
       - name: Build the AAB with production hosts (debug-signed, never distributed)
         run: |
           flutter build appbundle --release -PallowDebugSigning=true \
             --build-number=$((VERSION_CODE_OFFSET + GITHUB_RUN_NUMBER)) \
-            --dart-define=BASE_URL="$DEFAULT_API" \
-            --dart-define=WS_BASE_URL="$DEFAULT_WS"
+            --dart-define=BASE_URL="$API" \
+            --dart-define=WS_BASE_URL="$WS"
           ls -lh build/app/outputs/bundle/release/app-release.aab
 
       - name: Merged manifest permissions (no advertising ID)
@@ -128,7 +150,7 @@ jobs:
           fi
 
   release:
-    name: Build and upload to Play internal testing
+    name: Build and upload to Play (or dry run)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: play
@@ -147,13 +169,18 @@ jobs:
           S5: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           S6: ${{ secrets.MAPS_API_KEY_ANDROID }}
           V1: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
+          S7: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           missing=""
           [ -n "$S1" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_B64"
           [ -n "$S2" ] || missing="$missing PLAY_UPLOAD_KEYSTORE_PASSWORD"
           [ -n "$S3" ] || missing="$missing PLAY_UPLOAD_KEY_ALIAS"
           [ -n "$S4" ] || missing="$missing PLAY_UPLOAD_KEY_PASSWORD"
-          [ -n "$S5" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
+          if [ "$DRY_RUN" != "true" ]; then
+            [ -n "$S5" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
+            [ -n "$S7" ] || missing="$missing GOOGLE_SERVICES_JSON_B64"
+          fi
           [ -n "$S6" ] || missing="$missing MAPS_API_KEY_ANDROID"
           [ -n "$V1" ] || missing="$missing PLAY_UPLOAD_CERT_SHA256(variable)"
           if [ -n "$missing" ]; then
@@ -161,22 +188,44 @@ jobs:
             exit 1
           fi
 
-      - name: Build comes from dev or main
+      - name: Build comes from dev or main (production track: main only)
+        env:
+          TRACK: ${{ inputs.track || 'internal' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           git fetch --quiet origin dev main || true
-          if git merge-base --is-ancestor HEAD origin/dev 2>/dev/null || git merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
-            echo "ref is on dev or main"
-          else
+          on_main=false; on_dev=false
+          git merge-base --is-ancestor HEAD origin/main 2>/dev/null && on_main=true
+          git merge-base --is-ancestor HEAD origin/dev 2>/dev/null && on_dev=true
+          if [ "$on_main" != true ] && [ "$on_dev" != true ]; then
             echo "::error::This commit is not on dev or main; store builds come from the integration branches only."
             exit 1
           fi
+          if [ "$TRACK" = production ] && [ "$on_main" != true ] && [ "$DRY_RUN" != true ]; then
+            echo "::error::The production track ships from main only."
+            exit 1
+          fi
+          echo "ref ok (main=$on_main dev=$on_dev, track=$TRACK)"
 
-      - name: Hosts are the India production hosts
+      - name: Resolve the track and hosts (allowlist)
+        env:
+          TRACK: ${{ inputs.track || 'internal' }}
         run: |
-          echo "API=$DEFAULT_API" >> "$GITHUB_ENV"
-          echo "WS=$DEFAULT_WS" >> "$GITHUB_ENV"
-          case "$DEFAULT_API" in https://api.saaradhigo.in/*) ;; *) echo "::error::API host must be https://api.saaradhigo.in/"; exit 1;; esac
-          case "$DEFAULT_WS" in wss://api.saaradhigo.in/*) ;; *) echo "::error::WS host must be wss://api.saaradhigo.in/"; exit 1;; esac
+          case "$TRACK" in
+            internal) host=api.qa.saaradhigo.com ;;
+            production) host=api.saaradhigo.in ;;
+            *) echo "::error::Unknown track '$TRACK'."; exit 1 ;;
+          esac
+          api="https://${host}${API_SUFFIX}"
+          ws="wss://${host}${WS_SUFFIX}"
+          case "$api" in https://api.saaradhigo.in/*|https://api.qa.saaradhigo.com/*) ;; *) echo "::error::API host is not on the allowlist."; exit 1;; esac
+          case "$ws" in wss://api.saaradhigo.in/*|wss://api.qa.saaradhigo.com/*) ;; *) echo "::error::WS host is not on the allowlist."; exit 1;; esac
+          echo "track=$TRACK api=$api ws=$ws"
+          {
+            echo "TRACK=$TRACK"
+            echo "API=$api"
+            echo "WS=$ws"
+          } >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -193,6 +242,14 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      - name: Firebase config (gitignored in this repo)
+        if: ${{ !inputs.dry_run }}
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          echo "$GS_B64" | base64 -d > android/app/google-services.json
+          grep -q '"package_name": "com.saaradhigo.rider"' android/app/google-services.json || { echo "::error::google-services.json is not for com.saaradhigo.rider"; exit 1; }
 
       - name: Upload keystore (never the QA/debug key)
         env:
@@ -235,23 +292,37 @@ jobs:
             echo "::error::The AAB signer SHA-256 does not match PLAY_UPLOAD_CERT_SHA256 (or one is empty)."; exit 1
           fi
 
+      - name: The AAB carries the expected versionCode
+        run: |
+          m=$(find build/app/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)
+          got=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' "$m" | head -1)
+          if [ -z "$got" ]; then got=$(tr '\n' ' ' < "$m" | sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p'); fi
+          echo "versionCode in the built manifest: $got (expected $VERSION_CODE)"
+          [ "$got" = "$VERSION_CODE" ] || { echo "::error::versionCode mismatch."; exit 1; }
+          if [ "$DRY_RUN" = true ]; then
+            echo "Dry run OK: signer matches PLAY_UPLOAD_CERT_SHA256, versionCode=$VERSION_CODE, track=$TRACK. Nothing uploaded."
+          fi
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+
       - name: Locate the R8 mapping file
         id: mapping
         run: |
           f=build/app/outputs/mapping/release/mapping.txt
           if [ -f "$f" ]; then echo "file=$f" >> "$GITHUB_OUTPUT"; else echo "file=" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Upload to Play internal testing
+      - name: Upload to Play
+        if: ${{ !inputs.dry_run }}
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           mappingFile: ${{ steps.mapping.outputs.file }}
-          track: internal
+          track: ${{ env.TRACK }}
           status: ${{ inputs.status || 'draft' }}
           # Tag builds have no dispatch input, so they land as draft.
 
       - name: Remove the keystore
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks"
+        run: rm -f "$RUNNER_TEMP/upload.jks" android/app/google-services.json
