@@ -56,6 +56,16 @@ class AppConfig {
     'ALLOW_NON_PRODUCTION_HOST',
   );
 
+  /// Hides the QA corner badge on a build that still talks to QA.
+  ///
+  /// Only for the CI "store screenshots" dispatch, so Play Store listing
+  /// screenshots can be taken against QA data without the badge. It changes
+  /// nothing but the badge: the host, [environmentLabel] and every guard are
+  /// untouched, and a store release build never passes it.
+  static const bool hideEnvironmentBadge = bool.fromEnvironment(
+    'HIDE_ENV_BADGE',
+  );
+
   /// Reads dotenv without throwing when no `.env` was ever loaded.
   static String _fromDotenv(String key) {
     try {
