@@ -188,7 +188,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build comes from dev or main (production track: main only)
+      - name: Build comes from dev or main (the production track needs main)
         env:
           TRACK: ${{ inputs.track || 'internal' }}
           DRY_RUN: ${{ inputs.dry_run }}
