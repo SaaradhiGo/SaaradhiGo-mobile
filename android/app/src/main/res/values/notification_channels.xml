@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_rides">Rides</string>
+    <string name="channel_safety">Safety</string>
+    <string name="channel_payments">Payments</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_rides">राइड</string>
+    <string name="channel_safety">सुरक्षा</string>
+    <string name="channel_payments">भुगतान</string>
+</resources>

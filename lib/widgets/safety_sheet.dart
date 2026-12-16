@@ -19,6 +19,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/market/market_config_store.dart';
@@ -100,15 +101,16 @@ class TripSafetyContext {
   }
 }
 
-/// Offers the trip details to an SMS composer, else copies them.
+/// Hands the trip details to the system share sheet, else copies them.
 Future<void> shareTripDetails(
   BuildContext context,
-  TripSafetyContext trip,
-) async {
+  TripSafetyContext trip, {
+  Future<void> Function(String text)? share,
+}) async {
   final message = trip.shareMessage();
-  final sms = Uri(scheme: 'sms', queryParameters: {'body': message});
-  final launched = await launchUrl(sms, mode: LaunchMode.externalApplication);
-  if (!launched) {
+  try {
+    await (share ?? _systemShare)(message);
+  } catch (_) {
     await Clipboard.setData(ClipboardData(text: message));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -116,6 +118,9 @@ Future<void> shareTripDetails(
     );
   }
 }
+
+Future<void> _systemShare(String text) =>
+    SharePlus.instance.share(ShareParams(text: text));
 
 Future<void> showSafetySheet(
   BuildContext context, {

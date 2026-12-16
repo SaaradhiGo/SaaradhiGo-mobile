@@ -155,24 +155,6 @@ class SharingService {
     }
   }
 
-  Future<bool> fetchAutoShare() async {
-    final r = await _api.authedRequest(
-      (h) => http.get(_u('settings/'), headers: h),
-    );
-    return _data(r, {200})['auto_share'] == true;
-  }
-
-  Future<bool> setAutoShare(bool on) async {
-    final r = await _api.authedRequest(
-      (h) => http.patch(
-        _u('settings/'),
-        headers: h,
-        body: json.encode({'auto_share': on}),
-      ),
-    );
-    return _data(r, {200})['auto_share'] == true;
-  }
-
   Future<TripShareLink> tripShare(String tripId) async {
     final r = await _api.authedRequest(
       (h) => http.get(_u('trips/$tripId/share/'), headers: h),

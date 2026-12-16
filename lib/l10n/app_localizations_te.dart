@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -957,13 +956,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get trustedContactsNone => 'ఇంకా నమ్మకమైన కాంటాక్ట్‌లు లేవు';
-
-  @override
-  String get autoShareTrips => 'ప్రతి ట్రిప్‌ను ఆటోమేటిక్‌గా షేర్ చేయండి';
-
-  @override
-  String get autoShareFailed =>
-      'ఈ సెట్టింగ్‌ను మార్చలేకపోయాము. మళ్లీ ప్రయత్నించండి.';
 
   @override
   String get contactAdd => 'కాంటాక్ట్‌ను జోడించండి';
