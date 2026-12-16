@@ -14,6 +14,11 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      store_screenshots:
+        description: 'Play Store screenshots: hide the QA corner banner (still the QA server, QA key and push)'
+        type: boolean
+        default: false
 
 concurrency:
   # A newer push supersedes an in-flight run on the same ref.
@@ -161,7 +166,8 @@ jobs:
           flutter build apk --debug \
             --android-project-arg maps.apiKey="$MAPS_API_KEY" \
             --dart-define=BASE_URL="$QA_API" \
-            --dart-define=WS_BASE_URL="$QA_WS"
+            --dart-define=WS_BASE_URL="$QA_WS" \
+            ${{ inputs.store_screenshots && '--dart-define=HIDE_ENV_BADGE=true' || '' }}
 
       - name: The APK carries the QA certificate
         env:
@@ -178,7 +184,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rider-debug-apk-${{ github.sha }}
+          name: rider-debug-apk${{ inputs.store_screenshots && '-store' || '' }}-${{ github.sha }}
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14

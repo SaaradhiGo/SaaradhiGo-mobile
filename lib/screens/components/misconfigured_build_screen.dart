@@ -90,7 +90,9 @@ class EnvironmentBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!AppConfig.showEnvironmentBadge) return child;
+    if (!AppConfig.showEnvironmentBadge || AppConfig.hideEnvironmentBadge) {
+      return child;
+    }
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
