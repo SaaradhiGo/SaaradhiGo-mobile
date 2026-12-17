@@ -24,7 +24,7 @@ class HelpSupportScreen extends StatelessWidget {
       context.pop();
       return;
     }
-    context.go('/home?tab=3');
+    goHomeTab(context, 3);
   }
 
   /// Open the ticket form, preselecting what the rider tapped.
