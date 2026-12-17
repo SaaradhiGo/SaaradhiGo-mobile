@@ -23,6 +23,7 @@ import 'screens/components/misconfigured_build_screen.dart';
 import 'providers/auth_provider.dart';
 import 'providers/map_provider.dart';
 import 'providers/history_provider.dart';
+import 'providers/unpaid_trips_provider.dart';
 import 'providers/wallet_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/remote_config_provider.dart';
@@ -168,6 +169,9 @@ Future<void> _main() async {
               create: (_) => MapProvider(container: container),
             ),
             ChangeNotifierProvider(create: (_) => HistoryProvider()),
+            ChangeNotifierProvider(
+              create: (_) => UnpaidTripsProvider(refreshOnResume: true),
+            ),
             ChangeNotifierProvider(create: (_) => WalletProvider()),
             ChangeNotifierProvider(create: (_) => NotificationProvider()),
             // Pulls server-controlled feature flags (e.g. whether wallet
@@ -451,6 +455,10 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                       final rideState = ref.watch(rideNotifierProvider);
                       final pending =
                           rideState.status == RideStatus.paymentPending;
+                      // A past trip still to pay, at any age (17 Dec), never
+                      // over the live trip's own banner.
+                      final unpaid = context.watch<UnpaidTripsProvider>();
+                      final owed = owedBannerTrip(rideState.status, unpaid);
                       return Stack(
                         children: [
                           if (child != null)
@@ -464,6 +472,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                               // navigator never moves in the tree.
                               builder: (context, _) {
                                 final show = pending && !_onReceipt(router);
+                                final showOwed = !show && owed != null;
                                 return Column(
                                   children: [
                                     if (show)
@@ -471,10 +480,24 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                                         onOpen: () =>
                                             router.go('/ride-summary'),
                                       ),
+                                    if (showOwed)
+                                      PaymentPendingBanner(
+                                        key: const Key('unpaid_trip_banner'),
+                                        message:
+                                            'A past ride is waiting for payment',
+                                        actionLabel: owed.payLabel,
+                                        onOpen: unpaid.payingTripId != null
+                                            ? null
+                                            : () => payUnpaidTrip(
+                                                context,
+                                                unpaid,
+                                                owed.tripId,
+                                              ),
+                                      ),
                                     Expanded(
                                       child: MediaQuery.removePadding(
                                         context: context,
-                                        removeTop: show,
+                                        removeTop: show || showOwed,
                                         child: child,
                                       ),
                                     ),

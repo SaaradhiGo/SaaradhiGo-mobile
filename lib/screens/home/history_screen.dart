@@ -12,6 +12,8 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../providers/history_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/unpaid_trips_provider.dart';
+import '../components/payment_pending_banner.dart' show payUnpaidTrip;
 import '../../services/models/trip_model.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -28,6 +30,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<HistoryProvider>().fetchHistory();
       context.read<NotificationProvider>().fetchNotifications();
+      context.read<UnpaidTripsProvider?>()?.refresh();
     });
   }
 
@@ -58,7 +61,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
             edgeOffset: 20,
             color: SgColors.gold500,
             backgroundColor: SgColors.bg200,
-            onRefresh: provider.fetchHistory,
+            onRefresh: () async {
+              final unpaid = context.read<UnpaidTripsProvider?>();
+              await Future.wait([
+                provider.fetchHistory(),
+                if (unpaid != null) unpaid.refresh(),
+              ]);
+            },
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
@@ -229,6 +238,9 @@ class _HistoryRideCard extends StatelessWidget {
     final fare = trip.displayAmount;
     final canRebook =
         trip.destinationLat != null && trip.destinationLng != null;
+    // Still to pay by checkout, as the server lists it (17 Dec).
+    final unpaid = context.watch<UnpaidTripsProvider?>();
+    final owed = unpaid?.forTrip(trip.id);
 
     return Container(
       padding: const EdgeInsets.all(SgSpace.s4),
@@ -261,7 +273,8 @@ class _HistoryRideCard extends StatelessWidget {
               Text(
                 trip.currency == null
                     ? '${marketOf(context).currencySymbol}$fare'
-                    : formatMoney(double.tryParse(fare) ?? 0, trip.currency) ?? '',
+                    : formatMoney(double.tryParse(fare) ?? 0, trip.currency) ??
+                          '',
                 softWrap: false,
                 style: SgText.fare,
               ),
@@ -272,6 +285,31 @@ class _HistoryRideCard extends StatelessWidget {
             pickup: trip.pickupAddress,
             destination: trip.destinationAddress,
           ),
+          if (owed != null) ...[
+            const SizedBox(height: SgSpace.s4),
+            ElevatedButton(
+              key: Key('pay_trip_${trip.id}'),
+              onPressed: unpaid!.payingTripId != null
+                  ? null
+                  : () => payUnpaidTrip(context, unpaid, trip.id),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: SgColors.gold500,
+                foregroundColor: SgColors.onGold,
+                elevation: 0,
+                minimumSize: const Size.fromHeight(kSgTouch),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(SgRadius.md),
+                ),
+              ),
+              child: Text(
+                owed.payLabel,
+                style: SgText.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: SgColors.onGold,
+                ),
+              ),
+            ),
+          ],
           if (canRebook) ...[
             const SizedBox(height: SgSpace.s4),
             OutlinedButton(
