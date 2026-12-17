@@ -356,6 +356,15 @@ class OnlinePaymentFlow {
     required int tripId,
   }) async {
     final body = await rides.createTripPaymentOrder(token, tripId);
+    // 409 ALREADY_PAID: the trip is paid (an earlier checkout the app never
+    // verified, settled by the server just now). Never a second checkout.
+    final refused = errorOf(body);
+    if (refused?['code']?.toString() == 'ALREADY_PAID') {
+      return OnlinePaymentResult(
+        OnlinePaymentOutcome.paid,
+        _nonEmpty(refused?['message']),
+      );
+    }
     final order = parseCreateOrder(body);
     switch (order) {
       case NotChargedOrder():
@@ -404,6 +413,14 @@ class OnlinePaymentFlow {
         if (verify.code == 'PAYMENT_NOT_CAPTURED') {
           onConfirming?.call();
           return _pollUntilPaid(token, tripId);
+        }
+        // The trip was paid by another checkout first: it is paid, and the
+        // server says what happens to this payment (refunded).
+        if (verify.code == 'ALREADY_PAID') {
+          return OnlinePaymentResult(
+            OnlinePaymentOutcome.paid,
+            _nonEmpty(errorOf(verify.body)?['message']),
+          );
         }
         return const OnlinePaymentResult(
           OnlinePaymentOutcome.failed,

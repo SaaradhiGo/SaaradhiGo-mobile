@@ -3,8 +3,12 @@
 /// checkout as the receipt. US card trips (held at booking) are never offered.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:saaradhigo_rider/providers/history_provider.dart';
 import 'package:saaradhigo_rider/providers/map_provider.dart';
@@ -14,10 +18,46 @@ import 'package:saaradhigo_rider/screens/components/payment_pending_banner.dart'
 import 'package:saaradhigo_rider/screens/home/history_screen.dart';
 import 'package:saaradhigo_rider/services/models/trip_model.dart';
 import 'package:saaradhigo_rider/services/online_payment.dart';
+import 'package:saaradhigo_rider/services/ride_service.dart';
 import 'package:saaradhigo_rider/state/ride_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/money_fixtures.dart';
 import 'support/screen_test_harness.dart';
+
+class _Checkout implements RazorpayLauncher {
+  int opened = 0;
+  @override
+  Future<CheckoutResult> open(RazorpayOrder order) async {
+    opened++;
+    return const CheckoutSuccess(
+      orderId: 'order_TestPlaceholder01',
+      paymentId: 'pay_TestPlaceholder01',
+      signature: 'sig_placeholder',
+    );
+  }
+}
+
+/// create-order and verify answered from a script.
+OnlinePaymentFlow _flow(
+  _Checkout checkout, {
+  required http.Response createOrder,
+  http.Response? verify,
+}) => OnlinePaymentFlow(
+  rides: RideService(
+    client: MockClient((r) async {
+      if (r.url.path.endsWith('/payments/create-order/')) return createOrder;
+      if (r.url.path.endsWith('/payments/verify/')) return verify!;
+      return json(404, failure('NOT_FOUND', 'unscripted'));
+    }),
+  ),
+  razorpay: checkout,
+  cashfree: (_) async => null,
+  pollInterval: Duration.zero,
+);
+
+const _laterRefund =
+    'This trip was already paid. This payment will be refunded to you.';
 
 /// The server's list: trip 1426 (₹343, completed days ago) and a US row the
 /// server never sends, which the app drops all the same.
@@ -172,5 +212,66 @@ void main() {
     expect(find.text('Payment cancelled.'), findsOneWidget);
     // Still owed: the action stays.
     expect(find.byKey(const Key('pay_trip_1426')), findsOneWidget);
+  });
+
+  test('a second tap while paying opens no second checkout', () async {
+    final gate = Completer<OnlinePaymentResult>();
+    var calls = 0;
+    final unpaid = UnpaidTripsProvider(
+      fetch: () async => parseUnpaidTrips(_serverList()),
+      pay: (_) {
+        calls++;
+        return gate.future;
+      },
+    );
+    await unpaid.refresh();
+    final first = unpaid.pay(1426);
+    expect(unpaid.payingTripId, 1426);
+    expect(await unpaid.pay(1426), isNull);
+    gate.complete(const OnlinePaymentResult(OnlinePaymentOutcome.cancelled));
+    expect(await first, 'Payment cancelled.');
+    expect(calls, 1);
+    expect(unpaid.payingTripId, isNull);
+  });
+
+  test('verify ALREADY_PAID (paid by an earlier checkout): the server\'s '
+      'message, not "verification failed"', () async {
+    final result = await _flow(
+      _Checkout(),
+      createOrder: json(201, razorpayOrder()),
+      verify: json(409, failure('ALREADY_PAID', _laterRefund)),
+    ).pay(token: 't', tripId: 991);
+    expect(result.outcome, OnlinePaymentOutcome.paid);
+    expect(unpaidPayMessage(result), _laterRefund);
+  });
+
+  test('create-order ALREADY_PAID: paid, and no checkout opens', () async {
+    final checkout = _Checkout();
+    const said = 'This trip is already paid. You will not be charged again.';
+    final result = await _flow(
+      checkout,
+      createOrder: json(409, failure('ALREADY_PAID', said)),
+    ).pay(token: 't', tripId: 1426);
+    expect(checkout.opened, 0);
+    expect(result.outcome, OnlinePaymentOutcome.paid);
+    expect(unpaidPayMessage(result), said);
+  });
+
+  testWidgets('the list is read again when the app returns to the foreground', (
+    tester,
+  ) async {
+    var reads = 0;
+    final unpaid = UnpaidTripsProvider(
+      fetch: () async {
+        reads++;
+        return const [];
+      },
+      refreshOnResume: true,
+    );
+    addTearDown(unpaid.dispose);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(reads, 1);
   });
 }

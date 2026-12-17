@@ -1955,6 +1955,13 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         // server to cancel a ride that just succeeded.
         _cashHandled = true;
         _settledPoll?.cancel();
+        // Paid by an earlier checkout: the server says what happens to this
+        // one ("will be refunded"); it outlives the route change.
+        if (result.message != null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(result.message!)));
+        }
         // The label is what the rider actually paid with, from the server.
         final trip = await _readTrip();
         if (!mounted) return;

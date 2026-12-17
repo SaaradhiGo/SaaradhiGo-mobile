@@ -169,7 +169,9 @@ Future<void> _main() async {
               create: (_) => MapProvider(container: container),
             ),
             ChangeNotifierProvider(create: (_) => HistoryProvider()),
-            ChangeNotifierProvider(create: (_) => UnpaidTripsProvider()),
+            ChangeNotifierProvider(
+              create: (_) => UnpaidTripsProvider(refreshOnResume: true),
+            ),
             ChangeNotifierProvider(create: (_) => WalletProvider()),
             ChangeNotifierProvider(create: (_) => NotificationProvider()),
             // Pulls server-controlled feature flags (e.g. whether wallet

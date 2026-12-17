@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,7 +55,7 @@ List<UnpaidTrip> parseUnpaidTrips(Object? body) {
 
 /// The sentence the rider sees once a pay attempt ends.
 String unpaidPayMessage(OnlinePaymentResult r) => switch (r.outcome) {
-  OnlinePaymentOutcome.paid => 'Paid. Thank you.',
+  OnlinePaymentOutcome.paid => r.message ?? 'Paid. Thank you.',
   OnlinePaymentOutcome.notCharged => r.message ?? kNotChargedMessage,
   OnlinePaymentOutcome.cancelled => r.message ?? 'Payment cancelled.',
   OnlinePaymentOutcome.failed => r.message ?? 'Payment verification failed.',
@@ -75,10 +75,31 @@ typedef UnpaidTripPay = Future<OnlinePaymentResult> Function(int tripId);
 
 /// The rider's unpaid trips (home "Pay now" banner, "Your rides" Pay action)
 /// and paying one through the same checkout as the receipt screen.
-class UnpaidTripsProvider extends ChangeNotifier {
-  UnpaidTripsProvider({UnpaidTripsFetch? fetch, UnpaidTripPay? pay})
-    : _fetch = fetch ?? _fetchFromServer,
-      _pay = pay ?? _payByCheckout;
+class UnpaidTripsProvider extends ChangeNotifier with WidgetsBindingObserver {
+  /// [refreshOnResume]: read the list again whenever the app comes back to the
+  /// foreground (the rider may have paid, or a trip may have ended, meanwhile).
+  UnpaidTripsProvider({
+    UnpaidTripsFetch? fetch,
+    UnpaidTripPay? pay,
+    bool refreshOnResume = false,
+  }) : _fetch = fetch ?? _fetchFromServer,
+       _pay = pay ?? _payByCheckout,
+       _observing = refreshOnResume {
+    if (_observing) WidgetsBinding.instance.addObserver(this);
+  }
+
+  final bool _observing;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refresh();
+  }
+
+  @override
+  void dispose() {
+    if (_observing) WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   final UnpaidTripsFetch _fetch;
   final UnpaidTripPay _pay;
