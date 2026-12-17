@@ -24,7 +24,9 @@ class UnpaidTripService {
 
   final http.Client? _client;
 
-  Future<UnpaidPayResult> pay() async {
+  /// [tripId]: the trip the booking refusal named (the server pays only the
+  /// caller's own); without it, the newest unpaid trip.
+  Future<UnpaidPayResult> pay({int? tripId}) async {
     try {
       final token = (await SharedPreferences.getInstance()).getString(
         'access_token',
@@ -36,6 +38,7 @@ class UnpaidTripService {
               'Content-Type': 'application/json',
               if (token != null) 'Authorization': 'Bearer $token',
             },
+            body: tripId == null ? null : jsonEncode({'trip_id': tripId}),
           )
           .timeout(const Duration(seconds: 30));
       Object? body;

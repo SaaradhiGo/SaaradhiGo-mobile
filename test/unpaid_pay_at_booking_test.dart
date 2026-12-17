@@ -57,6 +57,7 @@ Widget _card(
   Future<UnpaidPayResult> Function()? onPay,
   Future<void> Function()? onRebook,
   VoidCallback? onDismiss,
+  VoidCallback? onHelp,
 }) => MaterialApp(
   home: Scaffold(
     body: BookingRefusalCard(
@@ -65,6 +66,7 @@ Widget _card(
       onPay: onPay,
       onRebook: onRebook,
       onDismiss: onDismiss,
+      onHelp: onHelp,
     ),
   ),
 );
@@ -234,5 +236,82 @@ void main() {
       );
       expect(pushed, isEmpty);
     });
+  });
+
+  testWidgets(
+    'several unpaid rides: the total, each paid in turn, then Book now',
+    (t) async {
+      final paidFor = <int>[];
+      var rebooked = 0;
+      await t.pumpWidget(
+        _card(
+          unpaidRefusal({
+            ..._indiaFrame,
+            'trip_ids': [1426, 1300],
+            'total_amount': '463.00',
+            'trips': [
+              {'trip_id': 1426, 'amount': '343.00', 'currency': 'INR'},
+              {'trip_id': 1300, 'amount': '120.00', 'currency': 'INR'},
+            ],
+          }),
+          onPayTrip: (id) async {
+            paidFor.add(id);
+            return const OnlinePaymentResult(OnlinePaymentOutcome.paid);
+          },
+          onRebook: () async => rebooked++,
+        ),
+      );
+      expect(find.text('2 unpaid rides, ₹463 in total.'), findsOneWidget);
+      expect(find.text('Pay ₹343 now'), findsOneWidget);
+      await t.tap(find.byKey(const Key('unpaid_pay_button')));
+      await t.pump();
+      expect(find.text('Paid. 1 more to pay.'), findsOneWidget);
+      expect(find.text('Pay ₹120 now'), findsOneWidget);
+      expect(find.byKey(const Key('unpaid_rebook_button')), findsNothing);
+      await t.tap(find.byKey(const Key('unpaid_pay_button')));
+      await t.pump();
+      expect(paidFor, [1426, 1300]);
+      await t.tap(find.byKey(const Key('unpaid_rebook_button')));
+      await t.pump();
+      expect(rebooked, 1);
+    },
+  );
+
+  testWidgets('payment not confirmable: no Pay, Help instead', (t) async {
+    var help = 0;
+    await t.pumpWidget(
+      _card(
+        unpaidRefusal({
+          ..._indiaFrame,
+          'message':
+              "We can't confirm your payment yet. Try again in a few minutes.",
+          'confirming': true,
+          'help': true,
+        }),
+        onPayTrip: (_) async => throw StateError('must not pay'),
+        onHelp: () => help++,
+      ),
+    );
+    expect(find.textContaining("can't confirm"), findsOneWidget);
+    expect(find.byKey(const Key('unpaid_pay_button')), findsNothing);
+    await t.tap(find.byKey(const Key('unpaid_help_button')));
+    expect(help, 1);
+  });
+
+  test('US Pay now names the trip it pays', () async {
+    SharedPreferences.setMockInitialValues({});
+    Object? sent;
+    final client = MockClient((r) async {
+      sent = jsonDecode(r.body);
+      return http.Response(
+        jsonEncode({
+          'data': {'result': 'paid', 'trip_id': 77},
+        }),
+        200,
+      );
+    });
+    final out = await UnpaidTripService(client: client).pay(tripId: 77);
+    expect(out.paid, isTrue);
+    expect(sent, {'trip_id': 77});
   });
 }

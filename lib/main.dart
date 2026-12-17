@@ -457,6 +457,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                       );
                     }
                   },
+                  onHelp: () => router.push('/help-support'),
                   child: riverpod.Consumer(
                     builder: (context, ref, _) {
                       // Wire the foreground-service notification into ride
