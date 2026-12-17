@@ -69,6 +69,29 @@ class MarketConfigStore extends ChangeNotifier {
     }
   }
 
+  /// Cold start with a stored session: the account's own country wins over the
+  /// cached one. The cache is a single slot that the sign-in screen's SIM/locale
+  /// pick or a late fetch can leave on another country, which sent an India
+  /// rider to "available only in Treasure Valley". [callingCode] is the stored
+  /// profile dial code (or phone); no stored value changes nothing.
+  Future<void> alignToSession(String? callingCode) async {
+    final digits = (callingCode ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return;
+    if (digits == _current.callingCode.replaceAll(RegExp(r'[^0-9]'), '')) {
+      return;
+    }
+    await MarketHosts.instance.selectForPhone(digits);
+    if (digits == MarketConfig.builtIn.callingCode) {
+      _current = MarketConfig.builtIn;
+      source = 'built-in';
+      _lastCountry = _current.countryCode.toUpperCase();
+      notifyListeners();
+    } else if (digits == '1') {
+      // The cache holds another country: the next refresh asks for this one.
+      _lastCountry = 'US';
+    }
+  }
+
   /// Fetches the document and, if it is good, adopts and caches it.
   /// [country] defaults to the last known country, then to IN as the very
   /// last fallback. Returns the config now in force. Never throws.

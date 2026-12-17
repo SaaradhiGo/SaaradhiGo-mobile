@@ -160,6 +160,44 @@ void main() {
       expect(again.current.countryCode, 'US');
     });
 
+    test(
+      'cold start with a stored India session uses the India market',
+      () async {
+        // The cache and country were left on the US (sign-in screen locale pick).
+        final seed = _store(MockClient((_) async => _json(usBody())));
+        await seed.refresh(country: 'US');
+        final cold = _store(MockClient((_) async => http.Response('{}', 404)));
+        await cold.restoreCached();
+        expect(cold.current.countryCode, 'US');
+
+        await cold.alignToSession('+91');
+
+        expect(cold.current.countryCode, 'IN');
+        expect(cold.current.cityNames, 'Hyderabad');
+        expect(cold.current.dialPrefix, '+91');
+      },
+    );
+
+    test(
+      'cold start with a stored US session asks for the US market',
+      () async {
+        final seed = _store(MockClient((_) async => _json(indiaBody())));
+        await seed.refresh(country: 'IN');
+        final asked = <String?>[];
+        final cold = _store(
+          MockClient((req) async {
+            asked.add(req.url.queryParameters['country']);
+            return _json(usBody());
+          }),
+        );
+        await cold.restoreCached();
+        await cold.alignToSession('+1');
+        await cold.refresh();
+        expect(asked, ['US']);
+        expect(cold.current.countryCode, 'US');
+      },
+    );
+
     test('a timeout never blocks and keeps what it had', () async {
       final s = _store(
         MockClient((_) => Completer<http.Response>().future),
