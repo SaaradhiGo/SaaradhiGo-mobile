@@ -314,4 +314,33 @@ void main() {
     expect(out.paid, isTrue);
     expect(sent, {'trip_id': 77});
   });
+
+  testWidgets('US: nothing_to_pay counts as paid, so Book now is offered', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'data': {'unpaid': null, 'result': 'nothing_to_pay'},
+        }),
+        200,
+      ),
+    );
+    final out = await UnpaidTripService(client: client).pay(tripId: 77);
+    expect(out.paid, isTrue);
+    var rebooked = 0;
+    await t.pumpWidget(
+      _card(
+        unpaidRefusal(_usDetails, message: 'Pay for your last trip'),
+        onPay: () async => out,
+        onRebook: () async => rebooked++,
+      ),
+    );
+    await t.tap(find.byKey(const Key('unpaid_pay_button')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('unpaid_rebook_button')));
+    await t.pump();
+    expect(rebooked, 1);
+  });
 }
