@@ -1,3 +1,4 @@
+import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../core/market/market_config_store.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -245,7 +246,7 @@ class _EditPersonalInformationScreenState
 
   void _openHomeTab(int tabIndex) {
     FocusScope.of(context).unfocus();
-    context.go('/home?tab=$tabIndex');
+    goHomeTab(context, tabIndex);
   }
 
   void _handleBack() {

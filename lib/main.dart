@@ -268,18 +268,8 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
         ),
         GoRoute(
           path: '/home',
-          builder: (BuildContext context, GoRouterState state) {
-            final parsedTabIndex = int.tryParse(
-              state.uri.queryParameters['tab'] ?? '',
-            );
-            final initialTabIndex =
-                (parsedTabIndex != null &&
-                    parsedTabIndex >= 0 &&
-                    parsedTabIndex <= 3)
-                ? parsedTabIndex
-                : 0;
-            return HomeScreen(initialTabIndex: initialTabIndex);
-          },
+          builder: (BuildContext context, GoRouterState state) =>
+              buildHomeRoute(state),
         ),
         GoRoute(
           path: '/notifications',

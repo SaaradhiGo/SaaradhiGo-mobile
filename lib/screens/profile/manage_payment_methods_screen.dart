@@ -1,3 +1,4 @@
+import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../components/market_overlays.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +68,7 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
                 icon: Icons.account_balance_wallet,
                 isWallet: true,
                 onTap: () {
-                  context.go('/home?tab=2');
+                  goHomeTab(context, 2);
                 },
               ),
               // 18 Nov (owner): no "Add New Payment Method" button. Riders add a card when they
