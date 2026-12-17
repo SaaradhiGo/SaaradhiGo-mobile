@@ -125,8 +125,14 @@ Future<void> _main() async {
   await MarketHosts.instance.restore();
   unawaited(MarketHosts.instance.fetch());
   await MarketConfigStore.instance.restoreCached();
-  unawaited(MarketConfigStore.instance.refresh());
   final prefs = await SharedPreferences.getInstance();
+  // A signed-in rider's own country, before the first area check (not the cache's).
+  if ((prefs.getString('access_token') ?? '').isNotEmpty) {
+    await MarketConfigStore.instance.alignToSession(
+      prefs.getString('profile_country_code'),
+    );
+  }
+  unawaited(MarketConfigStore.instance.refresh());
   // Theme and language before the first frame, so nothing flashes.
   await SgAppearance.instance.restore(prefs);
   SgAppearance.onLanguagePicked = (code) {
