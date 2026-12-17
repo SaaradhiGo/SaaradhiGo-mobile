@@ -33,6 +33,22 @@ import '../../services/api_service.dart';
 import '../../ui/home_sheet.dart';
 import '../profile/place_sheet.dart';
 
+/// Opens a Home tab (0 Home, 1 History, 2 Wallet, 3 Profile) from any screen
+/// that shows the bottom bar. The fresh `extra` makes the router build a new
+/// HomeScreen: without it, the Home already under the pushed screen is reused
+/// and keeps its old tab, so History landed on Home.
+void goHomeTab(BuildContext context, int tabIndex) {
+  context.go('/home?tab=$tabIndex', extra: UniqueKey());
+}
+
+/// The `/home` route: reads `?tab=` and keys the screen on `extra`, see [goHomeTab].
+Widget buildHomeRoute(GoRouterState state) {
+  final parsed = int.tryParse(state.uri.queryParameters['tab'] ?? '');
+  final tab = (parsed != null && parsed >= 0 && parsed <= 3) ? parsed : 0;
+  final extra = state.extra;
+  return HomeScreen(key: extra is Key ? extra : null, initialTabIndex: tab);
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.initialTabIndex = 0});
 

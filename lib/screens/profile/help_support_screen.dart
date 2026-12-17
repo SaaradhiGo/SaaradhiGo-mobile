@@ -1,3 +1,4 @@
+import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import 'package:flutter/material.dart';
 
@@ -14,7 +15,7 @@ class HelpSupportScreen extends StatelessWidget {
   static Color get _screenBackground => SgColors.bg000;
 
   void _openHomeTab(BuildContext context, int tabIndex) {
-    context.go('/home?tab=$tabIndex');
+    goHomeTab(context, tabIndex);
   }
 
   void _handleBack(BuildContext context) {

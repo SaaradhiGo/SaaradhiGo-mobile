@@ -1,3 +1,4 @@
+import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import 'package:flutter/material.dart';
 
@@ -19,7 +20,7 @@ class PrivacySecurityScreen extends StatefulWidget {
 class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
   void _openHomeTab(int tabIndex) {
     FocusScope.of(context).unfocus();
-    context.go('/home?tab=$tabIndex');
+    goHomeTab(context, tabIndex);
   }
 
   void _handleBack() {
