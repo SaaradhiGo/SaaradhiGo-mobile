@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../providers/unpaid_trips_provider.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 
@@ -12,9 +13,19 @@ import '../../ui/sg_text.dart';
 /// which main.dart routes to the payment summary, where the rider pays and
 /// then rates.
 class PaymentPendingBanner extends StatelessWidget {
-  const PaymentPendingBanner({super.key, required this.onOpen});
+  const PaymentPendingBanner({
+    super.key,
+    required this.onOpen,
+    this.message = 'Your last ride is waiting for payment',
+    this.actionLabel = 'Pay now',
+  });
 
-  final VoidCallback onOpen;
+  /// Null while a payment is in progress.
+  final VoidCallback? onOpen;
+
+  /// An older unpaid trip says so and shows its amount ("Pay ₹343").
+  final String message;
+  final String actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +46,7 @@ class PaymentPendingBanner extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Your last ride is waiting for payment',
+                  message,
                   style: TextStyle(
                     color: SgColors.onGold,
                     fontWeight: FontWeight.w600,
@@ -49,9 +60,9 @@ class PaymentPendingBanner extends StatelessWidget {
                   foregroundColor: SgColors.onGold,
                   minimumSize: const Size(48, 48),
                 ),
-                child: const Text(
-                  'Pay now',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                child: Text(
+                  actionLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -59,5 +70,18 @@ class PaymentPendingBanner extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Pays an unpaid trip by checkout and says how it ended.
+Future<void> payUnpaidTrip(
+  BuildContext context,
+  UnpaidTripsProvider unpaid,
+  int tripId,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final message = await unpaid.pay(tripId);
+  if (message != null) {
+    messenger?.showSnackBar(SnackBar(content: Text(message)));
   }
 }

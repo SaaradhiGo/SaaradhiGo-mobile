@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/unpaid_trips_provider.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../core/market/market_config_store.dart';
@@ -68,6 +69,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _getCurrentLocation();
       context.read<MapProvider>().fetchDynamicHomeData();
       context.read<NotificationProvider>().fetchNotifications();
+      // A past trip still to pay shows the "Pay now" banner (17 Dec).
+      context.read<UnpaidTripsProvider?>()?.refresh();
 
       _mapProvider = context.read<MapProvider>();
       _mapProvider?.addListener(_onMapProviderChanged);
