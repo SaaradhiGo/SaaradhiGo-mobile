@@ -1082,6 +1082,8 @@ String _paidLabel(String? method) {
       return 'PAID BY CARD';
     case 'upi':
       return 'PAID BY UPI';
+    case 'netbanking':
+      return 'PAID BY NETBANKING';
     case 'upi_card':
     case 'online':
     case 'razorpay':

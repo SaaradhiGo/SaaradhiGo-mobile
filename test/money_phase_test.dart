@@ -756,6 +756,33 @@ void main() {
       },
     );
 
+    testWidgets(
+      'India card trip: unpaid, so the rider pays online; never "paid by card"',
+      (t) async {
+        // QA, 17 Dec: booked with "Card" in Hyderabad, the screen said "Paid
+        // by Card" and no checkout opened. India's card is paid at the end.
+        final backend = FakeBackend(
+          tripDetail: json(200, {
+            'status': 'success',
+            'data': {
+              'id': 991,
+              'status': 'completed',
+              'payment_status': 'pending',
+              'payment_method': 'card',
+              'currency': 'INR',
+              'card_held': null,
+              'estimated_fare': '343.00',
+            },
+          }),
+        );
+        await pumpSummary(t, backend: backend, frames: [tripCreatedPlain()]);
+        await t.pump(const Duration(milliseconds: 200));
+        expect(find.byKey(const Key('card_paid_panel')), findsNothing);
+        await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);
+        expect(find.byKey(const Key('pay_button')), findsOneWidget);
+      },
+    );
+
     testWidgets('a promo trip shows the discount and what the rider pays', (
       t,
     ) async {
@@ -913,7 +940,7 @@ void main() {
           // finds it settled online.
           tripReads: [
             for (var i = 0; i < 9; i++) pending,
-            json(200, tripDetailPaid()),
+            json(200, tripDetailPaid(paidWith: 'card')),
           ],
         );
         await pumpSummary(
@@ -948,7 +975,9 @@ void main() {
         await t.pump(const Duration(seconds: 2));
         await t.pump(const Duration(milliseconds: 100));
         await t.pump(const Duration(milliseconds: 100));
-        expect(find.text('rate, paid by upi'), findsOneWidget);
+        // What the rider paid with, from the server: a card here, never a
+        // guessed "UPI" (QA, 17 Dec).
+        expect(find.text('rate, paid by card'), findsOneWidget);
         expect(find.text('Cash payment received. Thank you.'), findsNothing);
         expect(backend.to('/payments/verify/'), hasLength(1));
       },

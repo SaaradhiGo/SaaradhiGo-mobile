@@ -223,7 +223,7 @@ Map<String, dynamic> tripDetailOpsEndedNotCharged() => success({
   'rider_payable': null,
 });
 
-Map<String, dynamic> tripDetailPaid() => success({
+Map<String, dynamic> tripDetailPaid({String? paidWith}) => success({
   'id': 991,
   'currency': 'INR',
   'status': 'completed',
@@ -232,6 +232,7 @@ Map<String, dynamic> tripDetailPaid() => success({
   'actual_distance_km': '8.10',
   'payment_method': 'online',
   'payment_status': 'completed',
+  'paid_with': ?paidWith,
 });
 
 Map<String, dynamic> tripDetailPending() => success({

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/l10n/app_localizations_en.dart';
 import 'package:saaradhigo_rider/state/ride_notifier.dart';
 import 'package:saaradhigo_rider/ui/appearance_settings.dart';
+import 'package:saaradhigo_rider/ui/trip_widgets.dart';
 
 void main() {
   group('paidByCardOnServer', () {
@@ -51,6 +52,47 @@ void main() {
         }),
         isTrue,
       );
+    });
+
+    test('an India card trip is paid online at the end, not card-held', () {
+      // QA, 17 Dec: "Paid by Card" with no checkout ever shown.
+      for (final currency in ['INR', null]) {
+        expect(
+          paidByCardOnServer({
+            'status': 'completed',
+            'payment_status': 'pending',
+            'payment_method': 'card',
+            'currency': currency,
+          }),
+          isFalse,
+          reason: '$currency',
+        );
+      }
+      // A live hold still counts, whatever the market.
+      expect(
+        paidByCardOnServer({
+          'payment_method': 'card',
+          'currency': 'INR',
+          'card_held': {'status': 'authorised'},
+        }),
+        isTrue,
+      );
+    });
+
+    test('the online label is what the server says the rider paid with', () {
+      expect(paidOnlineMethod({'paid_with': 'card'}), 'card');
+      expect(paidOnlineMethod({'paid_with': 'UPI'}), 'upi');
+      expect(paidOnlineMethod({'paid_with': 'netbanking'}), 'netbanking');
+      // A gateway wallet is not the SaaradhiGo wallet; unknown is "online".
+      for (final m in ['wallet', 'emi', '', null]) {
+        expect(paidOnlineMethod({'paid_with': m}), 'online', reason: '$m');
+      }
+      expect(paidOnlineMethod(null), 'online');
+      expect(
+        paidLabelFor(paidOnlineMethod({'paid_with': 'card'})),
+        'PAID BY CARD',
+      );
+      expect(paidLabelFor(paidOnlineMethod({})), 'PAID ONLINE');
     });
 
     test('cash, wallet and India online are not card-held', () {
