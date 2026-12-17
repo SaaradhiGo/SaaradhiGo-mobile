@@ -152,21 +152,37 @@ bool settledOnline(dynamic trip) =>
     isSettledCompletedTrip(trip) &&
     trip['payment_method']?.toString().trim().toLowerCase() == 'online';
 
+/// What an online fare was paid with, from the trip record's `paid_with` (the
+/// gateway payment's own method). Unknown reads "online": a card payment once
+/// read "PAID BY UPI" because the label was a guess (QA, 17 Dec).
+String paidOnlineMethod(dynamic trip) {
+  final m = trip is Map
+      ? trip['paid_with']?.toString().trim().toLowerCase()
+      : null;
+  return const {'card', 'upi', 'netbanking'}.contains(m) ? m! : 'online';
+}
+
+const _liveHolds = {'authorised', 'captured'};
+
 /// The trip record says the fare is on a card (the USA card held at booking).
 /// A settled card trip must never read as "cash received" (US QA trip
 /// TV-261211-YCPG, 11 Dec: paid by card, shown as PAID BY CASH).
 bool paidByCardOnServer(dynamic trip) {
   if (trip is! Map) return false;
-  // The trip's own method wins: a US rider who switched to cash keeps a
-  // released hold, and that trip is cash.
-  final method = trip['payment_method']?.toString().trim().toLowerCase() ?? '';
-  if (method.isNotEmpty) return method == 'card';
   // The server sends the hold as an object (`{'status': 'captured'}`); older
   // payloads sent `true`. A released or failed hold is not a card payment.
   final held = trip['card_held'];
-  if (held == true) return true;
-  return held is Map &&
-      const {'authorised', 'captured'}.contains(held['status']?.toString());
+  final holdLive =
+      held == true ||
+      (held is Map && _liveHolds.contains(held['status']?.toString()));
+  // The trip's own method wins: a US rider who switched to cash keeps a
+  // released hold, and that trip is cash.
+  final method = trip['payment_method']?.toString().trim().toLowerCase() ?? '';
+  if (method.isEmpty) return holdLive;
+  // India's "card" is paid online at the end (Razorpay checkout), never held
+  // at booking (QA trip, 17 Dec: "Paid by card" with no checkout shown).
+  final usd = trip['currency']?.toString().toUpperCase() == 'USD';
+  return method == 'card' && (holdLive || usd);
 }
 
 /// Trips whose receipt the rider has closed (Done on the receipt).

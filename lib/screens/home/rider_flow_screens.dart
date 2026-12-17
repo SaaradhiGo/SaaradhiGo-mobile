@@ -1512,6 +1512,16 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
   Timer? _settledPoll;
 
+  /// The trip record as the server reads it now, or null.
+  Future<dynamic> _readTrip() async {
+    final id = _rateTripId;
+    final token = (await SharedPreferences.getInstance()).getString(
+      'access_token',
+    );
+    if (id == null || token == null) return null;
+    return (await _rideService.getTripStatus(token, id))?['data'];
+  }
+
   Future<void> _checkSettled() async {
     final id = _rateTripId;
     // A card-held trip settles by itself; "cash received" would be wrong there.
@@ -1539,7 +1549,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     }
     if (settledOnline(trip)) {
       _cashHandled = true;
-      await _onOnlineSettled();
+      await _onOnlineSettled(trip);
       return;
     }
     _onCashConfirmed();
@@ -1549,13 +1559,13 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
   /// for it (a Razorpay payment left `authorized`, settled by the webhook).
   /// It is paid: say so and move on, never "cash received".
   /// The caller has set [_cashHandled], so this runs once.
-  Future<void> _onOnlineSettled() async {
+  Future<void> _onOnlineSettled(dynamic trip) async {
     if (!mounted) return;
     _settledPoll?.cancel();
     setState(() => _confirming = null);
     final mapProvider = p.Provider.of<MapProvider>(context, listen: false);
     await mapProvider.clearRideStateLocally();
-    if (mounted) _goRate(method: 'upi');
+    if (mounted) _goRate(method: paidOnlineMethod(trip));
   }
 
   @override
@@ -1584,7 +1594,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         return;
       }
       if (settledOnline(trip)) {
-        await _onOnlineSettled();
+        await _onOnlineSettled(trip);
         return;
       }
     }
@@ -1945,9 +1955,12 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         // server to cancel a ride that just succeeded.
         _cashHandled = true;
         _settledPoll?.cancel();
+        // The label is what the rider actually paid with, from the server.
+        final trip = await _readTrip();
+        if (!mounted) return;
         final mapProvider = p.Provider.of<MapProvider>(context, listen: false);
         await mapProvider.clearRideStateLocally();
-        if (mounted) _goRate(method: 'upi');
+        if (mounted) _goRate(method: paidOnlineMethod(trip));
       case OnlinePaymentOutcome.notCharged:
         // Nothing is owed: say so, never open a checkout.
         setState(() {
