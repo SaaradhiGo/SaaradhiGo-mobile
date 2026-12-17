@@ -791,13 +791,11 @@ class RideNotifier extends Notifier<RideState> {
       return;
     }
 
-    // The last trip is unpaid: show the server's sentence, and "Pay now" when
-    // the card can be retried.
+    // An unpaid trip blocks booking (17 Dec): the server's sentence and one
+    // "Pay ₹X now" (checkout in India, the saved card in the US).
     if (isUnpaidLastTripFrame(data)) {
-      BookingRefusalState.instance.reportMessage(
-        kUnpaidLastTrip,
-        unpaidLastTripMessage(data),
-        canPay: data['can_retry_card'] == true,
+      BookingRefusalState.instance.reportUnpaid(
+        unpaidRefusal(data, message: unpaidLastTripMessage(data)),
       );
       unawaited(clearState());
       return;

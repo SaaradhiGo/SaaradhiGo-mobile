@@ -9,6 +9,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../utils/money.dart' show formatMoney;
 import 'market_config_store.dart';
 
 const String kCityPaused = 'CITY_PAUSED';
@@ -52,6 +53,64 @@ String unpaidLastTripMessage(Map<String, dynamic> frame) {
 bool isUnpaidLastTripFrame(Map<String, dynamic> frame) =>
     frame['type'] == 'error' && frame['code']?.toString() == kUnpaidLastTrip;
 
+/// The refusal for an UNPAID_LAST_TRIP [details] (the socket frame, or the
+/// card hold's `error.unpaid`): the trip to pay now and its amount (17 Dec).
+/// India pays it by checkout (UPI/card); a US card trip by the saved card.
+BookingRefusal unpaidRefusal(Map details, {String? message}) {
+  final m = message ?? details['message']?.toString().trim();
+  final byCard =
+      details['pay_by']?.toString() == 'card' ||
+      (details['pay_by'] == null && details['can_retry_card'] == true);
+  final first = UnpaidDue(
+    int.tryParse('${details['trip_id']}'),
+    details['amount']?.toString(),
+    details['currency']?.toString(),
+  );
+  final rows = details['trips'];
+  final dues = <UnpaidDue>[
+    if (rows is List)
+      for (final r in rows)
+        if (r is Map && int.tryParse('${r['trip_id']}') != null)
+          UnpaidDue(
+            int.parse('${r['trip_id']}'),
+            r['amount']?.toString(),
+            r['currency']?.toString(),
+          ),
+  ];
+  // The server cannot confirm a payment (no answer from the gateway): it may
+  // already be paid, so no Pay; Help instead.
+  final confirming = details['confirming'] == true;
+  return BookingRefusal(
+    kUnpaidLastTrip,
+    (m == null || m.isEmpty) ? kUnpaidFallbackMessage : m,
+    canPay: !confirming && byCard && details['can_retry_card'] != false,
+    payTripId: confirming ? null : first.tripId,
+    payAmount: first.amount,
+    payCurrency: first.currency,
+    payByCard: byCard,
+    dues: dues.isEmpty ? [first] : dues,
+    totalAmount: details['total_amount']?.toString(),
+    offerHelp: confirming || details['help'] == true,
+  );
+}
+
+/// One unpaid trip the refusal names: what "Pay ₹X now" pays.
+@immutable
+class UnpaidDue {
+  const UnpaidDue(this.tripId, this.amount, this.currency);
+  final int? tripId;
+  final String? amount;
+  final String? currency;
+
+  /// "Pay ₹343 now", or "Pay now" without an amount.
+  String get payLabel {
+    final money = amount == null
+        ? null
+        : formatMoney(double.tryParse(amount!) ?? 0, currency);
+    return money == null ? 'Pay now' : 'Pay $money now';
+  }
+}
+
 /// "Rides are paused in Hyderabad right now" / "We're not in your area yet".
 String bookingRefusalMessage(String code, {String? city}) {
   final hasCity = city != null && city.trim().isNotEmpty;
@@ -70,6 +129,13 @@ class BookingRefusal {
     this.message, {
     this.pickup,
     this.canPay = false,
+    this.payTripId,
+    this.payAmount,
+    this.payCurrency,
+    this.payByCard = false,
+    this.dues = const [],
+    this.totalAmount,
+    this.offerHelp = false,
   });
   final String code;
   final String message;
@@ -80,6 +146,45 @@ class BookingRefusal {
 
   /// Offer "Pay now" (unpaid last trip, card retry possible).
   final bool canPay;
+
+  /// UNPAID_LAST_TRIP: the trip to pay now, its amount and currency.
+  final int? payTripId;
+  final String? payAmount;
+  final String? payCurrency;
+
+  /// A US card trip: paid by charging the saved card, not by checkout.
+  final bool payByCard;
+
+  /// India: "Pay ₹343 now" opens checkout for [payTripId].
+  bool get canPayByCheckout =>
+      code == kUnpaidLastTrip && !payByCard && payTripId != null;
+
+  /// Every unpaid trip, newest first: paid one after another before booking.
+  final List<UnpaidDue> dues;
+
+  /// What "Pay" pays, in order: [dues], or the one trip named.
+  List<UnpaidDue> get payDues =>
+      dues.isEmpty ? [UnpaidDue(payTripId, payAmount, payCurrency)] : dues;
+
+  /// The sum of [dues], as the server says it.
+  final String? totalAmount;
+
+  /// The payment could not be confirmed: offer Help, not Pay.
+  final bool offerHelp;
+
+  /// "Pay ₹343 now", or "Pay now" without an amount.
+  String get payLabel => UnpaidDue(payTripId, payAmount, payCurrency).payLabel;
+
+  /// "2 unpaid rides, ₹463 in total." when there is more than one.
+  String? get totalLine {
+    if (dues.length < 2) return null;
+    final money = totalAmount == null
+        ? null
+        : formatMoney(double.tryParse(totalAmount!) ?? 0, payCurrency);
+    return money == null
+        ? '${dues.length} unpaid rides.'
+        : '${dues.length} unpaid rides, $money in total.';
+  }
 
   bool get canAskToBeTold => code == kCityNotLive && pickup != null;
 }
@@ -114,6 +219,12 @@ class BookingRefusalState extends ChangeNotifier {
   /// the booking could no longer apply).
   void reportMessage(String code, String message, {bool canPay = false}) {
     _latest = BookingRefusal(code, message, canPay: canPay);
+    notifyListeners();
+  }
+
+  /// An unpaid trip refused the booking: the reason and "Pay ₹X now".
+  void reportUnpaid(BookingRefusal refusal) {
+    _latest = refusal;
     notifyListeners();
   }
 

@@ -83,7 +83,7 @@ class UnpaidTripsProvider extends ChangeNotifier with WidgetsBindingObserver {
     UnpaidTripPay? pay,
     bool refreshOnResume = false,
   }) : _fetch = fetch ?? _fetchFromServer,
-       _pay = pay ?? _payByCheckout,
+       _pay = pay ?? payByCheckout,
        _observing = refreshOnResume {
     if (_observing) WidgetsBinding.instance.addObserver(this);
   }
@@ -163,7 +163,8 @@ class UnpaidTripsProvider extends ChangeNotifier with WidgetsBindingObserver {
     return parseUnpaidTrips(jsonDecode(response.body));
   }
 
-  static Future<OnlinePaymentResult> _payByCheckout(int tripId) async {
+  /// Checkout (UPI/card) for one trip, as the receipt screen opens it.
+  static Future<OnlinePaymentResult> payByCheckout(int tripId) async {
     final token = await _token();
     if (token == null) {
       return const OnlinePaymentResult(OnlinePaymentOutcome.unavailable);

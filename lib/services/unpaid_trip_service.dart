@@ -24,7 +24,9 @@ class UnpaidTripService {
 
   final http.Client? _client;
 
-  Future<UnpaidPayResult> pay() async {
+  /// [tripId]: the trip the booking refusal named (the server pays only the
+  /// caller's own); without it, the newest unpaid trip.
+  Future<UnpaidPayResult> pay({int? tripId}) async {
     try {
       final token = (await SharedPreferences.getInstance()).getString(
         'access_token',
@@ -36,6 +38,7 @@ class UnpaidTripService {
               'Content-Type': 'application/json',
               if (token != null) 'Authorization': 'Bearer $token',
             },
+            body: tripId == null ? null : jsonEncode({'trip_id': tripId}),
           )
           .timeout(const Duration(seconds: 30));
       Object? body;
@@ -44,9 +47,13 @@ class UnpaidTripService {
       } catch (_) {}
       final map = body is Map ? body : const {};
       final data = map['data'];
-      if (response.statusCode == 200 &&
-          data is Map &&
-          data['result']?.toString() == 'paid') {
+      final result = data is Map ? data['result']?.toString() : null;
+      if (response.statusCode == 200 && result == 'paid') {
+        return const UnpaidPayResult(paid: true, message: kUnpaidPaidMessage);
+      }
+      // Nothing owed on that card any more (paid meanwhile, or a capture the
+      // server is still finishing): the rider may go on to "Book now".
+      if (response.statusCode == 200 && result == 'nothing_to_pay') {
         return const UnpaidPayResult(paid: true, message: kUnpaidPaidMessage);
       }
       final err = map['error'];
