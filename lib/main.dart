@@ -14,6 +14,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'dart:async';
 import 'core/app_config.dart';
 import 'core/market/app_http_client.dart';
+import 'core/market/booking_refusal.dart';
 import 'core/market/market_config_store.dart';
 import 'core/market/market_hosts.dart';
 import 'package:http/http.dart' as http;
@@ -443,6 +444,19 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
               // The type scale's size class, from the window (Tier 1).
               return SgSizeScope(
                 child: MarketOverlays(
+                  // Paid the trip that refused the booking: send it again.
+                  onRebook: () async {
+                    final problem = await rebookAfterPaying(
+                      context.read<MapProvider>(),
+                      (location) => router.push(location),
+                    );
+                    if (problem != null) {
+                      BookingRefusalState.instance.reportMessage(
+                        kUnpaidLastTrip,
+                        problem,
+                      );
+                    }
+                  },
                   child: riverpod.Consumer(
                     builder: (context, ref, _) {
                       // Wire the foreground-service notification into ride

@@ -5,7 +5,10 @@ import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../providers/map_provider.dart';
+import '../../providers/unpaid_trips_provider.dart';
 import '../../services/launch_interest_service.dart';
+import '../../services/online_payment.dart';
 import '../../services/unpaid_trip_service.dart';
 
 import '../../core/market/app_http_client.dart';
@@ -185,12 +188,21 @@ class BookingRefusalCard extends StatelessWidget {
     this.onDismiss,
     this.onNotifyMe,
     this.onPay,
+    this.onPayTrip,
+    this.onRebook,
   });
 
   final BookingRefusal refusal;
 
-  /// "Pay now": defaults to [UnpaidTripService.pay].
+  /// "Pay now" on a US card trip: defaults to [UnpaidTripService.pay].
   final Future<UnpaidPayResult> Function()? onPay;
+
+  /// "Pay ₹X now" in India: checkout for the trip, as from "Your rides"
+  /// ([UnpaidTripsProvider.payByCheckout]).
+  final Future<OnlinePaymentResult> Function(int tripId)? onPayTrip;
+
+  /// "Book now" once paid: sends the refused ride again.
+  final Future<void> Function()? onRebook;
   final VoidCallback? onDismiss;
 
   /// "Tell me when we launch": registers the pickup with the server and says
@@ -226,10 +238,22 @@ class BookingRefusalCard extends StatelessWidget {
                       fontSize: SgText.sizeSmall,
                     ),
                   ),
-                  if (refusal.canPay)
+                  if (refusal.canPayByCheckout)
                     _PayNowButton(
+                      label: refusal.payLabel,
+                      onPay: () => payTripForBooking(
+                        refusal.payTripId!,
+                        onPayTrip ?? UnpaidTripsProvider.payByCheckout,
+                      ),
+                      onRebook: onRebook,
+                      onDismiss: onDismiss,
+                    )
+                  else if (refusal.canPay)
+                    _PayNowButton(
+                      label: refusal.payLabel,
                       onPay: onPay ?? UnpaidTripService().pay,
-                      onPaid: onDismiss,
+                      onRebook: onRebook,
+                      onDismiss: onDismiss,
                     ),
                   if (refusal.canAskToBeTold)
                     _NotifyMeButton(
@@ -315,12 +339,16 @@ class MarketOverlays extends StatelessWidget {
     this.update,
     this.refusals,
     this.market,
+    this.onRebook,
   });
 
   final Widget child;
   final UpdateRequiredState? update;
   final BookingRefusalState? refusals;
   final MarketConfigStore? market;
+
+  /// "Book now" after paying the trip that refused the booking.
+  final Future<void> Function()? onRebook;
 
   @override
   Widget build(BuildContext context) {
@@ -352,6 +380,7 @@ class MarketOverlays extends StatelessWidget {
                   child: BookingRefusalCard(
                     refusal: refusal,
                     onDismiss: r.dismiss,
+                    onRebook: onRebook,
                   ),
                 ),
               ),
@@ -377,11 +406,57 @@ MarketConfig marketOf(BuildContext context, {bool listen = true}) {
   }
 }
 
+/// Pays the unpaid trip that refused a booking by checkout. Paid, or nothing
+/// owed after all (a promo, a trip already paid), means the rider may book.
+Future<UnpaidPayResult> payTripForBooking(
+  int tripId,
+  Future<OnlinePaymentResult> Function(int tripId) pay,
+) async {
+  try {
+    final r = await pay(tripId);
+    final ok =
+        r.outcome == OnlinePaymentOutcome.paid ||
+        r.outcome == OnlinePaymentOutcome.notCharged;
+    return UnpaidPayResult(
+      paid: ok,
+      message: ok ? kUnpaidPaidMessage : unpaidPayMessage(r),
+    );
+  } catch (e) {
+    debugPrint('Unpaid trip pay at booking failed: $e');
+    return const UnpaidPayResult(
+      paid: false,
+      message: kPaymentUnavailableMessage,
+    );
+  }
+}
+
+/// After paying, the same ride is sent again: the same quote, so the fare
+/// stays locked while the quote is valid; an expired quote comes back as
+/// QUOTE_EXPIRED with the new fare to confirm. A US card booking holds the
+/// card again first. Returns what to tell the rider, or null.
+Future<String?> rebookAfterPaying(
+  MapProvider mp,
+  void Function(String location) push,
+) async {
+  if (!mp.canRebook) return 'Paid. Choose your ride again to book.';
+  final problem = await mp.holdCardIfNeeded();
+  if (problem != null) return problem.isEmpty ? null : problem;
+  push('/searching-driver');
+  return null;
+}
+
 class _PayNowButton extends StatefulWidget {
-  const _PayNowButton({required this.onPay, this.onPaid});
+  const _PayNowButton({
+    required this.onPay,
+    required this.label,
+    this.onRebook,
+    this.onDismiss,
+  });
 
   final Future<UnpaidPayResult> Function() onPay;
-  final VoidCallback? onPaid;
+  final String label;
+  final Future<void> Function()? onRebook;
+  final VoidCallback? onDismiss;
 
   @override
   State<_PayNowButton> createState() => _PayNowButtonState();
@@ -402,17 +477,43 @@ class _PayNowButtonState extends State<_PayNowButton> {
     }
   }
 
+  Future<void> _rebook() async {
+    widget.onDismiss?.call();
+    await widget.onRebook?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = _result;
     if (r != null && r.paid) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Text(
-          r.message,
-          key: const Key('unpaid_pay_done'),
-          style: TextStyle(color: SgColors.success, fontSize: SgText.sizeSmall),
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              r.message,
+              key: const Key('unpaid_pay_done'),
+              style: TextStyle(
+                color: SgColors.success,
+                fontSize: SgText.sizeSmall,
+              ),
+            ),
+          ),
+          if (widget.onRebook != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: const Key('unpaid_rebook_button'),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: _rebook,
+                child: Text(
+                  'Book now',
+                  style: TextStyle(color: _gold, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+        ],
       );
     }
     return Column(
@@ -437,7 +538,7 @@ class _PayNowButtonState extends State<_PayNowButton> {
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: _busy ? null : _tap,
             child: Text(
-              'Pay now',
+              widget.label,
               style: TextStyle(color: _gold, fontWeight: FontWeight.w600),
             ),
           ),

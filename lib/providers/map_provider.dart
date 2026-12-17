@@ -118,6 +118,13 @@ class MapProvider extends ChangeNotifier {
     return outcome.message ?? '';
   }
 
+  /// The ride the rider asked for is still here to send again (after paying
+  /// the unpaid trip that refused it).
+  bool get canRebook =>
+      _selectedVehicleType != null &&
+      _pickupLocation != null &&
+      _dropLocation != null;
+
   String? get selectedQuoteId {
     final type = _selectedVehicleType;
     final id = type == null ? null : _fareEstimates[type]?['quote_id'];

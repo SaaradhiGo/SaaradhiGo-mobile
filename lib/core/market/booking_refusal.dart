@@ -9,6 +9,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../utils/money.dart' show formatMoney;
 import 'market_config_store.dart';
 
 const String kCityPaused = 'CITY_PAUSED';
@@ -52,6 +53,25 @@ String unpaidLastTripMessage(Map<String, dynamic> frame) {
 bool isUnpaidLastTripFrame(Map<String, dynamic> frame) =>
     frame['type'] == 'error' && frame['code']?.toString() == kUnpaidLastTrip;
 
+/// The refusal for an UNPAID_LAST_TRIP [details] (the socket frame, or the
+/// card hold's `error.unpaid`): the trip to pay now and its amount (17 Dec).
+/// India pays it by checkout (UPI/card); a US card trip by the saved card.
+BookingRefusal unpaidRefusal(Map details, {String? message}) {
+  final m = message ?? details['message']?.toString().trim();
+  final byCard =
+      details['pay_by']?.toString() == 'card' ||
+      (details['pay_by'] == null && details['can_retry_card'] == true);
+  return BookingRefusal(
+    kUnpaidLastTrip,
+    (m == null || m.isEmpty) ? kUnpaidFallbackMessage : m,
+    canPay: byCard ? details['can_retry_card'] != false : false,
+    payTripId: int.tryParse('${details['trip_id']}'),
+    payAmount: details['amount']?.toString(),
+    payCurrency: details['currency']?.toString(),
+    payByCard: byCard,
+  );
+}
+
 /// "Rides are paused in Hyderabad right now" / "We're not in your area yet".
 String bookingRefusalMessage(String code, {String? city}) {
   final hasCity = city != null && city.trim().isNotEmpty;
@@ -70,6 +90,10 @@ class BookingRefusal {
     this.message, {
     this.pickup,
     this.canPay = false,
+    this.payTripId,
+    this.payAmount,
+    this.payCurrency,
+    this.payByCard = false,
   });
   final String code;
   final String message;
@@ -80,6 +104,26 @@ class BookingRefusal {
 
   /// Offer "Pay now" (unpaid last trip, card retry possible).
   final bool canPay;
+
+  /// UNPAID_LAST_TRIP: the trip to pay now, its amount and currency.
+  final int? payTripId;
+  final String? payAmount;
+  final String? payCurrency;
+
+  /// A US card trip: paid by charging the saved card, not by checkout.
+  final bool payByCard;
+
+  /// India: "Pay ₹343 now" opens checkout for [payTripId].
+  bool get canPayByCheckout =>
+      code == kUnpaidLastTrip && !payByCard && payTripId != null;
+
+  /// "Pay ₹343 now", or "Pay now" without an amount.
+  String get payLabel {
+    final money = payAmount == null
+        ? null
+        : formatMoney(double.tryParse(payAmount!) ?? 0, payCurrency);
+    return money == null ? 'Pay now' : 'Pay $money now';
+  }
 
   bool get canAskToBeTold => code == kCityNotLive && pickup != null;
 }
@@ -114,6 +158,12 @@ class BookingRefusalState extends ChangeNotifier {
   /// the booking could no longer apply).
   void reportMessage(String code, String message, {bool canPay = false}) {
     _latest = BookingRefusal(code, message, canPay: canPay);
+    notifyListeners();
+  }
+
+  /// An unpaid trip refused the booking: the reason and "Pay ₹X now".
+  void reportUnpaid(BookingRefusal refusal) {
+    _latest = refusal;
     notifyListeners();
   }
 

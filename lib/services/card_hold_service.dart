@@ -136,12 +136,15 @@ class CardHoldService {
         // 16 Nov: an unpaid last trip opens the same sheet as at booking,
         // with "Pay now" (it used to be a passing snackbar, no way to pay).
         if (err is Map && err['code']?.toString() == kUnpaidLastTrip) {
-          BookingRefusalState.instance.reportMessage(
-            kUnpaidLastTrip,
-            (message == null || message.isEmpty)
-                ? kUnpaidFallbackMessage
-                : message,
-            canPay: true,
+          // 17 Dec: `unpaid` names the trip and amount ("Pay $18.40 now").
+          final unpaid = err['unpaid'];
+          BookingRefusalState.instance.reportUnpaid(
+            unpaidRefusal(
+              unpaid is Map ? unpaid : const {'pay_by': 'card'},
+              message: (message == null || message.isEmpty)
+                  ? kUnpaidFallbackMessage
+                  : message,
+            ),
           );
           return const CardHoldOutcome.cancelled();
         }
