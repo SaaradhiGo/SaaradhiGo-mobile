@@ -213,7 +213,7 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.text('WELCOME50 applied'), findsOneWidget);
-      expect(find.text('Discount -₹50'), findsOneWidget);
+      expect(find.text('Discount −₹50'), findsOneWidget);
       expect(find.text('You pay ₹119'), findsOneWidget);
       // The code the booking will send.
       expect(PromoSelection.instance.code, 'WELCOME50');
@@ -791,7 +791,7 @@ void main() {
       expect(find.byKey(const Key('receipt_unexplained')), findsNothing);
       await t.tap(find.byKey(const Key('receipt_how')));
       await t.pumpAndSettle();
-      expect(find.text('Promo WELCOME50  -₹50'), findsOneWidget);
+      expect(find.text('Promo WELCOME50  −₹50'), findsOneWidget);
       expect(find.byKey(const Key('you_pay_amount')), findsOneWidget);
       expect(find.text('₹119'), findsWidgets);
       await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);

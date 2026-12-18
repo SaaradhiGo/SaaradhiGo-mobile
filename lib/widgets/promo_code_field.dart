@@ -175,7 +175,7 @@ class _PromoCodeFieldState extends State<PromoCodeField> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Discount -$saved',
+                  'Discount \u2212$saved',
                   key: const Key('promo_discount_text'),
                   style: TextStyle(
                     color: SgColors.ink,

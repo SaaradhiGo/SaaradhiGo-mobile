@@ -4,6 +4,7 @@ import '../components/market_overlays.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../utils/money.dart' show minusStyle;
 import 'package:intl/intl.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -64,7 +65,7 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _PaymentTile(
                 title: sgStrings(context).saaradhiWallet,
-                subtitle: 'Balance: ${formatter.format(provider.balance)}',
+                subtitle: 'Balance: ${minusStyle(formatter.format(provider.balance))}',
                 icon: Icons.account_balance_wallet,
                 isWallet: true,
                 onTap: () {
