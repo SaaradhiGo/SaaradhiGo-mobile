@@ -1941,6 +1941,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Online payment isn\'t available here yet. You can pay in cash.'**
   String get onlinePayUnavailableBooking;
+
+  /// US card booking: under the fare ticket, before Stripe's sheet saves the card (18 Dec, owner)
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved card may be charged for completed trips, including if a payment at trip end doesn\'t go through.'**
+  String get savedCardMayBeCharged;
 }
 
 class _AppLocalizationsDelegate
