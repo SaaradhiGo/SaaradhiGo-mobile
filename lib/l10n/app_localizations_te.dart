@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1043,4 +1044,8 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get onlinePayUnavailableBooking =>
       'ఇక్కడ ఇంకా ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. మీరు నగదుతో చెల్లించవచ్చు.';
+
+  @override
+  String get savedCardMayBeCharged =>
+      'పూర్తయిన ప్రయాణాలకు మీరు సేవ్ చేసిన కార్డ్ నుండి ఛార్జ్ చేయవచ్చు, ప్రయాణం చివర చెల్లింపు జరగకపోయినా కూడా.';
 }

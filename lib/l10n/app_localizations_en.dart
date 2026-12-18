@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1044,4 +1045,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onlinePayUnavailableBooking =>
       'Online payment isn\'t available here yet. You can pay in cash.';
+
+  @override
+  String get savedCardMayBeCharged =>
+      'Your saved card may be charged for completed trips, including if a payment at trip end doesn\'t go through.';
 }

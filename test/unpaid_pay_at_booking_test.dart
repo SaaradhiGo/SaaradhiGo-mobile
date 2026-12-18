@@ -57,7 +57,6 @@ Widget _card(
   Future<UnpaidPayResult> Function()? onPay,
   Future<void> Function()? onRebook,
   VoidCallback? onDismiss,
-  VoidCallback? onHelp,
 }) => MaterialApp(
   home: Scaffold(
     body: BookingRefusalCard(
@@ -66,7 +65,6 @@ Widget _card(
       onPay: onPay,
       onRebook: onRebook,
       onDismiss: onDismiss,
-      onHelp: onHelp,
     ),
   ),
 );
@@ -276,27 +274,6 @@ void main() {
       expect(rebooked, 1);
     },
   );
-
-  testWidgets('payment not confirmable: no Pay, Help instead', (t) async {
-    var help = 0;
-    await t.pumpWidget(
-      _card(
-        unpaidRefusal({
-          ..._indiaFrame,
-          'message':
-              "We can't confirm your payment yet. Try again in a few minutes.",
-          'confirming': true,
-          'help': true,
-        }),
-        onPayTrip: (_) async => throw StateError('must not pay'),
-        onHelp: () => help++,
-      ),
-    );
-    expect(find.textContaining("can't confirm"), findsOneWidget);
-    expect(find.byKey(const Key('unpaid_pay_button')), findsNothing);
-    await t.tap(find.byKey(const Key('unpaid_help_button')));
-    expect(help, 1);
-  });
 
   test('US Pay now names the trip it pays', () async {
     SharedPreferences.setMockInitialValues({});

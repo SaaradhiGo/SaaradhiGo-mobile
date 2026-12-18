@@ -209,6 +209,8 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
     final sheet = FareTicketSheet(
       buttonLabel: l.confirmAndBook,
       notice: notice,
+      // USA: Stripe's sheet saves the card next (18 Dec, owner).
+      footnote: mapProvider.needsCardHold ? l.savedCardMayBeCharged : null,
       ticket: FareTicket(
         eyebrow: l.fareTicket,
         vehicleType: mapProvider.selectedVehicleType,

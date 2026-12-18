@@ -620,5 +620,7 @@
   "onlinePayUnavailable": "Online payment isn't available for this trip right now. Please contact support.",
   "@onlinePayUnavailable": {"description": "Ride receipt: no gateway is configured for this market (503) and the market does not allow cash"},
   "onlinePayUnavailableBooking": "Online payment isn't available here yet. You can pay in cash.",
-  "@onlinePayUnavailableBooking": {"description": "Pay by sheet: booking options say online payment is not configured at this pickup"}
+  "@onlinePayUnavailableBooking": {"description": "Pay by sheet: booking options say online payment is not configured at this pickup"},
+  "savedCardMayBeCharged": "Your saved card may be charged for completed trips, including if a payment at trip end doesn't go through.",
+  "@savedCardMayBeCharged": {"description": "US card booking: under the fare ticket, before Stripe's sheet saves the card (18 Dec, owner)"}
 }

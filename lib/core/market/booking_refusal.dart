@@ -77,20 +77,16 @@ BookingRefusal unpaidRefusal(Map details, {String? message}) {
             r['currency']?.toString(),
           ),
   ];
-  // The server cannot confirm a payment (no answer from the gateway): it may
-  // already be paid, so no Pay; Help instead.
-  final confirming = details['confirming'] == true;
   return BookingRefusal(
     kUnpaidLastTrip,
     (m == null || m.isEmpty) ? kUnpaidFallbackMessage : m,
-    canPay: !confirming && byCard && details['can_retry_card'] != false,
-    payTripId: confirming ? null : first.tripId,
+    canPay: byCard && details['can_retry_card'] != false,
+    payTripId: first.tripId,
     payAmount: first.amount,
     payCurrency: first.currency,
     payByCard: byCard,
     dues: dues.isEmpty ? [first] : dues,
     totalAmount: details['total_amount']?.toString(),
-    offerHelp: confirming || details['help'] == true,
   );
 }
 
@@ -135,7 +131,6 @@ class BookingRefusal {
     this.payByCard = false,
     this.dues = const [],
     this.totalAmount,
-    this.offerHelp = false,
   });
   final String code;
   final String message;
@@ -168,9 +163,6 @@ class BookingRefusal {
 
   /// The sum of [dues], as the server says it.
   final String? totalAmount;
-
-  /// The payment could not be confirmed: offer Help, not Pay.
-  final bool offerHelp;
 
   /// "Pay ₹343 now", or "Pay now" without an amount.
   String get payLabel => UnpaidDue(payTripId, payAmount, payCurrency).payLabel;

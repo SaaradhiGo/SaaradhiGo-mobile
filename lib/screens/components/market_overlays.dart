@@ -190,7 +190,6 @@ class BookingRefusalCard extends StatelessWidget {
     this.onPay,
     this.onPayTrip,
     this.onRebook,
-    this.onHelp,
   });
 
   final BookingRefusal refusal;
@@ -205,8 +204,6 @@ class BookingRefusalCard extends StatelessWidget {
   /// "Book now" once paid: sends the refused ride again.
   final Future<void> Function()? onRebook;
 
-  /// "Help" when the payment could not be confirmed.
-  final VoidCallback? onHelp;
   final VoidCallback? onDismiss;
 
   /// "Tell me when we launch": registers the pickup with the server and says
@@ -273,25 +270,6 @@ class BookingRefusalCard extends StatelessWidget {
                           : UnpaidTripService().pay(tripId: d.tripId),
                       onRebook: onRebook,
                       onDismiss: onDismiss,
-                    ),
-                  if (refusal.offerHelp && onHelp != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        key: const Key('unpaid_help_button'),
-                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                        onPressed: () {
-                          onDismiss?.call();
-                          onHelp!();
-                        },
-                        child: Text(
-                          'Help',
-                          style: TextStyle(
-                            color: _gold,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
                     ),
                   if (refusal.canAskToBeTold)
                     _NotifyMeButton(
@@ -378,7 +356,6 @@ class MarketOverlays extends StatelessWidget {
     this.refusals,
     this.market,
     this.onRebook,
-    this.onHelp,
   });
 
   final Widget child;
@@ -388,9 +365,6 @@ class MarketOverlays extends StatelessWidget {
 
   /// "Book now" after paying the trip that refused the booking.
   final Future<void> Function()? onRebook;
-
-  /// "Help" on a refusal whose payment could not be confirmed.
-  final VoidCallback? onHelp;
 
   @override
   Widget build(BuildContext context) {
@@ -423,7 +397,6 @@ class MarketOverlays extends StatelessWidget {
                     refusal: refusal,
                     onDismiss: r.dismiss,
                     onRebook: onRebook,
-                    onHelp: onHelp,
                   ),
                 ),
               ),

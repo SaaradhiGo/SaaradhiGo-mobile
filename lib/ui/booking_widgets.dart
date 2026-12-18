@@ -375,6 +375,7 @@ class FareTicketSheet extends StatelessWidget {
     required this.buttonLabel,
     required this.onConfirm,
     this.notice,
+    this.footnote,
   });
   final Widget ticket;
   final String buttonLabel;
@@ -383,6 +384,9 @@ class FareTicketSheet extends StatelessWidget {
   /// Why the fare on the ticket changed ("Fare updated to ₹X because time
   /// passed"), or "Updating your fare" while it is being re-quoted.
   final String? notice;
+
+  /// A line above the button: what booking agrees to (a US saved card).
+  final String? footnote;
 
   @override
   Widget build(BuildContext context) => SgSheetSurface(
@@ -413,6 +417,14 @@ class FareTicketSheet extends StatelessWidget {
           const SizedBox(height: SgSpace.s3),
         ],
         Flexible(child: SingleChildScrollView(child: ticket)),
+        if (footnote != null) ...[
+          const SizedBox(height: SgSpace.s3),
+          Text(
+            footnote!,
+            key: const Key('fare_ticket_footnote'),
+            style: SgText.caption,
+          ),
+        ],
         const SizedBox(height: SgSpace.s4),
         SgPrimaryButton(
           key: const Key('confirm_and_book'),

@@ -145,6 +145,11 @@ class _TicketMap extends MapProvider {
   @override
   String? get selectedVehicleType => 'sedan';
 
+  bool cardHold = false;
+
+  @override
+  bool get needsCardHold => cardHold;
+
   @override
   Future<String?> addressFor(LatLng point) async => null;
 }
@@ -351,6 +356,23 @@ void main() {
       await tester.pump();
       expect(
         find.text('Fare updated to ₹260 because the pickup changed'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a US card booking says the saved card may be charged', (
+      tester,
+    ) async {
+      final fake = await pumpTicket(tester);
+      expect(find.byKey(const Key('fare_ticket_footnote')), findsNothing);
+      fake.cardHold = true;
+      fake.notifyListeners();
+      await tester.pump();
+      expect(
+        find.text(
+          'Your saved card may be charged for completed trips, including if '
+          "a payment at trip end doesn't go through.",
+        ),
         findsOneWidget,
       );
     });
