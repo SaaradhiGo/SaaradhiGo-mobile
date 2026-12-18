@@ -103,6 +103,21 @@ class CashfreeOrder extends PaymentOrder {
   final Map<String, String> prefill;
 }
 
+/// US: a one-off Stripe PaymentIntent for the amount owed, paid with a card
+/// the rider enters in Stripe's sheet ("Use another card", 18 Dec). The card
+/// is not saved for later charges.
+class StripeOrder extends PaymentOrder {
+  const StripeOrder({
+    required this.orderId,
+    required this.clientSecret,
+    required this.publishableKey,
+  });
+
+  final String orderId;
+  final String clientSecret;
+  final String publishableKey;
+}
+
 Map<String, dynamic>? _asMap(Object? v) =>
     v is Map ? Map<String, dynamic>.from(v) : null;
 
@@ -168,6 +183,21 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
       currency: currency,
       description: description,
       prefill: prefill,
+    );
+  }
+
+  if (gateway == 'stripe') {
+    final orderId =
+        _nonEmpty(data['order_id']) ?? _nonEmpty(data['gateway_order_id']);
+    final secret = _nonEmpty(data['client_secret']);
+    final key = _nonEmpty(data['publishable_key']);
+    if (orderId == null || secret == null || key == null) {
+      return const UnavailableOrder(kPaymentUnavailableMessage);
+    }
+    return StripeOrder(
+      orderId: orderId,
+      clientSecret: secret,
+      publishableKey: key,
     );
   }
 
@@ -289,6 +319,10 @@ Map<String, dynamic> razorpayOptions(RazorpayOrder order) => {
 /// Runs the Cashfree checkout and returns its order id on success.
 typedef CashfreeStarter = Future<String?> Function(CashfreeOrder order);
 
+/// Shows Stripe's sheet for a [StripeOrder]: true once the card is confirmed,
+/// false when the rider closes it. Throws when Stripe refuses the card.
+typedef StripeSheet = Future<bool> Function(StripeOrder order);
+
 // ---------------------------------------------------------------------------
 // The flow
 // ---------------------------------------------------------------------------
@@ -334,6 +368,7 @@ class OnlinePaymentFlow {
     required this.rides,
     required this.razorpay,
     required this.cashfree,
+    this.stripe,
     this.pollInterval = const Duration(seconds: 3),
     this.maxPolls = 8,
     this.onConfirming,
@@ -342,6 +377,9 @@ class OnlinePaymentFlow {
   final RideService rides;
   final RazorpayLauncher razorpay;
   final CashfreeStarter cashfree;
+
+  /// US "Use another card"; without it a Stripe order cannot be paid here.
+  final StripeSheet? stripe;
 
   /// How often, and at most how many times, the trip is re-read after a
   /// `409 PAYMENT_NOT_CAPTURED`. Bounded: the screen never waits forever.
@@ -383,7 +421,47 @@ class OnlinePaymentFlow {
         return _razorpay(token, tripId, order);
       case CashfreeOrder():
         return _cashfree(token, order);
+      case StripeOrder():
+        return _stripe(token, tripId, order);
     }
+  }
+
+  Future<OnlinePaymentResult> _stripe(
+    String token,
+    int tripId,
+    StripeOrder order,
+  ) async {
+    final sheet = stripe;
+    if (sheet == null) {
+      return const OnlinePaymentResult(
+        OnlinePaymentOutcome.unavailable,
+        kPaymentUnavailableMessage,
+      );
+    }
+    final bool confirmed;
+    try {
+      confirmed = await sheet(order);
+    } catch (e) {
+      debugPrint('Stripe sheet failed: $e');
+      return const OnlinePaymentResult(
+        OnlinePaymentOutcome.failed,
+        'Your card was declined. Nothing was charged.',
+      );
+    }
+    if (!confirmed) {
+      return const OnlinePaymentResult(
+        OnlinePaymentOutcome.cancelled,
+        'Payment cancelled.',
+      );
+    }
+    final verify = await rides.verifyTripPayment(token, order.orderId, '', '');
+    if (verify != null &&
+        (verify['status'] == 'success' || verify['status'] == 'paid')) {
+      return const OnlinePaymentResult(OnlinePaymentOutcome.paid);
+    }
+    // Stripe took the card; the webhook settles it if verify did not.
+    onConfirming?.call();
+    return _pollUntilPaid(token, tripId);
   }
 
   Future<OnlinePaymentResult> _razorpay(

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_config.dart';
+import '../services/card_hold_service.dart' show presentStripePaySheet;
 import '../services/online_payment.dart';
 import '../services/ride_service.dart';
 import '../state/ride_state.dart';
@@ -164,6 +165,21 @@ class UnpaidTripsProvider extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Checkout (UPI/card) for one trip, as the receipt screen opens it.
+  /// US "Use another card": a one-off Stripe payment of what the trip owes,
+  /// in Stripe's sheet (18 Dec).
+  static Future<OnlinePaymentResult> payByNewCard(int tripId) async {
+    final token = await _token();
+    if (token == null) {
+      return const OnlinePaymentResult(OnlinePaymentOutcome.unavailable);
+    }
+    return OnlinePaymentFlow(
+      rides: RideService(),
+      razorpay: RazorpaySdkLauncher(),
+      cashfree: (_) async => null,
+      stripe: presentStripePaySheet,
+    ).pay(token: token, tripId: tripId);
+  }
+
   static Future<OnlinePaymentResult> payByCheckout(int tripId) async {
     final token = await _token();
     if (token == null) {

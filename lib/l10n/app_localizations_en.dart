@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1049,4 +1048,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get savedCardMayBeCharged =>
       'Your saved card may be charged for completed trips, including if a payment at trip end doesn\'t go through.';
+
+  @override
+  String get useAnotherCard => 'Use another card';
+
+  @override
+  String get savedCardCantBeUsed =>
+      'Your saved card can\'t be used. Pay with another card.';
 }

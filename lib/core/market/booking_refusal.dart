@@ -87,6 +87,7 @@ BookingRefusal unpaidRefusal(Map details, {String? message}) {
     payByCard: byCard,
     dues: dues.isEmpty ? [first] : dues,
     totalAmount: details['total_amount']?.toString(),
+    newCardNeeded: byCard && details['new_card_needed'] == true,
   );
 }
 
@@ -131,6 +132,7 @@ class BookingRefusal {
     this.payByCard = false,
     this.dues = const [],
     this.totalAmount,
+    this.newCardNeeded = false,
   });
   final String code;
   final String message;
@@ -163,6 +165,14 @@ class BookingRefusal {
 
   /// The sum of [dues], as the server says it.
   final String? totalAmount;
+
+  /// US: the saved card was refused outright (lost, stolen...); only another
+  /// card can pay (18 Dec).
+  final bool newCardNeeded;
+
+  /// US: "Use another card" opens Stripe's sheet for what [payTripId] owes.
+  bool get canPayNewCard =>
+      code == kUnpaidLastTrip && payByCard && payTripId != null;
 
   /// "Pay ₹343 now", or "Pay now" without an amount.
   String get payLabel => UnpaidDue(payTripId, payAmount, payCurrency).payLabel;

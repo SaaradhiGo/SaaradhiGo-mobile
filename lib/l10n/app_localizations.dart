@@ -1947,6 +1947,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your saved card may be charged for completed trips, including if a payment at trip end doesn\'t go through.'**
   String get savedCardMayBeCharged;
+
+  /// Unpaid ride refusal (US): opens Stripe's sheet to pay with a new card (18 Dec)
+  ///
+  /// In en, this message translates to:
+  /// **'Use another card'**
+  String get useAnotherCard;
+
+  /// Unpaid ride refusal (US): the saved card was refused outright (lost, stolen)
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved card can\'t be used. Pay with another card.'**
+  String get savedCardCantBeUsed;
 }
 
 class _AppLocalizationsDelegate

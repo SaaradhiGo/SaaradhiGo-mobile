@@ -189,6 +189,7 @@ class BookingRefusalCard extends StatelessWidget {
     this.onNotifyMe,
     this.onPay,
     this.onPayTrip,
+    this.onPayNewCard,
     this.onRebook,
   });
 
@@ -200,6 +201,10 @@ class BookingRefusalCard extends StatelessWidget {
   /// "Pay ₹X now" in India: checkout for the trip, as from "Your rides"
   /// ([UnpaidTripsProvider.payByCheckout]).
   final Future<OnlinePaymentResult> Function(int tripId)? onPayTrip;
+
+  /// US "Use another card": Stripe's sheet for the trip
+  /// ([UnpaidTripsProvider.payByNewCard]).
+  final Future<OnlinePaymentResult> Function(int tripId)? onPayNewCard;
 
   /// "Book now" once paid: sends the refused ride again.
   final Future<void> Function()? onRebook;
@@ -268,6 +273,33 @@ class BookingRefusalCard extends StatelessWidget {
                       payOne: (d) => onPay != null
                           ? onPay!()
                           : UnpaidTripService().pay(tripId: d.tripId),
+                      onRebook: onRebook,
+                      onDismiss: onDismiss,
+                    ),
+                  if (refusal.newCardNeeded)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        sgStrings(context).savedCardCantBeUsed,
+                        key: const Key('unpaid_new_card_needed'),
+                        style: TextStyle(
+                          color: SgColors.ink,
+                          fontSize: SgText.sizeSmall,
+                        ),
+                      ),
+                    ),
+                  if (refusal.canPayNewCard)
+                    _PayNowButton(
+                      dues: [
+                        for (final d in refusal.payDues)
+                          if (d.tripId != null) d,
+                      ],
+                      payOne: (d) => payTripForBooking(
+                        d.tripId!,
+                        onPayNewCard ?? UnpaidTripsProvider.payByNewCard,
+                      ),
+                      label: (_) => sgStrings(context).useAnotherCard,
+                      buttonKey: const Key('unpaid_new_card_button'),
                       onRebook: onRebook,
                       onDismiss: onDismiss,
                     ),
@@ -469,10 +501,16 @@ class _PayNowButton extends StatefulWidget {
     required this.payOne,
     this.onRebook,
     this.onDismiss,
+    this.label,
+    this.buttonKey,
   });
 
   final List<UnpaidDue> dues;
   final Future<UnpaidPayResult> Function(UnpaidDue due) payOne;
+
+  /// The button's words for a due; its own "Pay ₹343 now" by default.
+  final String Function(UnpaidDue due)? label;
+  final Key? buttonKey;
   final Future<void> Function()? onRebook;
   final VoidCallback? onDismiss;
 
@@ -558,11 +596,12 @@ class _PayNowButtonState extends State<_PayNowButton> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            key: const Key('unpaid_pay_button'),
+            key: widget.buttonKey ?? const Key('unpaid_pay_button'),
             style: TextButton.styleFrom(padding: EdgeInsets.zero),
             onPressed: _busy ? null : _tap,
             child: Text(
-              widget.dues[_paid].payLabel,
+              widget.label?.call(widget.dues[_paid]) ??
+                  widget.dues[_paid].payLabel,
               style: TextStyle(color: _gold, fontWeight: FontWeight.w600),
             ),
           ),

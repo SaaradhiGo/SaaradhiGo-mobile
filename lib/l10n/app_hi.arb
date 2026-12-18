@@ -623,5 +623,9 @@
   "onlinePayUnavailableBooking": "यहाँ अभी ऑनलाइन भुगतान उपलब्ध नहीं है। आप नकद भुगतान कर सकते हैं।",
   "@onlinePayUnavailableBooking": {"description": "needs native review"},
   "savedCardMayBeCharged": "पूरी हुई यात्राओं के लिए आपके सेव किए गए कार्ड से भुगतान लिया जा सकता है, तब भी जब यात्रा के अंत में भुगतान नहीं हो पाता।",
-  "@savedCardMayBeCharged": {"description": "needs native review"}
+  "@savedCardMayBeCharged": {"description": "needs native review"},
+  "useAnotherCard": "दूसरा कार्ड इस्तेमाल करें",
+  "@useAnotherCard": {"description": "needs native review"},
+  "savedCardCantBeUsed": "आपका सेव किया गया कार्ड इस्तेमाल नहीं हो सकता। किसी दूसरे कार्ड से भुगतान करें।",
+  "@savedCardCantBeUsed": {"description": "needs native review"}
 }
