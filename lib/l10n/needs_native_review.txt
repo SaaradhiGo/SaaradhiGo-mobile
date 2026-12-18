@@ -34,4 +34,4 @@ Online payment not configured, 2026-12-15:
 onlinePayUnavailableCash, onlinePayUnavailable, onlinePayUnavailableBooking
 
 Saved card may be charged (US card booking), 2026-12-18:
-savedCardMayBeCharged
+savedCardMayBeCharged, useAnotherCard, savedCardCantBeUsed

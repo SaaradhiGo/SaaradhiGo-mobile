@@ -622,5 +622,9 @@
   "onlinePayUnavailableBooking": "Online payment isn't available here yet. You can pay in cash.",
   "@onlinePayUnavailableBooking": {"description": "Pay by sheet: booking options say online payment is not configured at this pickup"},
   "savedCardMayBeCharged": "Your saved card may be charged for completed trips, including if a payment at trip end doesn't go through.",
-  "@savedCardMayBeCharged": {"description": "US card booking: under the fare ticket, before Stripe's sheet saves the card (18 Dec, owner)"}
+  "@savedCardMayBeCharged": {"description": "US card booking: under the fare ticket, before Stripe's sheet saves the card (18 Dec, owner)"},
+  "useAnotherCard": "Use another card",
+  "@useAnotherCard": {"description": "Unpaid ride refusal (US): opens Stripe's sheet to pay with a new card (18 Dec)"},
+  "savedCardCantBeUsed": "Your saved card can't be used. Pay with another card.",
+  "@savedCardCantBeUsed": {"description": "Unpaid ride refusal (US): the saved card was refused outright (lost, stolen)"}
 }

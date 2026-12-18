@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_config.dart';
 import '../core/market/booking_refusal.dart';
+import 'online_payment.dart' show StripeOrder;
 
 /// A card held at booking for the locked fare (USA; backend
 /// servers/payments/card_hold.py). The card never reaches SaaradhiGo:
@@ -82,6 +83,35 @@ Future<bool> presentStripeHoldSheet(CardHold hold) async {
   await Stripe.instance.initPaymentSheet(
     paymentSheetParameters: SetupPaymentSheetParameters(
       paymentIntentClientSecret: hold.clientSecret,
+      merchantDisplayName: 'SaaradhiGo',
+      googlePay: const PaymentSheetGooglePay(merchantCountryCode: 'US'),
+      applePay: applePay,
+    ),
+  );
+  try {
+    await Stripe.instance.presentPaymentSheet();
+    return true;
+  } on StripeException catch (e) {
+    if (e.error.code == FailureCode.Canceled) return false;
+    rethrow;
+  }
+}
+
+/// US "Use another card" (18 Dec): Stripe's sheet pays [order] with a card the
+/// rider enters now. No customer is attached, so the card is never saved and
+/// never charged again without the rider.
+Future<bool> presentStripePaySheet(StripeOrder order) async {
+  Stripe.publishableKey = order.publishableKey;
+  final applePay = holdSheetApplePay(
+    isIOS: defaultTargetPlatform == TargetPlatform.iOS,
+  );
+  if (applePay != null) {
+    Stripe.merchantIdentifier = kStripeMerchantIdentifier;
+  }
+  await Stripe.instance.applySettings();
+  await Stripe.instance.initPaymentSheet(
+    paymentSheetParameters: SetupPaymentSheetParameters(
+      paymentIntentClientSecret: order.clientSecret,
       merchantDisplayName: 'SaaradhiGo',
       googlePay: const PaymentSheetGooglePay(merchantCountryCode: 'US'),
       applePay: applePay,
