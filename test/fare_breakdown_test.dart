@@ -120,7 +120,7 @@ void main() {
       await pumpPanel(tester, quote(discount: '15.00'));
 
       expect(find.text('Promo discount'), findsOneWidget);
-      expect(find.text('-₹15'), findsOneWidget);
+      expect(find.text('−₹15'), findsOneWidget);
     });
   });
 

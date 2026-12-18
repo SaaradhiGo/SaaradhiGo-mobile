@@ -51,6 +51,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart' as p;
 
 import '../../utils/money.dart';
+import '../../utils/vehicle_text.dart';
 import '../../core/market/market_dates.dart';
 import '../../widgets/safety_sheet.dart';
 import '../../state/ride_notifier.dart';
@@ -161,7 +162,7 @@ class _DriverView {
   /// "White Maruti Suzuki Dzire" (11 Nov, as on the web and the invoice): colour, make, model.
   /// The plate is shown on its own beside it.
   String? get vehicleLine {
-    final color = (vehicle['color'] ?? '').toString().trim();
+    final color = capitaliseColour((vehicle['color'] ?? '').toString());
     final line = [
       if (color.isNotEmpty) color,
       if (_model.isNotEmpty) _model,

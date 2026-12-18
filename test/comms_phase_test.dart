@@ -524,7 +524,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Recovery of reward (reviewed)'), findsOneWidget);
-        expect(find.text('-₹100.00'), findsOneWidget);
+        expect(find.text('−₹100.00'), findsOneWidget);
         expect(find.textContaining('raud'), findsNothing);
       },
     );
