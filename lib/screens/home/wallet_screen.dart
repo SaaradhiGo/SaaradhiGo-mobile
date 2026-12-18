@@ -330,7 +330,7 @@ class _WalletBalanceCard extends StatelessWidget {
             )
           else
             Text(
-              formatter.format(balance),
+              minusStyle(formatter.format(balance)),
               key: const Key('wallet_balance'),
               style: SgText.fare.copyWith(
                 fontSize: SgText.sizeDisplay,

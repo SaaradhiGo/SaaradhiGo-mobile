@@ -299,7 +299,7 @@ class FareBreakdown extends StatelessWidget {
         lines.add(
           FareLine(
             'Promo discount',
-            '-${_money(breakdown['discount'], currencyCode: currencyCode)}',
+            '\u2212${_money(breakdown['discount'], currencyCode: currencyCode)}',
             color: SgColors.goldText,
           ),
         );

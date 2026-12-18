@@ -2,6 +2,7 @@ import '../components/market_overlays.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../utils/money.dart' show minusStyle;
 import 'package:provider/provider.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -134,7 +135,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    formatter.format(provider.balance),
+                    minusStyle(formatter.format(provider.balance)),
                     style: TextStyle(
                       color: SgColors.ink,
                       fontSize: SgText.sizeDisplay,

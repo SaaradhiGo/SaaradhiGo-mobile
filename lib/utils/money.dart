@@ -87,9 +87,21 @@ int defaultDecimals(String? currencyCode) =>
 String _digits(double value, int decimals) {
   final scale = _pow10(decimals);
   final r = ((value.abs() * scale) + 0.5 + 1e-9).floorToDouble() / scale;
-  final out = r.toStringAsFixed(decimals);
-  return value < 0 && r != 0 ? '-$out' : out;
+  return r.toStringAsFixed(decimals);
 }
+
+/// True when [value] rounds to a non-zero amount at [decimals] places, so a
+/// minus sign is owed ("−₹0" is never shown).
+bool _isNegative(double value, int decimals) {
+  final scale = _pow10(decimals);
+  return value < 0 && ((value.abs() * scale) + 0.5 + 1e-9).floorToDouble() != 0;
+}
+
+/// The one minus style for money in both apps: the true minus sign (U+2212)
+/// before the currency symbol, "−₹120" / "−$4.50". Turns a leading ASCII
+/// hyphen from a formatter such as NumberFormat into it.
+String minusStyle(String text) =>
+    text.startsWith('-') ? '\u2212${text.substring(1)}' : text;
 
 double _pow10(int n) {
   var r = 1.0;
@@ -120,11 +132,13 @@ String? formatMoney(
 
   final code = normaliseCurrency(currencyCode);
   final symbol = currencySymbol(code);
-  final digits = _digits(value, decimals ?? defaultDecimals(code));
+  final places = decimals ?? defaultDecimals(code);
+  final digits = _digits(value, places);
+  final sign = _isNegative(value, places) ? '\u2212' : '';
 
   return _suffixCurrencies.contains(code)
-      ? '$digits $symbol'
-      : '$symbol$digits';
+      ? '$sign$digits $symbol'
+      : '$sign$symbol$digits';
 }
 
 /// Like [formatMoney] but keeps the server's own digit string untouched.
@@ -148,5 +162,12 @@ String? formatServerMoney(dynamic amount, String? currencyCode) {
   final code = normaliseCurrency(currencyCode);
   if (defaultDecimals(code) == 0) return formatMoney(amount, code);
   final symbol = currencySymbol(code);
+  if (raw.startsWith('-')) {
+    final body = raw.substring(1);
+    final sign = RegExp(r'[1-9]').hasMatch(body) ? '\u2212' : '';
+    return _suffixCurrencies.contains(code)
+        ? '$sign$body $symbol'
+        : '$sign$symbol$body';
+  }
   return _suffixCurrencies.contains(code) ? '$raw $symbol' : '$symbol$raw';
 }

@@ -122,8 +122,8 @@ class TripChargeCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 charge.promoCode == null
-                    ? 'Promo discount  -$discountText'
-                    : 'Promo ${charge.promoCode}  -$discountText',
+                    ? 'Promo discount  \u2212$discountText'
+                    : 'Promo ${charge.promoCode}  \u2212$discountText',
                 key: const Key('promo_discount_line'),
                 style: TextStyle(
                   color: SgColors.success,

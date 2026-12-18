@@ -112,7 +112,7 @@ class Transaction {
   }
 
   String get formattedAmount {
-    return '${isCredit ? '+' : '-'}${MarketConfigStore.instance.current.currencySymbol}$amount';
+    return '${isCredit ? '+' : '\u2212'}${MarketConfigStore.instance.current.currencySymbol}$amount';
   }
 
   Color get statusColor {
