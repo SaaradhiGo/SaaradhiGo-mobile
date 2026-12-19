@@ -73,6 +73,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'जारी रखकर आप सेवा की शर्तों और गोपनीयता नीति से सहमत होते हैं।';
 
   @override
+  String get smsConsentLine =>
+      'We\'ll text you a one-time code. Msg & data rates may apply.';
+
+  @override
   String get verifyTitle => 'कोड डालें';
 
   @override

@@ -58,7 +58,7 @@ class _PlaceholderMapState extends State<_PlaceholderMap> {
             Center(
               child: Opacity(
                 opacity: 0.05,
-                child: SvgPicture.asset(kBadgeFullAsset, width: 190),
+                child: Image.asset(kBrandMarkAsset, width: 190),
               ),
             ),
             CustomPaint(painter: _OverlayPainter(map)),

@@ -73,6 +73,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'కొనసాగడం ద్వారా మీరు సేవా నిబంధనలు మరియు గోప్యతా విధానానికి అంగీకరిస్తున్నారు.';
 
   @override
+  String get smsConsentLine =>
+      'We\'ll text you a one-time code. Msg & data rates may apply.';
+
+  @override
   String get verifyTitle => 'కోడ్ నమోదు చేయండి';
 
   @override

@@ -1,35 +1,30 @@
-/// The SaaradhiGo marks (spec 1.4). Badge assets are a DRAFT, to be redrawn by
-/// the illustrator; swap the files in assets/brand and nothing else changes.
+/// The SaaradhiGo mark (brand v1): one PNG, the launcher icon.
 ///
-/// * Badge cuts ([SgBrandBadge]): `full` at 96px and above, `small` at 33-95px.
-/// * [SgBrandLockup]: app headers. Small badge + "Saaradhi Go" in Cinzel 600.
-/// * [SgFullLogo]: sign-in and splash. Gold on dark, deep gold on light.
+/// * [SgBrandBadge]: the mark alone.
+/// * [SgBrandLockup]: app headers. Mark + "Saaradhi Go" in Cinzel 600.
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'sg_text.dart';
-import 'sg_tokens.dart';
 
-const kBadgeSmallAsset = 'assets/brand/badge-small-gold.svg';
-const kBadgeFullAsset = 'assets/brand/badge-full-gold.svg';
-const kLogoGoldAsset = 'assets/brand/saaradhigo-logo-gold.svg';
-const kLogoDarkGoldAsset = 'assets/brand/saaradhigo-logo-dark-gold.svg';
+const kBrandMarkAsset = 'assets/brand/app-icon.png';
 
-/// The badge alone, in gold-text colour (#FFD700 on dark, #7A6000 on light).
+/// The brand v1 mark: the launcher icon tile ("S." with the gold dot).
 class SgBrandBadge extends StatelessWidget {
-  const SgBrandBadge({super.key, this.size = 32, this.color});
+  const SgBrandBadge({super.key, this.size = 32});
   final double size;
-  final Color? color;
 
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    size >= 96 ? kBadgeFullAsset : kBadgeSmallAsset,
-    width: size,
-    height: size,
-    colorFilter: ColorFilter.mode(color ?? SgColors.logo, BlendMode.srcIn),
-    semanticsLabel: 'SaaradhiGo',
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(size * 0.22),
+    child: Image.asset(
+      kBrandMarkAsset,
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: 'SaaradhiGo',
+    ),
   );
 }
 
@@ -50,18 +45,5 @@ class SgBrandLockup extends StatelessWidget {
         Text('Saaradhi Go', style: SgText.brandLockup(badgeSize * 0.56)),
       ],
     ),
-  );
-}
-
-/// The full logo (horse, rider, wheel and lettering).
-class SgFullLogo extends StatelessWidget {
-  const SgFullLogo({super.key, this.height = 160});
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    SgColors.isDark ? kLogoGoldAsset : kLogoDarkGoldAsset,
-    height: height,
-    semanticsLabel: 'SaaradhiGo',
   );
 }
