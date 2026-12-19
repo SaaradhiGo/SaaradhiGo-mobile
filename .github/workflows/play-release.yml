@@ -37,7 +37,8 @@
 #
 # The workflow does NOT talk to Google Play. The signed AAB (and the R8
 # mapping.txt, when present) is attached to the run as the artifact
-# `rider-<track>-<versionCode>.aab`, kept 7 days, and the owner uploads it to
+# `SaaradhiGo-Rider-<versionName>-v<n>.aab` (owner rule, 18 Dec: n = 1, 2, 3... per upload of
+# this app, given as the `upload` input or the play-v<n> tag; no other words or numbers), kept 7 days, and the owner uploads it to
 # Play Console by hand. This repository is public, so any signed-in GitHub user
 # can download run artifacts: the AAB holds no key (the signing keystore is
 # removed at the end of the job), only what ships in a public store build.
@@ -49,7 +50,7 @@
 #
 # versionCode = VERSION_CODE_OFFSET + github.run_number (strictly increasing;
 # the offset sits above anything used by earlier builds, whose versionCode was 1
-# from pubspec 0.1.0+1). versionName comes from pubspec.yaml.
+# from pubspec 1.0.0+1). versionName comes from pubspec.yaml.
 name: play-release
 
 on:
@@ -60,6 +61,9 @@ on:
         type: choice
         options: [internal, production]
         default: internal
+      upload:
+        description: 'n in SaaradhiGo-Rider-<versionName>-v<n>.aab: this upload number for the app (1, 2, 3...)'
+        required: true
   push:
     tags: ['play-v*']
   pull_request:
@@ -286,9 +290,17 @@ jobs:
           [ "$got" = "$VERSION_CODE" ] || { echo "::error::versionCode mismatch."; exit 1; }
 
       - name: Stage the AAB and the R8 mapping file
+        env:
+          UPLOAD_INPUT: ${{ inputs.upload }}
         run: |
           mkdir -p dist
-          cp build/app/outputs/bundle/release/app-release.aab "dist/rider-${TRACK}-${VERSION_CODE}.aab"
+          n="${UPLOAD_INPUT:-${GITHUB_REF_NAME#play-v}}"
+          [[ "$n" =~ ^[1-9][0-9]{0,3}$ ]] || { echo "::error::upload number must be 1, 2, 3... (input or play-v<n> tag)"; exit 1; }
+          vn=$(sed -n 's/^version:[[:space:]]*\([0-9.]*\).*/\1/p' pubspec.yaml)
+          [ -n "$vn" ] || { echo "::error::no versionName in pubspec.yaml"; exit 1; }
+          AAB="SaaradhiGo-Rider-$vn-v$n.aab"
+          echo "AAB_NAME=$AAB" >> "$GITHUB_ENV"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/$AAB"
           f=build/app/outputs/mapping/release/mapping.txt
           if [ -f "$f" ]; then cp "$f" "dist/mapping.txt"; else echo "no mapping.txt produced"; fi
           ls -lh dist
@@ -296,7 +308,7 @@ jobs:
       - name: Attach the AAB to the run (7 days; upload it to Play Console by hand)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: rider-${{ env.TRACK }}-${{ env.VERSION_CODE }}.aab
+          name: ${{ env.AAB_NAME }}
           path: dist/
           if-no-files-found: error
           retention-days: 7
