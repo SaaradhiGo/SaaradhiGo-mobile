@@ -42,6 +42,8 @@
   "@useMobile": {"description": "needs native review"},
   "termsLine": "కొనసాగడం ద్వారా మీరు సేవా నిబంధనలు మరియు గోప్యతా విధానానికి అంగీకరిస్తున్నారు.",
   "@termsLine": {"description": "needs native review"},
+  "smsConsentLine": "We'll text you a one-time code. Msg & data rates may apply.",
+  "@smsConsentLine": {"description": "needs native review"},
   "verifyTitle": "కోడ్ నమోదు చేయండి",
   "@verifyTitle": {"description": "needs native review"},
   "verifySentTo": "{phone} కు 6 అంకెల కోడ్ పంపాము",

@@ -6,7 +6,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../../ui/sg_tokens.dart';
@@ -58,7 +57,7 @@ class _PlaceholderMapState extends State<_PlaceholderMap> {
             Center(
               child: Opacity(
                 opacity: 0.05,
-                child: SvgPicture.asset(kBadgeFullAsset, width: 190),
+                child: Image.asset(kBrandMarkAsset, width: 190),
               ),
             ),
             CustomPaint(painter: _OverlayPainter(map)),

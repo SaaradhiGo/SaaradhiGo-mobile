@@ -226,6 +226,12 @@ abstract class AppLocalizations {
   /// **'By continuing you agree to the Terms of Service and Privacy Policy.'**
   String get termsLine;
 
+  /// Sign-in, phone mode: SMS consent line above the terms line.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll text you a one-time code. Msg & data rates may apply.'**
+  String get smsConsentLine;
+
   /// Verify code: heading.
   ///
   /// In en, this message translates to:

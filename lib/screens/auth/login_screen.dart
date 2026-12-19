@@ -391,6 +391,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: mobile ? _requestOtp : _signInWithEmail,
                     ),
                   const SizedBox(height: SgSpace.s3),
+                  if (mobile) ...[
+                    Text(
+                      l.smsConsentLine,
+                      key: const Key('login_sms_consent'),
+                      textAlign: TextAlign.center,
+                      style: SgText.caption.copyWith(
+                        fontSize: SgText.sizeSmall,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: SgSpace.s1),
+                  ],
                   Text(
                     l.termsLine,
                     textAlign: TextAlign.center,
