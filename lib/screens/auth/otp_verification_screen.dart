@@ -298,7 +298,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: Consumer<AuthProvider>(
                 builder: (context, auth, child) => auth.isLoading
                     ? SizedBox(
-                        height: 56,
+                        height: SgLayout.current.buttonHeight,
                         child: Center(
                           child: CircularProgressIndicator(
                             color: SgColors.gold500,
@@ -372,7 +372,9 @@ class OtpBoxes extends StatelessWidget {
                   Expanded(
                     child: Container(
                       key: Key('otp_box_$i'),
-                      height: 60,
+                      constraints: BoxConstraints(
+                        minHeight: SgLayout.current.codeBoxHeight,
+                      ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: SgColors.bg200,

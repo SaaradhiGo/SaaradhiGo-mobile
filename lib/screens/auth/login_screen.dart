@@ -624,7 +624,11 @@ class _PhoneField extends StatelessWidget {
             ),
           ),
         ),
-        Container(width: 1, height: 32, color: SgColors.line),
+        Container(
+          width: 1,
+          height: SgLayout.current.dividerHeight,
+          color: SgColors.line,
+        ),
         Expanded(
           child: TextField(
             controller: controller,

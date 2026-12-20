@@ -155,7 +155,7 @@ class _SgSizeScopeState extends State<SgSizeScope> {
 
   @override
   Widget build(BuildContext context) {
-    final layout = SgLayout.fromMediaQuery(MediaQuery.of(context));
+    final layout = SgLayout.fromContext(context);
     SgLayout.current = layout;
     SgText.scale = layout.textScale;
     if (_last != null && _last != layout) {

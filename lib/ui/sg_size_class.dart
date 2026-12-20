@@ -35,6 +35,13 @@ class SgLayout {
   factory SgLayout.fromMediaQuery(MediaQueryData m) =>
       SgLayout.fromWindow(m.size, m.viewPadding);
 
+  /// Reads only the size and the system padding, so keyboard frames (view
+  /// insets) do not rebuild the caller.
+  factory SgLayout.fromContext(BuildContext context) => SgLayout.fromWindow(
+    MediaQuery.sizeOf(context),
+    MediaQuery.viewPaddingOf(context),
+  );
+
   /// The width step: under 360 compact, 360-411 regular, 412-599 large (the
   /// mid-large phone), and a shortest side of 600 or more is a tablet.
   static SgWidthClass classFor(double width, double shortestSide) =>
@@ -47,8 +54,7 @@ class SgLayout {
       : SgWidthClass.regular;
 
   /// Registers a dependency on the window, so the caller rebuilds on change.
-  static SgLayout of(BuildContext context) =>
-      SgLayout.fromMediaQuery(MediaQuery.of(context));
+  static SgLayout of(BuildContext context) => SgLayout.fromContext(context);
 
   /// The layout of the window the app is in now; set by `SgSizeScope`.
   static SgLayout current = SgLayout.fromWindow(const Size(393, 852));
@@ -126,6 +132,12 @@ class SgLayout {
 
   /// Minimum touch target (the accessibility floor, never lower).
   double get touchHeight => 44;
+
+  /// Minimum height of one code-entry box (a digit of the sign-in code).
+  double get codeBoxHeight => short ? 52 : (tablet ? 64 : 60);
+
+  /// The thin divider between a dial prefix and the number.
+  double get dividerHeight => short ? 28 : 32;
 
   /// Minimum height of a card.
   double get cardHeight => short ? 72 : (tablet ? 104 : 88);

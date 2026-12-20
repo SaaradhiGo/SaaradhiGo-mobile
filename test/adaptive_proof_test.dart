@@ -20,6 +20,7 @@ import 'package:saaradhigo_rider/core/maps/sg_map.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
+import 'package:saaradhigo_rider/screens/components/misconfigured_build_screen.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
 import 'package:saaradhigo_rider/ui/choose_ride_sheet.dart';
 import 'package:saaradhigo_rider/ui/home_sheet.dart';
@@ -80,25 +81,26 @@ List<RecentPlaceData> _recents(String Function(String, String) tr) => [
 const _topBar = 24.0;
 const _bottomBar = 24.0;
 
-Widget _wrap(Widget child, String lang, double font) => ChangeNotifierProvider(
-  create: (_) => AuthProvider(),
-  child: MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: sgTheme(SgPalette.light),
-    locale: Locale(lang),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (context, c) => MediaQuery(
-      data: MediaQuery.of(
-        context,
-      ).copyWith(textScaler: TextScaler.linear(font)),
-      child: SgSizeScope(child: c!),
-    ),
-    home: child is LoginScreen
-        ? child
-        : Scaffold(backgroundColor: SgColors.bg000, body: child),
-  ),
-);
+Widget _wrap(Widget child, String lang, double font, {bool badge = false}) =>
+    ChangeNotifierProvider(
+      create: (_) => AuthProvider(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: sgTheme(SgPalette.light),
+        locale: Locale(lang),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, c) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(font)),
+          child: SgSizeScope(child: badge ? EnvironmentBadge(child: c!) : c!),
+        ),
+        home: child is LoginScreen
+            ? child
+            : Scaffold(backgroundColor: SgColors.bg000, body: child),
+      ),
+    );
 
 void main() {
   setUpAll(loadSgFonts);
@@ -111,6 +113,7 @@ void main() {
     Widget Function() build, {
     double keyboard = 0,
     Future<void> Function()? after,
+    bool badge = false,
   }) async {
     const dpr = 2.0;
     tester.view.devicePixelRatio = dpr;
@@ -125,7 +128,10 @@ void main() {
     SgAppearance.instance.apply();
     final key = GlobalKey();
     await tester.pumpWidget(
-      RepaintBoundary(key: key, child: _wrap(build(), lang, d.font)),
+      RepaintBoundary(
+        key: key,
+        child: _wrap(build(), lang, d.font, badge: badge),
+      ),
     );
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
@@ -348,4 +354,20 @@ void main() {
       });
     }
   }
+
+  testWidgets('proof QA badge on home 393x852 en', skip: _dir == null, (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});
+    await SgAppearance.instance.restore();
+    await shot(
+      tester,
+      _devices[1],
+      'home-qa-badge',
+      'en',
+      () =>
+          homeFrame(chips: _chips((a, b) => a), recents: _recents((a, b) => a)),
+      badge: true,
+    );
+  });
 }
