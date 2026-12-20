@@ -72,6 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// validation and every later screen use that market.
   void _setCountry(SignInCountry c) {
     setState(() => _country = c);
+    if (_keyboardWasOpen) _scheduleReveal();
     try {
       unawaited(
         Provider.of<MarketConfigStore>(
@@ -87,6 +88,37 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Only shown once the server has asked for it, which it does only for an
   /// operator account and only after the password was accepted.
   bool _needsMfa = false;
+
+  /// The number (or email) field: scrolled into view when the keyboard opens,
+  /// so it and the pinned button are both visible.
+  final GlobalKey _fieldKey = GlobalKey();
+  final GlobalKey _titleKey = GlobalKey();
+  bool _keyboardWasOpen = false;
+  double _lastInset = 0;
+  Timer? _revealTimer;
+
+  /// Reveals the field once the keyboard has stopped moving: every change of
+  /// the inset (the keyboard animates open over several frames) restarts the
+  /// timer, so the last, settled inset wins. Also run after a mode or country
+  /// switch while the keyboard is up, because the form changes height.
+  void _scheduleReveal() {
+    _revealTimer?.cancel();
+    _revealTimer = Timer(const Duration(milliseconds: 120), () {
+      if (mounted) _revealField();
+    });
+  }
+
+  void _revealField() {
+    // Put the heading at the top edge: the heading and the field sit together,
+    // so neither is ever half-cut by the scroll position.
+    final ctx = _titleKey.currentContext ?? _fieldKey.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: 0,
+      duration: const Duration(milliseconds: 150),
+    );
+  }
 
   Future<void> _safePushToOtp(String phone) async {
     // Avoid web focus traversal crash by releasing focus before route change.
@@ -132,9 +164,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (code == 'AUTH_MFA_REQUIRED' || code == 'AUTH_MFA_INVALID') {
       setState(() => _needsMfa = true);
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(auth.error ?? 'Could not sign in')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(auth.error ?? sgStrings(context).signInFailed)),
+    );
   }
 
   Future<void> _forgotPassword() async {
@@ -153,13 +185,9 @@ class _LoginScreenState extends State<LoginScreen> {
     // The same message whatever the server found. It deliberately does not
     // confirm whether an account exists -- see the backend's
     // password_views.FORGOT_MESSAGE.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'If that address belongs to an account, we have sent a reset link.',
-        ),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(sgStrings(context).resetLinkSent)));
   }
 
   Future<void> _requestOtp() async {
@@ -191,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          response?['message'] ?? 'Failed to request OTP. Please try again.',
+          response?['message'] ?? sgStrings(context).otpRequestFailed,
         ),
       ),
     );
@@ -199,6 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _revealTimer?.cancel();
     _phoneController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -214,236 +243,271 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthProvider>();
     final l = sgStrings(context);
     final mobile = _mode == LoginMode.mobile;
+    final layout = SgLayout.of(context);
+    // With the keyboard up the small print gives its room to the form; the
+    // button stays pinned.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    if (inset != _lastInset) {
+      _lastInset = inset;
+      if (keyboardOpen) _scheduleReveal();
+    }
+    _keyboardWasOpen = keyboardOpen;
+
+    final bottomBar = Padding(
+      padding: EdgeInsets.fromLTRB(
+        SgSpace.s5,
+        SgSpace.s2,
+        SgSpace.s5,
+        SgSpace.s4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (auth.isLoading)
+            SizedBox(
+              height: layout.buttonHeight,
+              child: Center(
+                child: CircularProgressIndicator(color: SgColors.gold500),
+              ),
+            )
+          else
+            SgPrimaryButton(
+              key: const Key('login_submit'),
+              label: mobile ? l.sendCode : l.signInButton,
+              onPressed: mobile ? _requestOtp : _signInWithEmail,
+            ),
+          SizedBox(height: SgSpace.s3),
+          if (mobile && _country.dialPrefix == '+1') ...[
+            Text(
+              l.smsConsentLine,
+              key: const Key('login_sms_consent'),
+              textAlign: TextAlign.center,
+              style: SgText.caption.copyWith(
+                fontSize: SgText.sizeSmall,
+                height: 1.4,
+              ),
+            ),
+            SizedBox(height: SgSpace.s1),
+          ],
+          if (!keyboardOpen) ...[
+            Text(
+              l.termsLine,
+              textAlign: TextAlign.center,
+              style: SgText.caption.copyWith(
+                fontSize: SgText.sizeSmall,
+                height: 1.4,
+              ),
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                for (final link in kRiderPolicyLinks.where(
+                  (l) => l.path == '/terms' || l.path == '/privacy',
+                ))
+                  TextButton(
+                    key: Key('login_link_${link.path.substring(1)}'),
+                    onPressed: () => openPolicy(link),
+                    child: Text(
+                      link.path == '/terms' ? l.termsLink : l.privacyLink,
+                      style: SgText.caption.copyWith(
+                        color: SgColors.goldText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
 
     return Scaffold(
       backgroundColor: SgColors.bg000,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  SgSpace.s5,
-                  SgSpace.s4,
-                  SgSpace.s5,
-                  SgSpace.s4,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: SgBrandLockup(badgeSize: 40),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: layout.maxContentWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      SgSpace.s5,
+                      SgSpace.s4,
+                      SgSpace.s5,
+                      SgSpace.s4,
                     ),
-                    const SizedBox(height: SgSpace.s6),
-                    if (widget.sessionExpired) ...[
-                      Container(
-                        key: const Key('login_session_expired'),
-                        padding: const EdgeInsets.all(SgSpace.s3),
-                        decoration: BoxDecoration(
-                          color: SgColors.bg100,
-                          borderRadius: BorderRadius.circular(SgRadius.md),
-                          border: Border.all(color: SgColors.line),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: SgBrandLockup(badgeSize: layout.badgeSize),
                         ),
-                        child: Text(l.authSessionExpired, style: SgText.body),
-                      ),
-                      const SizedBox(height: SgSpace.s4),
-                    ],
-                    if (_showLanguageTiles) ...[
-                      Text(l.langChooseTitle, style: SgText.heading),
-                      const SizedBox(height: SgSpace.s4),
-                      for (final code in const ['te', 'hi', 'en'])
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: SgSpace.s2),
-                          child: LanguageTile(
-                            key: Key('lang_tile_$code'),
-                            label: languageLabel(l, code),
-                            selected: SgAppearance.instance.language == code,
-                            onTap: () =>
-                                SgAppearance.instance.setLanguage(code),
+                        SizedBox(height: SgSpace.s6),
+                        if (widget.sessionExpired) ...[
+                          Container(
+                            key: const Key('login_session_expired'),
+                            padding: EdgeInsets.all(SgSpace.s3),
+                            decoration: BoxDecoration(
+                              color: SgColors.bg100,
+                              borderRadius: BorderRadius.circular(SgRadius.md),
+                              border: Border.all(color: SgColors.line),
+                            ),
+                            child: Text(
+                              l.authSessionExpired,
+                              style: SgText.body,
+                            ),
                           ),
+                          SizedBox(height: SgSpace.s4),
+                        ],
+                        if (_showLanguageTiles) ...[
+                          Text(l.langChooseTitle, style: SgText.heading),
+                          SizedBox(height: SgSpace.s4),
+                          Wrap(
+                            spacing: SgSpace.s2,
+                            runSpacing: SgSpace.s2,
+                            children: [
+                              for (final code in const ['te', 'hi', 'en'])
+                                LanguageChip(
+                                  key: Key('lang_tile_$code'),
+                                  label: languageLabel(l, code),
+                                  selected:
+                                      SgAppearance.instance.language == code,
+                                  onTap: () =>
+                                      SgAppearance.instance.setLanguage(code),
+                                ),
+                            ],
+                          ),
+                          SizedBox(height: SgSpace.s5),
+                        ],
+                        Text(
+                          mobile ? l.phoneTitle : l.signInEmailTitle,
+                          key: _titleKey,
+                          style: SgText.title,
                         ),
-                      const SizedBox(height: SgSpace.s5),
-                    ],
-                    Text(mobile ? l.phoneTitle : 'Email', style: SgText.title),
-                    const SizedBox(height: SgSpace.s1),
-                    Text(
-                      mobile ? 'PHONE NUMBER' : 'EMAIL',
-                      style: SgText.label,
-                    ),
-                    const SizedBox(height: SgSpace.s2),
-                    if (!mobile) ...[
-                      _EmailField(
-                        key: const Key('login_email_field'),
-                        controller: _emailController,
-                      ),
-                      const SizedBox(height: SgSpace.s3),
-                      _PasswordField(
-                        key: const Key('login_password_field'),
-                        controller: _passwordController,
-                        obscure: !_showPassword,
-                        onToggle: () =>
-                            setState(() => _showPassword = !_showPassword),
-                      ),
-                      if (_needsMfa) ...[
-                        const SizedBox(height: SgSpace.s3),
-                        // Shown only for an operator account, and only
-                        // after the password was already accepted.
-                        _EmailField(
-                          key: const Key('login_mfa_field'),
-                          controller: _mfaController,
-                          hint: '6-digit authenticator code',
-                          keyboardType: TextInputType.number,
+                        SizedBox(height: SgSpace.s3),
+                        if (!mobile) ...[
+                          KeyedSubtree(
+                            key: _fieldKey,
+                            child: _EmailField(
+                              key: const Key('login_email_field'),
+                              controller: _emailController,
+                            ),
+                          ),
+                          SizedBox(height: SgSpace.s3),
+                          _PasswordField(
+                            key: const Key('login_password_field'),
+                            controller: _passwordController,
+                            obscure: !_showPassword,
+                            onToggle: () =>
+                                setState(() => _showPassword = !_showPassword),
+                          ),
+                          if (_needsMfa) ...[
+                            SizedBox(height: SgSpace.s3),
+                            // Shown only for an operator account, and only
+                            // after the password was already accepted.
+                            _EmailField(
+                              key: const Key('login_mfa_field'),
+                              controller: _mfaController,
+                              hint: l.mfaCodeHint,
+                              keyboardType: TextInputType.number,
+                            ),
+                          ],
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              key: const Key('login_forgot_password'),
+                              onPressed: auth.isLoading
+                                  ? null
+                                  : _forgotPassword,
+                              child: Text(
+                                sgStrings(context).forgotPassword,
+                                style: SgText.body.copyWith(
+                                  color: SgColors.goldText,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (mobile) ...[
+                          _CountryPicker(
+                            selected: _country,
+                            label: l.signInCountry,
+                            names: {
+                              SignInCountry.india: l.countryIndia,
+                              SignInCountry.usa: l.countryUnitedStates,
+                            },
+                            onChanged: (c) {
+                              _countryPicked = true;
+                              _setCountry(c);
+                            },
+                          ),
+                          SizedBox(height: SgSpace.s3),
+                          KeyedSubtree(
+                            key: _fieldKey,
+                            child: _PhoneField(
+                              controller: _phoneController,
+                              dialPrefix: _country.dialPrefix,
+                              hint: l.phoneHint,
+                            ),
+                          ),
+                        ],
+                        SizedBox(height: SgSpace.s2),
+                        // Mobile is first and default: it is what a pilot rider
+                        // has, it needs no password, and it is the only route
+                        // that can CREATE an account. Email is for someone who
+                        // has set a password, and for QA accounts that must be
+                        // reachable without waiting on an SMS.
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            key: Key(
+                              mobile ? 'login_tab_email' : 'login_tab_mobile',
+                            ),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(0, kSgTouch),
+                              padding: EdgeInsets.zero,
+                            ),
+                            onPressed: () => setState(() {
+                              if (_keyboardWasOpen) _scheduleReveal();
+                              _mode = mobile
+                                  ? LoginMode.email
+                                  : LoginMode.mobile;
+                              _needsMfa = false;
+                            }),
+                            child: Text(
+                              mobile ? l.useEmail : l.useMobile,
+                              style: SgText.body.copyWith(
+                                color: SgColors.goldText,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          key: const Key('login_forgot_password'),
-                          onPressed: auth.isLoading ? null : _forgotPassword,
-                          child: Text(
-                            sgStrings(context).forgotPassword,
-                            style: SgText.body.copyWith(
-                              color: SgColors.goldText,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (mobile) ...[
-                      _CountryPicker(
-                        selected: _country,
-                        label: l.signInCountry,
-                        names: {
-                          SignInCountry.india: l.countryIndia,
-                          SignInCountry.usa: l.countryUnitedStates,
-                        },
-                        onChanged: (c) {
-                          _countryPicked = true;
-                          _setCountry(c);
-                        },
-                      ),
-                      const SizedBox(height: SgSpace.s3),
-                      _PhoneField(
-                        controller: _phoneController,
-                        dialPrefix: _country.dialPrefix,
-                        hint: l.phoneHint,
-                      ),
-                    ],
-                    const SizedBox(height: SgSpace.s2),
-                    // Mobile is first and default: it is what a pilot rider
-                    // has, it needs no password, and it is the only route
-                    // that can CREATE an account. Email is for someone who
-                    // has set a password, and for QA accounts that must be
-                    // reachable without waiting on an SMS.
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        key: Key(
-                          mobile ? 'login_tab_email' : 'login_tab_mobile',
-                        ),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(0, kSgTouch),
-                          padding: EdgeInsets.zero,
-                        ),
-                        onPressed: () => setState(() {
-                          _mode = mobile ? LoginMode.email : LoginMode.mobile;
-                          _needsMfa = false;
-                        }),
-                        child: Text(
-                          mobile ? l.useEmail : l.useMobile,
-                          style: SgText.body.copyWith(
-                            color: SgColors.goldText,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                bottomBar,
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                SgSpace.s5,
-                SgSpace.s2,
-                SgSpace.s5,
-                SgSpace.s4,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (auth.isLoading)
-                    SizedBox(
-                      height: 56,
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: SgColors.gold500,
-                        ),
-                      ),
-                    )
-                  else
-                    SgPrimaryButton(
-                      key: const Key('login_submit'),
-                      label: mobile ? l.sendCode : 'Sign in',
-                      onPressed: mobile ? _requestOtp : _signInWithEmail,
-                    ),
-                  const SizedBox(height: SgSpace.s3),
-                  if (mobile) ...[
-                    Text(
-                      l.smsConsentLine,
-                      key: const Key('login_sms_consent'),
-                      textAlign: TextAlign.center,
-                      style: SgText.caption.copyWith(
-                        fontSize: SgText.sizeSmall,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: SgSpace.s1),
-                  ],
-                  Text(
-                    l.termsLine,
-                    textAlign: TextAlign.center,
-                    style: SgText.caption.copyWith(
-                      fontSize: SgText.sizeSmall,
-                      height: 1.4,
-                    ),
-                  ),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final link in kRiderPolicyLinks.where(
-                        (l) => l.path == '/terms' || l.path == '/privacy',
-                      ))
-                        TextButton(
-                          key: Key('login_link_${link.path.substring(1)}'),
-                          onPressed: () => openPolicy(link),
-                          child: Text(
-                            link.label,
-                            style: SgText.caption.copyWith(
-                              color: SgColors.goldText,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// One of the three first-launch language tiles: 68px, its name in its own
-/// script, a radio on the right.
-class LanguageTile extends StatelessWidget {
-  const LanguageTile({
+/// One of the three first-launch language choices: a compact chip with the
+/// language's name in its own script. It is as tall as its text needs (never a
+/// fixed height), at least [SgLayout.touchHeight].
+class LanguageChip extends StatelessWidget {
+  const LanguageChip({
     super.key,
     required this.label,
     required this.selected,
@@ -462,35 +526,28 @@ class LanguageTile extends StatelessWidget {
     excludeSemantics: true,
     child: Material(
       color: selected ? SgColors.goldSoft : SgColors.bg200,
-      borderRadius: BorderRadius.circular(SgRadius.md),
+      borderRadius: BorderRadius.circular(SgRadius.pill),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(SgRadius.md),
+        borderRadius: BorderRadius.circular(SgRadius.pill),
         child: AnimatedContainer(
           duration: SgMotion.press,
           curve: SgMotion.curve,
-          height: 68,
-          padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+          constraints: BoxConstraints(minHeight: SgLayout.current.touchHeight),
+          padding: EdgeInsets.symmetric(
+            horizontal: SgSpace.s4,
+            vertical: SgSpace.s2,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SgRadius.md),
+            borderRadius: BorderRadius.circular(SgRadius.pill),
             border: Border.all(
               color: selected ? SgColors.gold500 : SgColors.line,
               width: selected ? 2.5 : 1,
             ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: SgText.title.copyWith(
-                    fontSize: SgText.sizeTitle,
-                    height: 26 / 20,
-                  ),
-                ),
-              ),
-              SgRadio(selected: selected),
-            ],
+          child: Text(
+            label,
+            style: SgText.body.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -526,8 +583,7 @@ class _CountryPicker extends StatelessWidget {
     child: Row(
       children: [
         for (final c in SignInCountry.values) ...[
-          if (c != SignInCountry.values.first)
-            const SizedBox(width: SgSpace.s2),
+          if (c != SignInCountry.values.first) SizedBox(width: SgSpace.s2),
           Expanded(
             child: Semantics(
               button: true,
@@ -542,8 +598,10 @@ class _CountryPicker extends StatelessWidget {
                   onTap: () => onChanged(c),
                   borderRadius: BorderRadius.circular(SgRadius.md),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 56),
-                    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+                    constraints: BoxConstraints(
+                      minHeight: SgLayout.current.tileHeight,
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(SgRadius.md),
                       border: Border.all(
@@ -554,7 +612,7 @@ class _CountryPicker extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(c.flag, style: SgText.title),
-                        const SizedBox(width: SgSpace.s2),
+                        SizedBox(width: SgSpace.s2),
                         Expanded(
                           child: Text(
                             '${names[c]} ${c.dialPrefix}',
@@ -590,7 +648,7 @@ class _PhoneField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 64,
+    constraints: BoxConstraints(minHeight: SgLayout.current.fieldHeight),
     decoration: BoxDecoration(
       color: SgColors.bg200,
       border: Border.all(color: SgColors.lineStrong),
@@ -599,7 +657,7 @@ class _PhoneField extends StatelessWidget {
     child: Row(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+          padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
           child: Text(
             dialPrefix,
             style: SgText.title.copyWith(
@@ -608,7 +666,11 @@ class _PhoneField extends StatelessWidget {
             ),
           ),
         ),
-        Container(width: 1, height: 32, color: SgColors.line),
+        Container(
+          width: 1,
+          height: SgLayout.current.dividerHeight,
+          color: SgColors.line,
+        ),
         Expanded(
           child: TextField(
             controller: controller,
@@ -623,9 +685,7 @@ class _PhoneField extends StatelessWidget {
               border: InputBorder.none,
               hintText: hint,
               hintStyle: SgText.body.copyWith(color: SgColors.inkSubtle),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: SgSpace.s3,
-              ),
+              contentPadding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
             ),
           ),
         ),
@@ -650,11 +710,11 @@ class _EmailField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 64,
+      constraints: BoxConstraints(minHeight: SgLayout.current.fieldHeight),
       decoration: BoxDecoration(
         color: SgColors.bg200,
         border: Border.all(color: SgColors.line),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(SgRadius.md),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: TextField(
@@ -694,11 +754,11 @@ class _PasswordField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 64,
+      constraints: BoxConstraints(minHeight: SgLayout.current.fieldHeight),
       decoration: BoxDecoration(
         color: SgColors.bg200,
         border: Border.all(color: SgColors.line),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(SgRadius.md),
       ),
       padding: const EdgeInsets.only(left: 16, right: 4),
       child: Row(

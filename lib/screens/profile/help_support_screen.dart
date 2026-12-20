@@ -8,6 +8,7 @@ import 'report_problem_screen.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key});
@@ -107,7 +108,7 @@ class HelpSupportScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 16),
                   Text(
-                    'Help & Support',
+                    sgStringsNow().ltHelpSupport,
                     style: TextStyle(
                       color: SgColors.ink,
                       fontSize: SgText.sizeTitle,

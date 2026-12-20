@@ -13,6 +13,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
+import '../../l10n/current_strings.dart';
 
 class CurrencyConfig {
   const CurrencyConfig({
@@ -36,6 +37,13 @@ class EmergencyConfig {
 
   /// "Police", "Emergency services"... as the backend labels the first number.
   final String? label;
+
+  /// The label in the rider's language. The built-in default is translated;
+  /// a label the backend sent for this market is shown as sent.
+  String get displayLabel =>
+      (label == null || label!.isEmpty || label == 'Emergency services')
+      ? sgStringsNow().emergencyServices
+      : label!;
 }
 
 class BoundsConfig {
@@ -251,19 +259,22 @@ class MarketConfig {
   /// A short distance string in this market's unit: "12.3 km" / "7.6 mi".
   String formatDistanceKm(double km, {int decimals = 1}) {
     if (distanceUnit == 'mi') {
-      return '${(km * 0.621371).toStringAsFixed(decimals)} mi';
+      return sgStringsNow().distanceMi(
+        (km * 0.621371).toStringAsFixed(decimals),
+      );
     }
-    return '${km.toStringAsFixed(decimals)} km';
+    return sgStringsNow().distanceKm(km.toStringAsFixed(decimals));
   }
 
   /// Display form of the app's internal distance string ("12.3 km"). The
   /// pipeline (fare requests, ETA maths) stays in km; only what the rider READS
   /// changes unit. Null in, null out. India (km) returns the string untouched.
   String? displayDistance(String? raw) {
-    if (raw == null || distanceUnit != 'mi') return raw;
-    final m = RegExp(r'(\d+\.?\d*)').firstMatch(raw);
+    if (raw == null) return raw;
+    final m = RegExp(r'(\d+)(\.\d+)?').firstMatch(raw);
     if (m == null) return raw;
-    return formatDistanceKm(double.parse(m.group(1)!));
+    final decimals = m.group(2) == null ? 0 : m.group(2)!.length - 1;
+    return formatDistanceKm(double.parse(m.group(0)!), decimals: decimals);
   }
 
   /// The placeholder shown while a distance is unknown: "-- km" / "-- mi".

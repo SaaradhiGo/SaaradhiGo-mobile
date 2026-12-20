@@ -27,14 +27,14 @@ Widget profileFrame({String? name, String? rating, int unread = 0}) => Padding(
         children: [
           const SgPageTitle('Profile'),
           SgPersonHeader(name: name, rating: rating),
-          const SizedBox(height: SgSpace.s5),
+          SizedBox(height: SgSpace.s5),
           SgListGroup([
             SgListRow(icon: SgIcons.user, label: 'Personal information', chevron: true, onTap: () {}),
             SgListRow(icon: kCardIcon, label: 'Payment methods', chevron: true, onTap: () {}),
             SgListRow(icon: SgIcons.bell, label: 'Notifications', count: unread, onTap: () {}),
             SgListRow(icon: SgIcons.help, label: 'Help and support', chevron: true, onTap: () {}),
           ]),
-          const SizedBox(height: SgSpace.s5),
+          SizedBox(height: SgSpace.s5),
           SgListGroup([SgListRow(icon: kLogoutIcon, label: 'Log out', danger: true, onTap: () {})]),
         ],
       ),

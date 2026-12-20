@@ -107,19 +107,19 @@ class HomeSheet extends StatelessWidget {
                 key: const Key('home_where_to'),
                 style: SgText.title,
               ),
-              const SizedBox(height: SgSpace.s4),
+              SizedBox(height: SgSpace.s4),
             ],
             // Keyed: opening the search removes the lines above it, and an
             // unkeyed field would be rebuilt there, losing focus and the keyboard.
             KeyedSubtree(key: const ValueKey('home-search'), child: search),
             if (!expanded && banner != null) ...[
-              const SizedBox(height: SgSpace.s4),
+              SizedBox(height: SgSpace.s4),
               banner!,
             ],
             // Saved-place chips show while searching too: Home and Work are
             // one tap from the "Where to?" field.
             if (chips.isNotEmpty) ...[
-              const SizedBox(height: SgSpace.s4),
+              SizedBox(height: SgSpace.s4),
               Wrap(
                 key: const Key('home_place_chips'),
                 spacing: SgSpace.s2,
@@ -128,20 +128,18 @@ class HomeSheet extends StatelessWidget {
               ),
             ],
             if (!expanded) ...[
-              const SizedBox(height: SgSpace.s4),
+              SizedBox(height: SgSpace.s4),
               if (loading && recents.isEmpty && chips.isEmpty)
                 Column(
                   key: const Key('home_places_loading'),
                   children: [
                     for (var i = 0; i < 2; i++)
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: SgSpace.s2,
-                        ),
+                        padding: EdgeInsets.symmetric(vertical: SgSpace.s2),
                         child: Row(
                           children: [
                             _bar(36, 36),
-                            const SizedBox(width: SgSpace.s3),
+                            SizedBox(width: SgSpace.s3),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,7 +180,7 @@ class HomeSheet extends StatelessWidget {
                 )
               else if (recents.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+                  padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
                   child: Text(
                     sgStrings(context).placesAppearHere,
                     style: SgText.caption,
@@ -214,8 +212,10 @@ class _Chip extends StatelessWidget {
         onTap: data.onTap,
         onLongPress: data.onLongPress,
         child: Container(
-          height: 36,
-          constraints: const BoxConstraints(maxWidth: 220),
+          constraints: BoxConstraints(
+            minHeight: SgLayout.current.chipHeight,
+            maxWidth: 220,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -225,7 +225,7 @@ class _Chip extends StatelessWidget {
                 size: 18,
                 color: SgColors.goldText,
               ),
-              const SizedBox(width: SgSpace.s2),
+              SizedBox(width: SgSpace.s2),
               Flexible(
                 child: Text(
                   data.label,
@@ -255,7 +255,7 @@ class _Place extends StatelessWidget {
     onTap: data.onTap,
     onLongPress: data.onLongPress,
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+      padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: SgColors.divider)),
       ),
@@ -272,7 +272,7 @@ class _Place extends StatelessWidget {
               child: SgIcon(SgIcons.clock, size: 20, color: SgColors.inkMuted),
             ),
           ),
-          const SizedBox(width: SgSpace.s3),
+          SizedBox(width: SgSpace.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,8 +311,8 @@ class SgSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 52,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+    constraints: BoxConstraints(minHeight: SgLayout.current.inputHeight),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
     decoration: BoxDecoration(
       color: SgColors.bg200,
       borderRadius: BorderRadius.circular(SgSpace.s3),
@@ -327,7 +327,7 @@ class SgSearchBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const SizedBox(width: SgSpace.s3),
+        SizedBox(width: SgSpace.s3),
         Expanded(child: field),
       ],
     ),

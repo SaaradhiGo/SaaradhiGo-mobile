@@ -7,9 +7,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/legal/legal_entity.dart';
 import '../../core/legal/policy_links.dart';
 import '../../providers/remote_config_provider.dart';
+import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../components/market_overlays.dart';
+import '../../l10n/current_strings.dart';
 
 /// Opens a policy page in the browser.
 Future<void> openPolicy(PolicyLink link) =>
@@ -50,21 +52,21 @@ class AboutScreen extends StatelessWidget {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/home'),
         ),
-        title: Text('About', style: SgText.title),
+        title: Text(sgStrings(context).aboutTitle, style: SgText.title),
         centerTitle: true,
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text('SaaradhiGo', style: SgText.heading),
-          const SizedBox(height: SgSpace.s2),
+          SizedBox(height: SgSpace.s2),
           FutureBuilder<String?>(
             future: (versionLoader ?? _version)(),
             builder: (c, snap) => (snap.data ?? '').isEmpty
                 ? const SizedBox.shrink()
-                : Text('Version ${snap.data}', style: SgText.caption),
+                : Text(sgStringsNow().versionLabel(snap.data ?? ''), style: SgText.caption),
           ),
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           Text(
             entity.copyright(year ?? DateTime.now().year),
             key: const Key('about_operator'),
@@ -80,12 +82,12 @@ class AboutScreen extends StatelessWidget {
           ])
             if (line.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: SgSpace.s1),
+                padding: EdgeInsets.only(top: SgSpace.s1),
                 child: Text(line, style: SgText.caption),
               ),
-          const SizedBox(height: SgSpace.s6),
-          Text('POLICIES AND INFORMATION', style: SgText.caption),
-          const SizedBox(height: SgSpace.s2),
+          SizedBox(height: SgSpace.s6),
+          Text(sgStrings(context).policiesHeading, style: SgText.caption),
+          SizedBox(height: SgSpace.s2),
           for (final link in links)
             InkWell(
               key: Key('about_link_${link.path.substring(1)}'),

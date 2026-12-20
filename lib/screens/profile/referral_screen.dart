@@ -9,6 +9,7 @@ import '../../services/token_store.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 /// The text a rider shares. The API supplies the code and the offer (never a
 /// ready-made message), so this is a neutral line built from them.
@@ -18,8 +19,7 @@ String referralShareText(ReferralMine mine) {
       offer?.refereeRewardMinor != null && offer!.refereeRewardMinor > 0
       ? offer.refereeReward
       : null;
-  final base =
-      'Join me on SaaradhiGo. Use my referral code ${mine.code} when you sign up.';
+  final base = sgStringsNow().rfShareText(mine.code);
   return reward == null
       ? base
       : '$base You get $reward after your first rides.';
@@ -104,8 +104,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Refer & Earn',
+        title: Text(
+          sgStringsNow().rfTitle,
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
@@ -121,8 +121,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      "We couldn't load your referral details.",
+                    Text(
+                      sgStringsNow().rfLoadFailed,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
@@ -167,7 +167,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           child: Column(
             children: [
               Text(
-                'Your referral code',
+                sgStringsNow().rfYourCode,
                 style: TextStyle(
                   color: scheme.onSurface.withValues(alpha: 0.7),
                   fontSize: SgText.sizeSmall,
@@ -225,7 +225,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           )
         else
           Text(
-            'There is no referral offer running right now. Your code stays the same and will work when one starts.',
+            sgStringsNow().rfNoOffer,
             key: const Key('referral_no_offer'),
             style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.7)),
           ),
@@ -239,7 +239,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         ],
         const SizedBox(height: 24),
         Text(
-          'Your invites',
+          sgStringsNow().rfYourInvites,
           style: TextStyle(
             fontSize: SgText.sizeTitle,
             fontWeight: FontWeight.w600,
@@ -249,13 +249,17 @@ class _ReferralScreenState extends State<ReferralScreen> {
         const SizedBox(height: 12),
         Row(
           children: [
-            _stat(context, 'Invited', '${mine.invites}'),
-            const SizedBox(width: 10),
-            _stat(context, 'Completed rides', '${mine.qualifiedCount}'),
+            _stat(context, sgStringsNow().rfInvited, '${mine.invites}'),
             const SizedBox(width: 10),
             _stat(
               context,
-              'Pending review',
+              sgStringsNow().rfCompletedRides,
+              '${mine.qualifiedCount}',
+            ),
+            const SizedBox(width: 10),
+            _stat(
+              context,
+              sgStringsNow().rfPendingReview,
               '${mine.pendingReviewCount}',
               key: const Key('referral_pending_count'),
             ),
@@ -264,7 +268,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         const SizedBox(height: 12),
         if (earnedText.isNotEmpty)
           Text(
-            'Rewards earned: $earnedText',
+            sgStringsNow().rfRewardsEarned(earnedText),
             key: const Key('referral_earned'),
             style: TextStyle(
               fontWeight: FontWeight.w600,
@@ -273,14 +277,14 @@ class _ReferralScreenState extends State<ReferralScreen> {
           )
         else
           Text(
-            'No rewards earned yet',
+            sgStringsNow().rfNoRewards,
             key: const Key('referral_earned'),
             style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.7)),
           ),
         if (pendingText.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
-            'Pending review: $pendingText',
+            sgStringsNow().rfPendingAmount(pendingText),
             key: const Key('referral_pending_amount'),
             style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.7)),
           ),
@@ -288,7 +292,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         const SizedBox(height: 16),
         if (mine.referrals.isEmpty)
           Text(
-            'Nobody has used your code yet. Share it to get started.',
+            sgStringsNow().rfNobodyYet,
             key: const Key('referral_empty'),
             style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.6)),
           )
@@ -301,30 +305,34 @@ class _ReferralScreenState extends State<ReferralScreen> {
   String _offerLine(ReferralOffer offer) {
     final trips = offer.requiredTrips;
     final ridesPart = trips > 0
-        ? 'completes $trips ${trips == 1 ? 'ride' : 'rides'}'
-        : 'takes their first rides';
+        ? sgStringsNow().rfCompletesRides(trips)
+        : sgStringsNow().rfFirstRides;
     final mineR = offer.referrerRewardMinor > 0 ? offer.referrerReward : null;
     final theirs = offer.refereeRewardMinor > 0 ? offer.refereeReward : null;
     if (mineR != null && theirs != null) {
-      return 'When a friend you invite $ridesPart, you get $mineR and they get $theirs.';
+      return sgStringsNow().rfOfferBoth(ridesPart, mineR, theirs);
     }
     if (mineR != null) {
-      return 'When a friend you invite $ridesPart, you get $mineR.';
+      return sgStringsNow().rfOfferMine(ridesPart, mineR);
     }
     if (theirs != null) {
-      return 'When a friend you invite $ridesPart, they get $theirs.';
+      return sgStringsNow().rfOfferTheirs(ridesPart, theirs);
     }
-    return 'Invite friends to SaaradhiGo with your code.';
+    return sgStringsNow().rfOfferNone;
   }
 
   String _attachedLine(ReferralAttachedTo a) {
     if (a.status == 'under review') {
-      return 'You joined with a referral code. Your reward is pending review.';
+      return sgStringsNow().rfJoinedPending;
     }
     if (a.requiredTrips > 0) {
-      return 'You joined with a referral code: ${a.tripsCompleted} of ${a.requiredTrips} ${a.requiredTrips == 1 ? 'ride' : 'rides'} done.';
+      return sgStringsNow().rfJoinedProgress(
+        '${a.tripsCompleted}',
+        '${a.requiredTrips}',
+        a.requiredTrips,
+      );
     }
-    return 'You joined with a referral code.';
+    return sgStringsNow().rfJoined;
   }
 
   Widget _stat(BuildContext context, String label, String value, {Key? key}) {
@@ -365,17 +373,23 @@ class _ReferralScreenState extends State<ReferralScreen> {
     final scheme = Theme.of(context).colorScheme;
     final String label;
     if (r.pendingReview) {
-      label = 'Pending review';
+      label = sgStringsNow().rfPendingReview;
     } else if (r.status == 'rewarded') {
       label = r.rewardMinor > 0
-          ? 'Reward earned: ${formatMinor(r.rewardMinor, r.currency)}'
-          : 'Completed';
+          ? sgStringsNow().rfRowRewardEarned(
+              formatMinor(r.rewardMinor, r.currency) ?? '',
+            )
+          : sgStringsNow().rfRowCompleted;
     } else if (r.status == 'qualified') {
-      label = 'Reward on its way';
+      label = sgStringsNow().rfRowOnItsWay;
     } else {
       label = r.requiredTrips > 0
-          ? '${r.tripsCompleted} of ${r.requiredTrips} ${r.requiredTrips == 1 ? 'ride' : 'rides'}'
-          : 'Joined';
+          ? sgStringsNow().rfRowProgress(
+              '${r.tripsCompleted}',
+              '${r.requiredTrips}',
+              r.requiredTrips,
+            )
+          : sgStringsNow().rfRowJoined;
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),

@@ -44,12 +44,9 @@ class SgText {
   /// True on a phone narrower than 360 (the compact class).
   static bool get compact => scale < 1.0;
 
-  /// The size class for a window's shortest side, in logical pixels.
-  static double scaleFor(double shortestSide) => shortestSide < 360
-      ? 0.92
-      : shortestSide >= 600
-      ? 1.12
-      : 1.0;
+  /// The text step for a window whose shortest side is [shortestSide].
+  static double scaleFor(double shortestSide) =>
+      SgLayout.fromWindow(Size(shortestSide, shortestSide * 2)).textScale;
 
   static double _sz(double regular, [double? compactSize]) =>
       compact ? (compactSize ?? regular) : regular * scale;
@@ -142,8 +139,9 @@ class SgText {
   );
 }
 
-/// Sets [SgText.scale] from the window's shortest side and rebuilds the
-/// subtree when the size class changes (a resize, a fold, a tablet window).
+/// Sets [SgLayout.current] and [SgText.scale] from the window's width and
+/// usable height, and rebuilds the subtree when the size class changes (a
+/// rotation, a resize, a fold, a tablet window).
 class SgSizeScope extends StatefulWidget {
   const SgSizeScope({super.key, required this.child});
   final Widget child;
@@ -153,13 +151,14 @@ class SgSizeScope extends StatefulWidget {
 }
 
 class _SgSizeScopeState extends State<SgSizeScope> {
-  double? _last;
+  SgLayout? _last;
 
   @override
   Widget build(BuildContext context) {
-    final scale = SgText.scaleFor(MediaQuery.sizeOf(context).shortestSide);
-    SgText.scale = scale;
-    if (_last != null && _last != scale) {
+    final layout = SgLayout.fromContext(context);
+    SgLayout.current = layout;
+    SgText.scale = layout.textScale;
+    if (_last != null && _last != layout) {
       void dirty(Element e) {
         e.markNeedsBuild();
         e.visitChildren(dirty);
@@ -167,7 +166,7 @@ class _SgSizeScopeState extends State<SgSizeScope> {
 
       (context as Element).visitChildren(dirty);
     }
-    _last = scale;
+    _last = layout;
     return widget.child;
   }
 }

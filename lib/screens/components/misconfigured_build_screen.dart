@@ -98,12 +98,17 @@ class EnvironmentBadge extends StatelessWidget {
       child: Stack(
         children: [
           child,
+          // Just under the status bar, never over its clock, battery and
+          // signal icons.
           Positioned(
-            top: 0,
+            top: MediaQuery.paddingOf(context).top,
             right: 0,
             child: IgnorePointer(
               child: Material(
                 color: SgColors.danger,
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(SgRadius.sm),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,

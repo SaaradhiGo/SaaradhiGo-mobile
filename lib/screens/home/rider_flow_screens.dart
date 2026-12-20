@@ -70,6 +70,7 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
+import '../../l10n/current_strings.dart';
 
 /// Cancel, and tell the rider when the server did not confirm it.
 ///
@@ -247,7 +248,7 @@ void _openChat(BuildContext context, _DriverView d) {
 
 SgActionData _safetyAction(Key key, VoidCallback onTap) => SgActionData(
   key: (key as ValueKey<String>).value,
-  label: 'Safety',
+  label: sgStringsNow().safety,
   icon: SgIcons.shield,
   danger: true,
   onTap: onTap,
@@ -259,7 +260,7 @@ class SetDestinationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _DarkMapScaffold(
-      title: 'Set Destination',
+      title: sgStringsNow().setDestinationTitle,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -274,7 +275,7 @@ class SetDestinationScreen extends StatelessWidget {
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/route-map'),
-            child: const Text('Confirm Location'),
+            child: Text(sgStringsNow().confirmLocation),
           ),
         ],
       ),
@@ -453,6 +454,9 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
         final failure = ref.watch(
           rideNotifierProvider.select((s) => s.searchFailure),
         );
+        final failureKind = ref.watch(
+          rideNotifierProvider.select((s) => s.searchFailureKind),
+        );
         final mp = context.watch<MapProvider>();
         return PopScope(
           canPop: _canPop,
@@ -483,7 +487,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
             mapBottom: 400,
             sheet: failure == null
                 ? _searching(context, mp)
-                : _failed(context, mp, failure),
+                : _failed(context, mp, failure, failureKind),
           ),
         );
       },
@@ -529,7 +533,13 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
     );
   }
 
-  Widget _failed(BuildContext context, MapProvider mp, String message) {
+  Widget _failed(
+    BuildContext context,
+    MapProvider mp,
+    String stored,
+    SearchFailureKind? kind,
+  ) {
+    final message = searchFailureText(kind, stored);
     final l = sgStrings(context);
     final type = mp.selectedVehicleType;
     // Alternatives: the other classes from the same estimate calls this
@@ -552,13 +562,13 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                 style: SgText.heading,
               ),
             ),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             // A search that ended without a driver was never paid for: the
             // fare is charged after the trip.
             Row(
               children: [
                 SgIcon(SgIcons.check, size: 18, color: SgColors.success),
-                const SizedBox(width: SgSpace.s2),
+                SizedBox(width: SgSpace.s2),
                 Expanded(
                   child: Text(
                     l.notCharged,
@@ -571,17 +581,17 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                 ),
               ],
             ),
-            if (message != kNoDriverMessage) ...[
-              const SizedBox(height: SgSpace.s2),
+            if (kind != SearchFailureKind.noDriver) ...[
+              SizedBox(height: SgSpace.s2),
               Text(message, style: SgText.caption),
             ],
             if (others.isNotEmpty) ...[
-              const SizedBox(height: SgSpace.s4),
+              SizedBox(height: SgSpace.s4),
               SgEyebrow(l.tryAnotherRide),
-              const SizedBox(height: SgSpace.s2),
+              SizedBox(height: SgSpace.s2),
               for (final o in others)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: SgSpace.s2),
+                  padding: EdgeInsets.only(bottom: SgSpace.s2),
                   child: _AlternativeRow(
                     option: o,
                     onTap: () {
@@ -593,13 +603,13 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                   ),
                 ),
             ],
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             SgPrimaryButton(
               key: const Key('no_driver_keep_looking'),
               label: l.tryAgain,
               onPressed: _retrySearch,
             ),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             SgGhostButton(
               label: l.changeRide,
               onPressed: () => _leaveFailedSearch(toChooseRide: true),
@@ -663,11 +673,11 @@ class _AlternativeRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(SgRadius.md),
       child: Padding(
-        padding: const EdgeInsets.all(SgSpace.s2),
+        padding: EdgeInsets.all(SgSpace.s2),
         child: Row(
           children: [
             SgClassChip(type: option.type, label: option.shortName),
-            const SizedBox(width: SgSpace.s3),
+            SizedBox(width: SgSpace.s3),
             Expanded(
               child: Text(
                 option.metaIn(sgStrings(context)),
@@ -678,7 +688,7 @@ class _AlternativeRow extends StatelessWidget {
               option.fareText,
               style: SgText.fare.copyWith(fontSize: SgText.sizeTitle),
             ),
-            const SizedBox(width: SgSpace.s2),
+            SizedBox(width: SgSpace.s2),
           ],
         ),
       ),
@@ -750,7 +760,7 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
                 content: Text(
                   isOpsCancelled(response)
                       ? kOpsCancelledNotice
-                      : 'Ride was cancelled by driver.',
+                      : sgStringsNow().msgRideCancelledByDriver,
                 ),
               ),
             );
@@ -1071,7 +1081,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
                 content: Text(
                   isOpsCancelled(response)
                       ? kOpsCancelledNotice
-                      : 'Ride was cancelled.',
+                      : sgStringsNow().msgRideCancelled,
                 ),
               ),
             );
@@ -1088,7 +1098,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
           builder: (context) => AlertDialog(
             backgroundColor: SgColors.bg200,
             title: Text(
-              'Cancel Ride?',
+              sgStringsNow().ltCancelRideQ,
               style: TextStyle(
                 color: SgColors.ink,
                 fontWeight: FontWeight.w600,
@@ -1109,7 +1119,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(
-                  'Cancel Ride',
+                  sgStringsNow().ltCancelRideBtn,
                   style: TextStyle(color: SgColors.danger),
                 ),
               ),
@@ -1331,7 +1341,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
   /// create-order said 409 NOT_CHARGED: nothing is owed.
   bool _notCharged = false;
-  String _notChargedMessage = 'You were not charged for this trip.';
+  late String _notChargedMessage = sgStringsNow().msgNotChargedTrip;
 
   /// "Payment received, confirming..." while a 409 PAYMENT_NOT_CAPTURED is
   /// being polled.
@@ -1667,8 +1677,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // anything that reads as "paid".
           final amount = formatMoney(fare, currencyCode) ?? '$fare';
           await _finishCashSelection(
-            'Pay $amount to your driver in cash. '
-            'They will confirm it once collected.',
+            sgStringsNow().msgPayCashToDriver(amount),
             paid: false,
           );
           return;
@@ -1686,7 +1695,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // message is more specific than anything this screen could invent.
           _showCashError(
             outcome.message ??
-                'Cash is not available for this trip. Please contact support.',
+                sgStringsNow().msgCashNotAvailableTrip,
           );
           return;
 
@@ -1748,7 +1757,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Your wallet balance (${formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode)}) is less than the fare (${formatMoney(fare, MarketConfigStore.instance.current.currencyCode)}).',
+              sgStringsNow().ltWalletShort(
+                formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode) ?? '',
+                formatMoney(fare, MarketConfigStore.instance.current.currencyCode) ?? '',
+              ),
             ),
             const SizedBox(height: 16),
             Text(sgStrings(context).wouldYouLike),
@@ -1796,11 +1808,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           if (tripIdStr == null) {
             setState(() => _isProcessing = false);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Error: No active trip ID found. Please refresh.',
-                ),
-              ),
+              SnackBar(content: Text(sgStrings(context).noActiveTripId)),
             );
             return;
           }
@@ -1809,7 +1817,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           if (tripId == null) {
             setState(() => _isProcessing = false);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Error: Invalid Trip ID format.')),
+              SnackBar(content: Text(sgStrings(context).invalidTripId)),
             );
             return;
           }
@@ -1884,9 +1892,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (tripIdStr == null) {
           setState(() => _isProcessing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Error: No active trip ID found. Please refresh.'),
-            ),
+            SnackBar(content: Text(sgStrings(context).noActiveTripId)),
           );
           return;
         }
@@ -1895,7 +1901,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (tripId == null) {
           setState(() => _isProcessing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error: Invalid Trip ID format.')),
+            SnackBar(content: Text(sgStrings(context).invalidTripId)),
           );
           return;
         }
@@ -1936,7 +1942,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Payment initiation failed: ${e.toString()}'),
+              content: Text(sgStringsNow().paymentStartFailed),
             ),
           );
         }
@@ -1982,7 +1988,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       case OnlinePaymentOutcome.failed:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.message ?? 'Payment verification failed.'),
+            content: Text(result.message ?? sgStringsNow().msgPaymentVerifyFailed),
           ),
         );
       case OnlinePaymentOutcome.confirming:
@@ -2080,7 +2086,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           body: SafeArea(
             child: SgReadableWidth(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   SgSpace.s4,
                   SgSpace.s2,
                   SgSpace.s4,
@@ -2095,7 +2101,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       onTap: () => context.pop(),
                     ),
                   ),
-                  const SizedBox(height: SgSpace.s3),
+                  SizedBox(height: SgSpace.s3),
                   TripArrivedHeader(
                     detailLine: tripDetailLine(
                       _dropName,
@@ -2110,7 +2116,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       currency: currencyCode,
                     ),
                   ),
-                  const SizedBox(height: SgSpace.s5),
+                  SizedBox(height: SgSpace.s5),
                   if (fareKnown)
                     ..._receiptTop(
                       context,
@@ -2130,11 +2136,11 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       plain: charge.notCharged || endedBySupport,
                     ),
                   if (_invoice != null) ...[
-                    const SizedBox(height: SgSpace.s3),
+                    SizedBox(height: SgSpace.s3),
                     InvoiceCard(invoice: _invoice!),
                   ],
                   if (_confirming != null) ...[
-                    const SizedBox(height: SgSpace.s3),
+                    SizedBox(height: SgSpace.s3),
                     Text(
                       _confirming!,
                       key: const Key('payment_confirming'),
@@ -2145,7 +2151,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: SgSpace.s5),
+                  SizedBox(height: SgSpace.s5),
                   if (charge.notCharged)
                     NotChargedPanel(
                       message: _notChargedMessage,
@@ -2173,7 +2179,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: SgSpace.s3),
+                      SizedBox(height: SgSpace.s3),
                     ],
                     _buildPaymentOption(
                       id: 'cash',
@@ -2184,7 +2190,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       onTap: () =>
                           setState(() => _selectedPaymentMethod = 'cash'),
                     ),
-                    const SizedBox(height: SgSpace.s3),
+                    SizedBox(height: SgSpace.s3),
                     if (fareKnown) ...[
                       _buildPaymentOption(
                         id: 'wallet',
@@ -2198,7 +2204,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                             setState(() => _selectedPaymentMethod = 'wallet'),
                       ),
                       if (!_onlineNotConfigured) ...[
-                        const SizedBox(height: SgSpace.s3),
+                        SizedBox(height: SgSpace.s3),
                         _buildPaymentOption(
                           id: 'upi_card',
                           title: sgStrings(context).payViaUpiCard,
@@ -2210,10 +2216,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                         ),
                       ],
                     ],
-                    const SizedBox(height: SgSpace.s5),
+                    SizedBox(height: SgSpace.s5),
                     if (fareKnown && _selectedPaymentMethod == 'cash')
                       Padding(
-                        padding: const EdgeInsets.only(bottom: SgSpace.s3),
+                        padding: EdgeInsets.only(bottom: SgSpace.s3),
                         child: Text(
                           sgStrings(context).payingCash(
                             exactMoney(payTotal, currencyCode),
@@ -2252,7 +2258,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                                     rideData,
                                   ),
                     ),
-                    const SizedBox(height: SgSpace.s2),
+                    SizedBox(height: SgSpace.s2),
                     if (_selectedPaymentMethod != 'cash' &&
                         !(_onlineNotConfigured && !_cashAllowedHere))
                       Center(
@@ -2319,13 +2325,13 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         costText: exactMoney(cost, currencyCode),
         equal: lines.isEmpty,
       ),
-      const SizedBox(height: SgSpace.s3),
+      SizedBox(height: SgSpace.s3),
       if (lines.isEmpty)
         Row(
           key: const Key('receipt_exact'),
           children: [
             SgIcon(SgIcons.check, size: 18, color: SgColors.success),
-            const SizedBox(width: SgSpace.s2),
+            SizedBox(width: SgSpace.s2),
             Expanded(
               child: Text(
                 l.exactlyQuoted,
@@ -2340,7 +2346,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       else
         for (final line in lines)
           Padding(
-            padding: const EdgeInsets.only(bottom: SgSpace.s1),
+            padding: EdgeInsets.only(bottom: SgSpace.s1),
             child: line.kind == ReceiptLineKind.promotion
                 ? Row(
                     children: [
@@ -2390,7 +2396,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 68),
-          padding: const EdgeInsets.symmetric(
+          padding: EdgeInsets.symmetric(
             horizontal: SgSpace.s4,
             vertical: SgSpace.s3,
           ),
@@ -2409,7 +2415,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                 size: 24,
                 color: isSelected ? SgColors.goldText : SgColors.inkMuted,
               ),
-              const SizedBox(width: SgSpace.s4),
+              SizedBox(width: SgSpace.s4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2490,7 +2496,7 @@ class RateReviewDriverScreen extends StatelessWidget {
       backgroundColor: SgColors.bg000,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             SgSpace.s4,
             SgSpace.s6,
             SgSpace.s4,
@@ -2499,7 +2505,11 @@ class RateReviewDriverScreen extends StatelessWidget {
           children: [
             TripCompleteView(
               detailLine: detail,
-              paidLabel: paidLabelFor(method, paid: paid),
+              paidLabel: paidLabelFor(
+                method,
+                paid: paid,
+                l: sgStrings(context),
+              ),
               fareText: fareText,
               paid: paid,
               below: _TripSummaryBelow(
@@ -2584,7 +2594,7 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
     }
     if (!opened) {
       messenger?.showSnackBar(
-        const SnackBar(content: Text('The receipt is not ready yet.')),
+        SnackBar(content: Text(sgStrings(context).receiptNotReady)),
       );
     }
     if (mounted) setState(() => _busy = false);
@@ -2600,8 +2610,8 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
         if (name.isNotEmpty || car.isNotEmpty)
           Container(
             key: const Key('summary_driver'),
-            padding: const EdgeInsets.all(SgSpace.s4),
-            margin: const EdgeInsets.only(bottom: SgSpace.s3),
+            padding: EdgeInsets.all(SgSpace.s4),
+            margin: EdgeInsets.only(bottom: SgSpace.s3),
             decoration: BoxDecoration(
               color: SgColors.bg100,
               borderRadius: BorderRadius.circular(SgRadius.lg),
@@ -2610,7 +2620,10 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('YOUR DRIVER', style: SgText.label),
+                Text(
+                  sgStrings(context).yourDriver.toUpperCase(),
+                  style: SgText.label,
+                ),
                 if (name.isNotEmpty)
                   Text(
                     name,
@@ -2631,7 +2644,7 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
             key: const Key('view_receipt'),
             onPressed: _busy ? null : _viewReceipt,
             child: Text(
-              'View receipt',
+              sgStringsNow().ltViewReceipt,
               style: SgText.body.copyWith(
                 color: SgColors.goldText,
                 fontWeight: FontWeight.w600,
@@ -2639,7 +2652,7 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
             ),
           ),
         ),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         widget.child,
       ],
     );
@@ -2954,7 +2967,7 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
                   child: Center(
                     child: Container(
                       key: const Key('map_eta_label'),
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: SgSpace.s3,
                         vertical: SgSpace.s1,
                       ),

@@ -11,6 +11,7 @@ import '../../ui/appearance_settings.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
+import '../../l10n/current_strings.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String phoneNumber;
@@ -81,7 +82,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'New OTP sent. Check your messages.',
+              sgStringsNow().ltOtpResent,
               style: TextStyle(color: SgColors.onDanger),
             ),
             backgroundColor: SgColors.success,
@@ -108,7 +109,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Please enter the complete 6-digit OTP',
+            sgStringsNow().ltOtpIncomplete,
             style: TextStyle(color: SgColors.ink),
           ),
         ),
@@ -142,7 +143,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'OTP verified successfully',
+              sgStringsNow().ltOtpVerified,
               style: TextStyle(color: SgColors.onDanger),
             ),
             backgroundColor: SgColors.success,
@@ -191,7 +192,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 SgSpace.s2,
                 SgSpace.s2,
                 SgSpace.s4,
@@ -200,7 +201,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  tooltip: 'Back',
+                  tooltip: sgStrings(context).back,
                   constraints: const BoxConstraints(
                     minWidth: kSgTouch,
                     minHeight: kSgTouch,
@@ -212,7 +213,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   SgSpace.s5,
                   SgSpace.s3,
                   SgSpace.s5,
@@ -222,7 +223,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(l.verifyTitle, style: SgText.display),
-                    const SizedBox(height: SgSpace.s2),
+                    SizedBox(height: SgSpace.s2),
                     // The number the code went to; never a sample number.
                     if (widget.phoneNumber.isNotEmpty)
                       Text(
@@ -247,13 +248,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: SgSpace.s4),
+                    SizedBox(height: SgSpace.s4),
                     OtpBoxes(
                       controller: _code,
                       focusNode: _codeFocus,
                       onChanged: (_) => setState(() {}),
                     ),
-                    const SizedBox(height: SgSpace.s5),
+                    SizedBox(height: SgSpace.s5),
                     Center(
                       child: _canResend
                           ? TextButton(
@@ -271,7 +272,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                               ),
                             )
                           : Padding(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 vertical: SgSpace.s3,
                               ),
                               child: Text(
@@ -289,7 +290,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 SgSpace.s5,
                 SgSpace.s2,
                 SgSpace.s5,
@@ -298,7 +299,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: Consumer<AuthProvider>(
                 builder: (context, auth, child) => auth.isLoading
                     ? SizedBox(
-                        height: 56,
+                        height: SgLayout.current.buttonHeight,
                         child: Center(
                           child: CircularProgressIndicator(
                             color: SgColors.gold500,
@@ -368,11 +369,13 @@ class OtpBoxes extends StatelessWidget {
             builder: (context, _) => Row(
               children: [
                 for (var i = 0; i < length; i++) ...[
-                  if (i > 0) const SizedBox(width: SgSpace.s2),
+                  if (i > 0) SizedBox(width: SgSpace.s2),
                   Expanded(
                     child: Container(
                       key: Key('otp_box_$i'),
-                      height: 60,
+                      constraints: BoxConstraints(
+                        minHeight: SgLayout.current.codeBoxHeight,
+                      ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: SgColors.bg200,

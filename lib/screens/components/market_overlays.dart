@@ -18,6 +18,7 @@ import '../../core/market/market_config_store.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 Color get _gold => SgColors.goldText;
 Color get _goldFill => SgColors.gold500;
@@ -46,7 +47,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 Icon(Icons.system_update, color: _gold, size: 56),
                 const SizedBox(height: 24),
                 Text(
-                  'Update required',
+                  sgStringsNow().ltUpdateRequired,
                   key: Key('update_required_title'),
                   style: TextStyle(
                     color: SgColors.ink,
@@ -56,7 +57,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  info.message ?? 'Please update the app to continue.',
+                  info.message ?? sgStringsNow().msgUpdateApp,
                   key: const Key('update_required_message'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -315,7 +316,10 @@ class BookingRefusalCard extends StatelessWidget {
             TextButton(
               key: const Key('booking_refusal_ok'),
               onPressed: onDismiss,
-              child: Text('OK', style: TextStyle(color: _gold)),
+              child: Text(
+                sgStrings(context).okButton,
+                style: TextStyle(color: _gold),
+              ),
             ),
           ],
         ),
@@ -355,7 +359,7 @@ class _NotifyMeButtonState extends State<_NotifyMeButton> {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          "Thanks. We'll tell you when we launch.",
+          sgStringsNow().ltLaunchThanks,
           key: const Key('launch_interest_done'),
           style: TextStyle(color: SgColors.success, fontSize: SgText.sizeSmall),
         ),
@@ -471,7 +475,7 @@ Future<UnpaidPayResult> payTripForBooking(
     );
   } catch (e) {
     debugPrint('Unpaid trip pay at booking failed: $e');
-    return const UnpaidPayResult(
+    return UnpaidPayResult(
       paid: false,
       message: kPaymentUnavailableMessage,
     );
@@ -486,7 +490,7 @@ Future<String?> rebookAfterPaying(
   MapProvider mp,
   void Function(String location) push,
 ) async {
-  if (!mp.canRebook) return 'Paid. Choose your ride again to book.';
+  if (!mp.canRebook) return sgStringsNow().msgPaidChooseAgain;
   final problem = await mp.holdCardIfNeeded();
   if (problem != null) return problem.isEmpty ? null : problem;
   push('/searching-driver');
@@ -569,7 +573,7 @@ class _PayNowButtonState extends State<_PayNowButton> {
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: _rebook,
                 child: Text(
-                  'Book now',
+                  sgStringsNow().ltBookNow,
                   style: TextStyle(color: _gold, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -585,7 +589,7 @@ class _PayNowButtonState extends State<_PayNowButton> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              r.paid ? 'Paid. $left more to pay.' : r.message,
+              r.paid ? sgStringsNow().msgPaidMoreToPay('$left') : r.message,
               key: Key(r.paid ? 'unpaid_pay_progress' : 'unpaid_pay_error'),
               style: TextStyle(
                 color: r.paid ? SgColors.success : SgColors.danger,

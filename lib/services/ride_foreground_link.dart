@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/ride_notifier.dart';
 import '../state/ride_state.dart';
 import 'ongoing_ride_notification_service.dart';
+import '../l10n/current_strings.dart';
 
 /// Wires the Riverpod RideState into the persistent foreground-service
 /// notification.
@@ -62,13 +63,13 @@ void wireRideForegroundService(WidgetRef ref) {
 String _titleFor(RideStatus status) {
   switch (status) {
     case RideStatus.searchingDriver:
-      return 'Searching for a driver…';
+      return sgStringsNow().notifSearchingTitle;
     case RideStatus.driverAccepted:
-      return 'Driver assigned';
+      return sgStringsNow().notifDriverAssigned;
     case RideStatus.driverArrived:
-      return 'Driver has arrived';
+      return sgStringsNow().notifDriverArrived;
     case RideStatus.rideStarted:
-      return 'Ride in progress';
+      return sgStringsNow().notifRideInProgress;
     default:
       return 'SaaradhiGo';
   }
@@ -79,15 +80,15 @@ String _contentFor(RideState s) {
   switch (s.status) {
     case RideStatus.searchingDriver:
       return dest != null
-          ? 'Finding the nearest driver to take you to $dest'
-          : 'Finding the nearest driver';
+          ? sgStringsNow().notifFindingDriverTo(dest)
+          : sgStringsNow().notifFindingDriver;
     case RideStatus.driverAccepted:
-      return 'Your driver is on the way to pick you up';
+      return sgStringsNow().notifDriverOnWay;
     case RideStatus.driverArrived:
-      return 'Your driver is at the pickup point';
+      return sgStringsNow().notifDriverAtPickup;
     case RideStatus.rideStarted:
-      return dest != null ? 'On the way to $dest' : 'On the way';
+      return dest != null ? sgStringsNow().notifOnTheWayTo(dest) : sgStringsNow().notifOnTheWay;
     default:
-      return 'Tap to open SaaradhiGo';
+      return sgStringsNow().notifTapOpen;
   }
 }

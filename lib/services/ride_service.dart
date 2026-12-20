@@ -10,6 +10,7 @@ import 'session_events.dart';
 import '../core/market/booking_refusal.dart';
 import '../utils/log_redaction.dart';
 import 'ws_ticket.dart';
+import '../l10n/current_strings.dart';
 
 class RideService {
   /// `client` exists so tests can drive this class's own parsing and request
@@ -542,10 +543,10 @@ class RideService {
   Future<CashSwitchOutcome> _postCashSwitch(String token, String tripId) async {
     final parsedTripId = int.tryParse(tripId.trim());
     if (parsedTripId == null) {
-      return const CashSwitchOutcome(
+      return CashSwitchOutcome(
         status: CashSwitchStatus.refused,
         code: 'INVALID_TRIP_ID',
-        message: 'This trip cannot be paid in cash. Please contact support.',
+        message: sgStringsNow().cashSwitchRefused,
       );
     }
 

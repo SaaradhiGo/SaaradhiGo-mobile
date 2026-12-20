@@ -9,6 +9,7 @@ import '../../services/chat_service.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 /// In-trip chat screen.
 ///
@@ -119,7 +120,7 @@ class _TripChatScreenState extends State<TripChatScreen> {
       appBar: AppBar(
         backgroundColor: SgColors.bg000,
         title: Text(
-          'Trip chat',
+          sgStringsNow().ltTripChat,
           style: TextStyle(color: SgColors.ink, fontWeight: FontWeight.w600),
         ),
         iconTheme: IconThemeData(color: SgColors.ink),

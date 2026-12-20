@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
+import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:saaradhigo_rider/core/market/market_config_store.dart';
@@ -166,7 +167,7 @@ void main() {
     expect(find.byKey(const Key('login_tab_email')), findsOneWidget);
     // The email form is not built until the tab is chosen.
     expect(find.byKey(const Key('login_email_field')), findsNothing);
-    expect(find.text('PHONE NUMBER'), findsOneWidget);
+    expect(find.text('Your mobile number'), findsOneWidget);
     expect(find.text('Send code'), findsOneWidget);
   });
 
@@ -198,7 +199,7 @@ void main() {
     expect(find.byKey(const Key('login_email_field')), findsOneWidget);
     expect(find.byKey(const Key('login_password_field')), findsOneWidget);
     expect(find.byKey(const Key('login_forgot_password')), findsOneWidget);
-    expect(find.text('EMAIL'), findsOneWidget);
+    expect(find.text('Your email'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     // And the phone field is gone, so there is no ambiguity about which
     // credential the button will use.
@@ -359,7 +360,7 @@ void main() {
     await tester.tap(find.byKey(const Key('login_tab_mobile')));
     await tester.pumpAndSettle();
 
-    expect(find.text('PHONE NUMBER'), findsOneWidget);
+    expect(find.text('Your mobile number'), findsOneWidget);
     expect(find.byKey(const Key('login_email_field')), findsNothing);
     expect(find.text('Send code'), findsOneWidget);
   });
@@ -369,7 +370,10 @@ void main() {
     await pump(tester);
     for (final code in ['te', 'hi', 'en']) {
       expect(find.byKey(Key('lang_tile_$code')), findsOneWidget);
-      expect(tester.getSize(find.byKey(Key('lang_tile_$code'))).height, 68);
+      expect(
+        tester.getSize(find.byKey(Key('lang_tile_$code'))).height,
+        greaterThanOrEqualTo(SgLayout.current.touchHeight),
+      );
     }
     await tester.tap(find.byKey(const Key('lang_tile_te')));
     await tester.pumpAndSettle();

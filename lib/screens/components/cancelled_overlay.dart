@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
+import '../../l10n/current_strings.dart';
 
 class CancelledOverlay extends StatelessWidget {
   const CancelledOverlay({super.key});
@@ -18,7 +19,7 @@ class CancelledOverlay extends StatelessWidget {
               Icon(Icons.cancel_outlined, color: SgColors.danger, size: 64),
               SizedBox(height: 24),
               Text(
-                'Ride Cancelled',
+                sgStringsNow().ltRideCancelledTitle,
                 style: TextStyle(
                   color: SgColors.ink,
                   fontWeight: FontWeight.w600,
@@ -28,7 +29,7 @@ class CancelledOverlay extends StatelessWidget {
               ),
               SizedBox(height: 8),
               Text(
-                'Returning to home...',
+                sgStringsNow().ltReturningHome,
                 style: TextStyle(
                   color: SgColors.inkSubtle,
                   fontSize: SgText.sizeSmall,

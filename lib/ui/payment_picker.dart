@@ -12,8 +12,8 @@ import 'sg_tokens.dart';
 /// "UPI", "Card" or "Cash", as the booking screen names a method.
 String bookingPaymentLabel(AppLocalizations l, String method) =>
     switch (method.trim().toLowerCase()) {
-      'upi' => 'UPI',
-      'card' => 'Card',
+      'upi' => l.payUpiName,
+      'card' => l.payCardName,
       _ => paymentMethodLabel(l, method),
     };
 
@@ -24,13 +24,13 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
     backgroundColor: SgColors.bg100,
     builder: (sheet) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(SgSpace.s4),
+        padding: EdgeInsets.all(SgSpace.s4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Pay by', style: SgText.title),
-            const SizedBox(height: SgSpace.s3),
+            Text(sgStrings(context).payByTitle, style: SgText.title),
+            SizedBox(height: SgSpace.s3),
             for (final m in provider.paymentMethods)
               InkWell(
                 key: Key('pay_$m'),
@@ -57,7 +57,7 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
             if (provider.onlineNotConfigured &&
                 provider.paymentMethods.contains('cash'))
               Padding(
-                padding: const EdgeInsets.only(top: SgSpace.s2),
+                padding: EdgeInsets.only(top: SgSpace.s2),
                 child: Text(
                   l.onlinePayUnavailableBooking,
                   key: const Key('pay_online_unavailable'),
@@ -66,10 +66,9 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
               ),
             if (provider.selectedPaymentMethod != 'cash')
               Padding(
-                padding: const EdgeInsets.only(top: SgSpace.s2),
+                padding: EdgeInsets.only(top: SgSpace.s2),
                 child: Text(
-                  'You pay the locked fare online at the end of the trip. '
-                  'If it fails, you can try again or pay cash.',
+                  l.payOnlineNote,
                   style: SgText.caption,
                 ),
               ),

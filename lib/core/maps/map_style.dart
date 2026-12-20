@@ -69,9 +69,12 @@ String? kSgMapStyleLight;
 
 Future<void> loadLightMapStyle() async {
   try {
-    kSgMapStyleLight = await rootBundle.loadString('assets/maps/sg_map_light.json');
+    kSgMapStyleLight = await rootBundle.loadString(
+      'assets/maps/sg_map_light.json',
+    );
   } catch (_) {}
 }
 
 /// The style for the active theme.
-String sgMapStyle() => SgColors.isDark ? kSgMapStyle : (kSgMapStyleLight ?? kSgMapStyle);
+String sgMapStyle() =>
+    SgColors.isDark ? kSgMapStyle : (kSgMapStyleLight ?? kSgMapStyle);

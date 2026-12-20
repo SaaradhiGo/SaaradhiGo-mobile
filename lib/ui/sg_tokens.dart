@@ -13,6 +13,9 @@ library;
 
 import 'package:flutter/material.dart';
 
+export 'sg_size_class.dart';
+import 'sg_size_class.dart';
+
 /// One complete set of colours. [dark] and [light] are the only instances.
 @immutable
 class SgPalette {
@@ -295,15 +298,20 @@ class SgRadius {
   static const pill = 999.0;
 }
 
+/// The spacing steps. They follow the size class ([SgLayout.spaceFactor]): a
+/// short phone tightens, a tablet opens up. Read them in `build`; they are
+/// not constants.
 class SgSpace {
   SgSpace._();
-  static const s1 = 4.0;
-  static const s2 = 8.0;
-  static const s3 = 12.0;
-  static const s4 = 16.0;
-  static const s5 = 24.0;
-  static const s6 = 32.0;
-  static const s7 = 48.0;
+  static double _f(double v) =>
+      (v * SgLayout.current.spaceFactor * 2).round() / 2;
+  static double get s1 => _f(4);
+  static double get s2 => _f(8);
+  static double get s3 => _f(12);
+  static double get s4 => _f(16);
+  static double get s5 => _f(24);
+  static double get s6 => _f(32);
+  static double get s7 => _f(48);
 }
 
 /// Minimum touch target on mobile.

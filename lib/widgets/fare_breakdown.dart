@@ -21,6 +21,7 @@ import '../utils/money.dart';
 
 import '../ui/sg_tokens.dart';
 import '../ui/sg_text.dart';
+import '../l10n/current_strings.dart';
 
 /// Formats a money value that may arrive as a String, an int or a double.
 ///
@@ -343,7 +344,7 @@ class FareBreakdown extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(bottom: 4),
             child: Text(
-              'Fare details',
+              sgStringsNow().ltFareDetails,
               style: TextStyle(
                 color: SgColors.ink,
                 fontSize: SgText.sizeBody,
@@ -401,8 +402,10 @@ String? _waitingWords(Map<String, dynamic>? fareData, String? currencyCode) {
   final perValue = per is num ? per : num.tryParse(per?.toString() ?? '');
   if (perValue == null || perValue <= 0) return null;
   final rate = _money(perValue / 100, currencyCode: currencyCode);
-  return 'Waiting: the first ${w['free_minutes'] ?? 0} min are free, then $rate/min. '
-      'Waiting goes to your driver.';
+  return sgStringsNow().waitingTerms(
+    '${w['free_minutes'] ?? 0}',
+    rate ?? '',
+  );
 }
 
 /// Shows [FareBreakdown] in a bottom sheet.

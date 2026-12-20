@@ -45,8 +45,8 @@ class TripCharge {
   /// From the booking socket's accumulated frame (`rawResponse`).
   factory TripCharge.fromRide(Map<dynamic, dynamic>? raw) {
     if (raw == null) return const TripCharge();
-    final discount = _d(raw['discount_amount']) != null &&
-            _d(raw['discount_amount'])! > 0
+    final discount =
+        _d(raw['discount_amount']) != null && _d(raw['discount_amount'])! > 0
         ? raw['discount_amount'].toString()
         : null;
     final payable = raw['rider_payable']?.toString();
@@ -73,8 +73,7 @@ class TripCharge {
     return TripCharge(
       discount: discount,
       payable: discount == null ? null : payable,
-      notCharged:
-          waived || zeroFinal || (discount != null && _isZero(payable)),
+      notCharged: waived || zeroFinal || (discount != null && _isZero(payable)),
     );
   }
 }

@@ -156,7 +156,7 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
       body = Center(
         key: const Key('places_error'),
         child: Padding(
-          padding: const EdgeInsets.all(SgSpace.s5),
+          padding: EdgeInsets.all(SgSpace.s5),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -165,7 +165,7 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
                 style: SgText.body,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: SgSpace.s3),
+              SizedBox(height: SgSpace.s3),
               TextButton(
                 key: const Key('places_retry'),
                 onPressed: _load,
@@ -187,12 +187,12 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
       final others = d.others;
       final otherMax = d.limits['other'];
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, SgSpace.s6),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, SgSpace.s6),
         children: [
           if (d.places.isEmpty)
             Padding(
               key: const Key('places_empty'),
-              padding: const EdgeInsets.only(bottom: SgSpace.s3),
+              padding: EdgeInsets.only(bottom: SgSpace.s3),
               child: Text(l.accountNoSavedPlaces, style: SgText.caption),
             ),
           home == null
@@ -231,7 +231,7 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
               onEdit: () => _open(existing: p),
               onDelete: () => _delete(p),
             ),
-          const SizedBox(height: SgSpace.s5),
+          SizedBox(height: SgSpace.s5),
           if (otherMax == null || others.length < otherMax)
             SgPrimaryButton(
               key: const Key('places_add'),
@@ -250,19 +250,14 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                SgSpace.s4,
-                20,
-                SgSpace.s3,
-              ),
+              padding: EdgeInsets.fromLTRB(20, SgSpace.s4, 20, SgSpace.s3),
               child: SizedBox(
                 height: 48,
                 child: Row(
                   children: [
                     Semantics(
                       button: true,
-                      label: 'Back',
+                      label: sgStrings(context).back,
                       child: InkWell(
                         key: const Key('places_back'),
                         onTap: () => Navigator.of(context).maybePop(),
@@ -326,14 +321,14 @@ class _PlaceRow extends StatelessWidget {
     return InkWell(
       onTap: onEdit,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+        padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: SgColors.divider)),
         ),
         child: Row(
           children: [
             _tile(icon),
-            const SizedBox(width: SgSpace.s3),
+            SizedBox(width: SgSpace.s3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,14 +398,14 @@ class _SetRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+      padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: SgColors.divider)),
       ),
       child: Row(
         children: [
           _tile(icon),
-          const SizedBox(width: SgSpace.s3),
+          SizedBox(width: SgSpace.s3),
           Expanded(
             child: Text(
               label,

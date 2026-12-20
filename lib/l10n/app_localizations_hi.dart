@@ -74,7 +74,115 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get smsConsentLine =>
-      'We\'ll text you a one-time code. Msg & data rates may apply.';
+      'हम आपको एक बार उपयोग होने वाला कोड SMS करेंगे। संदेश और डेटा शुल्क लागू हो सकते हैं।';
+
+  @override
+  String get paidByCash => 'नकद से भुगतान किया';
+
+  @override
+  String get paidFromWallet => 'वॉलेट से भुगतान किया';
+
+  @override
+  String get paidByCard => 'कार्ड से भुगतान किया';
+
+  @override
+  String get paidByUpi => 'UPI से भुगतान किया';
+
+  @override
+  String get paidByNetbanking => 'नेटबैंकिंग से भुगतान किया';
+
+  @override
+  String get paidOnline => 'ऑनलाइन भुगतान किया';
+
+  @override
+  String get fareByCash => 'नकद से किराया';
+
+  @override
+  String get fareFromWallet => 'वॉलेट से किराया';
+
+  @override
+  String get fareByCard => 'कार्ड से किराया';
+
+  @override
+  String get fareByUpi => 'UPI से किराया';
+
+  @override
+  String get fareByNetbanking => 'नेटबैंकिंग से किराया';
+
+  @override
+  String get fareOnline => 'ऑनलाइन किराया';
+
+  @override
+  String get fareLabel => 'किराया';
+
+  @override
+  String get paidBadge => 'भुगतान हो गया';
+
+  @override
+  String get higherDemand => 'अभी मांग ज़्यादा है';
+
+  @override
+  String get cancelWhyTitle => 'आप रद्द क्यों कर रहे हैं?';
+
+  @override
+  String get keepMyRide => 'मेरी राइड रहने दें';
+
+  @override
+  String get payByTitle => 'भुगतान का तरीका';
+
+  @override
+  String get okButton => 'ठीक है';
+
+  @override
+  String get aboutTitle => 'जानकारी';
+
+  @override
+  String get policiesHeading => 'नीतियाँ और जानकारी';
+
+  @override
+  String get invalidTripId => 'त्रुटि: ट्रिप ID का प्रारूप गलत है।';
+
+  @override
+  String get noActiveTripId =>
+      'त्रुटि: कोई सक्रिय ट्रिप नहीं मिली। कृपया रिफ्रेश करें।';
+
+  @override
+  String get receiptNotReady => 'रसीद अभी तैयार नहीं है।';
+
+  @override
+  String get pickImageFailed => 'फ़ोटो चुनने में विफल। कृपया अनुमतियाँ जाँचें।';
+
+  @override
+  String get termsLink => 'सेवा की शर्तें';
+
+  @override
+  String get privacyLink => 'गोपनीयता नीति';
+
+  @override
+  String get signInEmailTitle => 'आपका ईमेल';
+
+  @override
+  String get phoneNumberLabel => 'फ़ोन नंबर';
+
+  @override
+  String get emailLabel => 'ईमेल';
+
+  @override
+  String get signInButton => 'साइन इन';
+
+  @override
+  String get mfaCodeHint => '6 अंकों का ऑथेंटिकेटर कोड';
+
+  @override
+  String get signInFailed => 'साइन इन नहीं हो सका';
+
+  @override
+  String get resetLinkSent =>
+      'यदि वह पता किसी खाते का है, तो हमने रीसेट लिंक भेज दिया है।';
+
+  @override
+  String get otpRequestFailed =>
+      'कोड का अनुरोध विफल रहा। कृपया फिर से प्रयास करें।';
 
   @override
   String get verifyTitle => 'कोड डालें';
@@ -1048,4 +1156,919 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get savedCardCantBeUsed =>
       'आपका सेव किया गया कार्ड इस्तेमाल नहीं हो सकता। किसी दूसरे कार्ड से भुगतान करें।';
+
+  @override
+  String get notifSearchingTitle => 'ड्राइवर खोजा जा रहा है…';
+
+  @override
+  String get notifDriverAssigned => 'ड्राइवर तय हो गया';
+
+  @override
+  String get notifDriverArrived => 'ड्राइवर पहुँच गया है';
+
+  @override
+  String get notifRideInProgress => 'राइड जारी है';
+
+  @override
+  String notifFindingDriverTo(String dest) {
+    return '$dest तक ले जाने के लिए नज़दीकी ड्राइवर खोजा जा रहा है';
+  }
+
+  @override
+  String get notifFindingDriver => 'नज़दीकी ड्राइवर खोजा जा रहा है';
+
+  @override
+  String get notifDriverOnWay => 'आपका ड्राइवर आपको लेने आ रहा है';
+
+  @override
+  String get notifDriverAtPickup => 'आपका ड्राइवर पिकअप पॉइंट पर है';
+
+  @override
+  String notifOnTheWayTo(String dest) {
+    return '$dest की ओर जा रहे हैं';
+  }
+
+  @override
+  String get notifOnTheWay => 'रास्ते में हैं';
+
+  @override
+  String get notifTapOpen => 'SaaradhiGo खोलने के लिए टैप करें';
+
+  @override
+  String get setDestinationTitle => 'गंतव्य सेट करें';
+
+  @override
+  String get confirmLocation => 'लोकेशन की पुष्टि करें';
+
+  @override
+  String get emergencyServices => 'आपातकालीन सेवाएँ';
+
+  @override
+  String get vehicleAuto => 'ऑटो';
+
+  @override
+  String get vehicleMini => 'मिनी';
+
+  @override
+  String get vehicleSedan => 'सेडान';
+
+  @override
+  String get vehicleSuv => 'एसयूवी';
+
+  @override
+  String get vehicleBike => 'बाइक';
+
+  @override
+  String get vehicleRide => 'राइड';
+
+  @override
+  String get pfPersonalInfo => 'व्यक्तिगत जानकारी';
+
+  @override
+  String get pfSetPhoto => 'प्रोफ़ाइल फ़ोटो सेट करें';
+
+  @override
+  String get pfFullName => 'पूरा नाम';
+
+  @override
+  String get pfEnterFullName => 'अपना पूरा नाम दर्ज करें';
+
+  @override
+  String get pfEmail => 'ईमेल पता';
+
+  @override
+  String get pfPhone => 'फ़ोन नंबर';
+
+  @override
+  String get pfPhoneHint => 'फ़ोन नंबर';
+
+  @override
+  String get pfGender => 'लिंग';
+
+  @override
+  String get pfGenderMale => 'पुरुष';
+
+  @override
+  String get pfGenderFemale => 'महिला';
+
+  @override
+  String get pfGenderOther => 'अन्य';
+
+  @override
+  String get pfGenderNoSay => 'बताना नहीं चाहते';
+
+  @override
+  String get pfDob => 'जन्म तिथि';
+
+  @override
+  String get pfDateHint => 'वर्ष-माह-तारीख';
+
+  @override
+  String get pfEmergencyContact => 'आपातकालीन संपर्क';
+
+  @override
+  String get pfEmergencyNote =>
+      'केवल राइड के दौरान आपात स्थिति में उपयोग किया जाता है।';
+
+  @override
+  String get pfResidential => 'निवास का पता';
+
+  @override
+  String get pfHouseApt => 'मकान / अपार्टमेंट';
+
+  @override
+  String get pfStreet => 'गली का नाम';
+
+  @override
+  String get pfCity => 'शहर';
+
+  @override
+  String get pfCityHint => 'आपका शहर';
+
+  @override
+  String get pfSelectCity => 'अपना शहर चुनें';
+
+  @override
+  String get pfSaveChanges => 'बदलाव सहेजें';
+
+  @override
+  String get pfRequiredFields => 'पूरा नाम, ईमेल और लिंग ज़रूरी हैं।';
+
+  @override
+  String get pfUpdated => 'प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई!';
+
+  @override
+  String get pfUpdateFailed => 'प्रोफ़ाइल अपडेट नहीं हो सकी।';
+
+  @override
+  String get pfChooseImageFrom => 'फ़ोटो कहाँ से चुनें';
+
+  @override
+  String get pfCamera => 'कैमरा';
+
+  @override
+  String get pfGallery => 'गैलरी';
+
+  @override
+  String get pfReferralAdded => 'रेफ़रल कोड जोड़ दिया गया';
+
+  @override
+  String get pfCompleteProfile => 'प्रोफ़ाइल पूरी करें';
+
+  @override
+  String get pfSafetyFirst => 'सुरक्षा पहले';
+
+  @override
+  String get pfViewRide => 'राइड देखें';
+
+  @override
+  String get pfWallet => 'वॉलेट';
+
+  @override
+  String get pfOngoingRide => 'जारी राइड';
+
+  @override
+  String get pfLive => 'लाइव';
+
+  @override
+  String get locationError => 'आपकी लोकेशन नहीं मिल सकी।';
+
+  @override
+  String get pickupOutsideArea => 'पिकअप लोकेशन हमारे सेवा क्षेत्र से बाहर है';
+
+  @override
+  String get paymentStartFailed => 'भुगतान शुरू नहीं हो सका।';
+
+  @override
+  String get doneButton => 'हो गया';
+
+  @override
+  String get cardNothingToPay =>
+      'और कुछ चुकाना नहीं है। आपकी रसीद नीचे और आपके ईमेल में है।';
+
+  @override
+  String holdToSendHint(String n) {
+    return 'भेजने के लिए $n सेकंड दबाकर रखें';
+  }
+
+  @override
+  String versionLabel(String v) {
+    return 'संस्करण $v';
+  }
+
+  @override
+  String get ratingChooseStars => '1 से 5 सितारों के बीच चुनें।';
+
+  @override
+  String get ratingNotSaved =>
+      'सर्वर से संपर्क नहीं हो सका। आपकी रेटिंग सहेजी नहीं गई।';
+
+  @override
+  String get cashSwitchRefused =>
+      'इस ट्रिप का भुगतान नकद में नहीं हो सकता। कृपया सहायता से संपर्क करें।';
+
+  @override
+  String sosSignedOut(String number) {
+    return 'आप साइन आउट हैं। कृपया दोबारा साइन इन करें, या सीधे $number पर कॉल करें।';
+  }
+
+  @override
+  String sosAlertFailedCode(String code, String number) {
+    return 'हम अपनी टीम को सूचित नहीं कर सके (त्रुटि $code)। कृपया $number पर कॉल करें।';
+  }
+
+  @override
+  String sosNoResponse(String number) {
+    return 'हमारी टीम से कोई जवाब नहीं मिला। कृपया अभी $number पर कॉल करें।';
+  }
+
+  @override
+  String sosUnreachable(String number) {
+    return 'हम अपनी टीम तक नहीं पहुँच सके। कृपया अभी $number पर कॉल करें।';
+  }
+
+  @override
+  String sosCouldNotAlert(String number) {
+    return 'हम अपनी टीम को सूचित नहीं कर सके। कृपया $number पर कॉल करें।';
+  }
+
+  @override
+  String sosCallNow(String number) {
+    return 'अभी $number पर कॉल करें';
+  }
+
+  @override
+  String get msgCashNotAvailable =>
+      'इस राइड के लिए नकद उपलब्ध नहीं है। कृपया कोई दूसरा भुगतान तरीका चुनें।';
+
+  @override
+  String get msgCashNotAvailableBooking =>
+      'इस राइड के लिए अभी नकद उपलब्ध नहीं है। मदद चाहिए तो कृपया सहायता से संपर्क करें।';
+
+  @override
+  String get msgUnpaidFallback =>
+      'दोबारा बुक करने के लिए अपनी पिछली ट्रिप का भुगतान करें।';
+
+  @override
+  String get msgPaymentUnavailable =>
+      'भुगतान शुरू नहीं हो सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get msgNotCharged => 'चार्ज नहीं किया गया';
+
+  @override
+  String get msgPaymentConfirming => 'भुगतान मिल गया, पुष्टि हो रही है...';
+
+  @override
+  String get msgPaymentStillConfirming =>
+      'आपका भुगतान मिल गया है और अभी पुष्टि हो रही है। हम जल्द सूचित करेंगे; दोबारा भुगतान करने की ज़रूरत नहीं है।';
+
+  @override
+  String get msgUnpaidPaid => 'भुगतान हो गया। अब आप बुक कर सकते हैं।';
+
+  @override
+  String get msgUnpaidFailed => 'हम भुगतान नहीं ले सके। कृपया फिर कोशिश करें।';
+
+  @override
+  String get msgNoDriver =>
+      'किसी ड्राइवर ने आपका अनुरोध स्वीकार नहीं किया। कृपया फिर कोशिश करें।';
+
+  @override
+  String get msgSearchUnreachable =>
+      'हम SaaradhiGo तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get msgBookingFailed =>
+      'हम आपकी राइड बुक नहीं कर सके। कृपया फिर कोशिश करें।';
+
+  @override
+  String get msgPaidThanks => 'भुगतान हो गया। धन्यवाद।';
+
+  @override
+  String get msgPaidChooseAgain =>
+      'भुगतान हो गया। बुक करने के लिए अपनी राइड फिर से चुनें।';
+
+  @override
+  String msgPaidMoreToPay(String left) {
+    return 'भुगतान हो गया। $left और चुकाना बाकी है।';
+  }
+
+  @override
+  String get msgCashNotAvailableTrip =>
+      'इस ट्रिप के लिए नकद उपलब्ध नहीं है। कृपया सहायता से संपर्क करें।';
+
+  @override
+  String get msgCardUnavailable =>
+      'कार्ड भुगतान अभी उपलब्ध नहीं है। कृपया फिर कोशिश करें।';
+
+  @override
+  String waitingTerms(String free, String rate) {
+    return 'प्रतीक्षा: पहले $free मिनट मुफ़्त हैं, फिर $rate/मिनट। प्रतीक्षा शुल्क आपके ड्राइवर को जाता है।';
+  }
+
+  @override
+  String get useUpiCard => 'UPI/कार्ड का उपयोग करें';
+
+  @override
+  String get walletTopUp => 'वॉलेट टॉप-अप';
+
+  @override
+  String get ridePayment => 'राइड भुगतान';
+
+  @override
+  String distanceKm(String n) {
+    return '$n किमी';
+  }
+
+  @override
+  String distanceMi(String n) {
+    return '$n मील';
+  }
+
+  @override
+  String durationHoursMin(String h, String m) {
+    return '$h घं $m मिनट';
+  }
+
+  @override
+  String get payUpiName => 'UPI';
+
+  @override
+  String get payCardName => 'कार्ड';
+
+  @override
+  String get msgRideCancelledByDriver => 'ड्राइवर ने राइड रद्द कर दी।';
+
+  @override
+  String get msgRideCancelled => 'राइड रद्द कर दी गई।';
+
+  @override
+  String get msgNotChargedTrip => 'इस ट्रिप के लिए आपसे शुल्क नहीं लिया गया।';
+
+  @override
+  String msgPayCashToDriver(String amount) {
+    return '$amount अपने ड्राइवर को नकद दें। नकद मिलने पर वे पुष्टि करेंगे।';
+  }
+
+  @override
+  String get msgWalletCreditsNote =>
+      'रिफ़ंड, प्रोमो और ग्राहक सहायता क्रेडिट से मिला। अगली राइड के भुगतान पर लागू करें।';
+
+  @override
+  String get msgWalletToppedUpContinue =>
+      'आपका वॉलेट टॉप-अप हो गया है। राइड का भुगतान पूरा करने के लिए आगे बढ़ें।';
+
+  @override
+  String get msgWalletUpdated =>
+      'आपका वॉलेट बैलेंस सफलतापूर्वक अपडेट हो गया है।';
+
+  @override
+  String get msgUpdateApp => 'जारी रखने के लिए कृपया ऐप अपडेट करें।';
+
+  @override
+  String get msgPaymentVerifyFailed => 'भुगतान सत्यापन विफल रहा।';
+
+  @override
+  String get psTitle => 'गोपनीयता और सुरक्षा';
+
+  @override
+  String get psAccountSecurity => 'खाता सुरक्षा';
+
+  @override
+  String get psTwoFactorSub =>
+      'अपने खाते में सुरक्षा की एक अतिरिक्त परत जोड़ें।';
+
+  @override
+  String get psPasswordSub =>
+      'अपना खाता सुरक्षित रखने के लिए पासवर्ड नियमित रूप से बदलें।';
+
+  @override
+  String get psDataPrivacy => 'डेटा गोपनीयता';
+
+  @override
+  String get psLocationSub =>
+      'तय करें कि SaaradhiGo आपकी लोकेशन कब देख सकता है।';
+
+  @override
+  String get psNotificationsSub =>
+      'ऑफ़र और अपडेट कैसे पाना चाहते हैं, यह चुनें।';
+
+  @override
+  String get psDataSub => 'अपने खाते का डेटा सुरक्षित रूप से डाउनलोड या हटाएँ।';
+
+  @override
+  String get rpThanks => 'धन्यवाद — हमें मिल गया';
+
+  @override
+  String rpReference(String id) {
+    return 'आपका संदर्भ #$id है। सहायता टीम ऐप में जवाब देगी।';
+  }
+
+  @override
+  String get rpReplyInApp => 'सहायता टीम ऐप में जवाब देगी।';
+
+  @override
+  String get rpWhatWentWrong => 'क्या गलत हुआ?';
+
+  @override
+  String get rpHelper => 'हो सके तो बताएँ कि क्या हुआ और कब।';
+
+  @override
+  String get rpDescribe => 'कृपया समस्या बताएँ।';
+
+  @override
+  String get rpTooShort => 'एक-दो वाक्य हों तो सहायता टीम कार्रवाई कर पाती है।';
+
+  @override
+  String rpAttachedTrip(String id) {
+    return 'यह ट्रिप #$id से जोड़ा जाएगा।';
+  }
+
+  @override
+  String get npSaveFailed =>
+      'हम वह बदलाव सहेज नहीं सके। आपकी सेटिंग नहीं बदली है।';
+
+  @override
+  String get npChannelInApp => 'ऐप में';
+
+  @override
+  String get npChannelPush => 'पुश नोटिफ़िकेशन';
+
+  @override
+  String get npChannelSms => 'SMS';
+
+  @override
+  String get npChannelEmail => 'ईमेल';
+
+  @override
+  String get npRideUpdates => 'राइड और खाते के अपडेट';
+
+  @override
+  String get npOffers => 'ऑफ़र और समाचार';
+
+  @override
+  String get npOffersNote =>
+      'चुनें कि ऑफ़र के बारे में कहाँ सुनना चाहते हैं। इसे कभी भी बदल सकते हैं।';
+
+  @override
+  String get npTitle => 'नोटिफ़िकेशन प्राथमिकताएँ';
+
+  @override
+  String get npLoadFailed =>
+      'हम आपकी नोटिफ़िकेशन प्राथमिकताएँ लोड नहीं कर सके।';
+
+  @override
+  String get rfTitle => 'रेफ़र करें और कमाएँ';
+
+  @override
+  String get rfLoadFailed => 'हम आपके रेफ़रल विवरण लोड नहीं कर सके।';
+
+  @override
+  String get rfYourCode => 'आपका रेफ़रल कोड';
+
+  @override
+  String get rfNoOffer =>
+      'अभी कोई रेफ़रल ऑफ़र नहीं चल रहा है। आपका कोड वही रहेगा और ऑफ़र शुरू होने पर काम करेगा।';
+
+  @override
+  String get rfYourInvites => 'आपके आमंत्रण';
+
+  @override
+  String get rfInvited => 'आमंत्रित';
+
+  @override
+  String get rfCompletedRides => 'पूरी हुई राइड';
+
+  @override
+  String get rfPendingReview => 'समीक्षा बाकी';
+
+  @override
+  String rfRewardsEarned(String amount) {
+    return 'अर्जित रिवॉर्ड: $amount';
+  }
+
+  @override
+  String get rfNoRewards => 'अभी तक कोई रिवॉर्ड नहीं मिला';
+
+  @override
+  String rfPendingAmount(String amount) {
+    return 'समीक्षा बाकी: $amount';
+  }
+
+  @override
+  String get rfNobodyYet =>
+      'अभी तक किसी ने आपका कोड इस्तेमाल नहीं किया। शुरू करने के लिए इसे शेयर करें।';
+
+  @override
+  String rfShareText(String code) {
+    return 'SaaradhiGo पर मेरे साथ जुड़ें। साइन अप करते समय मेरा रेफ़रल कोड $code इस्तेमाल करें।';
+  }
+
+  @override
+  String rfOfferBoth(String rides, String mine, String theirs) {
+    return 'जब आपका आमंत्रित दोस्त $rides, तो आपको $mine और उन्हें $theirs मिलता है।';
+  }
+
+  @override
+  String rfOfferMine(String rides, String mine) {
+    return 'जब आपका आमंत्रित दोस्त $rides, तो आपको $mine मिलता है।';
+  }
+
+  @override
+  String rfOfferTheirs(String rides, String theirs) {
+    return 'जब आपका आमंत्रित दोस्त $rides, तो उन्हें $theirs मिलता है।';
+  }
+
+  @override
+  String get rfOfferNone =>
+      'अपने कोड से दोस्तों को SaaradhiGo पर आमंत्रित करें।';
+
+  @override
+  String rfCompletesRides(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n राइड पूरी करता है',
+      one: '1 राइड पूरी करता है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rfFirstRides => 'अपनी पहली राइड लेता है';
+
+  @override
+  String get rfJoinedPending =>
+      'आप रेफ़रल कोड से जुड़े। आपका रिवॉर्ड समीक्षा में है।';
+
+  @override
+  String rfJoinedProgress(String done, String total, int n) {
+    return 'आप रेफ़रल कोड से जुड़े: $total में से $done राइड पूरी हुईं।';
+  }
+
+  @override
+  String get rfJoined => 'आप रेफ़रल कोड से जुड़े।';
+
+  @override
+  String rfRowRewardEarned(String amount) {
+    return 'रिवॉर्ड मिला: $amount';
+  }
+
+  @override
+  String get rfRowCompleted => 'पूरा हुआ';
+
+  @override
+  String get rfRowOnItsWay => 'रिवॉर्ड आ रहा है';
+
+  @override
+  String rfRowProgress(String done, String total, int n) {
+    return '$total में से $done राइड';
+  }
+
+  @override
+  String get rfRowJoined => 'जुड़े';
+
+  @override
+  String get rfRefuseSelf =>
+      'यह आपका अपना कोड है। किसी दोस्त से उनका कोड माँगें।';
+
+  @override
+  String get rfRefuseAlready =>
+      'इस खाते पर पहले ही रेफ़रल कोड इस्तेमाल हो चुका है।';
+
+  @override
+  String get rfRefuseNotFound =>
+      'हमें वह रेफ़रल कोड नहीं मिला। कृपया जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get rfRefuseDevice =>
+      'इस फ़ोन पर पहले ही रेफ़रल कोड इस्तेमाल हो चुका है।';
+
+  @override
+  String get rfRefuseNoCampaign => 'अभी कोई रेफ़रल ऑफ़र नहीं चल रहा है।';
+
+  @override
+  String get rfRefuseTooLate =>
+      'रेफ़रल कोड केवल पहली राइड से पहले जोड़ा जा सकता है।';
+
+  @override
+  String get rfRefuseNotEligible =>
+      'इस खाते के लिए रेफ़रल कोड उपलब्ध नहीं हैं।';
+
+  @override
+  String get rfRefuseDefault =>
+      'हम वह रेफ़रल कोड नहीं जोड़ सके। आप ऐप इस्तेमाल कर सकते हैं और बाद में रेफ़र करें और कमाएँ से जोड़ सकते हैं।';
+
+  @override
+  String get promoNotFound => 'वह कोड मान्य नहीं है।';
+
+  @override
+  String get promoNotYetValid => 'वह कोड अभी सक्रिय नहीं है।';
+
+  @override
+  String get promoExpired => 'उस कोड की समय-सीमा खत्म हो गई है।';
+
+  @override
+  String get promoWrongZone => 'यह कोड इस पिकअप क्षेत्र के लिए उपलब्ध नहीं है।';
+
+  @override
+  String get promoMinFare =>
+      'यह राइड उस कोड के न्यूनतम किराये को पूरा नहीं करती।';
+
+  @override
+  String get promoUserLimit => 'आप वह कोड पहले ही इस्तेमाल कर चुके हैं।';
+
+  @override
+  String get promoLimitReached => 'उस कोड का पूरा उपयोग हो चुका है।';
+
+  @override
+  String get promoBudgetExhausted => 'वह ऑफ़र खत्म हो गया है।';
+
+  @override
+  String get promoNewRidersOnly =>
+      'वह कोड केवल पहली बार राइड लेने वालों के लिए है।';
+
+  @override
+  String get promoInvalid => 'वह कोड लागू नहीं हो सका।';
+
+  @override
+  String promoCheckFare(String message) {
+    return '$message कृपया किराया जाँचें और फिर से बुक करें।';
+  }
+
+  @override
+  String get errNoConnection =>
+      'SaaradhiGo तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।';
+
+  @override
+  String get errCodeNotAccepted => 'वह कोड स्वीकार नहीं हुआ।';
+
+  @override
+  String get errInvalidLogin => 'ईमेल या पासवर्ड गलत है।';
+
+  @override
+  String get errOtpRequest => 'OTP मँगाना विफल रहा। कृपया अपना नंबर जाँचें।';
+
+  @override
+  String get errOtpInvalid => 'OTP गलत है। कृपया फिर कोशिश करें।';
+
+  @override
+  String get errProfileFetch => 'प्रोफ़ाइल लाना विफल रहा।';
+
+  @override
+  String get errSessionClear => 'सेशन साफ़ करना विफल रहा।';
+
+  @override
+  String get errNotifNoServer =>
+      'सर्वर तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।';
+
+  @override
+  String errNotifLoadStatus(String status) {
+    return 'नोटिफ़िकेशन लोड नहीं हो सके (त्रुटि $status)।';
+  }
+
+  @override
+  String get errNotifLoad => 'नोटिफ़िकेशन लोड नहीं हो सके।';
+
+  @override
+  String get msgDispatchFailed =>
+      'हम ड्राइवर की खोज शुरू नहीं कर सके। कृपया फिर कोशिश करें।';
+
+  @override
+  String get cancelReasonChangedPlans => 'मेरी योजना बदल गई';
+
+  @override
+  String get cancelReasonMistake => 'गलती से बुक हो गई';
+
+  @override
+  String get cancelReasonTooLong => 'इंतज़ार बहुत लंबा है';
+
+  @override
+  String get cancelReasonOther => 'कुछ और';
+
+  @override
+  String get cancelReasonNoShow => 'ड्राइवर नहीं आया';
+
+  @override
+  String get cancelReasonWrongLocation => 'पिकअप पॉइंट गलत है';
+
+  @override
+  String get cancelReasonUnsafe => 'मुझे असुरक्षित लग रहा है';
+
+  @override
+  String get payOnlineNote =>
+      'यात्रा के अंत में तय किराया ऑनलाइन चुकाना होगा। विफल होने पर फिर कोशिश करें या नकद दें।';
+
+  @override
+  String get ltPastRideWaiting => 'पिछली राइड भुगतान के इंतज़ार में है';
+
+  @override
+  String get ltOtpResent => 'नया OTP भेजा गया। अपने संदेश देखें।';
+
+  @override
+  String get ltOtpIncomplete => 'कृपया पूरा 6 अंकों का OTP दर्ज करें';
+
+  @override
+  String get ltOtpVerified => 'OTP सफलतापूर्वक सत्यापित हुआ';
+
+  @override
+  String get ltRideCancelledTitle => 'राइड रद्द हुई';
+
+  @override
+  String get ltReturningHome => 'होम पर लौट रहे हैं...';
+
+  @override
+  String get ltComingSoonTitle => 'हम जल्द ही आपके क्षेत्र में आ रहे हैं!';
+
+  @override
+  String ltComingSoonBody(String areas) {
+    return 'हमारी सेवाएँ अभी केवल $areas में उपलब्ध हैं।\nहम जल्द ही आपके क्षेत्र में भी आएँगे!';
+  }
+
+  @override
+  String get ltUpdateRequired => 'अपडेट ज़रूरी है';
+
+  @override
+  String get ltLaunchThanks => 'धन्यवाद। लॉन्च होने पर हम आपको बताएँगे।';
+
+  @override
+  String get ltBookNow => 'अभी बुक करें';
+
+  @override
+  String get ltAddMoney => 'पैसे जोड़ें';
+
+  @override
+  String get ltCurrentBalance => 'मौजूदा बैलेंस';
+
+  @override
+  String get ltTopUpAmount => 'टॉप-अप राशि';
+
+  @override
+  String get ltProceedToPay => 'भुगतान के लिए आगे बढ़ें';
+
+  @override
+  String ltMinAmount(String amount) {
+    return 'न्यूनतम राशि $amount है';
+  }
+
+  @override
+  String ltMaxAmount(String amount) {
+    return 'अधिकतम राशि $amount है';
+  }
+
+  @override
+  String get ltNotifications => 'नोटिफ़िकेशन';
+
+  @override
+  String get ltMarkAllRead => 'सभी को पढ़ा हुआ चिह्नित करें';
+
+  @override
+  String get ltNotifLoadFail => 'नोटिफ़िकेशन लोड नहीं हो सके';
+
+  @override
+  String get ltNoNotifications => 'अभी कोई नोटिफ़िकेशन नहीं';
+
+  @override
+  String ltTransactionId(String id) {
+    return 'लेनदेन ID: $id';
+  }
+
+  @override
+  String ltNewBalance(String amount) {
+    return 'नया बैलेंस: $amount';
+  }
+
+  @override
+  String get ltGoHome => 'होम जाएँ';
+
+  @override
+  String get ltRetry => 'फिर कोशिश करें';
+
+  @override
+  String get ltPaymentSuccessful => 'भुगतान सफल रहा';
+
+  @override
+  String get ltCancelRideQ => 'राइड रद्द करें?';
+
+  @override
+  String get ltCancelRideBtn => 'राइड रद्द करें';
+
+  @override
+  String ltWalletShort(String balance, String fare) {
+    return 'आपका वॉलेट बैलेंस ($balance) किराये ($fare) से कम है।';
+  }
+
+  @override
+  String get ltViewReceipt => 'रसीद देखें';
+
+  @override
+  String get ltCancelTripQ => 'ट्रिप रद्द करें?';
+
+  @override
+  String get ltKeepGoing => 'जारी रखें';
+
+  @override
+  String get ltTripChat => 'ट्रिप चैट';
+
+  @override
+  String get ltShowMore => 'और दिखाएँ';
+
+  @override
+  String ltPendingNotSpendable(String amount) {
+    return 'समीक्षा बाकी: $amount (अभी खर्च नहीं कर सकते)';
+  }
+
+  @override
+  String get ltNoTransactions => 'अभी कोई लेनदेन नहीं';
+
+  @override
+  String get ltHelpSupport => 'सहायता और सपोर्ट';
+
+  @override
+  String get ltPaymentMethods => 'भुगतान के तरीके';
+
+  @override
+  String get ltSavedMethods => 'सहेजे गए तरीके';
+
+  @override
+  String ltBalance(String amount) {
+    return 'बैलेंस: $amount';
+  }
+
+  @override
+  String get ltBalancePrefix => 'बैलेंस: ';
+
+  @override
+  String ltSoonAvailable(String label) {
+    return '$label जल्द उपलब्ध होगा।';
+  }
+
+  @override
+  String get ltSaveContinue => 'सहेजें और आगे बढ़ें';
+
+  @override
+  String get ltInitiatingPayment => 'सुरक्षित भुगतान शुरू हो रहा है...';
+
+  @override
+  String get ltCancelThisTrip => 'यह ट्रिप रद्द करें?';
+
+  @override
+  String get ltKeepTrip => 'ट्रिप रखें';
+
+  @override
+  String get ltCancelTrip => 'ट्रिप रद्द करें';
+
+  @override
+  String ltStarsTooltip(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n सितारे',
+      one: '1 सितारा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ltChargedToCard(String amount) {
+    return 'आपके कार्ड से लिया गया: $amount';
+  }
+
+  @override
+  String get ltFareDetails => 'किराये का विवरण';
+
+  @override
+  String ltPromoApplied(String code) {
+    return '$code लागू हो गया';
+  }
+
+  @override
+  String ltPromoDiscount(String amount) {
+    return 'छूट −$amount';
+  }
+
+  @override
+  String ltYouPay(String amount) {
+    return 'आप चुकाएँगे $amount';
+  }
+
+  @override
+  String get ltApply => 'लागू करें';
+
+  @override
+  String get ltNotNow => 'अभी नहीं';
+
+  @override
+  String get ltEndedBySupport => 'राइड SaaradhiGo सहायता द्वारा समाप्त की गई';
+
+  @override
+  String ltDistanceDriven(String distance) {
+    return 'तय की गई दूरी: $distance';
+  }
+
+  @override
+  String get ltCoveredPromo => 'आपके प्रोमो से कवर';
+
+  @override
+  String get ltContinue => 'जारी रखें';
 }

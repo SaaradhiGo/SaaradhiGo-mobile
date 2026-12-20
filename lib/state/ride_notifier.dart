@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/websocket_service.dart';
 import '../services/ride_service.dart';
+import '../l10n/current_strings.dart';
 
 /// Injection seam for the ride API.
 ///
@@ -35,15 +36,37 @@ final rideNotifierProvider = NotifierProvider<RideNotifier, RideState>(
 );
 
 /// The server's "nobody accepted" sentence, used when the frame has none.
-const String kNoDriverMessage =
-    'No driver accepted your request. Please try again.';
+String get kNoDriverMessage => sgStringsNow().msgNoDriver;
 
 /// Said when the server never acknowledged the booking.
-const String kSearchUnreachableMessage =
-    "We couldn't reach SaaradhiGo. Check your connection and try again.";
+String get kSearchUnreachableMessage => sgStringsNow().msgSearchUnreachable;
 
-const String _kBookingFailedMessage =
-    "We couldn't book your ride. Please try again.";
+String get _kBookingFailedMessage => sgStringsNow().msgBookingFailed;
+
+String get _kDispatchFailedMessage => sgStringsNow().msgDispatchFailed;
+
+/// Classifies [message] the moment it is stored, while it is still in the
+/// language it was written in.
+SearchFailureKind _searchFailureKindOf(String message) {
+  if (message == kNoDriverMessage) return SearchFailureKind.noDriver;
+  if (message == kSearchUnreachableMessage) return SearchFailureKind.unreachable;
+  if (message == _kBookingFailedMessage) return SearchFailureKind.bookingFailed;
+  if (message == _kDispatchFailedMessage) return SearchFailureKind.dispatchFailed;
+  return SearchFailureKind.server;
+}
+
+/// What the rider reads for a stored failure, in the language now chosen.
+/// Server-written text is shown as the server wrote it.
+String searchFailureText(SearchFailureKind? kind, String stored) {
+  final l = sgStringsNow();
+  return switch (kind) {
+    SearchFailureKind.noDriver => l.msgNoDriver,
+    SearchFailureKind.unreachable => l.msgSearchUnreachable,
+    SearchFailureKind.bookingFailed => l.msgBookingFailed,
+    SearchFailureKind.dispatchFailed => l.msgDispatchFailed,
+    _ => stored,
+  };
+}
 
 /// Server messages written for developers, not riders.
 const _technicalMessages = {
@@ -72,7 +95,7 @@ String? searchFailureFor(Map<String, dynamic> frame) {
   if (type == 'dispatch_failed') {
     return hasMessage
         ? message
-        : "We couldn't start the driver search. Please try again.";
+        : _kDispatchFailedMessage;
   }
   if ((type == 'trip_update' || type == 'trip_status_update') &&
       frame['status'] == 'cancel' &&
@@ -707,7 +730,11 @@ class RideNotifier extends Notifier<RideState> {
   /// the search screen, not the global navigator, owns what happens next.
   void failSearch(String message) {
     if (state.status != RideStatus.searchingDriver) return;
-    state = state.copyWith(searchFailure: message, clearTripId: true);
+    state = state.copyWith(
+      searchFailure: message,
+      searchFailureKind: _searchFailureKindOf(message),
+      clearTripId: true,
+    );
     _saveState();
   }
 

@@ -8,17 +8,19 @@
 /// sentence per reason, with no amounts or internal names in it.
 library;
 
-const Map<String, String> kPromoRefusalMessages = {
-  'PROMO_NOT_FOUND': "That code isn't valid.",
-  'PROMO_NOT_YET_VALID': "That code isn't active yet.",
-  'PROMO_EXPIRED': 'That code has expired.',
-  'PROMO_WRONG_ZONE': "That code isn't available for this pickup area.",
-  'PROMO_MIN_FARE': "This ride doesn't meet the minimum fare for that code.",
-  'PROMO_USER_LIMIT': "You've already used that code.",
-  'PROMO_LIMIT_REACHED': 'That code has been fully claimed.',
-  'PROMO_BUDGET_EXHAUSTED': 'That offer has ended.',
-  'PROMO_NEW_RIDERS_ONLY': 'That code is for first-time riders only.',
-  'PROMO_INVALID': "That code couldn't be applied.",
+import '../../l10n/current_strings.dart';
+
+Map<String, String> get kPromoRefusalMessages => {
+  'PROMO_NOT_FOUND': sgStringsNow().promoNotFound,
+  'PROMO_NOT_YET_VALID': sgStringsNow().promoNotYetValid,
+  'PROMO_EXPIRED': sgStringsNow().promoExpired,
+  'PROMO_WRONG_ZONE': sgStringsNow().promoWrongZone,
+  'PROMO_MIN_FARE': sgStringsNow().promoMinFare,
+  'PROMO_USER_LIMIT': sgStringsNow().promoUserLimit,
+  'PROMO_LIMIT_REACHED': sgStringsNow().promoLimitReached,
+  'PROMO_BUDGET_EXHAUSTED': sgStringsNow().promoBudgetExhausted,
+  'PROMO_NEW_RIDERS_ONLY': sgStringsNow().promoNewRidersOnly,
+  'PROMO_INVALID': sgStringsNow().promoInvalid,
 };
 
 bool isPromoRefusalCode(String? code) =>
@@ -32,4 +34,4 @@ String promoRefusalMessage(String? code) =>
 /// Booking was refused because a code that applied at the fare screen no
 /// longer does: the rider is asked to check the fare again.
 String promoBookingRefusalMessage(String? code) =>
-    '${promoRefusalMessage(code)} Please check the fare and book again.';
+    sgStringsNow().promoCheckFare(promoRefusalMessage(code));

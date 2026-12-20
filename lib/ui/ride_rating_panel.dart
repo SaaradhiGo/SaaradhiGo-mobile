@@ -68,21 +68,21 @@ class _RideRatingPanelState extends State<RideRatingPanel> {
           textAlign: TextAlign.center,
           style: SgText.body.copyWith(color: SgColors.inkMuted),
         ),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         SgStars(
           score: _score,
           onChanged: _busy ? null : (v) => setState(() => _score = v),
         ),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.only(top: SgSpace.s2),
+            padding: EdgeInsets.only(top: SgSpace.s2),
             child: Text(
               _error!,
               textAlign: TextAlign.center,
               style: SgText.caption.copyWith(color: SgColors.danger),
             ),
           ),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgPrimaryButton(
           label: sgStrings(context).done,
           onPressed: _busy ? null : _done,

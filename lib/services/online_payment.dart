@@ -28,13 +28,13 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../ui/sg_tokens.dart';
 import 'ride_service.dart';
+import '../l10n/current_strings.dart';
 
 /// The wording of the generic "could not start an online payment" message, as
 /// the screen has always shown it.
-const String kPaymentUnavailableMessage =
-    'Failed to initiate payment. Please try again.';
+String get kPaymentUnavailableMessage => sgStringsNow().msgPaymentUnavailable;
 
-const String kNotChargedMessage = 'Not charged';
+String get kNotChargedMessage => sgStringsNow().msgNotCharged;
 
 // ---------------------------------------------------------------------------
 // The create-order response
@@ -150,7 +150,7 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
       notConfigured: notConfigured,
     );
   }
-  if (body == null) return const UnavailableOrder(kPaymentUnavailableMessage);
+  if (body == null) return UnavailableOrder(kPaymentUnavailableMessage);
 
   final data = _asMap(body['data']) ?? body;
   final gateway = _nonEmpty(data['gateway'])?.toLowerCase();
@@ -174,7 +174,7 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
         amount == null ||
         amount <= 0 ||
         currency == null) {
-      return const UnavailableOrder(kPaymentUnavailableMessage);
+      return UnavailableOrder(kPaymentUnavailableMessage);
     }
     return RazorpayOrder(
       orderId: orderId,
@@ -192,7 +192,7 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
     final secret = _nonEmpty(data['client_secret']);
     final key = _nonEmpty(data['publishable_key']);
     if (orderId == null || secret == null || key == null) {
-      return const UnavailableOrder(kPaymentUnavailableMessage);
+      return UnavailableOrder(kPaymentUnavailableMessage);
     }
     return StripeOrder(
       orderId: orderId,
@@ -208,7 +208,7 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
     final orderId =
         _nonEmpty(data['gateway_order_id']) ?? _nonEmpty(data['id']);
     if (orderId == null) {
-      return const UnavailableOrder(kPaymentUnavailableMessage);
+      return UnavailableOrder(kPaymentUnavailableMessage);
     }
     return CashfreeOrder(
       orderId: orderId,
@@ -221,7 +221,7 @@ PaymentOrder parseCreateOrder(Map<String, dynamic>? body) {
   // Unknown gateway, or none, in a SUCCESS response: an order was created, so
   // this is not "no online payment here". The retry/support message, never
   // a switch to cash.
-  return const UnavailableOrder(kPaymentUnavailableMessage);
+  return UnavailableOrder(kPaymentUnavailableMessage);
 }
 
 // ---------------------------------------------------------------------------
@@ -358,10 +358,8 @@ class OnlinePaymentResult {
   final String? message;
 }
 
-const String kPaymentConfirmingMessage = 'Payment received, confirming...';
-const String kPaymentStillConfirmingMessage =
-    "Your payment was received and is still being confirmed. We'll update you "
-    'shortly; you do not need to pay again.';
+String get kPaymentConfirmingMessage => sgStringsNow().msgPaymentConfirming;
+String get kPaymentStillConfirmingMessage => sgStringsNow().msgPaymentStillConfirming;
 
 class OnlinePaymentFlow {
   OnlinePaymentFlow({
@@ -433,7 +431,7 @@ class OnlinePaymentFlow {
   ) async {
     final sheet = stripe;
     if (sheet == null) {
-      return const OnlinePaymentResult(
+      return OnlinePaymentResult(
         OnlinePaymentOutcome.unavailable,
         kPaymentUnavailableMessage,
       );
@@ -515,7 +513,7 @@ class OnlinePaymentFlow {
         return const OnlinePaymentResult(OnlinePaymentOutcome.paid);
       }
     }
-    return const OnlinePaymentResult(
+    return OnlinePaymentResult(
       OnlinePaymentOutcome.confirming,
       kPaymentStillConfirmingMessage,
     );

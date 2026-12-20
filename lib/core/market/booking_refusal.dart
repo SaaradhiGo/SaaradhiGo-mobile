@@ -11,6 +11,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../utils/money.dart' show formatMoney;
 import 'market_config_store.dart';
+import '../../l10n/current_strings.dart';
 
 const String kCityPaused = 'CITY_PAUSED';
 const String kCityNotLive = 'CITY_NOT_LIVE';
@@ -26,22 +27,19 @@ const String kCashNotAvailable = 'CASH_NOT_AVAILABLE';
 /// The one sentence a rider sees. It never says why: no review, no fraud, no
 /// account status. (The API's own wording is not used, so a wording change
 /// there cannot leak a reason into the app.)
-const String kCashNotAvailableMessage =
-    "Cash isn't available for this ride. Please choose another payment method.";
+String get kCashNotAvailableMessage => sgStringsNow().msgCashNotAvailable;
 
 /// The booking-socket variant. Booking has no payment choice yet (every ride is
 /// booked as cash and paid online after the trip if the rider wants), so there
 /// is no "other method" to point to: say only what the rider can do.
-const String kCashNotAvailableAtBookingMessage =
-    "Cash isn't available for this ride right now. Please contact support if "
-    'you need help.';
+String get kCashNotAvailableAtBookingMessage => sgStringsNow().msgCashNotAvailableBooking;
 
 /// The rider's last trip is unpaid (`UNPAID_LAST_TRIP`, booking socket error
 /// frame). The server's own message is shown; with `can_retry_card` the card
 /// also offers "Pay now" (`POST /payments/unpaid/pay/`).
 const String kUnpaidLastTrip = 'UNPAID_LAST_TRIP';
 
-const String kUnpaidFallbackMessage = 'Pay for your last trip to book again.';
+String get kUnpaidFallbackMessage => sgStringsNow().msgUnpaidFallback;
 
 /// The sentence for an UNPAID_LAST_TRIP [frame]: the server's message, or a
 /// plain fallback when it sent none.

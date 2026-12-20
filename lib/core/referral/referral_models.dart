@@ -3,6 +3,7 @@
 library;
 
 import '../../utils/money.dart';
+import '../../l10n/current_strings.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
@@ -199,22 +200,22 @@ class AttachResult {
 String attachRefusalMessage(String? code) {
   switch (code) {
     case 'SELF_REFERRAL':
-      return "That's your own code. Ask a friend for theirs.";
+      return sgStringsNow().rfRefuseSelf;
     case 'ALREADY_REFERRED':
-      return 'A referral code has already been used on this account.';
+      return sgStringsNow().rfRefuseAlready;
     case 'CODE_NOT_FOUND':
     case 'CODE_REQUIRED':
-      return "We couldn't find that referral code. Please check it and try again.";
+      return sgStringsNow().rfRefuseNotFound;
     case 'DEVICE_ALREADY_USED':
     case 'DEVICE_USED':
-      return 'A referral code has already been used on this phone.';
+      return sgStringsNow().rfRefuseDevice;
     case 'NO_ACTIVE_CAMPAIGN':
-      return 'There is no referral offer running right now.';
+      return sgStringsNow().rfRefuseNoCampaign;
     case 'TOO_LATE':
-      return 'A referral code can only be added before your first ride.';
+      return sgStringsNow().rfRefuseTooLate;
     case 'NOT_ELIGIBLE':
-      return "Referral codes aren't available for this account.";
+      return sgStringsNow().rfRefuseNotEligible;
     default:
-      return "We couldn't add that referral code. You can still use the app and add it later from Refer & Earn.";
+      return sgStringsNow().rfRefuseDefault;
   }
 }

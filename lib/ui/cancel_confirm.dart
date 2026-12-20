@@ -8,6 +8,7 @@ import '../core/app_config.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'trip_widgets.dart' show exactMoney;
+import '../l10n/current_strings.dart';
 
 /// What cancelling now costs (`GET /ride/trip/<id>/cancel-preview/`): free, or the fee.
 class CancelCost {
@@ -62,7 +63,7 @@ Future<bool> confirmCancelTrip(BuildContext context, CancelCost? cost) async {
           key: const Key('cancel_confirm_dialog'),
           backgroundColor: SgColors.bg200,
           title: Text(
-            'Cancel this trip?',
+            sgStringsNow().ltCancelThisTrip,
             style: TextStyle(color: SgColors.ink, fontWeight: FontWeight.w600),
           ),
           content: Text(
@@ -75,7 +76,7 @@ Future<bool> confirmCancelTrip(BuildContext context, CancelCost? cost) async {
               key: const Key('cancel_keep'),
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(
-                'Keep trip',
+                sgStringsNow().ltKeepTrip,
                 style: TextStyle(color: SgColors.goldText),
               ),
             ),
@@ -83,7 +84,7 @@ Future<bool> confirmCancelTrip(BuildContext context, CancelCost? cost) async {
               key: const Key('cancel_confirm'),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(
-                'Cancel trip',
+                sgStringsNow().ltCancelTrip,
                 style: TextStyle(color: SgColors.danger),
               ),
             ),

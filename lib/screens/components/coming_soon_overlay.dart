@@ -6,6 +6,7 @@ import 'market_overlays.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class ComingSoonOverlay extends StatelessWidget {
   const ComingSoonOverlay({super.key});
@@ -51,7 +52,7 @@ class ComingSoonOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  "We're coming soon to your area!",
+                  sgStringsNow().ltComingSoonTitle,
                   style: TextStyle(
                     color: SgColors.ink,
                     fontWeight: FontWeight.w600,
@@ -62,7 +63,7 @@ class ComingSoonOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Our services are currently available only in ${_areaNames(context)}.\nWe\'ll expand to your location soon!',
+                  sgStringsNow().ltComingSoonBody(_areaNames(context)),
                   style: TextStyle(
                     color: SgColors.inkMuted,
                     fontSize: SgText.sizeBody,

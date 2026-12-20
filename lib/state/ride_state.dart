@@ -37,6 +37,12 @@ class RideState {
   /// home with nothing said. Null while a search is running normally.
   final String? searchFailure;
 
+  /// Which of the app's own failure sentences [searchFailure] is, or
+  /// [SearchFailureKind.server] for text the server wrote. The screen compares
+  /// and localises on this, never on the stored sentence, so a language change
+  /// after the failure does not break it.
+  final SearchFailureKind? searchFailureKind;
+
   const RideState({
     this.status = RideStatus.none,
     this.tripId,
@@ -53,6 +59,7 @@ class RideState {
     this.isSyncing = false,
     this.showCancelledOverlay = false,
     this.searchFailure,
+    this.searchFailureKind,
   });
 
   RideState copyWith({
@@ -71,6 +78,7 @@ class RideState {
     bool? isSyncing,
     bool? showCancelledOverlay,
     String? searchFailure,
+    SearchFailureKind? searchFailureKind,
     bool clearSearchFailure = false,
     bool clearTripId = false,
   }) {
@@ -92,6 +100,9 @@ class RideState {
       searchFailure: clearSearchFailure
           ? null
           : (searchFailure ?? this.searchFailure),
+      searchFailureKind: clearSearchFailure
+          ? null
+          : (searchFailureKind ?? this.searchFailureKind),
     );
   }
 
@@ -227,18 +238,20 @@ class RideState {
 
   @override
   int get hashCode => Object.hash(
-        status,
-        tripId,
-        driverLocation,
-        pickupLocation,
-        dropLocation,
-        pickupAddress,
-        destinationAddress,
-        vehicleType,
-        distance,
-        duration,
-        isSyncing,
-        showCancelledOverlay,
-      );
-
+    status,
+    tripId,
+    driverLocation,
+    pickupLocation,
+    dropLocation,
+    pickupAddress,
+    destinationAddress,
+    vehicleType,
+    distance,
+    duration,
+    isSyncing,
+    showCancelledOverlay,
+  );
 }
+
+/// The app's own driver-search failure sentences, by meaning.
+enum SearchFailureKind { noDriver, unreachable, bookingFailed, dispatchFailed, server }

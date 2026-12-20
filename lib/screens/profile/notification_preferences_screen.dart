@@ -5,15 +5,15 @@ import '../../core/notifications/notification_prefs.dart';
 import '../../services/notification_preferences_service.dart';
 import '../../services/token_store.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
-const String kPrefsSaveFailed =
-    "We couldn't save that change. Your setting has not changed.";
+String get kPrefsSaveFailed => sgStringsNow().npSaveFailed;
 
-const Map<String, String> _channelNames = {
-  'in_app': 'In the app',
-  'push': 'Push notifications',
-  'sms': 'SMS',
-  'email': 'Email',
+Map<String, String> get _channelNames => {
+  'in_app': sgStringsNow().npChannelInApp,
+  'push': sgStringsNow().npChannelPush,
+  'sms': sgStringsNow().npChannelSms,
+  'email': sgStringsNow().npChannelEmail,
 };
 
 /// Notification preferences (R4): GET and PUT /notifications/preferences/.
@@ -219,12 +219,11 @@ class _NotificationPreferencesScreenState
           ),
         ),
       if (transactional.isNotEmpty)
-        _section('Ride and account updates', null, transactional),
+        _section(sgStringsNow().npRideUpdates, null, transactional),
       if (promotional.isNotEmpty)
         _section(
-          'Offers and news',
-          'Choose where you would like to hear about offers. '
-              'You can change this at any time.',
+          sgStringsNow().npOffers,
+          sgStringsNow().npOffersNote,
           promotional,
         ),
       if (whatsapp.isNotEmpty) _section('WhatsApp', null, whatsapp),
@@ -236,8 +235,8 @@ class _NotificationPreferencesScreenState
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Notification preferences',
+        title: Text(
+          sgStringsNow().npTitle,
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
@@ -253,8 +252,8 @@ class _NotificationPreferencesScreenState
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      "We couldn't load your notification preferences.",
+                    Text(
+                      sgStringsNow().npLoadFailed,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),

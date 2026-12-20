@@ -2,6 +2,7 @@
 /// DriverCard, FareSummary, Badge). Pure widgets: values in, taps out.
 library;
 
+import '../l10n/app_localizations.dart';
 import 'appearance_settings.dart' show sgStrings;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,6 +14,7 @@ import 'choose_ride_sheet.dart' show minLabel;
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 const _arrow = '→';
 
@@ -63,8 +65,8 @@ class SgBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 22,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s2),
+    constraints: BoxConstraints(minHeight: SgLayout.current.pillHeight),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s2),
     decoration: BoxDecoration(
       color: SgColors.bg300,
       borderRadius: BorderRadius.circular(SgRadius.pill),
@@ -77,7 +79,7 @@ class SgBadge extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: SgSpace.s1),
+        SizedBox(width: SgSpace.s1),
         Text(label.toUpperCase(), style: SgText.eyebrow.copyWith(color: color)),
       ],
     ),
@@ -91,7 +93,7 @@ class SgPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s2, vertical: 4),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s2, vertical: 4),
     decoration: BoxDecoration(
       color: SgColors.champagne,
       borderRadius: BorderRadius.circular(SgRadius.sm),
@@ -124,7 +126,7 @@ class SgGhostButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(SgRadius.md),
       onTap: onPressed,
       child: Container(
-        height: 52,
+        constraints: BoxConstraints(minHeight: SgLayout.current.inputHeight),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(SgRadius.md),
@@ -368,7 +370,7 @@ class SgDriverCard extends StatelessWidget {
               style: SgText.title.copyWith(color: SgColors.goldText),
             ),
           ),
-          const SizedBox(width: SgSpace.s4),
+          SizedBox(width: SgSpace.s4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,7 +386,7 @@ class SgDriverCard extends StatelessWidget {
                       ),
                     ),
                     if (driver.rating != null) ...[
-                      const SizedBox(width: SgSpace.s2),
+                      SizedBox(width: SgSpace.s2),
                       SgStar(color: SgColors.goldText),
                       const SizedBox(width: 2),
                       Text(
@@ -505,10 +507,7 @@ class SgLockedFareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('locked_fare_card'),
-    padding: const EdgeInsets.symmetric(
-      horizontal: SgSpace.s3,
-      vertical: SgSpace.s2,
-    ),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3, vertical: SgSpace.s2),
     constraints: const BoxConstraints(minHeight: 68),
     decoration: BoxDecoration(
       color: SgColors.goldSoft,
@@ -536,7 +535,7 @@ class SgLockedFareCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: SgSpace.s3),
+        SizedBox(width: SgSpace.s3),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,7 +586,7 @@ class SgStars extends StatelessWidget {
       for (var i = 1; i <= 5; i++)
         IconButton(
           key: Key('star_$i'),
-          tooltip: '$i star${i == 1 ? '' : 's'}',
+          tooltip: sgStringsNow().ltStarsTooltip(i),
           // 52px stars (Tier 2 receipt).
           iconSize: 52,
           padding: const EdgeInsets.all(2),
@@ -640,9 +639,9 @@ class ConfirmPickupSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _title(sgStrings(context).confirmPickup),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+          padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
           constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
             color: SgColors.bg200,
@@ -652,7 +651,7 @@ class ConfirmPickupSheet extends StatelessWidget {
           child: Row(
             children: [
               SgIcon(SgIcons.pin, color: SgColors.pickup),
-              const SizedBox(width: SgSpace.s3),
+              SizedBox(width: SgSpace.s3),
               Expanded(
                 child: Text(
                   address,
@@ -665,11 +664,11 @@ class ConfirmPickupSheet extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         Row(
           children: [
             SgIcon(SgIcons.lock, size: 16, color: SgColors.goldText),
-            const SizedBox(width: SgSpace.s2),
+            SizedBox(width: SgSpace.s2),
             Expanded(
               child: Text(
                 lockText,
@@ -681,7 +680,7 @@ class ConfirmPickupSheet extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgPrimaryButton(label: buttonLabel, onPressed: onConfirm),
       ],
     ),
@@ -695,8 +694,8 @@ class MapChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 36,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+    constraints: BoxConstraints(minHeight: SgLayout.current.chipHeight),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
     decoration: BoxDecoration(
       color: SgColors.bgGlass,
       borderRadius: BorderRadius.circular(SgRadius.pill),
@@ -784,13 +783,13 @@ class FindingSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _displayLine(sgStrings(context).findingSaaradhi),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         Semantics(liveRegion: true, child: _subline(subline)),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         const SgProgressBar(),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         fare,
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         SgGhostButton(
           label: sgStrings(context).cancelRequest,
           onPressed: onCancel,
@@ -821,16 +820,16 @@ class NoDriverSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _displayLine(sgStrings(context).noSaaradhiNearby),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         Semantics(liveRegion: true, child: _subline(subline)),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         fare,
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgPrimaryButton(
           label: sgStrings(context).tryAgain,
           onPressed: onTryAgain,
         ),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         SgGhostButton(
           label: sgStrings(context).changeRide,
           onPressed: onChangeRide,
@@ -891,9 +890,9 @@ class ArrivingSheet extends StatelessWidget {
               SgBadge(badge),
             ],
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           SgDriverCard(driver: driver, photoUrl: photoUrl),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -901,7 +900,10 @@ class ArrivingSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('RIDE PIN', style: SgText.label),
+                    Text(
+                      sgStrings(context).ridePin.toUpperCase(),
+                      style: SgText.label,
+                    ),
                     Text(
                       sgStrings(context).shareOnlyInCar,
                       style: SgText.caption,
@@ -912,7 +914,7 @@ class ArrivingSheet extends StatelessWidget {
               SgPinBoxes(pin),
             ],
           ),
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           SgActionsRow(actions),
           if (onCancel != null)
             TextButton(
@@ -921,7 +923,7 @@ class ArrivingSheet extends StatelessWidget {
                 minimumSize: const Size.fromHeight(kSgTouch),
               ),
               child: Text(
-                'Cancel ride',
+                sgStrings(context).cancelRide,
                 style: SgText.body.copyWith(color: SgColors.inkMuted),
               ),
             ),
@@ -960,11 +962,11 @@ class LiveTripSheet extends StatelessWidget {
             height: 28 / 22,
           ),
         ),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         SgDriverCard(driver: driver, compact: true),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgActionsRow(actions),
-        if (extra != null) ...[const SizedBox(height: SgSpace.s3), extra!],
+        if (extra != null) ...[SizedBox(height: SgSpace.s3), extra!],
       ],
     ),
   );
@@ -992,9 +994,9 @@ class TripArrivedHeader extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: SgSpace.s3),
+      SizedBox(height: SgSpace.s3),
       _displayLine(sgStrings(context).youHaveArrived),
-      const SizedBox(height: SgSpace.s2),
+      SizedBox(height: SgSpace.s2),
       if (detailLine.isNotEmpty) _subline(detailLine),
     ],
   );
@@ -1026,10 +1028,10 @@ class TripCompleteView extends StatelessWidget {
     children: [
       TripArrivedHeader(detailLine: detailLine),
       if (fareText != null) ...[
-        const SizedBox(height: SgSpace.s5),
+        SizedBox(height: SgSpace.s5),
         Container(
           key: const Key('paid_card'),
-          padding: const EdgeInsets.all(SgSpace.s4),
+          padding: EdgeInsets.all(SgSpace.s4),
           decoration: BoxDecoration(
             color: SgColors.bg200,
             borderRadius: BorderRadius.circular(SgRadius.lg),
@@ -1054,43 +1056,40 @@ class TripCompleteView extends StatelessWidget {
                   ],
                 ),
               ),
-              if (paid) const SgBadge('Paid'),
+              if (paid) SgBadge(sgStrings(context).paidBadge),
             ],
           ),
         ),
       ],
-      const SizedBox(height: SgSpace.s5),
+      SizedBox(height: SgSpace.s5),
       below,
     ],
   );
 }
 
 /// "PAID BY CASH" and friends, from the trip's real payment method; before
-/// the money has moved it reads "FARE BY CASH".
-String paidLabelFor(String? method, {bool paid = true}) {
-  final label = _paidLabel(method);
-  return paid ? label : label.replaceFirst('PAID', 'FARE');
-}
-
-String _paidLabel(String? method) {
+/// the money has moved it reads "FARE BY CASH". [l] picks the language; with
+/// none it reads English.
+String paidLabelFor(String? method, {bool paid = true, AppLocalizations? l}) {
+  final t = l ?? lookupAppLocalizations(const Locale('en'));
   switch ((method ?? '').trim().toLowerCase()) {
     case 'cash':
-      return 'PAID BY CASH';
+      return paid ? t.paidByCash : t.fareByCash;
     case 'wallet':
-      return 'PAID FROM WALLET';
+      return paid ? t.paidFromWallet : t.fareFromWallet;
     case 'card':
-      return 'PAID BY CARD';
+      return paid ? t.paidByCard : t.fareByCard;
     case 'upi':
-      return 'PAID BY UPI';
+      return paid ? t.paidByUpi : t.fareByUpi;
     case 'netbanking':
-      return 'PAID BY NETBANKING';
+      return paid ? t.paidByNetbanking : t.fareByNetbanking;
     case 'upi_card':
     case 'online':
     case 'razorpay':
     case 'cashfree':
-      return 'PAID ONLINE';
+      return paid ? t.paidOnline : t.fareOnline;
   }
-  return 'FARE';
+  return t.fareLabel;
 }
 
 /// "Inorbit Mall · 9:41 PM IST · 24 min", skipping what is unknown. With

@@ -217,11 +217,7 @@ class _OverlayPainter extends CustomPainter {
       // centre.
       final square = SgColors.isDark ? SgColors.brandGold : SgColors.ink;
       final centre = SgColors.isDark ? SgColors.bg000 : SgColors.gold500;
-      canvas.drawCircle(
-        c,
-        22,
-        Paint()..color = square.withValues(alpha: 0.14),
-      );
+      canvas.drawCircle(c, 22, Paint()..color = square.withValues(alpha: 0.14));
       if (!SgColors.isDark) {
         canvas.drawRRect(
           RRect.fromRectAndRadius(

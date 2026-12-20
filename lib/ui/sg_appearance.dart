@@ -130,9 +130,8 @@ class SgAppearance extends ChangeNotifier {
 
   /// The quick switch in the home header: dark when light shows, and light
   /// when dark shows (Automatic resolves to what is on screen).
-  Future<void> toggleTheme() => setTheme(
-    SgColors.isDark ? SgThemeChoice.light : SgThemeChoice.dark,
-  );
+  Future<void> toggleTheme() =>
+      setTheme(SgColors.isDark ? SgThemeChoice.light : SgThemeChoice.dark);
 
   Future<void> setLanguage(String code) async {
     if (!supportedLanguages.contains(code)) return;

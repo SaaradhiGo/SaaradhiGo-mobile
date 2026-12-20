@@ -310,7 +310,7 @@ class _PlaceSheetState extends State<PlaceSheet> {
               widget.existing == null ? l.placeAdd : l.placeEdit,
               style: SgText.title,
             ),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             SgSearchBar(
               field: TextField(
                 key: const Key('place_search'),
@@ -333,7 +333,7 @@ class _PlaceSheetState extends State<PlaceSheet> {
                   key: Key('place_suggestion_${s.placeId}'),
                   onTap: () => _pick(s),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+                    padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
                     decoration: BoxDecoration(
                       border: Border(
                         bottom: BorderSide(color: SgColors.divider),
@@ -363,10 +363,10 @@ class _PlaceSheetState extends State<PlaceSheet> {
                 )
             else if (_searched)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+                padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
                 child: Text(l.placeNoResults, style: SgText.caption),
               ),
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             ClipRRect(
               borderRadius: BorderRadius.circular(SgSpace.s3),
               child: SizedBox(
@@ -404,14 +404,14 @@ class _PlaceSheetState extends State<PlaceSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             Text(l.placeDragHint, style: SgText.caption),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             Text(
               l.placeLabel,
               style: SgText.caption.copyWith(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             Wrap(
               spacing: SgSpace.s2,
               runSpacing: SgSpace.s2,
@@ -440,10 +440,10 @@ class _PlaceSheetState extends State<PlaceSheet> {
               ],
             ),
             if (_label == 'other') ...[
-              const SizedBox(height: SgSpace.s3),
+              SizedBox(height: SgSpace.s3),
               Container(
                 height: 52,
-                padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+                padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
                   color: SgColors.bg200,
@@ -468,14 +468,14 @@ class _PlaceSheetState extends State<PlaceSheet> {
               ),
             ],
             if (_error != null) ...[
-              const SizedBox(height: SgSpace.s3),
+              SizedBox(height: SgSpace.s3),
               Text(
                 _error!,
                 key: const Key('place_error'),
                 style: SgText.caption.copyWith(color: SgColors.danger),
               ),
             ],
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             SgPrimaryButton(
               key: const Key('place_save'),
               label: l.placeSave,
@@ -521,7 +521,7 @@ class _LabelChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SgIcon(icon, size: 18, color: SgColors.goldText),
-              const SizedBox(width: SgSpace.s2),
+              SizedBox(width: SgSpace.s2),
               Text(
                 text,
                 style: SgText.caption.copyWith(

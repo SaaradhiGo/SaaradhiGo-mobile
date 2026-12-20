@@ -6,6 +6,7 @@ import '../services/api_service.dart';
 import '../ui/sg_appearance.dart';
 import '../core/market/market_config_store.dart';
 import '../core/market/market_hosts.dart';
+import '../l10n/current_strings.dart';
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
@@ -738,7 +739,7 @@ class AuthProvider extends ChangeNotifier {
     );
 
     if (response == null) {
-      _setError('Could not reach SaaradhiGo. Check your connection.');
+      _setError(sgStringsNow().errNoConnection);
       _setLoading(false);
       return 'NETWORK';
     }
@@ -748,8 +749,8 @@ class AuthProvider extends ChangeNotifier {
       final code = (error['code'] ?? 'AUTH_FAILED').toString();
       _setError(
         code == 'AUTH_MFA_REQUIRED' || code == 'AUTH_MFA_INVALID'
-            ? (error['message'] ?? 'That code was not accepted.').toString()
-            : 'Invalid email or password.',
+            ? (error['message'] ?? sgStringsNow().errCodeNotAccepted).toString()
+            : sgStringsNow().errInvalidLogin,
       );
       _setLoading(false);
       return code;
@@ -783,7 +784,7 @@ class AuthProvider extends ChangeNotifier {
     _setError(null);
     final ok = await _apiService.requestPasswordReset(email.trim());
     if (!ok) {
-      _setError('Could not reach SaaradhiGo. Check your connection.');
+      _setError(sgStringsNow().errNoConnection);
     }
     _setLoading(false);
     return ok;
@@ -794,7 +795,7 @@ class AuthProvider extends ChangeNotifier {
     _setError(null);
     final response = await _apiService.requestOtp(phone, 'rider');
     if (response == null) {
-      _setError('Failed to request OTP. Please check your number.');
+      _setError(sgStringsNow().errOtpRequest);
     }
     _setLoading(false);
     return response;
@@ -810,7 +811,7 @@ class AuthProvider extends ChangeNotifier {
     );
 
     if (response == null) {
-      _setError('Invalid OTP. Please try again.');
+      _setError(sgStringsNow().errOtpInvalid);
       _setLoading(false);
       return false;
     }
@@ -839,7 +840,7 @@ class AuthProvider extends ChangeNotifier {
     );
 
     if (response == null) {
-      _setError('Failed to update profile.');
+      _setError(sgStringsNow().pfUpdateFailed);
       _setLoading(false);
       return false;
     }
@@ -859,7 +860,7 @@ class AuthProvider extends ChangeNotifier {
     final response = await _apiService.getProfile();
 
     if (response == null) {
-      _setError('Failed to fetch profile.');
+      _setError(sgStringsNow().errProfileFetch);
       _setLoading(false);
       return false;
     }
@@ -899,7 +900,7 @@ class AuthProvider extends ChangeNotifier {
       _marketingOptIn = false;
       await _clearProfilePrefs();
     } catch (_) {
-      _setError('Failed to clear session.');
+      _setError(sgStringsNow().errSessionClear);
     }
 
     _setLoading(false);

@@ -9,13 +9,18 @@ import '../core/vehicle_classes.dart';
 import '../utils/money.dart' show currencySymbol;
 import '../l10n/app_localizations.dart';
 import 'appearance_settings.dart' show sgStrings;
+import 'sg_layout.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 /// "92 mins" -> "92 min": the app says min everywhere.
 String minLabel(String s) =>
-    s.replaceAllMapped(RegExp(r'\b(mins|minutes|minute)\b'), (_) => 'min');
+    s.replaceAllMapped(
+      RegExp(r'(\d+)\s*(?:mins|minutes|minute|min)\b'),
+      (m) => sgStringsNow().minutesShort(int.parse(m[1]!)),
+    );
 
 /// One bookable class, built from a `/ride/estimate-fare/` response.
 class RideOption {
@@ -130,14 +135,14 @@ class RideOption {
         .trim();
     if (raw != null && raw.isNotEmpty) {
       return RegExp('surge', caseSensitive: false).hasMatch(raw)
-          ? 'Higher demand right now'
+          ? kHigherDemandReason
           : raw;
     }
     final bd = e['fare_breakdown'];
     final m = bd is Map
         ? num.tryParse(bd['surge_multiplier']?.toString() ?? '')
         : null;
-    return (m != null && m > 1) ? 'Higher demand right now' : null;
+    return (m != null && m > 1) ? kHigherDemandReason : null;
   }
 
   /// The sum of the quote's on-behalf extras, or null when there are none.
@@ -163,11 +168,11 @@ class RideOption {
     final seats = _num(e, _seatKeys) ?? vehicleClassSeats(type);
     final nearby = e['drivers_nearby'] != false;
     final parts = <String>[
-      if (seats != null) '${seats.toInt()} ${seats == 1 ? 'seat' : 'seats'}',
+      if (seats != null) sgStringsNow().seatsCount(seats.toInt()),
       if (!nearby)
-        'No drivers nearby'
+        sgStringsNow().noDriversNearby
       else if (eta != null)
-        '${eta.ceil()} min',
+        sgStringsNow().minutesShort(eta.ceil()),
     ];
     return RideOption(
       type: type,
@@ -244,6 +249,10 @@ const kCardIconBody =
 /// "Choose a ride" (signed-in design rider-app-choose): one row per priced
 /// class with its locked fare, the payment method, how long the fare is
 /// held, and Book.
+/// The demand reason when the server gives none a rider should read; shown
+/// translated (l10n `higherDemand`).
+const kHigherDemandReason = 'Higher demand right now';
+
 class ChooseRideSheet extends StatelessWidget {
   const ChooseRideSheet({
     super.key,
@@ -299,15 +308,16 @@ class ChooseRideSheet extends StatelessWidget {
             key: const Key('choose_title'),
             style: SgText.title,
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
+            child: SgFadingList(
+              revealKey: selectedType == null
+                  ? null
+                  : Key('ride_row_$selectedType'),
               children: [
                 for (final o in options)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: SgSpace.s3),
+                    padding: EdgeInsets.only(bottom: SgSpace.s3),
                     child: _RideRow(
                       option: o,
                       selected: o.type == selectedType,
@@ -343,8 +353,13 @@ class ChooseRideSheet extends StatelessWidget {
           if (selected?.reason != null)
             Padding(
               key: const Key('choose_demand'),
-              padding: const EdgeInsets.only(bottom: SgSpace.s2),
-              child: Text(selected!.reason!, style: SgText.caption),
+              padding: EdgeInsets.only(bottom: SgSpace.s2),
+              child: Text(
+                selected!.reason == kHigherDemandReason
+                    ? l.higherDemand
+                    : selected.reason!,
+                style: SgText.caption,
+              ),
             ),
           Row(
             children: [
@@ -382,7 +397,7 @@ class ChooseRideSheet extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           SgPrimaryButton(
             key: const Key('choose_book'),
             label: selected == null
@@ -483,7 +498,7 @@ class _RideRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: SgSpace.s3),
+              SizedBox(width: SgSpace.s3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,7 +527,7 @@ class _RideRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: SgSpace.s2),
+              SizedBox(width: SgSpace.s2),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

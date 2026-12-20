@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   const PaymentSuccessScreen({super.key});
@@ -33,7 +34,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               Text(
-                'Payment Successful',
+                sgStringsNow().ltPaymentSuccessful,
                 style: TextStyle(
                   color: SgColors.ink,
                   fontSize: SgText.sizeHeading,
@@ -49,8 +50,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                   final returnRoute = extra?['returnRoute'] as String?;
                   return Text(
                     returnRoute != null
-                        ? 'Your wallet has been topped up. Continue to complete your ride payment.'
-                        : 'Your wallet balance has been updated successfully.',
+                        ? sgStringsNow().msgWalletToppedUpContinue
+                        : sgStringsNow().msgWalletUpdated,
                     style: TextStyle(
                       color: SgColors.inkMuted,
                       fontSize: SgText.sizeBody,

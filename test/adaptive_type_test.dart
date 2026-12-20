@@ -63,7 +63,7 @@ final _actions = [
 
 final Map<String, Widget> _screens = {
   'home header and fares': ListView(
-    padding: const EdgeInsets.all(SgSpace.s4),
+    padding: EdgeInsets.all(SgSpace.s4),
     children: [
       HomeHeader(
         languageShort: 'EN',
@@ -72,9 +72,9 @@ final Map<String, Widget> _screens = {
         onAccount: () {},
         onToggleTheme: () {},
       ),
-      const SizedBox(height: SgSpace.s4),
+      SizedBox(height: SgSpace.s4),
       Text('Where to, Aarav?', style: SgText.display),
-      const SizedBox(height: SgSpace.s4),
+      SizedBox(height: SgSpace.s4),
       HomeFareCard(
         name: 'Inorbit Mall, Madhapur, Hyderabad',
         meta: '6.2 km · 18 min',
@@ -149,7 +149,7 @@ final Map<String, Widget> _screens = {
     ),
   ),
   'receipt': ListView(
-    padding: const EdgeInsets.all(SgSpace.s4),
+    padding: EdgeInsets.all(SgSpace.s4),
     children: const [
       ReceiptTiles(
         ticketLabel: 'Your ticket said',
@@ -171,7 +171,9 @@ void main() {
       expect(SgText.scaleFor(320), 0.92);
       expect(SgText.scaleFor(359), 0.92);
       expect(SgText.scaleFor(360), 1.0);
-      expect(SgText.scaleFor(599), 1.0);
+      expect(SgText.scaleFor(411), 1.0);
+      expect(SgText.scaleFor(412), 1.06);
+      expect(SgText.scaleFor(599), 1.06);
       expect(SgText.scaleFor(600), 1.12);
     });
 
@@ -183,7 +185,7 @@ void main() {
         'body': 16.0,
         'small': 14.0,
       };
-      for (final f in [0.92, 1.0, 1.12]) {
+      for (final f in [0.92, 1.0, 1.06, 1.12]) {
         SgText.scale = f;
         final compact = f < 1;
         final tablet = f > 1;

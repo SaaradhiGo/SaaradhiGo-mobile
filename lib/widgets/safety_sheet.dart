@@ -35,6 +35,7 @@ import '../ui/appearance_settings.dart' show sgStrings;
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
 import '../ui/sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 /// India's single emergency number. One constant, named, because a literal
 /// '112' three screens deep is how a market launch ships the wrong number.
@@ -231,7 +232,7 @@ class _SafetySheetState extends State<SafetySheet> {
       // Scrolls: with the categories, the hold button and the rows it is
       // taller than a small phone's half-height sheet.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           SgSpace.s4,
           SgSpace.s3,
           SgSpace.s4,
@@ -251,15 +252,15 @@ class _SafetySheetState extends State<SafetySheet> {
                 ),
               ),
             ),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             Text(l.safety, style: SgText.heading),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
 
             // The emergency block: the existing hold-to-send SOS, and the
             // emergency number from app-config.
             Container(
               key: const Key('safety_emergency_block'),
-              padding: const EdgeInsets.all(SgSpace.s4),
+              padding: EdgeInsets.all(SgSpace.s4),
               decoration: BoxDecoration(
                 color: Color.alphaBlend(
                   SgColors.danger.withValues(alpha: 0.14),
@@ -275,9 +276,9 @@ class _SafetySheetState extends State<SafetySheet> {
                     l.inDanger,
                     style: SgText.heading.copyWith(color: SgColors.danger),
                   ),
-                  const SizedBox(height: SgSpace.s1),
+                  SizedBox(height: SgSpace.s1),
                   Text(l.holdForSos, style: SgText.body),
-                  const SizedBox(height: SgSpace.s3),
+                  SizedBox(height: SgSpace.s3),
                   if (result != null)
                     _ResultBanner(
                       result: result,
@@ -317,14 +318,14 @@ class _SafetySheetState extends State<SafetySheet> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: SgSpace.s3),
+                    SizedBox(height: SgSpace.s3),
                     HoldToSendButton(
                       key: const Key('sos_hold'),
                       label: sgStrings(context).holdToSendAlert,
                       onConfirmed: () => _raise(_category),
                     ),
                   ],
-                  const SizedBox(height: SgSpace.s3),
+                  SizedBox(height: SgSpace.s3),
                   OutlinedButton.icon(
                     key: const Key('safety_call_112'),
                     onPressed: _call112,
@@ -347,7 +348,7 @@ class _SafetySheetState extends State<SafetySheet> {
                 ],
               ),
             ),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             // Route-deviation alerts and night check-ins are not available;
             // their rows are left out.
             SgListGroup([
@@ -471,7 +472,7 @@ class _ResultBanner extends StatelessWidget {
         children: [
           Text(
             result.message ??
-                'We could not alert our team. Please call $_emergencyNumber.',
+                sgStringsNow().sosCouldNotAlert(_emergencyNumber),
             style: TextStyle(color: SgColors.ink, fontSize: SgText.sizeSmall),
           ),
           const SizedBox(height: 8),
@@ -480,7 +481,7 @@ class _ResultBanner extends StatelessWidget {
             onPressed: onCall,
             icon: Icon(Icons.call, color: SgColors.ink),
             label: Text(
-              'Call $_emergencyNumber now',
+              sgStringsNow().sosCallNow(_emergencyNumber),
               style: TextStyle(color: SgColors.ink),
             ),
           ),

@@ -19,6 +19,7 @@ import 'package:saaradhigo_rider/services/models/location_model.dart';
 import 'package:saaradhigo_rider/services/ride_service.dart';
 import 'package:saaradhigo_rider/services/websocket_service.dart';
 import 'package:saaradhigo_rider/state/ride_notifier.dart';
+import 'package:saaradhigo_rider/ui/sg_appearance.dart';
 import 'package:saaradhigo_rider/state/ride_state.dart';
 
 class _FakeRideService implements RideService {
@@ -197,6 +198,28 @@ void main() {
       expect(state().searchFailure, isNull);
       expect(state().status, RideStatus.driverAccepted);
       expect(state().tripId, '31');
+    });
+
+    test('a stored no-driver failure is still recognised after the language '
+        'changes', () async {
+      SharedPreferences.setMockInitialValues({});
+      await SgAppearance.instance.setLanguage('en');
+      final n = searching();
+      n.failSearch(kNoDriverMessage);
+      expect(state().searchFailureKind, SearchFailureKind.noDriver);
+      final storedEnglish = state().searchFailure!;
+      await SgAppearance.instance.setLanguage('te');
+      addTearDown(() => SgAppearance.instance.setLanguage('en'));
+      // The stored sentence is English, the getter now speaks Telugu: a string
+      // comparison would miss, the kind does not.
+      expect(storedEnglish, isNot(kNoDriverMessage));
+      expect(state().searchFailureKind, SearchFailureKind.noDriver);
+      expect(
+        searchFailureText(state().searchFailureKind, storedEnglish),
+        kNoDriverMessage,
+      );
+      // Server-written text is shown as written.
+      expect(searchFailureText(SearchFailureKind.server, 'x'), 'x');
     });
 
     test('the server cancelled while the frame was lost', () async {
