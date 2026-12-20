@@ -40,6 +40,8 @@ void main() {
       'lib/screens/auth/login_screen.dart',
     ]) {
       expect(src(p), isNot(contains('FirebaseMessaging')), reason: p);
+      expect(src(p), isNot(contains('requestPermission')), reason: p);
+      expect(src(p), isNot(contains('Geolocator')), reason: p);
       expect(
         src(p),
         isNot(contains('NotificationPermissionPrompt')),

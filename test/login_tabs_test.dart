@@ -373,6 +373,15 @@ void main() {
     for (final code in ['te', 'hi', 'en']) {
       expect(find.byKey(Key('choice_$code')), findsOneWidget);
     }
+    // Order: Telugu, Hindi, English.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('choice_te'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('choice_hi'))).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('choice_hi'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('choice_en'))).dy),
+    );
     expect(find.text('తెలుగు'), findsOneWidget);
     expect(find.text('हिन्दी'), findsOneWidget);
     await tester.tap(find.byKey(const Key('choice_te')));
@@ -381,6 +390,21 @@ void main() {
     expect(SgAppearance.instance.hasSavedLanguage, isTrue);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(SgAppearance.localeKey), 'te');
+    await SgAppearance.instance.setLanguage('en');
+  });
+
+  testWidgets('picking a language does not bring the keyboard back', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byType(TextField).first);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.hasFocus, isTrue);
+    await tester.tap(find.byKey(const Key('login_language_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('choice_hi')));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
     await SgAppearance.instance.setLanguage('en');
   });
 

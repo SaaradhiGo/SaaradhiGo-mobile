@@ -422,7 +422,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 minWidth: SgLayout.current.touchHeight,
                                 minHeight: SgLayout.current.touchHeight,
                               ),
-                              onPressed: () => showLanguagePicker(context),
+                              onPressed: () {
+                                // Release focus first: when the sheet closes
+                                // Flutter would hand focus (and the keyboard)
+                                // back to the number field.
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                showLanguagePicker(context);
+                              },
                               icon: Icon(
                                 Icons.language,
                                 color: SgColors.inkMuted,
