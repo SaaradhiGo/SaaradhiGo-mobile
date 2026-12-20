@@ -20,8 +20,8 @@ class SgClassChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 32,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+    constraints: BoxConstraints(minHeight: SgLayout.current.tagHeight),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
     decoration: BoxDecoration(
       color: vehicleTileColour(type),
       borderRadius: BorderRadius.circular(SgRadius.pill),
@@ -38,7 +38,7 @@ class SgClassChip extends StatelessWidget {
             BlendMode.srcIn,
           ),
         ),
-        const SizedBox(width: SgSpace.s1),
+        SizedBox(width: SgSpace.s1),
         Text(
           label,
           style: SgText.caption.copyWith(
@@ -198,7 +198,7 @@ class FareTicket extends StatelessWidget {
             _HeightReporter(
               onHeight: onTop,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   SgSpace.s5,
                   SgSpace.s4,
                   SgSpace.s5,
@@ -214,7 +214,7 @@ class FareTicket extends StatelessWidget {
                         SgClassChip(type: vehicleType, label: className),
                       ],
                     ),
-                    const SizedBox(height: SgSpace.s4),
+                    SizedBox(height: SgSpace.s4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
@@ -224,11 +224,11 @@ class FareTicket extends StatelessWidget {
                         style: SgText.fareXl,
                       ),
                     ),
-                    const SizedBox(height: SgSpace.s2),
+                    SizedBox(height: SgSpace.s2),
                     Row(
                       children: [
                         SgIcon(SgIcons.lock, size: 16, color: SgColors.success),
-                        const SizedBox(width: SgSpace.s2),
+                        SizedBox(width: SgSpace.s2),
                         Expanded(
                           child: Text(
                             lockText,
@@ -244,12 +244,12 @@ class FareTicket extends StatelessWidget {
                 ),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: SgSpace.s5),
               child: TearLine(),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 SgSpace.s5,
                 SgSpace.s2,
                 SgSpace.s3,
@@ -344,7 +344,7 @@ class _Stop extends StatelessWidget {
             borderRadius: square ? BorderRadius.circular(2) : null,
           ),
         ),
-        const SizedBox(width: SgSpace.s3),
+        SizedBox(width: SgSpace.s3),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +400,7 @@ class FareTicketSheet extends StatelessWidget {
             child: Row(
               children: [
                 SgIcon(SgIcons.clock, size: 18, color: SgColors.goldText),
-                const SizedBox(width: SgSpace.s2),
+                SizedBox(width: SgSpace.s2),
                 Expanded(
                   child: Text(
                     notice!,
@@ -414,18 +414,18 @@ class FareTicketSheet extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
         ],
         Flexible(child: SingleChildScrollView(child: ticket)),
         if (footnote != null) ...[
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Text(
             footnote!,
             key: const Key('fare_ticket_footnote'),
             style: SgText.caption,
           ),
         ],
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgPrimaryButton(
           key: const Key('confirm_and_book'),
           label: buttonLabel,
@@ -484,7 +484,7 @@ class SgChecklistRow extends StatelessWidget {
                     ),
                   ),
           ),
-          const SizedBox(width: SgSpace.s3),
+          SizedBox(width: SgSpace.s3),
           Expanded(
             child: Text(
               item.text,
@@ -536,14 +536,14 @@ class FindingChecklistSheet extends StatelessWidget {
               style: SgText.heading,
             ),
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           for (final i in items) SgChecklistRow(i),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Text(note, style: SgText.caption),
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           SgGhostButton(label: cancelLabel, onPressed: onCancel),
           if (cancelNote != null) ...[
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             Text(
               cancelNote!,
               key: const Key('free_to_cancel'),

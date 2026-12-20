@@ -63,8 +63,8 @@ class SgBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 22,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s2),
+    constraints: BoxConstraints(minHeight: SgLayout.current.tagHeight),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s2),
     decoration: BoxDecoration(
       color: SgColors.bg300,
       borderRadius: BorderRadius.circular(SgRadius.pill),
@@ -77,7 +77,7 @@ class SgBadge extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: SgSpace.s1),
+        SizedBox(width: SgSpace.s1),
         Text(label.toUpperCase(), style: SgText.eyebrow.copyWith(color: color)),
       ],
     ),
@@ -91,7 +91,7 @@ class SgPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s2, vertical: 4),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s2, vertical: 4),
     decoration: BoxDecoration(
       color: SgColors.champagne,
       borderRadius: BorderRadius.circular(SgRadius.sm),
@@ -124,7 +124,7 @@ class SgGhostButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(SgRadius.md),
       onTap: onPressed,
       child: Container(
-        height: 52,
+        constraints: BoxConstraints(minHeight: SgLayout.current.inputHeight),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(SgRadius.md),
@@ -368,7 +368,7 @@ class SgDriverCard extends StatelessWidget {
               style: SgText.title.copyWith(color: SgColors.goldText),
             ),
           ),
-          const SizedBox(width: SgSpace.s4),
+          SizedBox(width: SgSpace.s4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,7 +384,7 @@ class SgDriverCard extends StatelessWidget {
                       ),
                     ),
                     if (driver.rating != null) ...[
-                      const SizedBox(width: SgSpace.s2),
+                      SizedBox(width: SgSpace.s2),
                       SgStar(color: SgColors.goldText),
                       const SizedBox(width: 2),
                       Text(
@@ -505,10 +505,7 @@ class SgLockedFareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('locked_fare_card'),
-    padding: const EdgeInsets.symmetric(
-      horizontal: SgSpace.s3,
-      vertical: SgSpace.s2,
-    ),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3, vertical: SgSpace.s2),
     constraints: const BoxConstraints(minHeight: 68),
     decoration: BoxDecoration(
       color: SgColors.goldSoft,
@@ -536,7 +533,7 @@ class SgLockedFareCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: SgSpace.s3),
+        SizedBox(width: SgSpace.s3),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,9 +637,9 @@ class ConfirmPickupSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _title(sgStrings(context).confirmPickup),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+          padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
           constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
             color: SgColors.bg200,
@@ -652,7 +649,7 @@ class ConfirmPickupSheet extends StatelessWidget {
           child: Row(
             children: [
               SgIcon(SgIcons.pin, color: SgColors.pickup),
-              const SizedBox(width: SgSpace.s3),
+              SizedBox(width: SgSpace.s3),
               Expanded(
                 child: Text(
                   address,
@@ -665,11 +662,11 @@ class ConfirmPickupSheet extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         Row(
           children: [
             SgIcon(SgIcons.lock, size: 16, color: SgColors.goldText),
-            const SizedBox(width: SgSpace.s2),
+            SizedBox(width: SgSpace.s2),
             Expanded(
               child: Text(
                 lockText,
@@ -681,7 +678,7 @@ class ConfirmPickupSheet extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgPrimaryButton(label: buttonLabel, onPressed: onConfirm),
       ],
     ),
@@ -695,8 +692,8 @@ class MapChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 36,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+    constraints: BoxConstraints(minHeight: SgLayout.current.chipHeight),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
     decoration: BoxDecoration(
       color: SgColors.bgGlass,
       borderRadius: BorderRadius.circular(SgRadius.pill),
@@ -784,13 +781,13 @@ class FindingSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _displayLine(sgStrings(context).findingSaaradhi),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         Semantics(liveRegion: true, child: _subline(subline)),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         const SgProgressBar(),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         fare,
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         SgGhostButton(
           label: sgStrings(context).cancelRequest,
           onPressed: onCancel,
@@ -821,16 +818,16 @@ class NoDriverSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _displayLine(sgStrings(context).noSaaradhiNearby),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         Semantics(liveRegion: true, child: _subline(subline)),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         fare,
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgPrimaryButton(
           label: sgStrings(context).tryAgain,
           onPressed: onTryAgain,
         ),
-        const SizedBox(height: SgSpace.s2),
+        SizedBox(height: SgSpace.s2),
         SgGhostButton(
           label: sgStrings(context).changeRide,
           onPressed: onChangeRide,
@@ -891,9 +888,9 @@ class ArrivingSheet extends StatelessWidget {
               SgBadge(badge),
             ],
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           SgDriverCard(driver: driver, photoUrl: photoUrl),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -912,7 +909,7 @@ class ArrivingSheet extends StatelessWidget {
               SgPinBoxes(pin),
             ],
           ),
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           SgActionsRow(actions),
           if (onCancel != null)
             TextButton(
@@ -960,11 +957,11 @@ class LiveTripSheet extends StatelessWidget {
             height: 28 / 22,
           ),
         ),
-        const SizedBox(height: SgSpace.s3),
+        SizedBox(height: SgSpace.s3),
         SgDriverCard(driver: driver, compact: true),
-        const SizedBox(height: SgSpace.s4),
+        SizedBox(height: SgSpace.s4),
         SgActionsRow(actions),
-        if (extra != null) ...[const SizedBox(height: SgSpace.s3), extra!],
+        if (extra != null) ...[SizedBox(height: SgSpace.s3), extra!],
       ],
     ),
   );
@@ -992,9 +989,9 @@ class TripArrivedHeader extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: SgSpace.s3),
+      SizedBox(height: SgSpace.s3),
       _displayLine(sgStrings(context).youHaveArrived),
-      const SizedBox(height: SgSpace.s2),
+      SizedBox(height: SgSpace.s2),
       if (detailLine.isNotEmpty) _subline(detailLine),
     ],
   );
@@ -1026,10 +1023,10 @@ class TripCompleteView extends StatelessWidget {
     children: [
       TripArrivedHeader(detailLine: detailLine),
       if (fareText != null) ...[
-        const SizedBox(height: SgSpace.s5),
+        SizedBox(height: SgSpace.s5),
         Container(
           key: const Key('paid_card'),
-          padding: const EdgeInsets.all(SgSpace.s4),
+          padding: EdgeInsets.all(SgSpace.s4),
           decoration: BoxDecoration(
             color: SgColors.bg200,
             borderRadius: BorderRadius.circular(SgRadius.lg),
@@ -1059,7 +1056,7 @@ class TripCompleteView extends StatelessWidget {
           ),
         ),
       ],
-      const SizedBox(height: SgSpace.s5),
+      SizedBox(height: SgSpace.s5),
       below,
     ],
   );

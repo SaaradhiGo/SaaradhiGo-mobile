@@ -38,10 +38,7 @@ import '../core/market/market_config_store.dart';
 /// Mirrors `base/money.py` on the backend, which is the authority. Kept small
 /// on purpose: a currency the platform does not serve has no business having a
 /// symbol guessed for it here.
-const Map<String, String> _symbols = <String, String>{
-  'INR': '₹',
-  'USD': '\$',
-};
+const Map<String, String> _symbols = <String, String>{'INR': '₹', 'USD': '\$'};
 
 /// Currencies whose symbol goes before the amount. Every currency the platform
 /// serves today is a prefix currency; the field exists because the euro and the
@@ -120,14 +117,11 @@ double _pow10(int n) {
 /// [decimals] defaults to 2 because that is what every money field on this
 /// platform carries. Pass 0 for a map pin or a vehicle tile where the decimals
 /// are noise.
-String? formatMoney(
-  dynamic amount,
-  String? currencyCode, {
-  int? decimals,
-}) {
+String? formatMoney(dynamic amount, String? currencyCode, {int? decimals}) {
   if (amount == null) return null;
-  final value =
-      amount is num ? amount.toDouble() : double.tryParse(amount.toString());
+  final value = amount is num
+      ? amount.toDouble()
+      : double.tryParse(amount.toString());
   if (value == null) return null;
 
   final code = normaliseCurrency(currencyCode);

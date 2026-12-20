@@ -1,0 +1,219 @@
+// The size class (width x usable height) and what follows from it.
+//
+// * The class function over a width x height matrix, short and tablet cases.
+// * SgSizeScope recomputes it when the window changes (rotation, split
+//   screen, a fold).
+// * The sign-in screen: the SMS consent line only for +1, no overflow at
+//   360x640 with the system font at 1.3x, translated labels.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
+import 'package:saaradhigo_rider/l10n/app_localizations.dart';
+import 'package:saaradhigo_rider/providers/auth_provider.dart';
+import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
+import 'package:saaradhigo_rider/ui/sg_appearance.dart';
+import 'package:saaradhigo_rider/ui/sg_text.dart';
+import 'package:saaradhigo_rider/ui/sg_tokens.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/rider_ui_fixtures.dart';
+
+SgLayout _at(double w, double h, [EdgeInsets insets = EdgeInsets.zero]) =>
+    SgLayout.fromWindow(Size(w, h), insets);
+
+void main() {
+  setUpAll(loadSgFonts);
+  group('size class from width and usable height', () {
+    test('width classes', () {
+      expect(_at(320, 700).widthClass, SgWidthClass.compact);
+      expect(_at(359, 800).widthClass, SgWidthClass.compact);
+      expect(_at(360, 800).widthClass, SgWidthClass.regular);
+      expect(_at(411, 800).widthClass, SgWidthClass.regular);
+      expect(_at(412, 915).widthClass, SgWidthClass.large);
+      expect(_at(599, 900).widthClass, SgWidthClass.large);
+      expect(_at(600, 960).widthClass, SgWidthClass.tablet);
+    });
+
+    test('a tablet is the shortest side, in either orientation', () {
+      expect(_at(960, 600).tablet, isTrue);
+      expect(_at(960, 600).widthClass, SgWidthClass.tablet);
+      // A wide but short phone in landscape is not a tablet.
+      expect(_at(852, 393).tablet, isFalse);
+    });
+
+    test('short is usable height under 700, after the system insets', () {
+      expect(_at(360, 640).short, isTrue);
+      expect(_at(393, 852).short, isFalse);
+      expect(_at(393, 740).short, isFalse);
+      // 740 tall with 24 + 48 of bars is 668 usable.
+      expect(
+        _at(393, 740, const EdgeInsets.fromLTRB(0, 24, 0, 48)).short,
+        isTrue,
+      );
+      expect(_at(393, 700).short, isFalse);
+      expect(_at(393, 699).short, isTrue);
+    });
+
+    test('short tightens spacing and shrinks the badge; tablet opens up', () {
+      final tall = _at(393, 852);
+      final short = _at(360, 640);
+      final tablet = _at(600, 960);
+      expect(short.spaceFactor, lessThan(tall.spaceFactor));
+      expect(tablet.spaceFactor, greaterThan(tall.spaceFactor));
+      expect(short.badgeSize, lessThan(tall.badgeSize));
+      expect(tablet.badgeSize, greaterThan(tall.badgeSize));
+      expect(short.heroSize, lessThan(tall.heroSize));
+      expect(tablet.maxContentWidth, 560);
+      expect(tall.maxContentWidth, double.infinity);
+      for (final l in [tall, short, tablet]) {
+        expect(l.buttonHeight, greaterThanOrEqualTo(48));
+      }
+    });
+
+    test('text steps: 0.92 / 1.0 / 1.06 (412+) / 1.12 (tablet)', () {
+      expect(_at(320, 640).textScale, 0.92);
+      expect(_at(393, 852).textScale, 1.0);
+      expect(_at(412, 915).textScale, 1.06);
+      expect(_at(600, 960).textScale, 1.12);
+    });
+
+    test('a tablet in landscape (short) does not tighten below 1.0', () {
+      expect(_at(960, 600).spaceFactor, 1.0);
+    });
+  });
+
+  group('SgSizeScope follows the window', () {
+    testWidgets('class and spacing update when the size changes', (
+      tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(393, 852);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SgSizeScope(
+            child: Builder(
+              builder: (c) =>
+                  Text('${SgLayout.of(c).widthClass}|${SgSpace.s4}'),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('SgWidthClass.regular|16.0'), findsOneWidget);
+      expect(SgLayout.current.short, isFalse);
+
+      tester.view.physicalSize = const Size(360, 640);
+      await tester.pump();
+      expect(SgLayout.current.short, isTrue);
+      expect(find.text('SgWidthClass.regular|12.0'), findsOneWidget);
+
+      tester.view.physicalSize = const Size(600, 960);
+      await tester.pump();
+      expect(SgLayout.current.tablet, isTrue);
+      expect(SgText.scale, 1.12);
+      expect(find.text('SgWidthClass.tablet|20.0'), findsOneWidget);
+
+      // Rotation to landscape on the tablet: still a tablet, now short.
+      tester.view.physicalSize = const Size(960, 600);
+      await tester.pump();
+      expect(SgLayout.current.tablet, isTrue);
+      expect(SgLayout.current.short, isTrue);
+    });
+  });
+
+  group('sign-in', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await SgAppearance.instance.restore();
+    });
+
+    Future<void> pumpLogin(
+      WidgetTester tester, {
+      required Size size,
+      double textScale = 1.0,
+      SignInCountry country = SignInCountry.india,
+    }) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(),
+          child: MaterialApp(
+            theme: sgTheme(SgPalette.light),
+            locale: SgAppearance.instance.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: SgSizeScope(child: child!),
+            ),
+            home: LoginScreen(countryResolver: () async => country),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the SMS consent line shows only for +1', (tester) async {
+      await pumpLogin(tester, size: const Size(393, 852));
+      expect(find.byKey(const Key('login_sms_consent')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('login_country_us')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('login_sms_consent')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('login_country_in')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('login_sms_consent')), findsNothing);
+    });
+
+    testWidgets('360x640 at 1.3x system font: first launch has no overflow', (
+      tester,
+    ) async {
+      await pumpLogin(
+        tester,
+        size: const Size(360, 640),
+        textScale: 1.3,
+        country: SignInCountry.usa,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('lang_tile_te')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('login_tab_email')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the language chips are one row of compact chips', (
+      tester,
+    ) async {
+      await pumpLogin(tester, size: const Size(393, 852));
+      final tops = {
+        for (final c in ['te', 'hi', 'en'])
+          tester.getTopLeft(find.byKey(Key('lang_tile_$c'))).dy,
+      };
+      expect(tops.length, 1, reason: 'tops $tops');
+    });
+
+    testWidgets('sign-in labels are translated, not hard-coded English', (
+      tester,
+    ) async {
+      await SgAppearance.instance.setLanguage('te');
+      await pumpLogin(tester, size: const Size(393, 852));
+      expect(find.text('PHONE NUMBER'), findsNothing);
+      expect(
+        find.text(
+          AppLocalizations.of(
+            tester.element(find.byType(LoginScreen)),
+          ).phoneNumberLabel,
+        ),
+        findsOneWidget,
+      );
+      await SgAppearance.instance.setLanguage('en');
+    });
+  });
+}

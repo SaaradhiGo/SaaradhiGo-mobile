@@ -40,6 +40,7 @@ class SgIcons {
       '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>';
   static const theme =
       '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>';
+
   /// The home header's theme switch: the sun shows on dark, the moon on light.
   static const sun = theme;
   static const moon = '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>';
@@ -122,18 +123,20 @@ class SgPrimaryButton extends StatelessWidget {
     final on = onPressed != null;
     return Material(
       color: on ? SgColors.gold500 : SgColors.bg300,
-      borderRadius: BorderRadius.circular(SgSpace.s3),
+      borderRadius: BorderRadius.circular(SgStandard.radius),
       child: InkWell(
-        borderRadius: BorderRadius.circular(SgSpace.s3),
+        borderRadius: BorderRadius.circular(SgStandard.radius),
         onTap: onPressed,
         child: Container(
-          height: 56,
+          constraints: BoxConstraints(minHeight: SgLayout.current.buttonHeight),
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: SgSpace.s5),
+          padding: EdgeInsets.symmetric(
+            horizontal: SgSpace.s5,
+            vertical: SgSpace.s2,
+          ),
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: SgText.button.copyWith(
               color: on ? SgColors.onGold : SgColors.inkSubtle,
             ),
@@ -167,8 +170,7 @@ class SgSheetSurface extends StatelessWidget {
         ),
       ],
     ),
-    padding:
-        padding ?? const EdgeInsets.fromLTRB(20, SgSpace.s3, 20, 20),
+    padding: padding ?? EdgeInsets.fromLTRB(20, SgSpace.s3, 20, 20),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,7 +179,7 @@ class SgSheetSurface extends StatelessWidget {
           child: Container(
             width: 40,
             height: 5,
-            margin: const EdgeInsets.only(bottom: SgSpace.s3),
+            margin: EdgeInsets.only(bottom: SgSpace.s3),
             decoration: BoxDecoration(
               color: SgColors.line,
               borderRadius: BorderRadius.circular(3),

@@ -38,7 +38,9 @@ class _SplashScreenState extends State<SplashScreen> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      debugPrint('Initial Permissions - Notification requested, Location: $permission');
+      debugPrint(
+        'Initial Permissions - Notification requested, Location: $permission',
+      );
     } catch (e) {
       debugPrint('Error requesting initial permissions: $e');
     }
@@ -63,9 +65,9 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SgBrandBadge(size: 120),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             Text('Saaradhi Go', style: SgText.brandLockup(32)),
-            const SizedBox(height: SgSpace.s6),
+            SizedBox(height: SgSpace.s6),
             SizedBox(
               width: 28,
               height: 28,

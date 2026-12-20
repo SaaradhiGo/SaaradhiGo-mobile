@@ -74,7 +74,38 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get smsConsentLine =>
-      'We\'ll text you a one-time code. Msg & data rates may apply.';
+      'మేము మీకు ఒక్కసారి వాడే కోడ్‌ను SMS చేస్తాము. సందేశ మరియు డేటా ఛార్జీలు వర్తించవచ్చు.';
+
+  @override
+  String get termsLink => 'సేవా నిబంధనలు';
+
+  @override
+  String get privacyLink => 'గోప్యతా విధానం';
+
+  @override
+  String get signInEmailTitle => 'మీ ఈమెయిల్';
+
+  @override
+  String get phoneNumberLabel => 'ఫోన్ నంబర్';
+
+  @override
+  String get emailLabel => 'ఈమెయిల్';
+
+  @override
+  String get signInButton => 'సైన్ ఇన్';
+
+  @override
+  String get mfaCodeHint => '6 అంకెల ఆథెంటికేటర్ కోడ్';
+
+  @override
+  String get signInFailed => 'సైన్ ఇన్ కాలేదు';
+
+  @override
+  String get resetLinkSent => 'ఆ చిరునామా ఖాతాకు చెందితే, రీసెట్ లింక్ పంపాము.';
+
+  @override
+  String get otpRequestFailed =>
+      'కోడ్ అభ్యర్థన విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
   @override
   String get verifyTitle => 'కోడ్ నమోదు చేయండి';

@@ -42,13 +42,17 @@ class SgSvgMarker extends SgMarkerIcon {
 /// The pickup marker for the active theme. Light: a #0D7762 circle with a
 /// white ring. Dark: the pin as built.
 SgSvgMarker get sgPickupIcon => SgSvgMarker(
-  SgColors.isDark ? 'assets/markers/pickup.svg' : 'assets/markers/pickup-light.svg',
+  SgColors.isDark
+      ? 'assets/markers/pickup.svg'
+      : 'assets/markers/pickup-light.svg',
 );
 
 /// The drop marker for the active theme. Light: an ink square with a
 /// marigold centre. Dark: the gold pin as built.
 SgSvgMarker get sgDropIcon => SgSvgMarker(
-  SgColors.isDark ? 'assets/markers/dropoff.svg' : 'assets/markers/dropoff-light.svg',
+  SgColors.isDark
+      ? 'assets/markers/dropoff.svg'
+      : 'assets/markers/dropoff-light.svg',
 );
 
 /// Where the journey markers sit on their point: the pins by the foot of the

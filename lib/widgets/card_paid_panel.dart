@@ -69,13 +69,13 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
           key: const Key('card_paid_line'),
           style: SgText.body.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: SgSpace.s1),
+        SizedBox(height: SgSpace.s1),
         Text(
           'Nothing else to pay. Your receipt is below and in your email.',
           style: SgText.body.copyWith(color: SgColors.inkMuted),
         ),
         if (widget.tipPresets.isNotEmpty) ...[
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           Text(
             _sentPercent == null
                 ? 'Add a tip for ${widget.driverFirst}? 100% goes to your driver.'
@@ -83,7 +83,7 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
             key: const Key('tip_prompt'),
             style: SgText.body,
           ),
-          const SizedBox(height: SgSpace.s2),
+          SizedBox(height: SgSpace.s2),
           Wrap(
             spacing: SgSpace.s2,
             runSpacing: SgSpace.s2,
@@ -102,14 +102,14 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
           ),
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.only(top: SgSpace.s2),
+              padding: EdgeInsets.only(top: SgSpace.s2),
               child: Text(
                 _error!,
                 style: SgText.body.copyWith(color: SgColors.danger),
               ),
             ),
         ],
-        const SizedBox(height: SgSpace.s5),
+        SizedBox(height: SgSpace.s5),
         SgPrimaryButton(
           key: const Key('card_paid_done'),
           label: 'Done',

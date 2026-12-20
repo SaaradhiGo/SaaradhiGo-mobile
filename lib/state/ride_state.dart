@@ -227,18 +227,17 @@ class RideState {
 
   @override
   int get hashCode => Object.hash(
-        status,
-        tripId,
-        driverLocation,
-        pickupLocation,
-        dropLocation,
-        pickupAddress,
-        destinationAddress,
-        vehicleType,
-        distance,
-        duration,
-        isSyncing,
-        showCancelledOverlay,
-      );
-
+    status,
+    tripId,
+    driverLocation,
+    pickupLocation,
+    dropLocation,
+    pickupAddress,
+    destinationAddress,
+    vehicleType,
+    distance,
+    duration,
+    isSyncing,
+    showCancelledOverlay,
+  );
 }

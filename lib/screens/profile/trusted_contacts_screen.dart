@@ -152,7 +152,7 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
       body = Center(
         key: const Key('contacts_error'),
         child: Padding(
-          padding: const EdgeInsets.all(SgSpace.s5),
+          padding: EdgeInsets.all(SgSpace.s5),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -161,7 +161,7 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
                 style: SgText.body,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: SgSpace.s3),
+              SizedBox(height: SgSpace.s3),
               TextButton(
                 key: const Key('contacts_retry'),
                 onPressed: _load,
@@ -181,19 +181,19 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
       final d = data!;
       final max = d.max;
       body = ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, SgSpace.s6),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, SgSpace.s6),
         children: [
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           if (d.contacts.isEmpty)
             Padding(
               key: const Key('contacts_empty'),
-              padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+              padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
               child: Text(l.trustedContactsNone, style: SgText.caption),
             ),
           for (final c in d.contacts)
             Container(
               key: Key('contact_${c.id}'),
-              padding: const EdgeInsets.symmetric(vertical: SgSpace.s2),
+              padding: EdgeInsets.symmetric(vertical: SgSpace.s2),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: SgColors.divider)),
               ),
@@ -214,7 +214,7 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: SgSpace.s3),
+                  SizedBox(width: SgSpace.s3),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,14 +262,14 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
               ),
             ),
           if (d.note.isNotEmpty) ...[
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             Text(
               d.note,
               key: const Key('contacts_note'),
               style: SgText.caption,
             ),
           ],
-          const SizedBox(height: SgSpace.s5),
+          SizedBox(height: SgSpace.s5),
           if (max == null || d.contacts.length < max)
             SgPrimaryButton(
               key: const Key('contacts_add'),
@@ -286,12 +286,7 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                SgSpace.s4,
-                20,
-                SgSpace.s3,
-              ),
+              padding: EdgeInsets.fromLTRB(20, SgSpace.s4, 20, SgSpace.s3),
               child: SizedBox(
                 height: 48,
                 child: Row(
@@ -414,7 +409,7 @@ class _AddContactSheetState extends State<AddContactSheet> {
     int? max,
   }) => Container(
     height: 52,
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
     alignment: Alignment.centerLeft,
     decoration: BoxDecoration(
       color: SgColors.bg200,
@@ -452,9 +447,9 @@ class _AddContactSheetState extends State<AddContactSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(l.contactAdd, style: SgText.title),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             _field(const Key('contact_name'), _name, l.contactName, max: 60),
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             _field(
               const Key('contact_phone'),
               _phone,
@@ -477,14 +472,14 @@ class _AddContactSheetState extends State<AddContactSheet> {
                 ),
               ),
             if (_error != null) ...[
-              const SizedBox(height: SgSpace.s2),
+              SizedBox(height: SgSpace.s2),
               Text(
                 _error!,
                 key: const Key('contact_error'),
                 style: SgText.caption.copyWith(color: SgColors.danger),
               ),
             ],
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             SgPrimaryButton(
               key: const Key('contact_save'),
               label: l.placeSave,

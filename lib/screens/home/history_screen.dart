@@ -243,7 +243,7 @@ class _HistoryRideCard extends StatelessWidget {
     final owed = unpaid?.forTrip(trip.id);
 
     return Container(
-      padding: const EdgeInsets.all(SgSpace.s4),
+      padding: EdgeInsets.all(SgSpace.s4),
       decoration: BoxDecoration(
         color: SgColors.bg100,
         borderRadius: BorderRadius.circular(SgRadius.lg),
@@ -280,13 +280,13 @@ class _HistoryRideCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           _TimelineRoute(
             pickup: trip.pickupAddress,
             destination: trip.destinationAddress,
           ),
           if (owed != null) ...[
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             ElevatedButton(
               key: Key('pay_trip_${trip.id}'),
               onPressed: unpaid!.payingTripId != null
@@ -311,7 +311,7 @@ class _HistoryRideCard extends StatelessWidget {
             ),
           ],
           if (canRebook) ...[
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             OutlinedButton(
               key: Key('rebook_${trip.id}'),
               onPressed: () => _rebook(context),

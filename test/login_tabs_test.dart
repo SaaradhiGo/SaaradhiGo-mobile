@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
+import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:saaradhigo_rider/core/market/market_config_store.dart';
@@ -369,7 +370,10 @@ void main() {
     await pump(tester);
     for (final code in ['te', 'hi', 'en']) {
       expect(find.byKey(Key('lang_tile_$code')), findsOneWidget);
-      expect(tester.getSize(find.byKey(Key('lang_tile_$code'))).height, 68);
+      expect(
+        tester.getSize(find.byKey(Key('lang_tile_$code'))).height,
+        greaterThanOrEqualTo(SgLayout.current.touchHeight),
+      );
     }
     await tester.tap(find.byKey(const Key('lang_tile_te')));
     await tester.pumpAndSettle();

@@ -65,7 +65,8 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _PaymentTile(
                 title: sgStrings(context).saaradhiWallet,
-                subtitle: 'Balance: ${minusStyle(formatter.format(provider.balance))}',
+                subtitle:
+                    'Balance: ${minusStyle(formatter.format(provider.balance))}',
                 icon: Icons.account_balance_wallet,
                 isWallet: true,
                 onTap: () {
@@ -130,7 +131,10 @@ class _PaymentTile extends StatelessWidget {
               ),
               child: Icon(
                 icon,
-                color: isWallet ? SgColors.ink : SgColors.inkMuted, // 18 Nov: ink, not a gold glyph on grey
+                color: isWallet
+                    ? SgColors.ink
+                    : SgColors
+                          .inkMuted, // 18 Nov: ink, not a gold glyph on grey
                 size: 20,
               ),
             ),

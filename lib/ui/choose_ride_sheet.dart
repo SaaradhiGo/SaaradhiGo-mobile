@@ -299,7 +299,7 @@ class ChooseRideSheet extends StatelessWidget {
             key: const Key('choose_title'),
             style: SgText.title,
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Flexible(
             child: ListView(
               shrinkWrap: true,
@@ -307,7 +307,7 @@ class ChooseRideSheet extends StatelessWidget {
               children: [
                 for (final o in options)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: SgSpace.s3),
+                    padding: EdgeInsets.only(bottom: SgSpace.s3),
                     child: _RideRow(
                       option: o,
                       selected: o.type == selectedType,
@@ -343,7 +343,7 @@ class ChooseRideSheet extends StatelessWidget {
           if (selected?.reason != null)
             Padding(
               key: const Key('choose_demand'),
-              padding: const EdgeInsets.only(bottom: SgSpace.s2),
+              padding: EdgeInsets.only(bottom: SgSpace.s2),
               child: Text(selected!.reason!, style: SgText.caption),
             ),
           Row(
@@ -382,7 +382,7 @@ class ChooseRideSheet extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           SgPrimaryButton(
             key: const Key('choose_book'),
             label: selected == null
@@ -483,7 +483,7 @@ class _RideRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: SgSpace.s3),
+              SizedBox(width: SgSpace.s3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,7 +512,7 @@ class _RideRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: SgSpace.s2),
+              SizedBox(width: SgSpace.s2),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

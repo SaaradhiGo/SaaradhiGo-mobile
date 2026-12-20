@@ -191,7 +191,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 SgSpace.s2,
                 SgSpace.s2,
                 SgSpace.s4,
@@ -212,7 +212,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   SgSpace.s5,
                   SgSpace.s3,
                   SgSpace.s5,
@@ -222,7 +222,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(l.verifyTitle, style: SgText.display),
-                    const SizedBox(height: SgSpace.s2),
+                    SizedBox(height: SgSpace.s2),
                     // The number the code went to; never a sample number.
                     if (widget.phoneNumber.isNotEmpty)
                       Text(
@@ -247,13 +247,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: SgSpace.s4),
+                    SizedBox(height: SgSpace.s4),
                     OtpBoxes(
                       controller: _code,
                       focusNode: _codeFocus,
                       onChanged: (_) => setState(() {}),
                     ),
-                    const SizedBox(height: SgSpace.s5),
+                    SizedBox(height: SgSpace.s5),
                     Center(
                       child: _canResend
                           ? TextButton(
@@ -271,7 +271,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                               ),
                             )
                           : Padding(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 vertical: SgSpace.s3,
                               ),
                               child: Text(
@@ -289,7 +289,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 SgSpace.s5,
                 SgSpace.s2,
                 SgSpace.s5,
@@ -368,7 +368,7 @@ class OtpBoxes extends StatelessWidget {
             builder: (context, _) => Row(
               children: [
                 for (var i = 0; i < length; i++) ...[
-                  if (i > 0) const SizedBox(width: SgSpace.s2),
+                  if (i > 0) SizedBox(width: SgSpace.s2),
                   Expanded(
                     child: Container(
                       key: Key('otp_box_$i'),

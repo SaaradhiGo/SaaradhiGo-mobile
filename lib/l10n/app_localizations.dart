@@ -232,6 +232,66 @@ abstract class AppLocalizations {
   /// **'We\'ll text you a one-time code. Msg & data rates may apply.'**
   String get smsConsentLine;
 
+  /// Sign-in: link to the terms of service.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get termsLink;
+
+  /// Sign-in: link to the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyLink;
+
+  /// Sign-in, email mode: section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get signInEmailTitle;
+
+  /// Sign-in, phone mode: eyebrow label.
+  ///
+  /// In en, this message translates to:
+  /// **'PHONE NUMBER'**
+  String get phoneNumberLabel;
+
+  /// Sign-in, email mode: eyebrow label.
+  ///
+  /// In en, this message translates to:
+  /// **'EMAIL'**
+  String get emailLabel;
+
+  /// Sign-in, email mode: submit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// Sign-in: operator two-step code hint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit authenticator code'**
+  String get mfaCodeHint;
+
+  /// Sign-in: generic failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in'**
+  String get signInFailed;
+
+  /// Sign-in: password reset confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'If that address belongs to an account, we have sent a reset link.'**
+  String get resetLinkSent;
+
+  /// Sign-in: code request failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to request OTP. Please try again.'**
+  String get otpRequestFailed;
+
   /// Verify code: heading.
   ///
   /// In en, this message translates to:

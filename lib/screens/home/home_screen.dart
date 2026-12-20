@@ -494,7 +494,7 @@ class _MenuDrawerState extends State<_MenuDrawer> {
       shape: const RoundedRectangleBorder(),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             SgSpace.s5,
             SgSpace.s4,
             SgSpace.s5,
@@ -511,9 +511,9 @@ class _MenuDrawerState extends State<_MenuDrawer> {
                 onTab(3);
               },
             ),
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             Divider(height: 1, color: SgColors.line),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             row(
               SgIcons.history,
               sgStrings(context).yourRides,
@@ -836,11 +836,11 @@ void _offerSave(BuildContext context, VoidCallback onSave) {
           onSave();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+          padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
           child: Row(
             children: [
               SgIcon(SgIcons.pin, size: 20, color: SgColors.goldText),
-              const SizedBox(width: SgSpace.s3),
+              SizedBox(width: SgSpace.s3),
               Text(
                 l.placeSaveThis,
                 style: SgText.body.copyWith(fontWeight: FontWeight.w600),
@@ -1274,10 +1274,10 @@ class _LocationCardState extends State<_LocationCard> {
       },
       child: Container(
         constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(vertical: SgSpace.s2),
+        padding: EdgeInsets.symmetric(vertical: SgSpace.s2),
         child: Row(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
               child: SgIcon(SgIcons.pin, size: 20),
             ),

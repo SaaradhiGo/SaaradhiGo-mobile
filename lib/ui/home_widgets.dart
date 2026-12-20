@@ -65,7 +65,7 @@ class HomeHeader extends StatelessWidget {
       const Spacer(),
       if (onToggleTheme != null) ...[
         SgThemeToggle(onTap: onToggleTheme!),
-        const SizedBox(width: SgSpace.s1),
+        SizedBox(width: SgSpace.s1),
       ],
       Semantics(
         button: true,
@@ -76,7 +76,7 @@ class HomeHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(SgRadius.pill),
           child: Container(
             height: kSgTouch,
-            padding: const EdgeInsets.symmetric(horizontal: SgSpace.s3),
+            padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(SgRadius.pill),
               border: Border.all(color: SgColors.lineStrong),
@@ -85,7 +85,7 @@ class HomeHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SgIcon(SgIcons.language, size: 18, color: SgColors.ink),
-                const SizedBox(width: SgSpace.s1),
+                SizedBox(width: SgSpace.s1),
                 Text(
                   languageShort,
                   style: SgText.body.copyWith(fontWeight: FontWeight.w600),
@@ -95,7 +95,7 @@ class HomeHeader extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(width: SgSpace.s2),
+      SizedBox(width: SgSpace.s2),
       Semantics(
         button: true,
         label: sgStrings(context).tabAccount,
@@ -147,21 +147,18 @@ class HomeFromToCard extends StatelessWidget {
           ),
     padding: compact
         ? EdgeInsets.zero
-        : const EdgeInsets.fromLTRB(
-            SgSpace.s3,
-            SgSpace.s2,
-            SgSpace.s3,
-            SgSpace.s3,
-          ),
+        : EdgeInsets.fromLTRB(SgSpace.s3, SgSpace.s2, SgSpace.s3, SgSpace.s3),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!compact) ...[
-          SizedBox(
-            height: 52,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: SgLayout.current.inputHeight,
+            ),
             child: Row(
               children: [
-                const SizedBox(width: SgSpace.s1),
+                SizedBox(width: SgSpace.s1),
                 Container(
                   width: 10,
                   height: 10,
@@ -170,12 +167,12 @@ class HomeFromToCard extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: SgSpace.s3),
+                SizedBox(width: SgSpace.s3),
                 Expanded(child: from),
                 if (youAreHere != null)
                   Container(
                     key: const Key('home_you_are_here'),
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: SgSpace.s2,
                       vertical: 2,
                     ),
@@ -194,15 +191,17 @@ class HomeFromToCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: SgSpace.s1),
+          SizedBox(height: SgSpace.s1),
         ],
         // Keyed: the pickup row comes and goes above it, and the field must
         // keep its focus and text when it does.
         KeyedSubtree(
           key: const ValueKey('home_to_field'),
           child: Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+            constraints: BoxConstraints(
+              minHeight: SgLayout.current.inputHeight,
+            ),
+            padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
             decoration: BoxDecoration(
               color: SgColors.bg200,
               borderRadius: BorderRadius.circular(SgSpace.s3),
@@ -217,7 +216,7 @@ class HomeFromToCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: SgSpace.s3),
+                SizedBox(width: SgSpace.s3),
                 Expanded(child: to),
               ],
             ),
@@ -253,7 +252,7 @@ class HomeClassChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(SgRadius.md),
       child: Container(
         constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: SgSpace.s2,
           vertical: SgSpace.s2,
         ),
@@ -276,7 +275,7 @@ class HomeClassChip extends StatelessWidget {
                     BlendMode.srcIn,
                   ),
                 ),
-                const SizedBox(width: SgSpace.s1),
+                SizedBox(width: SgSpace.s1),
                 Flexible(
                   child: Text(
                     vehicleClassName(type),
@@ -339,7 +338,7 @@ class HomeFareCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(SgRadius.lg),
       child: Container(
-        padding: const EdgeInsets.all(SgSpace.s4),
+        padding: EdgeInsets.all(SgSpace.s4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(SgRadius.lg),
           border: Border.all(color: SgColors.line),
@@ -350,7 +349,7 @@ class HomeFareCard extends StatelessWidget {
             Row(
               children: [
                 SgIcon(SgIcons.pin, size: 20, color: SgColors.goldText),
-                const SizedBox(width: SgSpace.s2),
+                SizedBox(width: SgSpace.s2),
                 Expanded(
                   child: Text(
                     name,
@@ -368,17 +367,17 @@ class HomeFareCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             if (chips.isNotEmpty)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var i = 0; i < chips.length; i++) ...[
-                    if (i > 0) const SizedBox(width: SgSpace.s2),
+                    if (i > 0) SizedBox(width: SgSpace.s2),
                     Expanded(child: chips[i]),
                   ],
                   for (var i = chips.length; i < 3; i++) ...[
-                    const SizedBox(width: SgSpace.s2),
+                    SizedBox(width: SgSpace.s2),
                     const Expanded(child: SizedBox.shrink()),
                   ],
                 ],
@@ -424,7 +423,7 @@ class FareLockLine extends StatelessWidget {
     return Row(
       children: [
         SgIcon(SgIcons.lock, size: 16, color: c),
-        const SizedBox(width: SgSpace.s2),
+        SizedBox(width: SgSpace.s2),
         Expanded(
           child: Text(
             text,
@@ -467,8 +466,8 @@ class SgTabBar extends StatelessWidget {
     ),
     child: SafeArea(
       top: false,
-      child: SizedBox(
-        height: 64,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: SgLayout.current.navHeight),
         child: Row(
           children: [
             for (var i = 0; i < items.length; i++)

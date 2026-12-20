@@ -78,7 +78,7 @@ class PaymentStatusScreen extends StatelessWidget {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   SgSpace.s4,
                   SgSpace.s5,
                   SgSpace.s4,
@@ -87,7 +87,7 @@ class PaymentStatusScreen extends StatelessWidget {
                 children: [
                   Container(
                     key: const Key('payment_failed_banner'),
-                    padding: const EdgeInsets.all(SgSpace.s4),
+                    padding: EdgeInsets.all(SgSpace.s4),
                     decoration: BoxDecoration(
                       color: Color.alphaBlend(
                         SgColors.danger.withValues(alpha: 0.14),
@@ -102,7 +102,7 @@ class PaymentStatusScreen extends StatelessWidget {
                         Row(
                           children: [
                             Icon(Icons.error_outline, color: SgColors.danger),
-                            const SizedBox(width: SgSpace.s2),
+                            SizedBox(width: SgSpace.s2),
                             Expanded(
                               child: Text(
                                 l.paymentFailed,
@@ -114,13 +114,13 @@ class PaymentStatusScreen extends StatelessWidget {
                           ],
                         ),
                         if (errorMessage != null) ...[
-                          const SizedBox(height: SgSpace.s2),
+                          SizedBox(height: SgSpace.s2),
                           Text(errorMessage!, style: SgText.body),
                         ],
                       ],
                     ),
                   ),
-                  const SizedBox(height: SgSpace.s4),
+                  SizedBox(height: SgSpace.s4),
                   // The gateway does not confirm whether money moved, so this
                   // never says "No money left your account".
                   Text(l.moneyComesBack, style: SgText.body),
@@ -133,9 +133,9 @@ class PaymentStatusScreen extends StatelessWidget {
                       style: SgText.caption,
                     ),
                   if (amount != null) ...[
-                    const SizedBox(height: SgSpace.s5),
+                    SizedBox(height: SgSpace.s5),
                     SgEyebrow(l.stillToPay, color: SgColors.inkSubtle),
-                    const SizedBox(height: SgSpace.s1),
+                    SizedBox(height: SgSpace.s1),
                     Text(
                       exactMoney(amount!, market.currency.code),
                       key: const Key('payment_still_to_pay'),
@@ -145,7 +145,7 @@ class PaymentStatusScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: SgSpace.s5),
+                  SizedBox(height: SgSpace.s5),
                   SgListGroup([
                     SgListRow(
                       key: const Key('payment_support'),
@@ -159,7 +159,7 @@ class PaymentStatusScreen extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 SgSpace.s4,
                 SgSpace.s2,
                 SgSpace.s4,
@@ -228,7 +228,11 @@ class PaymentStatusScreen extends StatelessWidget {
 
   Widget _buildAmount() {
     return Text(
-      formatMoney(amount ?? 0, MarketConfigStore.instance.current.currencyCode) ?? '',
+      formatMoney(
+            amount ?? 0,
+            MarketConfigStore.instance.current.currencyCode,
+          ) ??
+          '',
       style: TextStyle(
         fontSize: SgText.sizeDisplay,
         fontWeight: FontWeight.w600,

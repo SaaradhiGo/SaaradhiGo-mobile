@@ -42,13 +42,13 @@ Future<String?> showCancelReasonSheet(
     isScrollControlled: true,
     builder: (sheet) => SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(SgSpace.s4),
+        padding: EdgeInsets.all(SgSpace.s4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Why are you cancelling?', style: SgText.title),
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             for (final r in cancelReasonsFor(driverAssigned: driverAssigned))
               InkWell(
                 key: Key('cancel_reason_${r.value}'),

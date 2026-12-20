@@ -231,7 +231,7 @@ class _SafetySheetState extends State<SafetySheet> {
       // Scrolls: with the categories, the hold button and the rows it is
       // taller than a small phone's half-height sheet.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           SgSpace.s4,
           SgSpace.s3,
           SgSpace.s4,
@@ -251,15 +251,15 @@ class _SafetySheetState extends State<SafetySheet> {
                 ),
               ),
             ),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             Text(l.safety, style: SgText.heading),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
 
             // The emergency block: the existing hold-to-send SOS, and the
             // emergency number from app-config.
             Container(
               key: const Key('safety_emergency_block'),
-              padding: const EdgeInsets.all(SgSpace.s4),
+              padding: EdgeInsets.all(SgSpace.s4),
               decoration: BoxDecoration(
                 color: Color.alphaBlend(
                   SgColors.danger.withValues(alpha: 0.14),
@@ -275,9 +275,9 @@ class _SafetySheetState extends State<SafetySheet> {
                     l.inDanger,
                     style: SgText.heading.copyWith(color: SgColors.danger),
                   ),
-                  const SizedBox(height: SgSpace.s1),
+                  SizedBox(height: SgSpace.s1),
                   Text(l.holdForSos, style: SgText.body),
-                  const SizedBox(height: SgSpace.s3),
+                  SizedBox(height: SgSpace.s3),
                   if (result != null)
                     _ResultBanner(
                       result: result,
@@ -317,14 +317,14 @@ class _SafetySheetState extends State<SafetySheet> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: SgSpace.s3),
+                    SizedBox(height: SgSpace.s3),
                     HoldToSendButton(
                       key: const Key('sos_hold'),
                       label: sgStrings(context).holdToSendAlert,
                       onConfirmed: () => _raise(_category),
                     ),
                   ],
-                  const SizedBox(height: SgSpace.s3),
+                  SizedBox(height: SgSpace.s3),
                   OutlinedButton.icon(
                     key: const Key('safety_call_112'),
                     onPressed: _call112,
@@ -347,7 +347,7 @@ class _SafetySheetState extends State<SafetySheet> {
                 ],
               ),
             ),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             // Route-deviation alerts and night check-ins are not available;
             // their rows are left out.
             SgListGroup([

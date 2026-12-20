@@ -127,7 +127,7 @@ Future<void> _showChoices<T>(
     ),
     builder: (sheet) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           SgSpace.s4,
           SgSpace.s4,
           SgSpace.s4,
@@ -138,7 +138,7 @@ Future<void> _showChoices<T>(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(title, style: SgText.title),
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             for (final (value, label, hint) in options)
               _ChoiceRow(
                 key: Key('choice_$value'),

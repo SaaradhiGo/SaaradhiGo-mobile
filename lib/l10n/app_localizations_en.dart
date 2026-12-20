@@ -77,6 +77,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'ll text you a one-time code. Msg & data rates may apply.';
 
   @override
+  String get termsLink => 'Terms of service';
+
+  @override
+  String get privacyLink => 'Privacy policy';
+
+  @override
+  String get signInEmailTitle => 'Your email';
+
+  @override
+  String get phoneNumberLabel => 'PHONE NUMBER';
+
+  @override
+  String get emailLabel => 'EMAIL';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get mfaCodeHint => '6-digit authenticator code';
+
+  @override
+  String get signInFailed => 'Could not sign in';
+
+  @override
+  String get resetLinkSent =>
+      'If that address belongs to an account, we have sent a reset link.';
+
+  @override
+  String get otpRequestFailed => 'Failed to request OTP. Please try again.';
+
+  @override
   String get verifyTitle => 'Enter the code';
 
   @override

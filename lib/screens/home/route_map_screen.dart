@@ -526,7 +526,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               style: SgText.title,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             Text(
               sgStrings(context).chooseAnotherDrop,
               style: SgText.caption,
@@ -542,12 +542,12 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(sgStrings(context).faresUnavailable, style: SgText.title),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             Text(
               sgStrings(context).checkConnectionRetry,
               style: SgText.caption,
             ),
-            const SizedBox(height: SgSpace.s4),
+            SizedBox(height: SgSpace.s4),
             SgPrimaryButton(
               label: sgStrings(context).retry,
               onPressed: () {

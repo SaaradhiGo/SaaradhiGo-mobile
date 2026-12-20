@@ -142,7 +142,7 @@ class _SheetRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+      padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
       child: Row(
         children: [
           SgIcon(
@@ -150,7 +150,7 @@ class _SheetRow extends StatelessWidget {
             size: 20,
             color: danger ? SgColors.danger : SgColors.goldText,
           ),
-          const SizedBox(width: SgSpace.s3),
+          SizedBox(width: SgSpace.s3),
           Text(
             label,
             style: SgText.body.copyWith(

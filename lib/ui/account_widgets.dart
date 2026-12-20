@@ -26,13 +26,13 @@ class SgPageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: SgSpace.s2, bottom: SgSpace.s5),
+    padding: EdgeInsets.only(top: SgSpace.s2, bottom: SgSpace.s5),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: SgText.heading),
         if (subtitle != null) ...[
-          const SizedBox(height: SgSpace.s1),
+          SizedBox(height: SgSpace.s1),
           Text(
             subtitle!,
             style: SgText.body.copyWith(color: SgColors.inkMuted),
@@ -109,11 +109,11 @@ class SgPersonHeader extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(SgRadius.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SgSpace.s2),
+        padding: EdgeInsets.symmetric(vertical: SgSpace.s2),
         child: Row(
           children: [
             SgAvatar(name: shown, url: avatarUrl),
-            const SizedBox(width: SgSpace.s3),
+            SizedBox(width: SgSpace.s3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +128,7 @@ class SgPersonHeader extends StatelessWidget {
                     Row(
                       children: [
                         SgStar(size: 14, color: SgColors.gold500),
-                        const SizedBox(width: SgSpace.s1),
+                        SizedBox(width: SgSpace.s1),
                         Text(
                           r.toStringAsFixed(2),
                           key: const Key('person_rating'),
@@ -188,7 +188,7 @@ class SgListRow extends StatelessWidget {
               size: 22,
               color: danger ? SgColors.danger : SgColors.inkMuted,
             ),
-            const SizedBox(width: SgSpace.s4),
+            SizedBox(width: SgSpace.s4),
             Expanded(
               child: Text(
                 label,
@@ -211,10 +211,7 @@ class SgListRow extends StatelessWidget {
               ),
             if (value != null)
               Padding(
-                padding: const EdgeInsets.only(
-                  left: SgSpace.s2,
-                  right: SgSpace.s1,
-                ),
+                padding: EdgeInsets.only(left: SgSpace.s2, right: SgSpace.s1),
                 child: Text(value!, style: SgText.caption),
               ),
             if (chevron)
@@ -234,7 +231,7 @@ class SgListGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: SgSpace.s4),
+    padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
     decoration: BoxDecoration(
       color: SgColors.bg100,
       borderRadius: BorderRadius.circular(SgRadius.lg),
@@ -252,7 +249,8 @@ class SgListGroup extends StatelessWidget {
 }
 
 /// A list icon (design rider-app-account "Your trips").
-const kListIcon = '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>';
+const kListIcon =
+    '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>';
 
 /// "+91 ••••• ••210": the country code and the last three digits only.
 String maskedPhone(String? countryCode, String? phone) {
@@ -313,10 +311,10 @@ class AccountView extends StatelessWidget {
   Widget build(BuildContext context) {
     final shown = (name ?? '').trim();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, SgSpace.s4, 20, SgSpace.s6),
+      padding: EdgeInsets.fromLTRB(20, SgSpace.s4, 20, SgSpace.s6),
       children: [
-        SizedBox(
-          height: 48,
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: SgLayout.current.inputHeight),
           child: Row(
             children: [
               if (onBack != null) ...[
@@ -332,7 +330,11 @@ class AccountView extends StatelessWidget {
                       height: 48,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: SgIcon(SgIcons.back, size: 20, color: SgColors.ink),
+                        child: SgIcon(
+                          SgIcons.back,
+                          size: 20,
+                          color: SgColors.ink,
+                        ),
                       ),
                     ),
                   ),
@@ -346,7 +348,7 @@ class AccountView extends StatelessWidget {
           key: const Key('account_header'),
           onTap: onHeader,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, SgSpace.s3, 0, SgSpace.s4),
+            padding: EdgeInsets.fromLTRB(0, SgSpace.s3, 0, SgSpace.s4),
             child: Row(
               children: [
                 Container(
@@ -411,7 +413,7 @@ class AccountView extends StatelessWidget {
             key: const Key('account_delete'),
             onTap: onDelete,
             child: Padding(
-              padding: const EdgeInsets.only(top: SgSpace.s1, bottom: SgSpace.s2),
+              padding: EdgeInsets.only(top: SgSpace.s1, bottom: SgSpace.s2),
               child: Text(
                 deleteLabel,
                 style: SgText.caption.copyWith(
@@ -438,7 +440,7 @@ class _AccountRow extends StatelessWidget {
       key: data.key,
       onTap: data.onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: SgSpace.s3),
+        padding: EdgeInsets.symmetric(vertical: SgSpace.s3),
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: SgColors.divider)),
         ),
@@ -455,7 +457,7 @@ class _AccountRow extends StatelessWidget {
                 child: SgIcon(data.icon, size: 20, color: SgColors.ink),
               ),
             ),
-            const SizedBox(width: SgSpace.s3),
+            SizedBox(width: SgSpace.s3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -25,7 +25,7 @@ class InvoiceCard extends StatelessWidget {
     }
 
     Widget row(String label, String? amount, {bool bold = false}) => Padding(
-      padding: const EdgeInsets.only(bottom: SgSpace.s1),
+      padding: EdgeInsets.only(bottom: SgSpace.s1),
       child: Row(
         children: [
           Expanded(
@@ -49,7 +49,7 @@ class InvoiceCard extends StatelessWidget {
     );
     return Container(
       key: const Key('invoice_card'),
-      padding: const EdgeInsets.all(SgSpace.s4),
+      padding: EdgeInsets.all(SgSpace.s4),
       decoration: BoxDecoration(
         color: SgColors.bg100,
         borderRadius: BorderRadius.circular(SgRadius.md),
@@ -60,7 +60,7 @@ class InvoiceCard extends StatelessWidget {
         children: [
           Text(i.title, key: const Key('invoice_title'), style: SgText.title),
           if (i.number.isNotEmpty) Text(i.number, style: SgText.caption),
-          const SizedBox(height: SgSpace.s2),
+          SizedBox(height: SgSpace.s2),
           if (i.companyName.isNotEmpty)
             Text(
               i.companyName,
@@ -75,7 +75,7 @@ class InvoiceCard extends StatelessWidget {
             i.supportEmail,
           ])
             if (line.isNotEmpty) Text(line, style: SgText.caption),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           for (final l in i.lines) row(l.label, l.amount),
           if (i.taxShown) ...[
             if (i.taxable != null) row('Taxable value', i.taxable),
@@ -107,7 +107,7 @@ class InvoiceCard extends StatelessWidget {
               row(l.label, l.amount),
               if (l.note.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: SgSpace.s1),
+                  padding: EdgeInsets.only(bottom: SgSpace.s1),
                   child: Text(l.note, style: SgText.caption),
                 ),
             ],
@@ -119,7 +119,7 @@ class InvoiceCard extends StatelessWidget {
           for (final r in i.refunds)
             Padding(
               key: const Key('invoice_refund'),
-              padding: const EdgeInsets.only(bottom: SgSpace.s1),
+              padding: EdgeInsets.only(bottom: SgSpace.s1),
               child: Row(
                 children: [
                   Expanded(

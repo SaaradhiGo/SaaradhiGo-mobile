@@ -31,14 +31,14 @@ class SgSosPill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(SgRadius.pill),
         child: Container(
-          height: 44,
+          constraints: BoxConstraints(minHeight: SgLayout.current.touchHeight),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               SgIcon(SgIcons.shield, size: 18, color: SgColors.onDanger),
-              const SizedBox(width: SgSpace.s1),
+              SizedBox(width: SgSpace.s1),
               Text(
                 label,
                 style: SgText.body.copyWith(
@@ -80,10 +80,7 @@ class SgNumberPlate extends StatelessWidget {
     if (!indian) {
       return Container(
         key: const Key('plate_plain'),
-        padding: const EdgeInsets.symmetric(
-          horizontal: SgSpace.s2,
-          vertical: 4,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: SgSpace.s2, vertical: 4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(SgRadius.sm),
           border: Border.all(color: SgColors.lineStrong, width: 1.5),
@@ -114,7 +111,7 @@ class SgNumberPlate extends StatelessWidget {
               child: const SizedBox.shrink(),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: SgSpace.s2,
                 vertical: 4,
               ),
@@ -154,7 +151,7 @@ class _SgPinPanelState extends State<SgPinPanel> {
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('pin_panel'),
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: SgSpace.s3),
+    padding: EdgeInsets.symmetric(horizontal: 14, vertical: SgSpace.s3),
     decoration: BoxDecoration(
       color: SgColors.codeSoft,
       borderRadius: BorderRadius.circular(SgSpace.s3),
@@ -176,7 +173,7 @@ class _SgPinPanelState extends State<SgPinPanel> {
             ],
           ),
         ),
-        const SizedBox(width: SgSpace.s2),
+        SizedBox(width: SgSpace.s2),
         if (_shown)
           Text(
             widget.pin,
@@ -203,7 +200,7 @@ class _SgPinPanelState extends State<SgPinPanel> {
               ],
             ],
           ),
-        const SizedBox(width: SgSpace.s2),
+        SizedBox(width: SgSpace.s2),
         InkWell(
           key: const Key('ride_pin_toggle'),
           onTap: () => setState(() => _shown = !_shown),
@@ -254,7 +251,7 @@ class SgDriverRow extends StatelessWidget {
         decoration: BoxDecoration(color: SgColors.line, shape: BoxShape.circle),
         child: SgIcon(SgIcons.user, size: 24, color: SgColors.inkMuted),
       ),
-      const SizedBox(width: SgSpace.s3),
+      SizedBox(width: SgSpace.s3),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,7 +274,7 @@ class SgDriverRow extends StatelessWidget {
         ),
       ),
       if (plate != null && plate!.isNotEmpty) ...[
-        const SizedBox(width: SgSpace.s2),
+        SizedBox(width: SgSpace.s2),
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -329,7 +326,7 @@ class SgIconButtonWide extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(SgSpace.s3),
         child: Container(
-          height: 48,
+          constraints: BoxConstraints(minHeight: SgLayout.current.smallButtonHeight),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(SgSpace.s3),
             border: Border.all(color: SgColors.line),
@@ -338,7 +335,7 @@ class SgIconButtonWide extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SgIcon(icon, size: 20, color: c),
-              const SizedBox(width: SgSpace.s2),
+              SizedBox(width: SgSpace.s2),
               Flexible(
                 child: Text(
                   label,
@@ -427,14 +424,11 @@ class ArrivingT2Sheet extends StatelessWidget {
               if (status != null) SgStatusPill(status!),
             ],
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           driver,
-          if (pinPanel != null) ...[
-            const SizedBox(height: SgSpace.s3),
-            pinPanel!,
-          ],
+          if (pinPanel != null) ...[SizedBox(height: SgSpace.s3), pinPanel!],
           if (fareText != null && fareText!.isNotEmpty) ...[
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             Container(
               key: const Key('arriving_fare'),
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -453,18 +447,18 @@ class ArrivingT2Sheet extends StatelessWidget {
                   ),
                   Text(fareText!, style: SgText.fare),
                   if (lockedLabel != null) ...[
-                    const SizedBox(width: SgSpace.s2),
+                    SizedBox(width: SgSpace.s2),
                     SgStatusPill(lockedLabel!, icon: SgIcons.lock),
                   ],
                 ],
               ),
             ),
           ],
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Row(
             children: [
               for (var i = 0; i < actions.length; i++) ...[
-                if (i > 0) const SizedBox(width: SgSpace.s2),
+                if (i > 0) SizedBox(width: SgSpace.s2),
                 Expanded(child: actions[i]),
               ],
             ],
@@ -502,7 +496,7 @@ class SgStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 28,
+    constraints: BoxConstraints(minHeight: SgLayout.current.tagHeight),
     padding: const EdgeInsets.symmetric(horizontal: 10),
     decoration: BoxDecoration(
       color: SgColors.okSoft,
@@ -610,11 +604,11 @@ class OnTripSheet extends StatelessWidget {
             ),
           ),
           if (minutesLeft != null) ...[
-            const SizedBox(height: SgSpace.s1),
+            SizedBox(height: SgSpace.s1),
             Text(minutesLeft!, key: const Key('trip_left'), style: SgText.body),
           ],
           if (progress != null) ...[
-            const SizedBox(height: SgSpace.s3),
+            SizedBox(height: SgSpace.s3),
             ClipRRect(
               borderRadius: BorderRadius.circular(SgRadius.pill),
               child: LinearProgressIndicator(
@@ -626,9 +620,9 @@ class OnTripSheet extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           Container(
-            padding: const EdgeInsets.all(SgSpace.s3),
+            padding: EdgeInsets.all(SgSpace.s3),
             decoration: BoxDecoration(
               color: SgColors.bg200,
               borderRadius: BorderRadius.circular(SgRadius.lg),
@@ -636,16 +630,16 @@ class OnTripSheet extends StatelessWidget {
             ),
             child: driver,
           ),
-          const SizedBox(height: SgSpace.s3),
+          SizedBox(height: SgSpace.s3),
           Row(
             children: [
               for (var i = 0; i < actions.length; i++) ...[
-                if (i > 0) const SizedBox(width: SgSpace.s2),
+                if (i > 0) SizedBox(width: SgSpace.s2),
                 Expanded(child: actions[i]),
               ],
             ],
           ),
-          if (extra != null) ...[const SizedBox(height: SgSpace.s3), extra!],
+          if (extra != null) ...[SizedBox(height: SgSpace.s3), extra!],
         ],
       ),
     ),
@@ -739,7 +733,7 @@ class ReceiptTiles extends StatelessWidget {
   Widget _tile(String label, String value, {Key? key, bool tint = false}) =>
       Container(
         key: key,
-        padding: const EdgeInsets.all(SgSpace.s4),
+        padding: EdgeInsets.all(SgSpace.s4),
         decoration: BoxDecoration(
           color: tint
               ? Color.alphaBlend(
@@ -754,7 +748,7 @@ class ReceiptTiles extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label.toUpperCase(), style: SgText.eyebrow),
-            const SizedBox(height: SgSpace.s2),
+            SizedBox(height: SgSpace.s2),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
@@ -776,7 +770,7 @@ class ReceiptTiles extends StatelessWidget {
       Expanded(
         child: _tile(ticketLabel, ticketText, key: const Key('receipt_ticket')),
       ),
-      const SizedBox(width: SgSpace.s3),
+      SizedBox(width: SgSpace.s3),
       Expanded(
         child: _tile(
           costLabel,

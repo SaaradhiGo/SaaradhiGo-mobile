@@ -74,7 +74,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get smsConsentLine =>
-      'We\'ll text you a one-time code. Msg & data rates may apply.';
+      'हम आपको एक बार उपयोग होने वाला कोड SMS करेंगे। संदेश और डेटा शुल्क लागू हो सकते हैं।';
+
+  @override
+  String get termsLink => 'सेवा की शर्तें';
+
+  @override
+  String get privacyLink => 'गोपनीयता नीति';
+
+  @override
+  String get signInEmailTitle => 'आपका ईमेल';
+
+  @override
+  String get phoneNumberLabel => 'फ़ोन नंबर';
+
+  @override
+  String get emailLabel => 'ईमेल';
+
+  @override
+  String get signInButton => 'साइन इन';
+
+  @override
+  String get mfaCodeHint => '6 अंकों का ऑथेंटिकेटर कोड';
+
+  @override
+  String get signInFailed => 'साइन इन नहीं हो सका';
+
+  @override
+  String get resetLinkSent =>
+      'यदि वह पता किसी खाते का है, तो हमने रीसेट लिंक भेज दिया है।';
+
+  @override
+  String get otpRequestFailed =>
+      'कोड का अनुरोध विफल रहा। कृपया फिर से प्रयास करें।';
 
   @override
   String get verifyTitle => 'कोड डालें';

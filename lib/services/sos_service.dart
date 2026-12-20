@@ -133,13 +133,15 @@ class SosService {
 
       return SosResult(
         ok: false,
-        message: 'We could not alert our team (error '
+        message:
+            'We could not alert our team (error '
             '${response.statusCode}). Please call $_emergencyNumber.',
       );
     } on TimeoutException {
       return SosResult(
         ok: false,
-        message: 'No response from our team. Please call $_emergencyNumber now.',
+        message:
+            'No response from our team. Please call $_emergencyNumber now.',
       );
     } on Object catch (error) {
       // Deliberately broad: in an emergency any failure must still produce the
@@ -147,7 +149,8 @@ class SosService {
       if (kDebugMode) debugPrint('SOS failed: $error');
       return SosResult(
         ok: false,
-        message: 'We could not reach our team. Please call $_emergencyNumber now.',
+        message:
+            'We could not reach our team. Please call $_emergencyNumber now.',
       );
     }
   }

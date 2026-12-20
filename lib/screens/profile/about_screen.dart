@@ -57,14 +57,14 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         children: [
           Text('SaaradhiGo', style: SgText.heading),
-          const SizedBox(height: SgSpace.s2),
+          SizedBox(height: SgSpace.s2),
           FutureBuilder<String?>(
             future: (versionLoader ?? _version)(),
             builder: (c, snap) => (snap.data ?? '').isEmpty
                 ? const SizedBox.shrink()
                 : Text('Version ${snap.data}', style: SgText.caption),
           ),
-          const SizedBox(height: SgSpace.s4),
+          SizedBox(height: SgSpace.s4),
           Text(
             entity.copyright(year ?? DateTime.now().year),
             key: const Key('about_operator'),
@@ -80,12 +80,12 @@ class AboutScreen extends StatelessWidget {
           ])
             if (line.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: SgSpace.s1),
+                padding: EdgeInsets.only(top: SgSpace.s1),
                 child: Text(line, style: SgText.caption),
               ),
-          const SizedBox(height: SgSpace.s6),
+          SizedBox(height: SgSpace.s6),
           Text('POLICIES AND INFORMATION', style: SgText.caption),
-          const SizedBox(height: SgSpace.s2),
+          SizedBox(height: SgSpace.s2),
           for (final link in links)
             InkWell(
               key: Key('about_link_${link.path.substring(1)}'),
