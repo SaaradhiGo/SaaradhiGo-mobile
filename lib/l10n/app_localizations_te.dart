@@ -60,7 +60,19 @@ class AppLocalizationsTe extends AppLocalizations {
   String get countryIndia => 'భారతదేశం';
 
   @override
-  String get countryUnitedStates => 'అమెరికా';
+  String get countryUnitedStates => 'అమెరికా సంయుక్త రాష్ట్రాలు';
+
+  @override
+  String get signInHeading => 'మీ మొబైల్ నంబర్ నమోదు చేయండి';
+
+  @override
+  String get signInContinue => 'కొనసాగించండి';
+
+  @override
+  String get changeLanguage => 'భాష మార్చండి';
+
+  @override
+  String get changeCountry => 'దేశ కోడ్ మార్చండి';
 
   @override
   String get useEmail => 'ఈమెయిల్‌తో కొనసాగండి';

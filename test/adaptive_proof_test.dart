@@ -37,6 +37,11 @@ import 'support/rider_ui_fixtures.dart';
 
 final String? _dir = Platform.environment['PROOF_DIR'];
 
+/// PROOF_ONLY=signin renders only the sign-in set (to signin-v2/), skipping
+/// every other screen.
+final bool _signinOnly = Platform.environment['PROOF_ONLY'] == 'signin';
+final bool _skipAll = _dir == null || _signinOnly;
+
 class _Device {
   const _Device(this.name, this.w, this.h, [this.font = 1.0]);
   final String name;
@@ -178,43 +183,7 @@ void main() {
     String tr(String en, String t) => te ? t : en;
 
     for (final d in _devices) {
-      testWidgets('proof ${d.name} $lang', skip: _dir == null, (tester) async {
-        Future<void> login(String name, {required bool first}) async {
-          SharedPreferences.setMockInitialValues(
-            first ? {} : {SgAppearance.localeKey: lang},
-          );
-          await SgAppearance.instance.restore();
-          await shot(
-            tester,
-            d,
-            name,
-            lang,
-            () => LoginScreen(countryResolver: () async => SignInCountry.india),
-            after: first && te
-                ? () async {
-                    await SgAppearance.instance.setLanguage('te');
-                    await tester.pump(const Duration(milliseconds: 400));
-                  }
-                : null,
-          );
-        }
-
-        await login('signin-first-launch', first: true);
-        await login('signin-returning', first: false);
-        if (d.name == '393x852' || d.name == '360x640') {
-          SharedPreferences.setMockInitialValues({
-            SgAppearance.localeKey: lang,
-          });
-          await SgAppearance.instance.restore();
-          await shot(
-            tester,
-            d,
-            'signin-keyboard-open',
-            lang,
-            () => LoginScreen(countryResolver: () async => SignInCountry.india),
-            keyboard: 300,
-          );
-        }
+      testWidgets('proof ${d.name} $lang', skip: _skipAll, (tester) async {
         SharedPreferences.setMockInitialValues({SgAppearance.localeKey: lang});
         await SgAppearance.instance.restore();
 
@@ -378,7 +347,72 @@ void main() {
     }
   }
 
-  testWidgets('proof QA badge on home 393x852 en', skip: _dir == null, (
+  // Sign-in v2: one number field with the prefix inside, globe top-right.
+  // 360x640 and 393x852, en and te, keyboard closed and open, +91 and +1.
+  for (final lang in ['en', 'te']) {
+    for (final d in _devices.where(
+      (d) => d.name == '360x640' || d.name == '393x852',
+    )) {
+      testWidgets(
+        'proof sign-in v2 ${d.name} $lang',
+        skip: _dir == null || !_signinOnly,
+        (tester) async {
+          for (final country in [SignInCountry.india, SignInCountry.usa]) {
+            final tag = country == SignInCountry.india ? '91' : '1';
+            for (final keyboard in [0.0, 300.0]) {
+              SharedPreferences.setMockInitialValues({
+                SgAppearance.localeKey: lang,
+              });
+              await SgAppearance.instance.restore();
+              await shot(
+                tester,
+                d,
+                'signin-plus$tag-${keyboard > 0 ? 'keyboard-open' : 'keyboard-closed'}',
+                lang,
+                () => LoginScreen(countryResolver: () async => country),
+                keyboard: keyboard,
+                after: keyboard > 0
+                    ? () async {
+                        await tester.tap(find.byType(TextField).first);
+                        await tester.pump(const Duration(milliseconds: 400));
+                      }
+                    : null,
+              );
+            }
+          }
+          // The two sheets, opened from the globe and from the prefix.
+          SharedPreferences.setMockInitialValues({
+            SgAppearance.localeKey: lang,
+          });
+          await SgAppearance.instance.restore();
+          await shot(
+            tester,
+            d,
+            'signin-language-sheet',
+            lang,
+            () => LoginScreen(countryResolver: () async => SignInCountry.india),
+            after: () async {
+              await tester.tap(find.byKey(const Key('login_language_button')));
+              await tester.pump(const Duration(milliseconds: 500));
+            },
+          );
+          await shot(
+            tester,
+            d,
+            'signin-country-sheet',
+            lang,
+            () => LoginScreen(countryResolver: () async => SignInCountry.india),
+            after: () async {
+              await tester.tap(find.byKey(const Key('login_country_prefix')));
+              await tester.pump(const Duration(milliseconds: 500));
+            },
+          );
+        },
+      );
+    }
+  }
+
+  testWidgets('proof QA badge on home 393x852 en', skip: _skipAll, (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});

@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
-import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:saaradhigo_rider/core/market/market_config_store.dart';
@@ -167,8 +166,8 @@ void main() {
     expect(find.byKey(const Key('login_tab_email')), findsOneWidget);
     // The email form is not built until the tab is chosen.
     expect(find.byKey(const Key('login_email_field')), findsNothing);
-    expect(find.text('Your mobile number'), findsOneWidget);
-    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets(
@@ -180,7 +179,7 @@ void main() {
       await pump(tester, withMarket: true);
 
       await tester.enterText(find.byType(TextField).first, '9876543210');
-      await tester.tap(find.text('Send code'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -360,22 +359,23 @@ void main() {
     await tester.tap(find.byKey(const Key('login_tab_mobile')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your mobile number'), findsOneWidget);
+    expect(find.text('Enter your mobile number'), findsOneWidget);
     expect(find.byKey(const Key('login_email_field')), findsNothing);
-    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
-  testWidgets('a first launch shows the three language tiles; a tap switches '
-      'and keeps the language', (tester) async {
+  testWidgets('no language chips on sign-in; the globe opens the sheet and a '
+      'tap switches and keeps the language', (tester) async {
     await pump(tester);
+    expect(find.byKey(const Key('lang_tile_te')), findsNothing);
+    await tester.tap(find.byKey(const Key('login_language_button')));
+    await tester.pumpAndSettle();
     for (final code in ['te', 'hi', 'en']) {
-      expect(find.byKey(Key('lang_tile_$code')), findsOneWidget);
-      expect(
-        tester.getSize(find.byKey(Key('lang_tile_$code'))).height,
-        greaterThanOrEqualTo(SgLayout.current.touchHeight),
-      );
+      expect(find.byKey(Key('choice_$code')), findsOneWidget);
     }
-    await tester.tap(find.byKey(const Key('lang_tile_te')));
+    expect(find.text('తెలుగు'), findsOneWidget);
+    expect(find.text('हिन्दी'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('choice_te')));
     await tester.pumpAndSettle();
     expect(SgAppearance.instance.language, 'te');
     expect(SgAppearance.instance.hasSavedLanguage, isTrue);
@@ -384,13 +384,47 @@ void main() {
     await SgAppearance.instance.setLanguage('en');
   });
 
-  testWidgets('a later launch skips the tiles', (tester) async {
+  testWidgets('a saved language is kept on a later launch', (tester) async {
     SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'hi'});
     await SgAppearance.instance.restore();
     await pump(tester);
-    expect(find.byKey(const Key('lang_tile_te')), findsNothing);
     expect(SgAppearance.instance.language, 'hi');
     SharedPreferences.setMockInitialValues({});
     await SgAppearance.instance.restore();
+  });
+
+  group('language default from the phone', () {
+    Future<String> restored(Map<String, Object> saved, String? system) async {
+      SharedPreferences.setMockInitialValues(saved);
+      await SgAppearance.instance.restore(null, system);
+      return SgAppearance.instance.language;
+    }
+
+    tearDown(() async {
+      SharedPreferences.setMockInitialValues({});
+      await SgAppearance.instance.restore();
+    });
+
+    test('te, hi and en on the phone are used', () async {
+      expect(await restored({}, 'te'), 'te');
+      expect(await restored({}, 'hi'), 'hi');
+      expect(await restored({}, 'en'), 'en');
+    });
+
+    test('any other phone language is English', () async {
+      expect(await restored({}, 'fr'), 'en');
+      expect(await restored({}, 'ta'), 'en');
+      expect(await restored({}, null), 'en');
+    });
+
+    test('a saved choice wins over the phone', () async {
+      expect(await restored({SgAppearance.localeKey: 'en'}, 'te'), 'en');
+      expect(await restored({SgAppearance.localeKey: 'hi'}, 'fr'), 'hi');
+    });
+
+    test('the default is not a saved choice', () async {
+      await restored({}, 'te');
+      expect(SgAppearance.instance.hasSavedLanguage, isFalse);
+    });
   });
 }

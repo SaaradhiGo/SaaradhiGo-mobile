@@ -6,6 +6,8 @@
 /// app starts in English.
 library;
 
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,7 +83,14 @@ class SgAppearance extends ChangeNotifier {
   }
 
   /// Reads the saved choices. Called once before the first frame.
-  Future<void> restore([SharedPreferences? prefs]) async {
+  ///
+  /// With no saved language the phone's own language is used when the app has
+  /// it (te, hi, en), else English. A saved choice always wins. The default is
+  /// not "saved": the rider has not chosen it.
+  Future<void> restore([
+    SharedPreferences? prefs,
+    String? systemLanguage,
+  ]) async {
     final p = prefs ?? await SharedPreferences.getInstance();
     final saved = p.getString(themeKey);
     final match = SgThemeChoice.values.where((c) => c.name == saved);
@@ -89,8 +98,18 @@ class SgAppearance extends ChangeNotifier {
     _theme = _themeSaved ? match.first : SgThemeChoice.light;
     final lang = p.getString(localeKey);
     _languageSaved = supportedLanguages.contains(lang);
-    _language = _languageSaved ? lang! : 'en';
+    _language = _languageSaved
+        ? lang!
+        : languageForSystem(
+            systemLanguage ?? PlatformDispatcher.instance.locale.languageCode,
+          );
     apply();
+  }
+
+  /// The app language for a phone language code: te, hi or en, else English.
+  static String languageForSystem(String? code) {
+    final c = code?.toLowerCase();
+    return supportedLanguages.contains(c) ? c! : 'en';
   }
 
   /// Pushes the choice into [SgColors] and [SgText]. Safe to call any time.

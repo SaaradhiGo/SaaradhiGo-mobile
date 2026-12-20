@@ -60,7 +60,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get countryIndia => 'भारत';
 
   @override
-  String get countryUnitedStates => 'अमेरिका';
+  String get countryUnitedStates => 'संयुक्त राज्य अमेरिका';
+
+  @override
+  String get signInHeading => 'अपना मोबाइल नंबर दर्ज करें';
+
+  @override
+  String get signInContinue => 'जारी रखें';
+
+  @override
+  String get changeLanguage => 'भाषा बदलें';
+
+  @override
+  String get changeCountry => 'देश कोड बदलें';
 
   @override
   String get useEmail => 'ईमेल से जारी रखें';

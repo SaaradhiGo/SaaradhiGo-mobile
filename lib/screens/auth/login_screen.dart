@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -13,7 +13,6 @@ import '../../core/legal/policy_links.dart';
 import '../profile/about_screen.dart' show openPolicy;
 
 import '../../ui/appearance_settings.dart';
-import '../../ui/sg_appearance.dart';
 import '../../ui/sg_brand.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
@@ -29,7 +28,7 @@ class LoginScreen extends StatefulWidget {
   /// Arrived here because the session ended: says to log in again.
   final bool sessionExpired;
 
-  /// Which country a fresh install starts on (SIM, then device locale).
+  /// Which country a fresh install starts on (SIM, network, then device locale).
   /// A parameter so a test can answer without a phone.
   final Future<SignInCountry> Function() countryResolver;
 
@@ -225,6 +224,70 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _pickCountry() async {
+    final l = sgStrings(context);
+    final names = {
+      SignInCountry.india: l.countryIndia,
+      SignInCountry.usa: l.countryUnitedStates,
+    };
+    final picked = await showModalBottomSheet<SignInCountry>(
+      context: context,
+      backgroundColor: SgColors.bg100,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(SgRadius.lg)),
+      ),
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(SgSpace.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.signInCountry, style: SgText.title),
+              SizedBox(height: SgSpace.s3),
+              for (final c in SignInCountry.values)
+                Semantics(
+                  button: true,
+                  selected: c == _country,
+                  excludeSemantics: true,
+                  label: '${names[c]} ${c.dialPrefix}',
+                  child: InkWell(
+                    key: Key('login_country_${c.isoCode.toLowerCase()}'),
+                    onTap: () => Navigator.of(sheet).pop(c),
+                    borderRadius: BorderRadius.circular(SgRadius.md),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Row(
+                        children: [
+                          Text(c.flag, style: SgText.title),
+                          SizedBox(width: SgSpace.s3),
+                          Expanded(
+                            child: Text(
+                              '${names[c]} ${c.dialPrefix}',
+                              style: SgText.body,
+                            ),
+                          ),
+                          if (c == _country)
+                            SgIcon(
+                              SgIcons.check,
+                              size: 22,
+                              color: SgColors.goldText,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _countryPicked = true;
+    _setCountry(picked);
+  }
+
   @override
   void dispose() {
     _revealTimer?.cancel();
@@ -234,9 +297,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _mfaController.dispose();
     super.dispose();
   }
-
-  /// Shown on a first launch only: no language saved on this device yet.
-  late final bool _showLanguageTiles = !SgAppearance.instance.hasSavedLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +334,7 @@ class _LoginScreenState extends State<LoginScreen> {
           else
             SgPrimaryButton(
               key: const Key('login_submit'),
-              label: mobile ? l.sendCode : l.signInButton,
+              label: mobile ? l.signInContinue : l.signInButton,
               onPressed: mobile ? _requestOtp : _signInWithEmail,
             ),
           SizedBox(height: SgSpace.s3),
@@ -344,9 +404,32 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: SgBrandLockup(badgeSize: layout.badgeSize),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: SgBrandLockup(
+                                  badgeSize: layout.badgeSize,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              key: const Key('login_language_button'),
+                              tooltip: l.changeLanguage,
+                              constraints: BoxConstraints(
+                                minWidth: SgLayout.current.touchHeight,
+                                minHeight: SgLayout.current.touchHeight,
+                              ),
+                              onPressed: () => showLanguagePicker(context),
+                              icon: Icon(
+                                Icons.language,
+                                color: SgColors.inkMuted,
+                                size: 24,
+                              ),
+                            ),
+                          ],
                         ),
                         SizedBox(height: SgSpace.s6),
                         if (widget.sessionExpired) ...[
@@ -365,28 +448,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           SizedBox(height: SgSpace.s4),
                         ],
-                        if (_showLanguageTiles) ...[
-                          Text(l.langChooseTitle, style: SgText.heading),
-                          SizedBox(height: SgSpace.s4),
-                          Wrap(
-                            spacing: SgSpace.s2,
-                            runSpacing: SgSpace.s2,
-                            children: [
-                              for (final code in const ['te', 'hi', 'en'])
-                                LanguageChip(
-                                  key: Key('lang_tile_$code'),
-                                  label: languageLabel(l, code),
-                                  selected:
-                                      SgAppearance.instance.language == code,
-                                  onTap: () =>
-                                      SgAppearance.instance.setLanguage(code),
-                                ),
-                            ],
-                          ),
-                          SizedBox(height: SgSpace.s5),
-                        ],
                         Text(
-                          mobile ? l.phoneTitle : l.signInEmailTitle,
+                          mobile ? l.signInHeading : l.signInEmailTitle,
                           key: _titleKey,
                           style: SgText.title,
                         ),
@@ -435,25 +498,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                         if (mobile) ...[
-                          _CountryPicker(
-                            selected: _country,
-                            label: l.signInCountry,
-                            names: {
-                              SignInCountry.india: l.countryIndia,
-                              SignInCountry.usa: l.countryUnitedStates,
-                            },
-                            onChanged: (c) {
-                              _countryPicked = true;
-                              _setCountry(c);
-                            },
-                          ),
-                          SizedBox(height: SgSpace.s3),
                           KeyedSubtree(
                             key: _fieldKey,
                             child: _PhoneField(
                               controller: _phoneController,
-                              dialPrefix: _country.dialPrefix,
+                              country: _country,
                               hint: l.phoneHint,
+                              changeLabel: l.changeCountry,
+                              onPrefixTap: _pickCountry,
                             ),
                           ),
                         ],
@@ -503,148 +555,22 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// One of the three first-launch language choices: a compact chip with the
-/// language's name in its own script. It is as tall as its text needs (never a
-/// fixed height), at least [SgLayout.touchHeight].
-class LanguageChip extends StatelessWidget {
-  const LanguageChip({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    excludeSemantics: true,
-    child: Material(
-      color: selected ? SgColors.goldSoft : SgColors.bg200,
-      borderRadius: BorderRadius.circular(SgRadius.pill),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(SgRadius.pill),
-        child: AnimatedContainer(
-          duration: SgMotion.press,
-          curve: SgMotion.curve,
-          constraints: BoxConstraints(minHeight: SgLayout.current.touchHeight),
-          padding: EdgeInsets.symmetric(
-            horizontal: SgSpace.s4,
-            vertical: SgSpace.s2,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(SgRadius.pill),
-            border: Border.all(
-              color: selected ? SgColors.gold500 : SgColors.line,
-              width: selected ? 2.5 : 1,
-            ),
-          ),
-          child: Text(
-            label,
-            style: SgText.body.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// SIM country, then the device locale's country; see [defaultSignInCountry].
-Future<SignInCountry> resolveSignInCountry() async => defaultSignInCountry(
-  simIso: await readSimCountry(),
-  localeCountry: PlatformDispatcher.instance.locale.countryCode,
-);
-
-/// The two sign-in countries as side-by-side choices: flag, short name and
-/// dialling code, 56px tall, the selected one outlined in gold.
-class _CountryPicker extends StatelessWidget {
-  const _CountryPicker({
-    required this.selected,
-    required this.label,
-    required this.names,
-    required this.onChanged,
-  });
-
-  final SignInCountry selected;
-  final String label;
-  final Map<SignInCountry, String> names;
-  final ValueChanged<SignInCountry> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    label: label,
-    child: Row(
-      children: [
-        for (final c in SignInCountry.values) ...[
-          if (c != SignInCountry.values.first) SizedBox(width: SgSpace.s2),
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: c == selected,
-              excludeSemantics: true,
-              label: '${names[c]} ${c.dialPrefix}',
-              child: Material(
-                color: c == selected ? SgColors.goldSoft : SgColors.bg200,
-                borderRadius: BorderRadius.circular(SgRadius.md),
-                child: InkWell(
-                  key: Key('login_country_${c.isoCode.toLowerCase()}'),
-                  onTap: () => onChanged(c),
-                  borderRadius: BorderRadius.circular(SgRadius.md),
-                  child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: SgLayout.current.tileHeight,
-                    ),
-                    padding: EdgeInsets.symmetric(horizontal: SgSpace.s3),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(SgRadius.md),
-                      border: Border.all(
-                        color: c == selected ? SgColors.gold500 : SgColors.line,
-                        width: c == selected ? 2.5 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Text(c.flag, style: SgText.title),
-                        SizedBox(width: SgSpace.s2),
-                        Expanded(
-                          child: Text(
-                            '${names[c]} ${c.dialPrefix}',
-                            style: SgText.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    ),
-  );
-}
-
-/// The phone field: the chosen country's dialling code, then the number.
+/// The phone field: the country prefix (flag, dial code, chevron) sits inside
+/// the field and opens the country sheet; then the number.
 class _PhoneField extends StatelessWidget {
   const _PhoneField({
     required this.controller,
-    required this.dialPrefix,
+    required this.country,
     required this.hint,
+    required this.changeLabel,
+    required this.onPrefixTap,
   });
 
   final TextEditingController controller;
-  final String dialPrefix;
+  final SignInCountry country;
   final String hint;
+  final String changeLabel;
+  final VoidCallback onPrefixTap;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -656,13 +582,42 @@ class _PhoneField extends StatelessWidget {
     ),
     child: Row(
       children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: SgSpace.s4),
-          child: Text(
-            dialPrefix,
-            style: SgText.title.copyWith(
-              fontSize: SgText.sizeTitle,
-              height: 26 / 20,
+        Semantics(
+          button: true,
+          label: '$changeLabel ${country.dialPrefix}',
+          excludeSemantics: true,
+          child: InkWell(
+            key: const Key('login_country_prefix'),
+            onTap: onPrefixTap,
+            borderRadius: BorderRadius.horizontal(
+              left: Radius.circular(SgRadius.md),
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: SgSpace.s3,
+                right: SgSpace.s2,
+                top: SgSpace.s2,
+                bottom: SgSpace.s2,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(country.flag, style: SgText.title),
+                  SizedBox(width: SgSpace.s2),
+                  Text(
+                    country.dialPrefix,
+                    style: SgText.title.copyWith(
+                      fontSize: SgText.sizeTitle,
+                      height: 26 / 20,
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    color: SgColors.inkMuted,
+                    size: 24,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

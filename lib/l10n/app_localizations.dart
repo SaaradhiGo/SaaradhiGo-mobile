@@ -205,8 +205,32 @@ abstract class AppLocalizations {
   /// Sign-in: country option, USA (+1).
   ///
   /// In en, this message translates to:
-  /// **'USA'**
+  /// **'United States'**
   String get countryUnitedStates;
+
+  /// Sign-in: heading above the one number field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number'**
+  String get signInHeading;
+
+  /// Sign-in: primary button that asks for the code (phone) or signs in (email).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get signInContinue;
+
+  /// Sign-in: label of the globe button that opens the language sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get changeLanguage;
+
+  /// Sign-in: label of the +91 prefix button that opens the country sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change country code'**
+  String get changeCountry;
 
   /// Sign-in: switch to email and password.
   ///

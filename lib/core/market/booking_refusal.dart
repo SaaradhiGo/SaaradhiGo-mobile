@@ -32,7 +32,8 @@ String get kCashNotAvailableMessage => sgStringsNow().msgCashNotAvailable;
 /// The booking-socket variant. Booking has no payment choice yet (every ride is
 /// booked as cash and paid online after the trip if the rider wants), so there
 /// is no "other method" to point to: say only what the rider can do.
-String get kCashNotAvailableAtBookingMessage => sgStringsNow().msgCashNotAvailableBooking;
+String get kCashNotAvailableAtBookingMessage =>
+    sgStringsNow().msgCashNotAvailableBooking;
 
 /// The rider's last trip is unpaid (`UNPAID_LAST_TRIP`, booking socket error
 /// frame). The server's own message is shown; with `can_retry_card` the card

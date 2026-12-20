@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../../utils/position.dart';
 import '../../ui/sg_layout.dart';
 
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
+import '../../core/notifications/notification_permission.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/unpaid_trips_provider.dart';
 import 'package:geolocator/geolocator.dart';
@@ -84,6 +86,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _getCurrentLocation();
+      // First arrival on home after sign-in; asks once per device.
+      unawaited(NotificationPermissionPrompt.askOnce());
       context.read<MapProvider>().fetchDynamicHomeData();
       context.read<NotificationProvider>().fetchNotifications();
       // A past trip still to pay shows the "Pay now" banner (17 Dec).
@@ -1255,9 +1259,7 @@ class _LocationCardState extends State<_LocationCard> {
             );
           } catch (e) {
             // Pickup outside our service area: show ComingSoonOverlay and stop.
-            if (e.toString().contains(
-              sgStringsNow().pickupOutsideArea,
-            )) {
+            if (e.toString().contains(sgStringsNow().pickupOutsideArea)) {
               if (mounted) {
                 showDialog(
                   context: context,

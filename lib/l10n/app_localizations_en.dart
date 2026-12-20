@@ -60,7 +60,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countryIndia => 'India';
 
   @override
-  String get countryUnitedStates => 'USA';
+  String get countryUnitedStates => 'United States';
+
+  @override
+  String get signInHeading => 'Enter your mobile number';
+
+  @override
+  String get signInContinue => 'Continue';
+
+  @override
+  String get changeLanguage => 'Change language';
+
+  @override
+  String get changeCountry => 'Change country code';
 
   @override
   String get useEmail => 'Use email instead';

@@ -6,6 +6,8 @@
 /// could never sign in with a US number. The sign-in screen now asks.
 library;
 
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -27,9 +29,14 @@ enum SignInCountry {
   String phoneFor(String nationalNumber) => '$dialPrefix$nationalNumber';
 }
 
-/// SIM country first, then the device locale's country; India and the United
-/// States map to themselves, anything else (or nothing) to India.
-SignInCountry defaultSignInCountry({String? simIso, String? localeCountry}) {
+/// SIM country first, then the network's, then the device locale's country;
+/// India and the United States map to themselves, anything else (or nothing)
+/// to India.
+SignInCountry defaultSignInCountry({
+  String? simIso,
+  String? networkIso,
+  String? localeCountry,
+}) {
   SignInCountry? pick(String? iso) {
     switch (iso?.trim().toUpperCase()) {
       case 'IN':
@@ -41,20 +48,42 @@ SignInCountry defaultSignInCountry({String? simIso, String? localeCountry}) {
   }
 
   // A SIM that answers (any country) decides; only an absent SIM falls
-  // through to the locale.
-  final sim = simIso?.trim() ?? '';
-  if (sim.isNotEmpty) return pick(sim) ?? SignInCountry.india;
+  // through to the network, and only an absent network to the locale.
+  for (final iso in [simIso, networkIso]) {
+    final v = iso?.trim() ?? '';
+    if (v.isNotEmpty) return pick(v) ?? SignInCountry.india;
+  }
   return pick(localeCountry) ?? SignInCountry.india;
 }
+
+/// Looks up the country for a fresh install. The lookups are parameters so a
+/// test can answer without a phone; they default to the platform channel,
+/// which answers null where there is none (tests, iOS, web), so the device
+/// locale decides.
+Future<SignInCountry> resolveSignInCountry({
+  Future<String?> Function() sim = readSimCountry,
+  Future<String?> Function() network = readNetworkCountry,
+  String? localeCountry,
+}) async => defaultSignInCountry(
+  simIso: await sim(),
+  networkIso: await network(),
+  localeCountry:
+      localeCountry ?? PlatformDispatcher.instance.locale.countryCode,
+);
 
 const _channel = MethodChannel('saaradhigo/sim');
 
 /// The SIM's country (ISO, lower case from Android), or null when there is no
 /// SIM, no permission need, or no platform support (iOS, web, tests).
-Future<String?> readSimCountry() async {
+Future<String?> readSimCountry() => _read('simCountry');
+
+/// The mobile network's country, or null in the same cases.
+Future<String?> readNetworkCountry() => _read('networkCountry');
+
+Future<String?> _read(String method) async {
   if (kIsWeb) return null;
   try {
-    final iso = await _channel.invokeMethod<String>('simCountry');
+    final iso = await _channel.invokeMethod<String>(method);
     return (iso == null || iso.isEmpty) ? null : iso;
   } on Object {
     return null;
