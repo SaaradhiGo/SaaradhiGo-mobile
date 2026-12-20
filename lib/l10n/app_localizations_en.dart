@@ -1537,4 +1537,317 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgPaymentVerifyFailed => 'Payment verification failed.';
+
+  @override
+  String get psTitle => 'Privacy & Security';
+
+  @override
+  String get psAccountSecurity => 'Account Security';
+
+  @override
+  String get psTwoFactorSub =>
+      'Add an extra layer of security to your account.';
+
+  @override
+  String get psPasswordSub =>
+      'Update your password regularly to keep your account safe.';
+
+  @override
+  String get psDataPrivacy => 'Data Privacy';
+
+  @override
+  String get psLocationSub =>
+      'Control when SaaradhiGo can access your location.';
+
+  @override
+  String get psNotificationsSub =>
+      'Choose how you want to receive offers and updates.';
+
+  @override
+  String get psDataSub => 'Download or delete your account data securely.';
+
+  @override
+  String get rpThanks => 'Thanks — we have it';
+
+  @override
+  String rpReference(String id) {
+    return 'Your reference is #$id. Support will reply in the app.';
+  }
+
+  @override
+  String get rpReplyInApp => 'Support will reply in the app.';
+
+  @override
+  String get rpWhatWentWrong => 'What went wrong?';
+
+  @override
+  String get rpHelper => 'Include what happened and when, if you can.';
+
+  @override
+  String get rpDescribe => 'Please describe the problem.';
+
+  @override
+  String get rpTooShort => 'A sentence or two helps support act on it.';
+
+  @override
+  String rpAttachedTrip(String id) {
+    return 'This will be attached to trip #$id.';
+  }
+
+  @override
+  String get npSaveFailed =>
+      'We couldn\'t save that change. Your setting has not changed.';
+
+  @override
+  String get npChannelInApp => 'In the app';
+
+  @override
+  String get npChannelPush => 'Push notifications';
+
+  @override
+  String get npChannelSms => 'SMS';
+
+  @override
+  String get npChannelEmail => 'Email';
+
+  @override
+  String get npRideUpdates => 'Ride and account updates';
+
+  @override
+  String get npOffers => 'Offers and news';
+
+  @override
+  String get npOffersNote =>
+      'Choose where you would like to hear about offers. You can change this at any time.';
+
+  @override
+  String get npTitle => 'Notification preferences';
+
+  @override
+  String get npLoadFailed => 'We couldn\'t load your notification preferences.';
+
+  @override
+  String get rfTitle => 'Refer & Earn';
+
+  @override
+  String get rfLoadFailed => 'We couldn\'t load your referral details.';
+
+  @override
+  String get rfYourCode => 'Your referral code';
+
+  @override
+  String get rfNoOffer =>
+      'There is no referral offer running right now. Your code stays the same and will work when one starts.';
+
+  @override
+  String get rfYourInvites => 'Your invites';
+
+  @override
+  String get rfInvited => 'Invited';
+
+  @override
+  String get rfCompletedRides => 'Completed rides';
+
+  @override
+  String get rfPendingReview => 'Pending review';
+
+  @override
+  String rfRewardsEarned(String amount) {
+    return 'Rewards earned: $amount';
+  }
+
+  @override
+  String get rfNoRewards => 'No rewards earned yet';
+
+  @override
+  String rfPendingAmount(String amount) {
+    return 'Pending review: $amount';
+  }
+
+  @override
+  String get rfNobodyYet =>
+      'Nobody has used your code yet. Share it to get started.';
+
+  @override
+  String rfShareText(String code) {
+    return 'Join me on SaaradhiGo. Use my referral code $code when you sign up.';
+  }
+
+  @override
+  String rfOfferBoth(String rides, String mine, String theirs) {
+    return 'When a friend you invite $rides, you get $mine and they get $theirs.';
+  }
+
+  @override
+  String rfOfferMine(String rides, String mine) {
+    return 'When a friend you invite $rides, you get $mine.';
+  }
+
+  @override
+  String rfOfferTheirs(String rides, String theirs) {
+    return 'When a friend you invite $rides, they get $theirs.';
+  }
+
+  @override
+  String get rfOfferNone => 'Invite friends to SaaradhiGo with your code.';
+
+  @override
+  String rfCompletesRides(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'completes $n rides',
+      one: 'completes 1 ride',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rfFirstRides => 'takes their first rides';
+
+  @override
+  String get rfJoinedPending =>
+      'You joined with a referral code. Your reward is pending review.';
+
+  @override
+  String rfJoinedProgress(String done, String total, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'rides',
+      one: 'ride',
+    );
+    return 'You joined with a referral code: $done of $total $_temp0 done.';
+  }
+
+  @override
+  String get rfJoined => 'You joined with a referral code.';
+
+  @override
+  String rfRowRewardEarned(String amount) {
+    return 'Reward earned: $amount';
+  }
+
+  @override
+  String get rfRowCompleted => 'Completed';
+
+  @override
+  String get rfRowOnItsWay => 'Reward on its way';
+
+  @override
+  String rfRowProgress(String done, String total, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'rides',
+      one: 'ride',
+    );
+    return '$done of $total $_temp0';
+  }
+
+  @override
+  String get rfRowJoined => 'Joined';
+
+  @override
+  String get rfRefuseSelf => 'That\'s your own code. Ask a friend for theirs.';
+
+  @override
+  String get rfRefuseAlready =>
+      'A referral code has already been used on this account.';
+
+  @override
+  String get rfRefuseNotFound =>
+      'We couldn\'t find that referral code. Please check it and try again.';
+
+  @override
+  String get rfRefuseDevice =>
+      'A referral code has already been used on this phone.';
+
+  @override
+  String get rfRefuseNoCampaign =>
+      'There is no referral offer running right now.';
+
+  @override
+  String get rfRefuseTooLate =>
+      'A referral code can only be added before your first ride.';
+
+  @override
+  String get rfRefuseNotEligible =>
+      'Referral codes aren\'t available for this account.';
+
+  @override
+  String get rfRefuseDefault =>
+      'We couldn\'t add that referral code. You can still use the app and add it later from Refer & Earn.';
+
+  @override
+  String get promoNotFound => 'That code isn\'t valid.';
+
+  @override
+  String get promoNotYetValid => 'That code isn\'t active yet.';
+
+  @override
+  String get promoExpired => 'That code has expired.';
+
+  @override
+  String get promoWrongZone =>
+      'That code isn\'t available for this pickup area.';
+
+  @override
+  String get promoMinFare =>
+      'This ride doesn\'t meet the minimum fare for that code.';
+
+  @override
+  String get promoUserLimit => 'You\'ve already used that code.';
+
+  @override
+  String get promoLimitReached => 'That code has been fully claimed.';
+
+  @override
+  String get promoBudgetExhausted => 'That offer has ended.';
+
+  @override
+  String get promoNewRidersOnly => 'That code is for first-time riders only.';
+
+  @override
+  String get promoInvalid => 'That code couldn\'t be applied.';
+
+  @override
+  String promoCheckFare(String message) {
+    return '$message Please check the fare and book again.';
+  }
+
+  @override
+  String get errNoConnection =>
+      'Could not reach SaaradhiGo. Check your connection.';
+
+  @override
+  String get errCodeNotAccepted => 'That code was not accepted.';
+
+  @override
+  String get errInvalidLogin => 'Invalid email or password.';
+
+  @override
+  String get errOtpRequest =>
+      'Failed to request OTP. Please check your number.';
+
+  @override
+  String get errOtpInvalid => 'Invalid OTP. Please try again.';
+
+  @override
+  String get errProfileFetch => 'Failed to fetch profile.';
+
+  @override
+  String get errSessionClear => 'Failed to clear session.';
+
+  @override
+  String get errNotifNoServer =>
+      'Could not reach the server. Check your connection.';
+
+  @override
+  String errNotifLoadStatus(String status) {
+    return 'Could not load notifications (error $status).';
+  }
+
+  @override
+  String get errNotifLoad => 'Could not load notifications.';
 }

@@ -2817,6 +2817,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment verification failed.'**
   String get msgPaymentVerifyFailed;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Security'**
+  String get psTitle;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Account Security'**
+  String get psAccountSecurity;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Add an extra layer of security to your account.'**
+  String get psTwoFactorSub;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Update your password regularly to keep your account safe.'**
+  String get psPasswordSub;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Data Privacy'**
+  String get psDataPrivacy;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Control when SaaradhiGo can access your location.'**
+  String get psLocationSub;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to receive offers and updates.'**
+  String get psNotificationsSub;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Download or delete your account data securely.'**
+  String get psDataSub;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — we have it'**
+  String get rpThanks;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Your reference is #{id}. Support will reply in the app.'**
+  String rpReference(String id);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Support will reply in the app.'**
+  String get rpReplyInApp;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get rpWhatWentWrong;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Include what happened and when, if you can.'**
+  String get rpHelper;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Please describe the problem.'**
+  String get rpDescribe;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'A sentence or two helps support act on it.'**
+  String get rpTooShort;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'This will be attached to trip #{id}.'**
+  String rpAttachedTrip(String id);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t save that change. Your setting has not changed.'**
+  String get npSaveFailed;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'In the app'**
+  String get npChannelInApp;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get npChannelPush;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get npChannelSms;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get npChannelEmail;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Ride and account updates'**
+  String get npRideUpdates;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Offers and news'**
+  String get npOffers;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where you would like to hear about offers. You can change this at any time.'**
+  String get npOffersNote;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Notification preferences'**
+  String get npTitle;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your notification preferences.'**
+  String get npLoadFailed;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Refer & Earn'**
+  String get rfTitle;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your referral details.'**
+  String get rfLoadFailed;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Your referral code'**
+  String get rfYourCode;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'There is no referral offer running right now. Your code stays the same and will work when one starts.'**
+  String get rfNoOffer;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Your invites'**
+  String get rfYourInvites;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get rfInvited;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Completed rides'**
+  String get rfCompletedRides;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get rfPendingReview;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards earned: {amount}'**
+  String rfRewardsEarned(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards earned yet'**
+  String get rfNoRewards;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review: {amount}'**
+  String rfPendingAmount(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has used your code yet. Share it to get started.'**
+  String get rfNobodyYet;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Join me on SaaradhiGo. Use my referral code {code} when you sign up.'**
+  String rfShareText(String code);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'When a friend you invite {rides}, you get {mine} and they get {theirs}.'**
+  String rfOfferBoth(String rides, String mine, String theirs);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'When a friend you invite {rides}, you get {mine}.'**
+  String rfOfferMine(String rides, String mine);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'When a friend you invite {rides}, they get {theirs}.'**
+  String rfOfferTheirs(String rides, String theirs);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends to SaaradhiGo with your code.'**
+  String get rfOfferNone;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{completes 1 ride} other{completes {n} rides}}'**
+  String rfCompletesRides(int n);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'takes their first rides'**
+  String get rfFirstRides;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'You joined with a referral code. Your reward is pending review.'**
+  String get rfJoinedPending;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'You joined with a referral code: {done} of {total} {n, plural, =1{ride} other{rides}} done.'**
+  String rfJoinedProgress(String done, String total, int n);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'You joined with a referral code.'**
+  String get rfJoined;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Reward earned: {amount}'**
+  String rfRowRewardEarned(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get rfRowCompleted;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Reward on its way'**
+  String get rfRowOnItsWay;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} {n, plural, =1{ride} other{rides}}'**
+  String rfRowProgress(String done, String total, int n);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get rfRowJoined;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s your own code. Ask a friend for theirs.'**
+  String get rfRefuseSelf;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'A referral code has already been used on this account.'**
+  String get rfRefuseAlready;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find that referral code. Please check it and try again.'**
+  String get rfRefuseNotFound;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'A referral code has already been used on this phone.'**
+  String get rfRefuseDevice;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'There is no referral offer running right now.'**
+  String get rfRefuseNoCampaign;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'A referral code can only be added before your first ride.'**
+  String get rfRefuseTooLate;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Referral codes aren\'t available for this account.'**
+  String get rfRefuseNotEligible;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t add that referral code. You can still use the app and add it later from Refer & Earn.'**
+  String get rfRefuseDefault;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t valid.'**
+  String get promoNotFound;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t active yet.'**
+  String get promoNotYetValid;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired.'**
+  String get promoExpired;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t available for this pickup area.'**
+  String get promoWrongZone;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'This ride doesn\'t meet the minimum fare for that code.'**
+  String get promoMinFare;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already used that code.'**
+  String get promoUserLimit;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code has been fully claimed.'**
+  String get promoLimitReached;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That offer has ended.'**
+  String get promoBudgetExhausted;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code is for first-time riders only.'**
+  String get promoNewRidersOnly;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code couldn\'t be applied.'**
+  String get promoInvalid;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'{message} Please check the fare and book again.'**
+  String promoCheckFare(String message);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach SaaradhiGo. Check your connection.'**
+  String get errNoConnection;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'That code was not accepted.'**
+  String get errCodeNotAccepted;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get errInvalidLogin;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to request OTP. Please check your number.'**
+  String get errOtpRequest;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid OTP. Please try again.'**
+  String get errOtpInvalid;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch profile.'**
+  String get errProfileFetch;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear session.'**
+  String get errSessionClear;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection.'**
+  String get errNotifNoServer;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications (error {status}).'**
+  String errNotifLoadStatus(String status);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications.'**
+  String get errNotifLoad;
 }
 
 class _AppLocalizationsDelegate

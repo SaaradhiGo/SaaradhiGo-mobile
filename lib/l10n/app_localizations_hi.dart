@@ -1527,4 +1527,306 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get msgPaymentVerifyFailed => 'भुगतान सत्यापन विफल रहा।';
+
+  @override
+  String get psTitle => 'गोपनीयता और सुरक्षा';
+
+  @override
+  String get psAccountSecurity => 'खाता सुरक्षा';
+
+  @override
+  String get psTwoFactorSub =>
+      'अपने खाते में सुरक्षा की एक अतिरिक्त परत जोड़ें।';
+
+  @override
+  String get psPasswordSub =>
+      'अपना खाता सुरक्षित रखने के लिए पासवर्ड नियमित रूप से बदलें।';
+
+  @override
+  String get psDataPrivacy => 'डेटा गोपनीयता';
+
+  @override
+  String get psLocationSub =>
+      'तय करें कि SaaradhiGo आपकी लोकेशन कब देख सकता है।';
+
+  @override
+  String get psNotificationsSub =>
+      'ऑफ़र और अपडेट कैसे पाना चाहते हैं, यह चुनें।';
+
+  @override
+  String get psDataSub => 'अपने खाते का डेटा सुरक्षित रूप से डाउनलोड या हटाएँ।';
+
+  @override
+  String get rpThanks => 'धन्यवाद — हमें मिल गया';
+
+  @override
+  String rpReference(String id) {
+    return 'आपका संदर्भ #$id है। सहायता टीम ऐप में जवाब देगी।';
+  }
+
+  @override
+  String get rpReplyInApp => 'सहायता टीम ऐप में जवाब देगी।';
+
+  @override
+  String get rpWhatWentWrong => 'क्या गलत हुआ?';
+
+  @override
+  String get rpHelper => 'हो सके तो बताएँ कि क्या हुआ और कब।';
+
+  @override
+  String get rpDescribe => 'कृपया समस्या बताएँ।';
+
+  @override
+  String get rpTooShort => 'एक-दो वाक्य हों तो सहायता टीम कार्रवाई कर पाती है।';
+
+  @override
+  String rpAttachedTrip(String id) {
+    return 'यह ट्रिप #$id से जोड़ा जाएगा।';
+  }
+
+  @override
+  String get npSaveFailed =>
+      'हम वह बदलाव सहेज नहीं सके। आपकी सेटिंग नहीं बदली है।';
+
+  @override
+  String get npChannelInApp => 'ऐप में';
+
+  @override
+  String get npChannelPush => 'पुश नोटिफ़िकेशन';
+
+  @override
+  String get npChannelSms => 'SMS';
+
+  @override
+  String get npChannelEmail => 'ईमेल';
+
+  @override
+  String get npRideUpdates => 'राइड और खाते के अपडेट';
+
+  @override
+  String get npOffers => 'ऑफ़र और समाचार';
+
+  @override
+  String get npOffersNote =>
+      'चुनें कि ऑफ़र के बारे में कहाँ सुनना चाहते हैं। इसे कभी भी बदल सकते हैं।';
+
+  @override
+  String get npTitle => 'नोटिफ़िकेशन प्राथमिकताएँ';
+
+  @override
+  String get npLoadFailed =>
+      'हम आपकी नोटिफ़िकेशन प्राथमिकताएँ लोड नहीं कर सके।';
+
+  @override
+  String get rfTitle => 'रेफ़र करें और कमाएँ';
+
+  @override
+  String get rfLoadFailed => 'हम आपके रेफ़रल विवरण लोड नहीं कर सके।';
+
+  @override
+  String get rfYourCode => 'आपका रेफ़रल कोड';
+
+  @override
+  String get rfNoOffer =>
+      'अभी कोई रेफ़रल ऑफ़र नहीं चल रहा है। आपका कोड वही रहेगा और ऑफ़र शुरू होने पर काम करेगा।';
+
+  @override
+  String get rfYourInvites => 'आपके आमंत्रण';
+
+  @override
+  String get rfInvited => 'आमंत्रित';
+
+  @override
+  String get rfCompletedRides => 'पूरी हुई राइड';
+
+  @override
+  String get rfPendingReview => 'समीक्षा बाकी';
+
+  @override
+  String rfRewardsEarned(String amount) {
+    return 'अर्जित रिवॉर्ड: $amount';
+  }
+
+  @override
+  String get rfNoRewards => 'अभी तक कोई रिवॉर्ड नहीं मिला';
+
+  @override
+  String rfPendingAmount(String amount) {
+    return 'समीक्षा बाकी: $amount';
+  }
+
+  @override
+  String get rfNobodyYet =>
+      'अभी तक किसी ने आपका कोड इस्तेमाल नहीं किया। शुरू करने के लिए इसे शेयर करें।';
+
+  @override
+  String rfShareText(String code) {
+    return 'SaaradhiGo पर मेरे साथ जुड़ें। साइन अप करते समय मेरा रेफ़रल कोड $code इस्तेमाल करें।';
+  }
+
+  @override
+  String rfOfferBoth(String rides, String mine, String theirs) {
+    return 'जब आपका आमंत्रित दोस्त $rides, तो आपको $mine और उन्हें $theirs मिलता है।';
+  }
+
+  @override
+  String rfOfferMine(String rides, String mine) {
+    return 'जब आपका आमंत्रित दोस्त $rides, तो आपको $mine मिलता है।';
+  }
+
+  @override
+  String rfOfferTheirs(String rides, String theirs) {
+    return 'जब आपका आमंत्रित दोस्त $rides, तो उन्हें $theirs मिलता है।';
+  }
+
+  @override
+  String get rfOfferNone =>
+      'अपने कोड से दोस्तों को SaaradhiGo पर आमंत्रित करें।';
+
+  @override
+  String rfCompletesRides(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n राइड पूरी करता है',
+      one: '1 राइड पूरी करता है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rfFirstRides => 'अपनी पहली राइड लेता है';
+
+  @override
+  String get rfJoinedPending =>
+      'आप रेफ़रल कोड से जुड़े। आपका रिवॉर्ड समीक्षा में है।';
+
+  @override
+  String rfJoinedProgress(String done, String total, int n) {
+    return 'आप रेफ़रल कोड से जुड़े: $total में से $done राइड पूरी हुईं।';
+  }
+
+  @override
+  String get rfJoined => 'आप रेफ़रल कोड से जुड़े।';
+
+  @override
+  String rfRowRewardEarned(String amount) {
+    return 'रिवॉर्ड मिला: $amount';
+  }
+
+  @override
+  String get rfRowCompleted => 'पूरा हुआ';
+
+  @override
+  String get rfRowOnItsWay => 'रिवॉर्ड आ रहा है';
+
+  @override
+  String rfRowProgress(String done, String total, int n) {
+    return '$total में से $done राइड';
+  }
+
+  @override
+  String get rfRowJoined => 'जुड़े';
+
+  @override
+  String get rfRefuseSelf =>
+      'यह आपका अपना कोड है। किसी दोस्त से उनका कोड माँगें।';
+
+  @override
+  String get rfRefuseAlready =>
+      'इस खाते पर पहले ही रेफ़रल कोड इस्तेमाल हो चुका है।';
+
+  @override
+  String get rfRefuseNotFound =>
+      'हमें वह रेफ़रल कोड नहीं मिला। कृपया जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get rfRefuseDevice =>
+      'इस फ़ोन पर पहले ही रेफ़रल कोड इस्तेमाल हो चुका है।';
+
+  @override
+  String get rfRefuseNoCampaign => 'अभी कोई रेफ़रल ऑफ़र नहीं चल रहा है।';
+
+  @override
+  String get rfRefuseTooLate =>
+      'रेफ़रल कोड केवल पहली राइड से पहले जोड़ा जा सकता है।';
+
+  @override
+  String get rfRefuseNotEligible =>
+      'इस खाते के लिए रेफ़रल कोड उपलब्ध नहीं हैं।';
+
+  @override
+  String get rfRefuseDefault =>
+      'हम वह रेफ़रल कोड नहीं जोड़ सके। आप ऐप इस्तेमाल कर सकते हैं और बाद में रेफ़र करें और कमाएँ से जोड़ सकते हैं।';
+
+  @override
+  String get promoNotFound => 'वह कोड मान्य नहीं है।';
+
+  @override
+  String get promoNotYetValid => 'वह कोड अभी सक्रिय नहीं है।';
+
+  @override
+  String get promoExpired => 'उस कोड की समय-सीमा खत्म हो गई है।';
+
+  @override
+  String get promoWrongZone => 'यह कोड इस पिकअप क्षेत्र के लिए उपलब्ध नहीं है।';
+
+  @override
+  String get promoMinFare =>
+      'यह राइड उस कोड के न्यूनतम किराये को पूरा नहीं करती।';
+
+  @override
+  String get promoUserLimit => 'आप वह कोड पहले ही इस्तेमाल कर चुके हैं।';
+
+  @override
+  String get promoLimitReached => 'उस कोड का पूरा उपयोग हो चुका है।';
+
+  @override
+  String get promoBudgetExhausted => 'वह ऑफ़र खत्म हो गया है।';
+
+  @override
+  String get promoNewRidersOnly =>
+      'वह कोड केवल पहली बार राइड लेने वालों के लिए है।';
+
+  @override
+  String get promoInvalid => 'वह कोड लागू नहीं हो सका।';
+
+  @override
+  String promoCheckFare(String message) {
+    return '$message कृपया किराया जाँचें और फिर से बुक करें।';
+  }
+
+  @override
+  String get errNoConnection =>
+      'SaaradhiGo तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।';
+
+  @override
+  String get errCodeNotAccepted => 'वह कोड स्वीकार नहीं हुआ।';
+
+  @override
+  String get errInvalidLogin => 'ईमेल या पासवर्ड गलत है।';
+
+  @override
+  String get errOtpRequest => 'OTP मँगाना विफल रहा। कृपया अपना नंबर जाँचें।';
+
+  @override
+  String get errOtpInvalid => 'OTP गलत है। कृपया फिर कोशिश करें।';
+
+  @override
+  String get errProfileFetch => 'प्रोफ़ाइल लाना विफल रहा।';
+
+  @override
+  String get errSessionClear => 'सेशन साफ़ करना विफल रहा।';
+
+  @override
+  String get errNotifNoServer =>
+      'सर्वर तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।';
+
+  @override
+  String errNotifLoadStatus(String status) {
+    return 'नोटिफ़िकेशन लोड नहीं हो सके (त्रुटि $status)।';
+  }
+
+  @override
+  String get errNotifLoad => 'नोटिफ़िकेशन लोड नहीं हो सके।';
 }

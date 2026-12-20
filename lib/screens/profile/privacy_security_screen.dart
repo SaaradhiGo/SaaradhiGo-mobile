@@ -9,6 +9,7 @@ import '../../providers/auth_provider.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class PrivacySecurityScreen extends StatefulWidget {
   const PrivacySecurityScreen({super.key});
@@ -127,7 +128,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      'Privacy & Security',
+                      sgStringsNow().psTitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: SgColors.ink,
@@ -144,7 +145,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
                 children: [
-                  const _PrivacySectionLabel('Account Security'),
+                  _PrivacySectionLabel(sgStringsNow().psAccountSecurity),
                   const SizedBox(height: 14),
                   _PrivacyCard(
                     child: Column(
@@ -152,8 +153,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                         _PrivacyToggleRow(
                           key: const Key('privacy-toggle-two-factor'),
                           title: sgStrings(context).twoFactor,
-                          subtitle:
-                              'Add an extra layer of security to your account.',
+                          subtitle: sgStringsNow().psTwoFactorSub,
                           value: auth.twoFactorEnabled,
                           // Awaited, not unawaited. The provider sets its
                           // in-memory field synchronously and then persists to
@@ -171,8 +171,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                         _PrivacyActionRow(
                           key: const Key('privacy-row-change-password'),
                           title: sgStrings(context).changePassword,
-                          subtitle:
-                              'Update your password regularly to keep your account safe.',
+                          subtitle: sgStringsNow().psPasswordSub,
                           onTap: () => _showComingSoon(
                             sgStrings(context).changePassword,
                           ),
@@ -181,7 +180,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                     ),
                   ),
                   const SizedBox(height: 26),
-                  const _PrivacySectionLabel('Data Privacy'),
+                  _PrivacySectionLabel(sgStringsNow().psDataPrivacy),
                   const SizedBox(height: 14),
                   _PrivacyCard(
                     child: Column(
@@ -189,8 +188,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                         _PrivacyActionRow(
                           key: const Key('privacy-row-location-permissions'),
                           title: sgStrings(context).locationPermissions,
-                          subtitle:
-                              'Control when SaaradhiGo can access your location.',
+                          subtitle: sgStringsNow().psLocationSub,
                           onTap: () => _showComingSoon(
                             sgStrings(context).locationPermissions,
                           ),
@@ -201,8 +199,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                             'privacy-row-notification-preferences',
                           ),
                           title: sgStrings(context).notificationPreferences,
-                          subtitle:
-                              'Choose how you want to receive offers and updates.',
+                          subtitle: sgStringsNow().psNotificationsSub,
                           onTap: () =>
                               context.push('/notification-preferences'),
                         ),
@@ -210,8 +207,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                         _PrivacyActionRow(
                           key: const Key('privacy-row-manage-data'),
                           title: sgStrings(context).manageMyData,
-                          subtitle:
-                              'Download or delete your account data securely.',
+                          subtitle: sgStringsNow().psDataSub,
                           onTap: () =>
                               _showComingSoon(sgStrings(context).manageMyData),
                         ),

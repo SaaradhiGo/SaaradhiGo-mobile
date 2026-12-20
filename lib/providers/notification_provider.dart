@@ -4,6 +4,7 @@ import '../services/api_service.dart';
 import '../services/notification_service.dart';
 import '../services/token_store.dart';
 import '../services/models/notification_model.dart';
+import '../l10n/current_strings.dart';
 
 class NotificationProvider extends ChangeNotifier {
   final NotificationService _notificationService;
@@ -98,8 +99,8 @@ class NotificationProvider extends ChangeNotifier {
       final status = _statusOf(result);
       if (status != 200) {
         _error = status == 0
-            ? 'Could not reach the server. Check your connection.'
-            : 'Could not load notifications (error $status).';
+            ? sgStringsNow().errNotifNoServer
+            : sgStringsNow().errNotifLoadStatus('$status');
         return;
       }
 
@@ -127,7 +128,7 @@ class NotificationProvider extends ChangeNotifier {
       _updateUnreadCount();
     } catch (e) {
       debugPrint('NotificationProvider fetch error: $e');
-      _error = 'Could not load notifications.';
+      _error = sgStringsNow().errNotifLoad;
     } finally {
       if (isRefresh) {
         _isLoading = false;

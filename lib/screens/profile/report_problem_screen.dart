@@ -19,6 +19,7 @@ import '../../services/support_service.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class ReportProblemScreen extends StatefulWidget {
   const ReportProblemScreen({
@@ -120,7 +121,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Thanks — we have it',
+              sgStringsNow().rpThanks,
               style: TextStyle(
                 color: SgColors.ink,
                 fontSize: SgText.sizeTitle,
@@ -132,9 +133,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
               ticket != null
                   // A reference is what makes this different from a
                   // reassurance: the rider can quote it.
-                  ? 'Your reference is #${ticket.id}. Support will reply in '
-                        'the app.'
-                  : 'Support will reply in the app.',
+                  ? sgStringsNow().rpReference('${ticket.id}')
+                  : sgStringsNow().rpReplyInApp,
               style: TextStyle(color: SgColors.inkMuted),
               textAlign: TextAlign.center,
             ),
@@ -162,7 +162,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'What went wrong?',
+              sgStringsNow().rpWhatWentWrong,
               style: TextStyle(
                 color: SgColors.ink,
                 fontSize: SgText.sizeTitle,
@@ -200,17 +200,17 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                 labelStyle: TextStyle(color: SgColors.inkMuted),
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
-                helperText: 'Include what happened and when, if you can.',
+                helperText: sgStringsNow().rpHelper,
                 helperStyle: TextStyle(color: SgColors.inkSubtle),
               ),
               validator: (value) {
                 final text = value?.trim() ?? '';
-                if (text.isEmpty) return 'Please describe the problem.';
+                if (text.isEmpty) return sgStringsNow().rpDescribe;
                 if (text.length < 10) {
                   // The server accepts anything non-empty; a one-word ticket
                   // just means support has to ask, which costs the rider
                   // another day.
-                  return 'A sentence or two helps support act on it.';
+                  return sgStringsNow().rpTooShort;
                 }
                 return null;
               },
@@ -218,7 +218,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
             if (widget.tripId != null) ...[
               const SizedBox(height: 8),
               Text(
-                'This will be attached to trip #${widget.tripId}.',
+                sgStringsNow().rpAttachedTrip('${widget.tripId}'),
                 style: TextStyle(
                   color: SgColors.inkMuted,
                   fontSize: SgText.sizeSmall,
