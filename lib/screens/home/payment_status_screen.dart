@@ -9,6 +9,7 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart' show exactMoney;
+import '../../l10n/current_strings.dart';
 
 class PaymentStatusScreen extends StatelessWidget {
   final String status;
@@ -330,7 +331,7 @@ class PaymentStatusScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Use UPI/Card',
+              sgStringsNow().useUpiCard,
               style: TextStyle(
                 fontSize: SgText.sizeTitle,
                 fontWeight: FontWeight.w600,

@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_config.dart';
 import '../core/market/booking_refusal.dart';
 import 'online_payment.dart' show StripeOrder;
+import '../l10n/current_strings.dart';
 
 /// A card held at booking for the locked fare (USA; backend
 /// servers/payments/card_hold.py). The card never reaches SaaradhiGo:
@@ -134,8 +135,7 @@ class CardHoldService {
   final http.Client? _client;
   final PresentHoldSheet _present;
 
-  static const _notAvailable =
-      'Card payment is not available right now. Please try again.';
+  static String get _notAvailable => sgStringsNow().msgCardUnavailable;
 
   Future<Map<String, String>> _headers() async {
     final token = (await SharedPreferences.getInstance()).getString(
@@ -181,10 +181,10 @@ class CardHoldService {
         return CardHoldOutcome.failed(message ?? _notAvailable);
       }
       final hold = CardHold.fromJson(body);
-      if (hold == null) return const CardHoldOutcome.failed(_notAvailable);
+      if (hold == null) return CardHoldOutcome.failed(_notAvailable);
       if (hold.status == 'authorised') return CardHoldOutcome.held(hold.holdId);
       if ((hold.clientSecret ?? '').isEmpty || hold.publishableKey.isEmpty) {
-        return const CardHoldOutcome.failed(_notAvailable);
+        return CardHoldOutcome.failed(_notAvailable);
       }
       if (!await _present(hold)) return const CardHoldOutcome.cancelled();
       for (var i = 0; i < 10; i++) {
@@ -211,7 +211,7 @@ class CardHoldService {
       return CardHoldOutcome.failed(e.error.localizedMessage ?? _notAvailable);
     } catch (e) {
       debugPrint('Card hold failed: $e');
-      return const CardHoldOutcome.failed(_notAvailable);
+      return CardHoldOutcome.failed(_notAvailable);
     }
   }
 }

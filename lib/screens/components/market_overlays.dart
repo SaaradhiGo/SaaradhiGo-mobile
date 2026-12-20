@@ -18,6 +18,7 @@ import '../../core/market/market_config_store.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 Color get _gold => SgColors.goldText;
 Color get _goldFill => SgColors.gold500;
@@ -56,7 +57,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  info.message ?? 'Please update the app to continue.',
+                  info.message ?? sgStringsNow().msgUpdateApp,
                   key: const Key('update_required_message'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -474,7 +475,7 @@ Future<UnpaidPayResult> payTripForBooking(
     );
   } catch (e) {
     debugPrint('Unpaid trip pay at booking failed: $e');
-    return const UnpaidPayResult(
+    return UnpaidPayResult(
       paid: false,
       message: kPaymentUnavailableMessage,
     );
@@ -489,7 +490,7 @@ Future<String?> rebookAfterPaying(
   MapProvider mp,
   void Function(String location) push,
 ) async {
-  if (!mp.canRebook) return 'Paid. Choose your ride again to book.';
+  if (!mp.canRebook) return sgStringsNow().msgPaidChooseAgain;
   final problem = await mp.holdCardIfNeeded();
   if (problem != null) return problem.isEmpty ? null : problem;
   push('/searching-driver');
@@ -588,7 +589,7 @@ class _PayNowButtonState extends State<_PayNowButton> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              r.paid ? 'Paid. $left more to pay.' : r.message,
+              r.paid ? sgStringsNow().msgPaidMoreToPay('$left') : r.message,
               key: Key(r.paid ? 'unpaid_pay_progress' : 'unpaid_pay_error'),
               style: TextStyle(
                 color: r.paid ? SgColors.success : SgColors.danger,

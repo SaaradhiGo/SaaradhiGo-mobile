@@ -197,7 +197,7 @@ void main() {
         unpaidRefusal(_usDetails, message: 'Pay for your last trip'),
         onPay: () async {
           charged++;
-          return const UnpaidPayResult(paid: true, message: kUnpaidPaidMessage);
+          return UnpaidPayResult(paid: true, message: kUnpaidPaidMessage);
         },
         onRebook: () async => rebooked++,
       ),

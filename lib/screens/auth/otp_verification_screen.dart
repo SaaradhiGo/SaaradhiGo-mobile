@@ -200,7 +200,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  tooltip: 'Back',
+                  tooltip: sgStrings(context).back,
                   constraints: const BoxConstraints(
                     minWidth: kSgTouch,
                     minHeight: kSgTouch,

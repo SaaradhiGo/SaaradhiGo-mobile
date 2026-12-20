@@ -218,6 +218,11 @@ void main() {
               .first,
         );
         final button = tester.getRect(find.byKey(const Key('login_submit')));
+        final title = tester.getRect(
+          find.text(lookupAppLocalizations(Locale(lang)).phoneTitle),
+        );
+        // The heading is never half-cut by the scroll position.
+        expect(title.top, greaterThanOrEqualTo(24));
         expect(field.top, greaterThanOrEqualTo(0));
         expect(field.bottom, lessThanOrEqualTo(visibleBottom));
         expect(button.top, greaterThanOrEqualTo(0));

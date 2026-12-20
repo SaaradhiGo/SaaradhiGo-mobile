@@ -36,6 +36,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/app_config.dart';
 import 'token_store.dart';
+import '../l10n/current_strings.dart';
 
 /// What the rider says is wrong. Mirrors `SOSEvent.EVENT_TYPE_CHOICES`.
 enum SosCategory {
@@ -67,8 +68,7 @@ class SosResult {
 
   static SosResult get _noToken => SosResult(
     ok: false,
-    message:
-        'You are signed out. Please sign in again, or call $_emergencyNumber directly.',
+    message: sgStringsNow().sosSignedOut(_emergencyNumber),
   );
 }
 
@@ -133,15 +133,15 @@ class SosService {
 
       return SosResult(
         ok: false,
-        message:
-            'We could not alert our team (error '
-            '${response.statusCode}). Please call $_emergencyNumber.',
+        message: sgStringsNow().sosAlertFailedCode(
+          '${response.statusCode}',
+          _emergencyNumber,
+        ),
       );
     } on TimeoutException {
       return SosResult(
         ok: false,
-        message:
-            'No response from our team. Please call $_emergencyNumber now.',
+        message: sgStringsNow().sosNoResponse(_emergencyNumber),
       );
     } on Object catch (error) {
       // Deliberately broad: in an emergency any failure must still produce the
@@ -149,8 +149,7 @@ class SosService {
       if (kDebugMode) debugPrint('SOS failed: $error');
       return SosResult(
         ok: false,
-        message:
-            'We could not reach our team. Please call $_emergencyNumber now.',
+        message: sgStringsNow().sosUnreachable(_emergencyNumber),
       );
     }
   }

@@ -4,6 +4,7 @@ import '../services/tip_service.dart';
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
 import '../ui/sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 /// A trip paid by the card held at booking (USA): nothing to choose. The card
 /// is charged automatically; the rider may add a tip, 100% to the driver.
@@ -71,7 +72,7 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
         ),
         SizedBox(height: SgSpace.s1),
         Text(
-          'Nothing else to pay. Your receipt is below and in your email.',
+          sgStringsNow().cardNothingToPay,
           style: SgText.body.copyWith(color: SgColors.inkMuted),
         ),
         if (widget.tipPresets.isNotEmpty) ...[
@@ -112,7 +113,7 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
         SizedBox(height: SgSpace.s5),
         SgPrimaryButton(
           key: const Key('card_paid_done'),
-          label: 'Done',
+          label: sgStringsNow().doneButton,
           onPressed: _busy ? null : widget.onDone,
         ),
       ],

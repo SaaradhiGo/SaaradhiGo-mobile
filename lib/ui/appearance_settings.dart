@@ -100,7 +100,7 @@ String paymentMethodLabel(AppLocalizations l, String method) =>
       'wallet' => l.payWallet,
       'online' || 'upi' || 'upi_card' => l.payOnline,
       // USA: a card only; "UPI" is India's and never shown there.
-      'card' => 'Card',
+      'card' => l.payCardName,
       '' => l.payCash,
       _ => method[0].toUpperCase() + method.substring(1),
     };

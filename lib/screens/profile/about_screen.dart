@@ -11,6 +11,7 @@ import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../components/market_overlays.dart';
+import '../../l10n/current_strings.dart';
 
 /// Opens a policy page in the browser.
 Future<void> openPolicy(PolicyLink link) =>
@@ -63,7 +64,7 @@ class AboutScreen extends StatelessWidget {
             future: (versionLoader ?? _version)(),
             builder: (c, snap) => (snap.data ?? '').isEmpty
                 ? const SizedBox.shrink()
-                : Text('Version ${snap.data}', style: SgText.caption),
+                : Text(sgStringsNow().versionLabel(snap.data ?? ''), style: SgText.caption),
           ),
           SizedBox(height: SgSpace.s4),
           Text(

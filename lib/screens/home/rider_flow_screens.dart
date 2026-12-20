@@ -70,6 +70,7 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
+import '../../l10n/current_strings.dart';
 
 /// Cancel, and tell the rider when the server did not confirm it.
 ///
@@ -247,7 +248,7 @@ void _openChat(BuildContext context, _DriverView d) {
 
 SgActionData _safetyAction(Key key, VoidCallback onTap) => SgActionData(
   key: (key as ValueKey<String>).value,
-  label: 'Safety',
+  label: sgStringsNow().safety,
   icon: SgIcons.shield,
   danger: true,
   onTap: onTap,
@@ -259,7 +260,7 @@ class SetDestinationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _DarkMapScaffold(
-      title: 'Set Destination',
+      title: sgStringsNow().setDestinationTitle,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -274,7 +275,7 @@ class SetDestinationScreen extends StatelessWidget {
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/route-map'),
-            child: const Text('Confirm Location'),
+            child: Text(sgStringsNow().confirmLocation),
           ),
         ],
       ),
@@ -750,7 +751,7 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
                 content: Text(
                   isOpsCancelled(response)
                       ? kOpsCancelledNotice
-                      : 'Ride was cancelled by driver.',
+                      : sgStringsNow().msgRideCancelledByDriver,
                 ),
               ),
             );
@@ -1071,7 +1072,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
                 content: Text(
                   isOpsCancelled(response)
                       ? kOpsCancelledNotice
-                      : 'Ride was cancelled.',
+                      : sgStringsNow().msgRideCancelled,
                 ),
               ),
             );
@@ -1331,7 +1332,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
   /// create-order said 409 NOT_CHARGED: nothing is owed.
   bool _notCharged = false;
-  String _notChargedMessage = 'You were not charged for this trip.';
+  late String _notChargedMessage = sgStringsNow().msgNotChargedTrip;
 
   /// "Payment received, confirming..." while a 409 PAYMENT_NOT_CAPTURED is
   /// being polled.
@@ -1667,8 +1668,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // anything that reads as "paid".
           final amount = formatMoney(fare, currencyCode) ?? '$fare';
           await _finishCashSelection(
-            'Pay $amount to your driver in cash. '
-            'They will confirm it once collected.',
+            sgStringsNow().msgPayCashToDriver(amount),
             paid: false,
           );
           return;
@@ -1686,7 +1686,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // message is more specific than anything this screen could invent.
           _showCashError(
             outcome.message ??
-                'Cash is not available for this trip. Please contact support.',
+                sgStringsNow().msgCashNotAvailableTrip,
           );
           return;
 
@@ -1930,7 +1930,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Payment initiation failed: ${e.toString()}'),
+              content: Text(sgStringsNow().paymentStartFailed),
             ),
           );
         }
@@ -1976,7 +1976,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       case OnlinePaymentOutcome.failed:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.message ?? 'Payment verification failed.'),
+            content: Text(result.message ?? sgStringsNow().msgPaymentVerifyFailed),
           ),
         );
       case OnlinePaymentOutcome.confirming:

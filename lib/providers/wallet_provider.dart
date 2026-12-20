@@ -5,6 +5,7 @@ import '../services/session_events.dart';
 import '../services/wallet_service.dart';
 import '../services/payment_service.dart';
 import '../services/models/wallet_model.dart';
+import '../l10n/current_strings.dart';
 
 class WalletProvider extends ChangeNotifier {
   WalletProvider({WalletService? walletService})
@@ -125,7 +126,7 @@ class WalletProvider extends ChangeNotifier {
       final description =
           orderData?['data']?['description']?.toString() ??
           orderData?['description']?.toString() ??
-          'Wallet Top Up';
+          sgStringsNow().walletTopUp;
 
       try {
         final successResponse = await _paymentService.startPayment(

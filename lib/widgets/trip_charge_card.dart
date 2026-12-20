@@ -6,6 +6,7 @@ import '../utils/money.dart';
 
 import '../ui/sg_tokens.dart';
 import '../ui/sg_text.dart';
+import '../l10n/current_strings.dart';
 
 Color get _gold => SgColors.goldText;
 Color get _muted => SgColors.inkMuted;
@@ -162,7 +163,7 @@ class TripChargeCard extends StatelessWidget {
   }
 }
 
-const String kNotChargedLabel = 'Not charged';
+String get kNotChargedLabel => sgStringsNow().msgNotCharged;
 
 /// Replaces the payment options on a trip nobody is charged for.
 class NotChargedPanel extends StatelessWidget {

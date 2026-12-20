@@ -14,6 +14,8 @@ library;
 import 'package:flutter/material.dart';
 
 import '../ui/sg_tokens.dart';
+import '../l10n/current_strings.dart';
+import '../l10n/app_localizations.dart';
 
 /// Asked for when `/pricing/vehicle-types/` cannot be reached. Only classes
 /// that come back with a fare are shown, so an unpriced one never appears.
@@ -25,22 +27,23 @@ const List<String> kFallbackVehicleTypes = [
 ];
 
 /// The public name for a backend class.
-String vehicleClassName(String? type) {
+String vehicleClassName(String? type, {AppLocalizations? l}) {
+  l ??= sgStringsNow();
   final key = (type ?? '').trim().toLowerCase();
   switch (key) {
     case 'auto':
-      return 'Auto';
+      return l.vehicleAuto;
     case 'hatchback':
     case 'mini':
-      return 'Mini';
+      return l.vehicleMini;
     case 'sedan':
-      return 'Sedan';
+      return l.vehicleSedan;
     case 'suv':
-      return 'SUV';
+      return l.vehicleSuv;
     case 'bike':
-      return 'Bike';
+      return l.vehicleBike;
   }
-  if (key.isEmpty) return 'Ride';
+  if (key.isEmpty) return l.vehicleRide;
   // A class added on the server renders readably instead of disappearing.
   final words = key.split(RegExp(r'[_\s]+')).where((w) => w.isNotEmpty);
   return words

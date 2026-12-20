@@ -32,6 +32,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/api_service.dart';
 import '../../ui/home_sheet.dart';
 import '../profile/place_sheet.dart';
+import '../../l10n/current_strings.dart';
 
 /// Opens a Home tab (0 Home, 1 History, 2 Wallet, 3 Profile) from any screen
 /// that shows the bottom bar. The fresh `extra` makes the router build a new
@@ -275,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               _checkAndRedirectActiveRide();
             },
             child: Text(
-              'View Ride',
+              sgStringsNow().pfViewRide,
               style: TextStyle(
                 color: SgColors.goldText,
                 fontWeight: FontWeight.w600,
@@ -366,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error getting location: $e')));
+        ).showSnackBar(SnackBar(content: Text(sgStringsNow().locationError)));
       }
     } finally {
       if (mounted) {
@@ -428,7 +429,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 children: [
                   IconButton(
                     key: const Key('page_back'),
-                    tooltip: 'Back',
+                    tooltip: sgStrings(context).back,
                     constraints: const BoxConstraints(
                       minWidth: kSgTouch,
                       minHeight: kSgTouch,
@@ -522,7 +523,7 @@ class _MenuDrawerState extends State<_MenuDrawer> {
             ),
             row(
               SgIcons.wallet,
-              'Wallet',
+              sgStringsNow().pfWallet,
               () => onTab(2),
               key: const Key('menu_wallet'),
             ),
@@ -1006,7 +1007,7 @@ class _ProfileTab extends StatelessWidget {
         AccountRowData(
           key: const Key('account_about'),
           icon: SgIcons.help,
-          label: 'About',
+          label: sgStringsNow().aboutTitle,
           onTap: () => context.push('/about'),
         ),
       ],
@@ -1255,7 +1256,7 @@ class _LocationCardState extends State<_LocationCard> {
           } catch (e) {
             // Pickup outside our service area: show ComingSoonOverlay and stop.
             if (e.toString().contains(
-              'Pickup location outside our service area',
+              sgStringsNow().pickupOutsideArea,
             )) {
               if (mounted) {
                 showDialog(
@@ -1433,7 +1434,7 @@ class _ActiveRideTile extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'Ongoing Ride',
+                          sgStringsNow().pfOngoingRide,
                           style: TextStyle(
                             color: SgColors.goldText,
                             fontSize: SgText.sizeSmall,
@@ -1451,7 +1452,7 @@ class _ActiveRideTile extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'LIVE',
+                            sgStringsNow().pfLive.toUpperCase(),
                             style: TextStyle(
                               color: SgColors.ink,
                               fontSize: SgText.sizeSmall,

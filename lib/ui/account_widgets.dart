@@ -9,6 +9,7 @@ import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
 import 'trip_widgets.dart' show SgStar, initialsOf;
+import 'appearance_settings.dart' show sgStrings;
 
 const kCardIcon =
     '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>';
@@ -320,7 +321,7 @@ class AccountView extends StatelessWidget {
               if (onBack != null) ...[
                 Semantics(
                   button: true,
-                  label: 'Back',
+                  label: sgStrings(context).back,
                   child: InkWell(
                     key: const Key('account_back'),
                     onTap: onBack,

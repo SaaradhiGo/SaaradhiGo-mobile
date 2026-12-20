@@ -35,6 +35,7 @@ import '../ui/appearance_settings.dart' show sgStrings;
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
 import '../ui/sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 /// India's single emergency number. One constant, named, because a literal
 /// '112' three screens deep is how a market launch ships the wrong number.
@@ -471,7 +472,7 @@ class _ResultBanner extends StatelessWidget {
         children: [
           Text(
             result.message ??
-                'We could not alert our team. Please call $_emergencyNumber.',
+                sgStringsNow().sosCouldNotAlert(_emergencyNumber),
             style: TextStyle(color: SgColors.ink, fontSize: SgText.sizeSmall),
           ),
           const SizedBox(height: 8),
@@ -480,7 +481,7 @@ class _ResultBanner extends StatelessWidget {
             onPressed: onCall,
             icon: Icon(Icons.call, color: SgColors.ink),
             label: Text(
-              'Call $_emergencyNumber now',
+              sgStringsNow().sosCallNow(_emergencyNumber),
               style: TextStyle(color: SgColors.ink),
             ),
           ),

@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/websocket_service.dart';
 import '../services/ride_service.dart';
+import '../l10n/current_strings.dart';
 
 /// Injection seam for the ride API.
 ///
@@ -35,15 +36,12 @@ final rideNotifierProvider = NotifierProvider<RideNotifier, RideState>(
 );
 
 /// The server's "nobody accepted" sentence, used when the frame has none.
-const String kNoDriverMessage =
-    'No driver accepted your request. Please try again.';
+String get kNoDriverMessage => sgStringsNow().msgNoDriver;
 
 /// Said when the server never acknowledged the booking.
-const String kSearchUnreachableMessage =
-    "We couldn't reach SaaradhiGo. Check your connection and try again.";
+String get kSearchUnreachableMessage => sgStringsNow().msgSearchUnreachable;
 
-const String _kBookingFailedMessage =
-    "We couldn't book your ride. Please try again.";
+String get _kBookingFailedMessage => sgStringsNow().msgBookingFailed;
 
 /// Server messages written for developers, not riders.
 const _technicalMessages = {

@@ -19,6 +19,7 @@ import '../../services/token_store.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 /// The profile update body: only what the rider filled in.
 ///
@@ -209,7 +210,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'CHOOSE IMAGE FROM',
+              sgStringsNow().pfChooseImageFrom.toUpperCase(),
               style: TextStyle(
                 color: SgColors.inkMuted,
                 fontSize: SgText.sizeSmall,
@@ -220,7 +221,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             ListTile(
               leading: Icon(Icons.camera_alt_rounded, color: SgColors.goldText),
               title: Text(
-                'Camera',
+                sgStringsNow().pfCamera,
                 style: TextStyle(
                   color: SgColors.ink,
                   fontWeight: FontWeight.w600,
@@ -237,7 +238,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 color: SgColors.goldText,
               ),
               title: Text(
-                'Gallery',
+                sgStringsNow().pfGallery,
                 style: TextStyle(
                   color: SgColors.ink,
                   fontWeight: FontWeight.w600,
@@ -314,7 +315,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              authProvider.error ?? 'Failed to update profile',
+              authProvider.error ?? sgStringsNow().pfUpdateFailed,
               style: TextStyle(color: SgColors.onDanger),
             ),
             backgroundColor: SgColors.danger,
@@ -336,7 +337,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         token,
         code,
       );
-      return result.ok ? 'Referral code added' : result.message;
+      return result.ok ? sgStringsNow().pfReferralAdded : result.message;
     } catch (_) {
       return null;
     }
@@ -417,7 +418,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'City',
+          sgStringsNow().pfCity,
           style: TextStyle(
             fontSize: SgText.sizeSmall,
             fontWeight: FontWeight.w600,
@@ -443,7 +444,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   ? _homeCityCode
                   : null,
               hint: Text(
-                'Select your city',
+                sgStringsNow().pfSelectCity,
                 style: TextStyle(
                   color: colorScheme.onSurface.withValues(alpha: 0.4),
                 ),
@@ -475,7 +476,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Complete Profile',
+          sgStringsNow().pfCompleteProfile,
           style: TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: SgText.sizeTitle,
@@ -582,13 +583,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 ),
                 const SizedBox(height: 32),
                 _buildTextField(
-                  'Full Name',
-                  'Enter your full name',
+                  sgStringsNow().pfFullName,
+                  sgStringsNow().pfEnterFullName,
                   controller: _nameController,
                 ),
                 const SizedBox(height: 16),
                 _buildTextField(
-                  'Email Address',
+                  sgStringsNow().pfEmail,
                   'alex@example.com',
                   keyboardType: TextInputType.emailAddress,
                   controller: _emailController,
@@ -597,7 +598,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                 // Gender Segmented Control
                 Text(
-                  'Gender',
+                  sgStringsNow().pfGender,
                   style: TextStyle(
                     fontSize: SgText.sizeSmall,
                     fontWeight: FontWeight.w600,
@@ -636,7 +637,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              gender,
+                              genderLabel(gender),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: isSelected
@@ -655,8 +656,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
                 const SizedBox(height: 16),
                 _buildTextField(
-                  'Date of Birth',
-                  'YYYY-MM-DD',
+                  sgStringsNow().pfDob,
+                  sgStringsNow().pfDateHint,
                   controller: _dobController,
                   readOnly: true,
                   onTap: () => _selectDate(context),
@@ -687,7 +688,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     Icon(Icons.shield, color: colorScheme.primary),
                     const SizedBox(width: 8),
                     Text(
-                      'Safety First',
+                      sgStringsNow().pfSafetyFirst,
                       style: TextStyle(
                         fontSize: SgText.sizeTitle,
                         fontWeight: FontWeight.w600,
@@ -698,14 +699,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 ),
                 const SizedBox(height: 16),
                 _buildTextField(
-                  'Emergency Contact',
-                  _market.current.phoneHint ?? 'Phone number',
+                  sgStringsNow().pfEmergencyContact,
+                  _market.current.phoneHint ?? sgStringsNow().pfPhoneHint,
                   leadingIcon: Icons.call,
                   keyboardType: TextInputType.phone,
                   controller: _emergencyContactController,
                 ),
                 Text(
-                  'Used only in case of emergencies during your ride.',
+                  sgStringsNow().pfEmergencyNote,
                   style: TextStyle(
                     fontSize: SgText.sizeSmall,
                     color: colorScheme.onSurface.withValues(alpha: 0.5),
@@ -721,7 +722,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Residential Address',
+                      sgStringsNow().pfResidential,
                       style: TextStyle(
                         fontSize: SgText.sizeTitle,
                         fontWeight: FontWeight.w600,
@@ -755,7 +756,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           Expanded(
                             flex: 2,
                             child: _buildTextField(
-                              'Street Name',
+                              sgStringsNow().pfStreet,
                               _market.current.streetAddressHint,
                               controller: _streetNameController,
                             ),
@@ -769,8 +770,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             flex: 2,
                             child: _pickerCities.isEmpty
                                 ? _buildTextField(
-                                    'City',
-                                    'New York',
+                                    sgStringsNow().pfCity,
+                                    sgStringsNow().pfCityHint,
                                     controller: _cityController,
                                   )
                                 : _buildCityPicker(),

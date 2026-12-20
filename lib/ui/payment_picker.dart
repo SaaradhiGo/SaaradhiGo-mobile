@@ -12,8 +12,8 @@ import 'sg_tokens.dart';
 /// "UPI", "Card" or "Cash", as the booking screen names a method.
 String bookingPaymentLabel(AppLocalizations l, String method) =>
     switch (method.trim().toLowerCase()) {
-      'upi' => 'UPI',
-      'card' => 'Card',
+      'upi' => l.payUpiName,
+      'card' => l.payCardName,
       _ => paymentMethodLabel(l, method),
     };
 

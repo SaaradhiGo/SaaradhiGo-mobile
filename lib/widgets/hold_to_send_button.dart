@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 
 import '../ui/sg_tokens.dart';
 import '../ui/sg_text.dart';
+import '../l10n/current_strings.dart';
 
 class HoldToSendButton extends StatefulWidget {
   const HoldToSendButton({
@@ -71,7 +72,7 @@ class _HoldToSendButtonState extends State<HoldToSendButton>
       button: true,
       enabled: widget.enabled,
       label: widget.label,
-      hint: 'Press and hold for ${widget.holdFor.inSeconds} seconds to send',
+      hint: sgStringsNow().holdToSendHint('${widget.holdFor.inSeconds}'),
       excludeSemantics: true,
       // An explicit accessibility action, for a reader that offers one.
       onLongPress: widget.enabled ? widget.onConfirmed : null,

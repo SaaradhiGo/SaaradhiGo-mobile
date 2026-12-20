@@ -134,7 +134,22 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: _wrap(build(), lang, d.font, badge: badge),
+        child: Stack(
+          textDirection: TextDirection.ltr,
+          children: [
+            Positioned.fill(child: _wrap(build(), lang, d.font, badge: badge)),
+            // The keyboard area, drawn as a grey block so the image shows
+            // where the keyboard starts.
+            if (keyboard > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: keyboard,
+                child: ColoredBox(color: Colors.grey.shade400),
+              ),
+          ],
+        ),
       ),
     );
     await tester.runAsync(

@@ -257,7 +257,7 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
                   children: [
                     Semantics(
                       button: true,
-                      label: 'Back',
+                      label: sgStrings(context).back,
                       child: InkWell(
                         key: const Key('places_back'),
                         onTap: () => Navigator.of(context).maybePop(),

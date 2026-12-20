@@ -1,6 +1,7 @@
 import '../../core/market/market_config_store.dart';
 import 'package:flutter/material.dart';
 import '../../ui/sg_tokens.dart';
+import '../../l10n/current_strings.dart';
 
 class Wallet {
   final double balance;
@@ -84,7 +85,7 @@ class Transaction {
       title:
           _label(json['label']) ??
           json['description'] ??
-          (type == 'payment' ? 'Ride Payment' : 'Wallet Top-up'),
+          (type == 'payment' ? sgStringsNow().ridePayment : sgStringsNow().walletTopUp),
       amount: amountStr,
       isCredit:
           type == 'credit' ||

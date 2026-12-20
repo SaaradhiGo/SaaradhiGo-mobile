@@ -27,6 +27,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/app_config.dart';
 import 'api_service.dart';
+import '../l10n/current_strings.dart';
 
 /// Why a rating could not be recorded. The UI treats these differently:
 /// `alreadyRated` is not a failure the rider should be nagged about.
@@ -64,9 +65,9 @@ class RatingService {
     if (score < 1 || score > 5) {
       // Refused here so a mis-wired star widget cannot spend a round trip
       // learning what the server already told us.
-      return const RatingResult(
+      return RatingResult(
         RatingOutcome.failed,
-        message: 'Choose between 1 and 5 stars.',
+        message: sgStringsNow().ratingChooseStars,
       );
     }
 
@@ -83,9 +84,9 @@ class RatingService {
     );
 
     if (response == null) {
-      return const RatingResult(
+      return RatingResult(
         RatingOutcome.failed,
-        message: 'Could not reach the server. Your rating was not saved.',
+        message: sgStringsNow().ratingNotSaved,
       );
     }
 

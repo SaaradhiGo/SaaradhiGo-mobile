@@ -259,15 +259,13 @@ class SgDriverRow extends StatelessWidget {
             Text(
               rating == null ? name : '$name \u00b7 $rating',
               key: const Key('driver_name_line'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
               style: SgText.body.copyWith(fontWeight: FontWeight.w600),
             ),
             if (vehicleLine != null && vehicleLine!.isNotEmpty)
               Text(
                 vehicleLine!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
                 style: SgText.caption,
               ),
           ],

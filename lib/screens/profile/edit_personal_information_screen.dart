@@ -12,6 +12,7 @@ import '../../providers/auth_provider.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class EditPersonalInformationScreen extends StatefulWidget {
   const EditPersonalInformationScreen({super.key});
@@ -155,7 +156,7 @@ class _EditPersonalInformationScreenState
             ),
             const SizedBox(height: 20),
             Text(
-              'SET PROFILE PHOTO',
+              sgStringsNow().pfSetPhoto.toUpperCase(),
               style: TextStyle(
                 color: SgColors.inkMuted,
                 fontSize: SgText.sizeSmall,
@@ -240,7 +241,7 @@ class _EditPersonalInformationScreenState
       await context.read<AuthProvider>().setLocalAvatarPath(pickedImage.path);
     } catch (e) {
       debugPrint('Error picking avatar: $e');
-      _showMessage('Unable to pick image right now.');
+      _showMessage(sgStringsNow().pickImageFailed);
     }
   }
 
@@ -271,7 +272,7 @@ class _EditPersonalInformationScreenState
     final zipCode = _zipCodeController.text.trim();
 
     if (fullName.isEmpty || email.isEmpty || gender.isEmpty) {
-      _showMessage('Full name, email, and gender are required.');
+      _showMessage(sgStringsNow().pfRequiredFields);
       return;
     }
 
@@ -303,11 +304,11 @@ class _EditPersonalInformationScreenState
         localAvatarPath: _localAvatarPath,
       );
       if (mounted) {
-        _showMessage('Profile updated successfully!');
+        _showMessage(sgStringsNow().pfUpdated);
         _openHomeTab(3);
       }
     } else {
-      _showMessage(auth.error ?? 'Failed to update profile.');
+      _showMessage(auth.error ?? sgStringsNow().pfUpdateFailed);
     }
 
     if (mounted) {
@@ -373,7 +374,7 @@ class _EditPersonalInformationScreenState
                   ),
                   Expanded(
                     child: Text(
-                      'Personal Information',
+                      sgStringsNow().pfPersonalInfo,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: SgColors.ink,
@@ -450,7 +451,7 @@ class _EditPersonalInformationScreenState
                       ),
                     ),
                     const SizedBox(height: 34),
-                    _label('Full Name'),
+                    _label(sgStringsNow().pfFullName),
                     _fieldContainer(
                       child: TextField(
                         controller: _fullNameController,
@@ -474,7 +475,7 @@ class _EditPersonalInformationScreenState
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _label('Email Address'),
+                    _label(sgStringsNow().pfEmail),
                     _fieldContainer(
                       child: TextField(
                         controller: _emailController,
@@ -499,7 +500,7 @@ class _EditPersonalInformationScreenState
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _label('Phone Number'),
+                    _label(sgStringsNow().pfPhone),
                     _fieldContainer(
                       child: Row(
                         children: [
@@ -547,7 +548,7 @@ class _EditPersonalInformationScreenState
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _label('Gender'),
+                    _label(sgStringsNow().pfGender),
                     _fieldContainer(
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
@@ -572,7 +573,7 @@ class _EditPersonalInformationScreenState
                           items: _genderOptions.map((option) {
                             return DropdownMenuItem<String>(
                               value: option,
-                              child: Text(option),
+                              child: Text(genderLabel(option)),
                             );
                           }).toList(),
                           onChanged: (value) {
@@ -583,7 +584,7 @@ class _EditPersonalInformationScreenState
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _label('Date of Birth'),
+                    _label(sgStringsNow().pfDob),
                     _fieldContainer(
                       child: TextField(
                         controller: _dobController,
@@ -613,7 +614,7 @@ class _EditPersonalInformationScreenState
                             horizontal: 16,
                             vertical: 16,
                           ),
-                          hintText: 'YYYY-MM-DD',
+                          hintText: sgStringsNow().pfDateHint,
                           hintStyle: TextStyle(
                             color: SgColors.inkSubtle,
                             fontSize: SgText.sizeTitle,
@@ -627,7 +628,7 @@ class _EditPersonalInformationScreenState
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _label('Emergency Contact'),
+                    _label(sgStringsNow().pfEmergencyContact),
                     _fieldContainer(
                       child: TextField(
                         controller: _emergencyContactController,
@@ -657,7 +658,7 @@ class _EditPersonalInformationScreenState
                         Icon(Icons.home, color: _primaryColor, size: 24),
                         const SizedBox(width: 8),
                         Text(
-                          'RESIDENTIAL ADDRESS',
+                          sgStringsNow().pfResidential.toUpperCase(),
                           style: TextStyle(
                             color: SgColors.ink,
                             fontSize: SgText.sizeTitle,
@@ -673,7 +674,7 @@ class _EditPersonalInformationScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _label('House / Apt'),
+                              _label(sgStringsNow().pfHouseApt),
                               _fieldContainer(
                                 child: TextField(
                                   controller: _houseNoController,
@@ -700,7 +701,7 @@ class _EditPersonalInformationScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _label('Street Name'),
+                              _label(sgStringsNow().pfStreet),
                               _fieldContainer(
                                 child: TextField(
                                   controller: _streetController,
@@ -734,7 +735,7 @@ class _EditPersonalInformationScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _label('City'),
+                              _label(sgStringsNow().pfCity),
                               _fieldContainer(
                                 child: TextField(
                                   controller: _cityController,
@@ -748,7 +749,7 @@ class _EditPersonalInformationScreenState
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
-                                    hintText: 'New York',
+                                    hintText: sgStringsNow().pfCityHint,
                                   ),
                                 ),
                               ),
@@ -830,7 +831,7 @@ class _EditPersonalInformationScreenState
                       ),
                     )
                   : Text(
-                      'Save Changes',
+                      sgStringsNow().pfSaveChanges,
                       style: TextStyle(
                         fontSize: SgText.sizeTitle,
                         fontWeight: FontWeight.w600,

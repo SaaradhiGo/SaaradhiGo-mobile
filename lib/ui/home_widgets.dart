@@ -13,6 +13,7 @@ import 'sg_brand.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 /// "Ravi Kumar" -> "Ravi": the full name split on the first space.
 String homeFirstName(String? fullName) {
@@ -24,9 +25,9 @@ String homeFirstName(String? fullName) {
 
 /// "24 min", "1 h 05 min".
 String durationLabel(int minutes) {
-  if (minutes < 60) return '$minutes min';
+  if (minutes < 60) return sgStringsNow().minutesShort(minutes);
   final m = (minutes % 60).toString().padLeft(2, '0');
-  return '${minutes ~/ 60} h $m min';
+  return sgStringsNow().durationHoursMin('${minutes ~/ 60}', m);
 }
 
 /// Badge and name, the language chip, the account avatar.

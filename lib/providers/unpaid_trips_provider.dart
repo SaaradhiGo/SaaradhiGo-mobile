@@ -10,6 +10,7 @@ import '../services/online_payment.dart';
 import '../services/ride_service.dart';
 import '../state/ride_state.dart';
 import '../utils/money.dart' show formatMoney;
+import '../l10n/current_strings.dart';
 
 /// A completed trip the rider still pays by checkout, as the server lists it
 /// (`GET /payments/unpaid/trips/`), at any age.
@@ -56,10 +57,10 @@ List<UnpaidTrip> parseUnpaidTrips(Object? body) {
 
 /// The sentence the rider sees once a pay attempt ends.
 String unpaidPayMessage(OnlinePaymentResult r) => switch (r.outcome) {
-  OnlinePaymentOutcome.paid => r.message ?? 'Paid. Thank you.',
+  OnlinePaymentOutcome.paid => r.message ?? sgStringsNow().msgPaidThanks,
   OnlinePaymentOutcome.notCharged => r.message ?? kNotChargedMessage,
   OnlinePaymentOutcome.cancelled => r.message ?? 'Payment cancelled.',
-  OnlinePaymentOutcome.failed => r.message ?? 'Payment verification failed.',
+  OnlinePaymentOutcome.failed => r.message ?? sgStringsNow().msgPaymentVerifyFailed,
   OnlinePaymentOutcome.confirming =>
     r.message ?? kPaymentStillConfirmingMessage,
   OnlinePaymentOutcome.unavailable ||

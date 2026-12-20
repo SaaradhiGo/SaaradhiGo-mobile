@@ -13,6 +13,7 @@ import '../../providers/notification_provider.dart';
 import '../../providers/remote_config_provider.dart';
 import '../../services/models/wallet_model.dart';
 import '../../utils/money.dart';
+import '../../l10n/current_strings.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -80,7 +81,7 @@ class _WalletScreenState extends State<WalletScreen> {
               padding: EdgeInsets.zero,
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                const SgPageTitle('Wallet'),
+                SgPageTitle(sgStringsNow().wallet),
                 Consumer<RemoteConfigProvider>(
                   builder: (context, cfg, _) => _WalletBalanceCard(
                     balance: provider.balance,
@@ -105,8 +106,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Text(
-                        'Earned from refunds, promos, and customer support credits. '
-                        'Apply at checkout on your next ride.',
+                        sgStringsNow().msgWalletCreditsNote,
                         style: SgText.caption,
                       ),
                     );

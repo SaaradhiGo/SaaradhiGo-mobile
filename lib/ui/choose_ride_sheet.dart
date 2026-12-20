@@ -13,10 +13,14 @@ import 'sg_layout.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 /// "92 mins" -> "92 min": the app says min everywhere.
 String minLabel(String s) =>
-    s.replaceAllMapped(RegExp(r'\b(mins|minutes|minute)\b'), (_) => 'min');
+    s.replaceAllMapped(
+      RegExp(r'(\d+)\s*(?:mins|minutes|minute|min)\b'),
+      (m) => sgStringsNow().minutesShort(int.parse(m[1]!)),
+    );
 
 /// One bookable class, built from a `/ride/estimate-fare/` response.
 class RideOption {
@@ -164,11 +168,11 @@ class RideOption {
     final seats = _num(e, _seatKeys) ?? vehicleClassSeats(type);
     final nearby = e['drivers_nearby'] != false;
     final parts = <String>[
-      if (seats != null) '${seats.toInt()} ${seats == 1 ? 'seat' : 'seats'}',
+      if (seats != null) sgStringsNow().seatsCount(seats.toInt()),
       if (!nearby)
-        'No drivers nearby'
+        sgStringsNow().noDriversNearby
       else if (eta != null)
-        '${eta.ceil()} min',
+        sgStringsNow().minutesShort(eta.ceil()),
     ];
     return RideOption(
       type: type,

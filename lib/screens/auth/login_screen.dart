@@ -91,14 +91,17 @@ class _LoginScreenState extends State<LoginScreen> {
   /// The number (or email) field: scrolled into view when the keyboard opens,
   /// so it and the pinned button are both visible.
   final GlobalKey _fieldKey = GlobalKey();
+  final GlobalKey _titleKey = GlobalKey();
   bool _keyboardWasOpen = false;
 
   void _revealField() {
-    final ctx = _fieldKey.currentContext;
+    // Put the heading at the top edge: the heading and the field sit together,
+    // so neither is ever half-cut by the scroll position.
+    final ctx = _titleKey.currentContext ?? _fieldKey.currentContext;
     if (ctx == null) return;
     Scrollable.ensureVisible(
       ctx,
-      alignment: 0.5,
+      alignment: 0,
       duration: const Duration(milliseconds: 150),
     );
   }
@@ -369,6 +372,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                         Text(
                           mobile ? l.phoneTitle : l.signInEmailTitle,
+                          key: _titleKey,
                           style: SgText.title,
                         ),
                         SizedBox(height: SgSpace.s3),

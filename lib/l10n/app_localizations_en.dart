@@ -1167,4 +1167,374 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get savedCardCantBeUsed =>
       'Your saved card can\'t be used. Pay with another card.';
+
+  @override
+  String get notifSearchingTitle => 'Searching for a driver…';
+
+  @override
+  String get notifDriverAssigned => 'Driver assigned';
+
+  @override
+  String get notifDriverArrived => 'Driver has arrived';
+
+  @override
+  String get notifRideInProgress => 'Ride in progress';
+
+  @override
+  String notifFindingDriverTo(String dest) {
+    return 'Finding the nearest driver to take you to $dest';
+  }
+
+  @override
+  String get notifFindingDriver => 'Finding the nearest driver';
+
+  @override
+  String get notifDriverOnWay => 'Your driver is on the way to pick you up';
+
+  @override
+  String get notifDriverAtPickup => 'Your driver is at the pickup point';
+
+  @override
+  String notifOnTheWayTo(String dest) {
+    return 'On the way to $dest';
+  }
+
+  @override
+  String get notifOnTheWay => 'On the way';
+
+  @override
+  String get notifTapOpen => 'Tap to open SaaradhiGo';
+
+  @override
+  String get setDestinationTitle => 'Set Destination';
+
+  @override
+  String get confirmLocation => 'Confirm Location';
+
+  @override
+  String get emergencyServices => 'Emergency services';
+
+  @override
+  String get vehicleAuto => 'Auto';
+
+  @override
+  String get vehicleMini => 'Mini';
+
+  @override
+  String get vehicleSedan => 'Sedan';
+
+  @override
+  String get vehicleSuv => 'SUV';
+
+  @override
+  String get vehicleBike => 'Bike';
+
+  @override
+  String get vehicleRide => 'Ride';
+
+  @override
+  String get pfPersonalInfo => 'Personal Information';
+
+  @override
+  String get pfSetPhoto => 'Set profile photo';
+
+  @override
+  String get pfFullName => 'Full Name';
+
+  @override
+  String get pfEnterFullName => 'Enter your full name';
+
+  @override
+  String get pfEmail => 'Email Address';
+
+  @override
+  String get pfPhone => 'Phone Number';
+
+  @override
+  String get pfPhoneHint => 'Phone number';
+
+  @override
+  String get pfGender => 'Gender';
+
+  @override
+  String get pfGenderMale => 'Male';
+
+  @override
+  String get pfGenderFemale => 'Female';
+
+  @override
+  String get pfGenderOther => 'Other';
+
+  @override
+  String get pfGenderNoSay => 'Prefer not to say';
+
+  @override
+  String get pfDob => 'Date of Birth';
+
+  @override
+  String get pfDateHint => 'YYYY-MM-DD';
+
+  @override
+  String get pfEmergencyContact => 'Emergency Contact';
+
+  @override
+  String get pfEmergencyNote =>
+      'Used only in case of emergencies during your ride.';
+
+  @override
+  String get pfResidential => 'Residential Address';
+
+  @override
+  String get pfHouseApt => 'House / Apt';
+
+  @override
+  String get pfStreet => 'Street Name';
+
+  @override
+  String get pfCity => 'City';
+
+  @override
+  String get pfCityHint => 'Your city';
+
+  @override
+  String get pfSelectCity => 'Select your city';
+
+  @override
+  String get pfSaveChanges => 'Save Changes';
+
+  @override
+  String get pfRequiredFields => 'Full name, email, and gender are required.';
+
+  @override
+  String get pfUpdated => 'Profile updated successfully!';
+
+  @override
+  String get pfUpdateFailed => 'Failed to update profile.';
+
+  @override
+  String get pfChooseImageFrom => 'Choose image from';
+
+  @override
+  String get pfCamera => 'Camera';
+
+  @override
+  String get pfGallery => 'Gallery';
+
+  @override
+  String get pfReferralAdded => 'Referral code added';
+
+  @override
+  String get pfCompleteProfile => 'Complete Profile';
+
+  @override
+  String get pfSafetyFirst => 'Safety First';
+
+  @override
+  String get pfViewRide => 'View Ride';
+
+  @override
+  String get pfWallet => 'Wallet';
+
+  @override
+  String get pfOngoingRide => 'Ongoing Ride';
+
+  @override
+  String get pfLive => 'Live';
+
+  @override
+  String get locationError => 'We could not get your location.';
+
+  @override
+  String get pickupOutsideArea => 'Pickup location outside our service area';
+
+  @override
+  String get paymentStartFailed => 'Payment could not be started.';
+
+  @override
+  String get doneButton => 'Done';
+
+  @override
+  String get cardNothingToPay =>
+      'Nothing else to pay. Your receipt is below and in your email.';
+
+  @override
+  String holdToSendHint(String n) {
+    return 'Press and hold for $n seconds to send';
+  }
+
+  @override
+  String versionLabel(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get ratingChooseStars => 'Choose between 1 and 5 stars.';
+
+  @override
+  String get ratingNotSaved =>
+      'Could not reach the server. Your rating was not saved.';
+
+  @override
+  String get cashSwitchRefused =>
+      'This trip cannot be paid in cash. Please contact support.';
+
+  @override
+  String sosSignedOut(String number) {
+    return 'You are signed out. Please sign in again, or call $number directly.';
+  }
+
+  @override
+  String sosAlertFailedCode(String code, String number) {
+    return 'We could not alert our team (error $code). Please call $number.';
+  }
+
+  @override
+  String sosNoResponse(String number) {
+    return 'No response from our team. Please call $number now.';
+  }
+
+  @override
+  String sosUnreachable(String number) {
+    return 'We could not reach our team. Please call $number now.';
+  }
+
+  @override
+  String sosCouldNotAlert(String number) {
+    return 'We could not alert our team. Please call $number.';
+  }
+
+  @override
+  String sosCallNow(String number) {
+    return 'Call $number now';
+  }
+
+  @override
+  String get msgCashNotAvailable =>
+      'Cash isn\'t available for this ride. Please choose another payment method.';
+
+  @override
+  String get msgCashNotAvailableBooking =>
+      'Cash isn\'t available for this ride right now. Please contact support if you need help.';
+
+  @override
+  String get msgUnpaidFallback => 'Pay for your last trip to book again.';
+
+  @override
+  String get msgPaymentUnavailable =>
+      'Failed to initiate payment. Please try again.';
+
+  @override
+  String get msgNotCharged => 'Not charged';
+
+  @override
+  String get msgPaymentConfirming => 'Payment received, confirming...';
+
+  @override
+  String get msgPaymentStillConfirming =>
+      'Your payment was received and is still being confirmed. We\'ll update you shortly; you do not need to pay again.';
+
+  @override
+  String get msgUnpaidPaid => 'Paid. You can book now.';
+
+  @override
+  String get msgUnpaidFailed =>
+      'We couldn\'t take the payment. Please try again.';
+
+  @override
+  String get msgNoDriver =>
+      'No driver accepted your request. Please try again.';
+
+  @override
+  String get msgSearchUnreachable =>
+      'We couldn\'t reach SaaradhiGo. Check your connection and try again.';
+
+  @override
+  String get msgBookingFailed =>
+      'We couldn\'t book your ride. Please try again.';
+
+  @override
+  String get msgPaidThanks => 'Paid. Thank you.';
+
+  @override
+  String get msgPaidChooseAgain => 'Paid. Choose your ride again to book.';
+
+  @override
+  String msgPaidMoreToPay(String left) {
+    return 'Paid. $left more to pay.';
+  }
+
+  @override
+  String get msgCashNotAvailableTrip =>
+      'Cash is not available for this trip. Please contact support.';
+
+  @override
+  String get msgCardUnavailable =>
+      'Card payment is not available right now. Please try again.';
+
+  @override
+  String waitingTerms(String free, String rate) {
+    return 'Waiting: the first $free min are free, then $rate/min. Waiting goes to your driver.';
+  }
+
+  @override
+  String get useUpiCard => 'Use UPI/Card';
+
+  @override
+  String get walletTopUp => 'Wallet Top-up';
+
+  @override
+  String get ridePayment => 'Ride Payment';
+
+  @override
+  String distanceKm(String n) {
+    return '$n km';
+  }
+
+  @override
+  String distanceMi(String n) {
+    return '$n mi';
+  }
+
+  @override
+  String durationHoursMin(String h, String m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String get payUpiName => 'UPI';
+
+  @override
+  String get payCardName => 'Card';
+
+  @override
+  String get msgRideCancelledByDriver => 'Ride was cancelled by driver.';
+
+  @override
+  String get msgRideCancelled => 'Ride was cancelled.';
+
+  @override
+  String get msgNotChargedTrip => 'You were not charged for this trip.';
+
+  @override
+  String msgPayCashToDriver(String amount) {
+    return 'Pay $amount to your driver in cash. They will confirm it once collected.';
+  }
+
+  @override
+  String get msgWalletCreditsNote =>
+      'Earned from refunds, promos, and customer support credits. Apply at checkout on your next ride.';
+
+  @override
+  String get msgWalletToppedUpContinue =>
+      'Your wallet has been topped up. Continue to complete your ride payment.';
+
+  @override
+  String get msgWalletUpdated =>
+      'Your wallet balance has been updated successfully.';
+
+  @override
+  String get msgUpdateApp => 'Please update the app to continue.';
+
+  @override
+  String get msgPaymentVerifyFailed => 'Payment verification failed.';
 }
