@@ -326,25 +326,33 @@ class SgIconButtonWide extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(SgSpace.s3),
         child: Container(
-          constraints: BoxConstraints(minHeight: SgLayout.current.smallButtonHeight),
+          constraints: BoxConstraints(
+            minHeight: SgLayout.current.smallButtonHeight,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(SgSpace.s3),
             border: Border.all(color: SgColors.line),
           ),
-          child: Row(
+          padding: EdgeInsets.symmetric(
+            horizontal: SgSpace.s2,
+            vertical: SgSpace.s2,
+          ),
+          // Icon over label, and the label may take two lines: a long word
+          // ("Message", a Telugu name) is never cut to "Mess...".
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SgIcon(icon, size: 20, color: c),
-              SizedBox(width: SgSpace.s2),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: SgText.body.copyWith(
-                    color: c,
-                    fontWeight: FontWeight.w600,
-                  ),
+              SizedBox(height: SgSpace.s1),
+              Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: SgText.body.copyWith(
+                  color: c,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

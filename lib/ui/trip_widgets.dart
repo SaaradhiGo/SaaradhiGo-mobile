@@ -2,6 +2,7 @@
 /// DriverCard, FareSummary, Badge). Pure widgets: values in, taps out.
 library;
 
+import '../l10n/app_localizations.dart';
 import 'appearance_settings.dart' show sgStrings;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -898,7 +899,10 @@ class ArrivingSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('RIDE PIN', style: SgText.label),
+                    Text(
+                      sgStrings(context).ridePin.toUpperCase(),
+                      style: SgText.label,
+                    ),
                     Text(
                       sgStrings(context).shareOnlyInCar,
                       style: SgText.caption,
@@ -918,7 +922,7 @@ class ArrivingSheet extends StatelessWidget {
                 minimumSize: const Size.fromHeight(kSgTouch),
               ),
               child: Text(
-                'Cancel ride',
+                sgStrings(context).cancelRide,
                 style: SgText.body.copyWith(color: SgColors.inkMuted),
               ),
             ),
@@ -1051,7 +1055,7 @@ class TripCompleteView extends StatelessWidget {
                   ],
                 ),
               ),
-              if (paid) const SgBadge('Paid'),
+              if (paid) SgBadge(sgStrings(context).paidBadge),
             ],
           ),
         ),
@@ -1063,31 +1067,28 @@ class TripCompleteView extends StatelessWidget {
 }
 
 /// "PAID BY CASH" and friends, from the trip's real payment method; before
-/// the money has moved it reads "FARE BY CASH".
-String paidLabelFor(String? method, {bool paid = true}) {
-  final label = _paidLabel(method);
-  return paid ? label : label.replaceFirst('PAID', 'FARE');
-}
-
-String _paidLabel(String? method) {
+/// the money has moved it reads "FARE BY CASH". [l] picks the language; with
+/// none it reads English.
+String paidLabelFor(String? method, {bool paid = true, AppLocalizations? l}) {
+  final t = l ?? lookupAppLocalizations(const Locale('en'));
   switch ((method ?? '').trim().toLowerCase()) {
     case 'cash':
-      return 'PAID BY CASH';
+      return paid ? t.paidByCash : t.fareByCash;
     case 'wallet':
-      return 'PAID FROM WALLET';
+      return paid ? t.paidFromWallet : t.fareFromWallet;
     case 'card':
-      return 'PAID BY CARD';
+      return paid ? t.paidByCard : t.fareByCard;
     case 'upi':
-      return 'PAID BY UPI';
+      return paid ? t.paidByUpi : t.fareByUpi;
     case 'netbanking':
-      return 'PAID BY NETBANKING';
+      return paid ? t.paidByNetbanking : t.fareByNetbanking;
     case 'upi_card':
     case 'online':
     case 'razorpay':
     case 'cashfree':
-      return 'PAID ONLINE';
+      return paid ? t.paidOnline : t.fareOnline;
   }
-  return 'FARE';
+  return t.fareLabel;
 }
 
 /// "Inorbit Mall · 9:41 PM IST · 24 min", skipping what is unknown. With

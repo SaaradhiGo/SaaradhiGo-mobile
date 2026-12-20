@@ -232,6 +232,156 @@ abstract class AppLocalizations {
   /// **'We\'ll text you a one-time code. Msg & data rates may apply.'**
   String get smsConsentLine;
 
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID BY CASH'**
+  String get paidByCash;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID FROM WALLET'**
+  String get paidFromWallet;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID BY CARD'**
+  String get paidByCard;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID BY UPI'**
+  String get paidByUpi;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID BY NETBANKING'**
+  String get paidByNetbanking;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID ONLINE'**
+  String get paidOnline;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE BY CASH'**
+  String get fareByCash;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE FROM WALLET'**
+  String get fareFromWallet;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE BY CARD'**
+  String get fareByCard;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE BY UPI'**
+  String get fareByUpi;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE BY NETBANKING'**
+  String get fareByNetbanking;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE ONLINE'**
+  String get fareOnline;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'FARE'**
+  String get fareLabel;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidBadge;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher demand right now'**
+  String get higherDemand;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you cancelling?'**
+  String get cancelWhyTitle;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my ride'**
+  String get keepMyRide;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by'**
+  String get payByTitle;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okButton;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'POLICIES AND INFORMATION'**
+  String get policiesHeading;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: Invalid Trip ID format.'**
+  String get invalidTripId;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: No active trip ID found. Please refresh.'**
+  String get noActiveTripId;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt is not ready yet.'**
+  String get receiptNotReady;
+
+  /// Shown on proof screens; moved out of code.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to pick image. Please check permissions.'**
+  String get pickImageFailed;
+
   /// Sign-in: link to the terms of service.
   ///
   /// In en, this message translates to:

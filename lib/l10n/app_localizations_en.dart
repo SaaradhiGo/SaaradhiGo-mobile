@@ -77,6 +77,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'ll text you a one-time code. Msg & data rates may apply.';
 
   @override
+  String get paidByCash => 'PAID BY CASH';
+
+  @override
+  String get paidFromWallet => 'PAID FROM WALLET';
+
+  @override
+  String get paidByCard => 'PAID BY CARD';
+
+  @override
+  String get paidByUpi => 'PAID BY UPI';
+
+  @override
+  String get paidByNetbanking => 'PAID BY NETBANKING';
+
+  @override
+  String get paidOnline => 'PAID ONLINE';
+
+  @override
+  String get fareByCash => 'FARE BY CASH';
+
+  @override
+  String get fareFromWallet => 'FARE FROM WALLET';
+
+  @override
+  String get fareByCard => 'FARE BY CARD';
+
+  @override
+  String get fareByUpi => 'FARE BY UPI';
+
+  @override
+  String get fareByNetbanking => 'FARE BY NETBANKING';
+
+  @override
+  String get fareOnline => 'FARE ONLINE';
+
+  @override
+  String get fareLabel => 'FARE';
+
+  @override
+  String get paidBadge => 'Paid';
+
+  @override
+  String get higherDemand => 'Higher demand right now';
+
+  @override
+  String get cancelWhyTitle => 'Why are you cancelling?';
+
+  @override
+  String get keepMyRide => 'Keep my ride';
+
+  @override
+  String get payByTitle => 'Pay by';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String get policiesHeading => 'POLICIES AND INFORMATION';
+
+  @override
+  String get invalidTripId => 'Error: Invalid Trip ID format.';
+
+  @override
+  String get noActiveTripId =>
+      'Error: No active trip ID found. Please refresh.';
+
+  @override
+  String get receiptNotReady => 'The receipt is not ready yet.';
+
+  @override
+  String get pickImageFailed =>
+      'Failed to pick image. Please check permissions.';
+
+  @override
   String get termsLink => 'Terms of service';
 
   @override

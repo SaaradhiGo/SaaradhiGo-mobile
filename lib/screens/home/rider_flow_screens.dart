@@ -1796,11 +1796,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           if (tripIdStr == null) {
             setState(() => _isProcessing = false);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Error: No active trip ID found. Please refresh.',
-                ),
-              ),
+              SnackBar(content: Text(sgStrings(context).noActiveTripId)),
             );
             return;
           }
@@ -1809,7 +1805,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           if (tripId == null) {
             setState(() => _isProcessing = false);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Error: Invalid Trip ID format.')),
+              SnackBar(content: Text(sgStrings(context).invalidTripId)),
             );
             return;
           }
@@ -1884,9 +1880,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (tripIdStr == null) {
           setState(() => _isProcessing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Error: No active trip ID found. Please refresh.'),
-            ),
+            SnackBar(content: Text(sgStrings(context).noActiveTripId)),
           );
           return;
         }
@@ -1895,7 +1889,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         if (tripId == null) {
           setState(() => _isProcessing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error: Invalid Trip ID format.')),
+            SnackBar(content: Text(sgStrings(context).invalidTripId)),
           );
           return;
         }
@@ -2499,7 +2493,11 @@ class RateReviewDriverScreen extends StatelessWidget {
           children: [
             TripCompleteView(
               detailLine: detail,
-              paidLabel: paidLabelFor(method, paid: paid),
+              paidLabel: paidLabelFor(
+                method,
+                paid: paid,
+                l: sgStrings(context),
+              ),
               fareText: fareText,
               paid: paid,
               below: _TripSummaryBelow(
@@ -2584,7 +2582,7 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
     }
     if (!opened) {
       messenger?.showSnackBar(
-        const SnackBar(content: Text('The receipt is not ready yet.')),
+        SnackBar(content: Text(sgStrings(context).receiptNotReady)),
       );
     }
     if (mounted) setState(() => _busy = false);
@@ -2610,7 +2608,10 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('YOUR DRIVER', style: SgText.label),
+                Text(
+                  sgStrings(context).yourDriver.toUpperCase(),
+                  style: SgText.label,
+                ),
                 if (name.isNotEmpty)
                   Text(
                     name,

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/legal/legal_entity.dart';
 import '../../core/legal/policy_links.dart';
 import '../../providers/remote_config_provider.dart';
+import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../components/market_overlays.dart';
@@ -50,7 +51,7 @@ class AboutScreen extends StatelessWidget {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/home'),
         ),
-        title: Text('About', style: SgText.title),
+        title: Text(sgStrings(context).aboutTitle, style: SgText.title),
         centerTitle: true,
       ),
       body: ListView(
@@ -84,7 +85,7 @@ class AboutScreen extends StatelessWidget {
                 child: Text(line, style: SgText.caption),
               ),
           SizedBox(height: SgSpace.s6),
-          Text('POLICIES AND INFORMATION', style: SgText.caption),
+          Text(sgStrings(context).policiesHeading, style: SgText.caption),
           SizedBox(height: SgSpace.s2),
           for (final link in links)
             InkWell(

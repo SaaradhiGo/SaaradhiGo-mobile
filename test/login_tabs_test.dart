@@ -167,7 +167,7 @@ void main() {
     expect(find.byKey(const Key('login_tab_email')), findsOneWidget);
     // The email form is not built until the tab is chosen.
     expect(find.byKey(const Key('login_email_field')), findsNothing);
-    expect(find.text('PHONE NUMBER'), findsOneWidget);
+    expect(find.text('Your mobile number'), findsOneWidget);
     expect(find.text('Send code'), findsOneWidget);
   });
 
@@ -199,7 +199,7 @@ void main() {
     expect(find.byKey(const Key('login_email_field')), findsOneWidget);
     expect(find.byKey(const Key('login_password_field')), findsOneWidget);
     expect(find.byKey(const Key('login_forgot_password')), findsOneWidget);
-    expect(find.text('EMAIL'), findsOneWidget);
+    expect(find.text('Your email'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     // And the phone field is gone, so there is no ambiguity about which
     // credential the button will use.
@@ -360,7 +360,7 @@ void main() {
     await tester.tap(find.byKey(const Key('login_tab_mobile')));
     await tester.pumpAndSettle();
 
-    expect(find.text('PHONE NUMBER'), findsOneWidget);
+    expect(find.text('Your mobile number'), findsOneWidget);
     expect(find.byKey(const Key('login_email_field')), findsNothing);
     expect(find.text('Send code'), findsOneWidget);
   });

@@ -29,7 +29,7 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Pay by', style: SgText.title),
+            Text(sgStrings(context).payByTitle, style: SgText.title),
             SizedBox(height: SgSpace.s3),
             for (final m in provider.paymentMethods)
               InkWell(

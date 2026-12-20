@@ -129,3 +129,104 @@ class SgReadableWidth extends StatelessWidget {
         )
       : child;
 }
+
+/// A scrolling list that fades out at the bottom edge while more of it is
+/// below, so a clipped next card reads as "scroll for more". Used inside a
+/// sheet whose footer stays pinned.
+class SgFadingList extends StatefulWidget {
+  const SgFadingList({super.key, required this.children, this.revealKey});
+
+  final List<Widget> children;
+
+  /// A descendant's key to scroll into view when the list first shows (the
+  /// selected card), so it is never the one hidden below the fold.
+  final Key? revealKey;
+
+  @override
+  State<SgFadingList> createState() => _SgFadingListState();
+}
+
+class _SgFadingListState extends State<SgFadingList> {
+  final _controller = ScrollController();
+  bool _more = false;
+
+  void _measure() {
+    if (!_controller.hasClients) return;
+    final more = _controller.position.extentAfter > 1;
+    if (more != _more) setState(() => _more = more);
+  }
+
+  Element? _find(Element root, Key key) {
+    Element? hit;
+    void visit(Element e) {
+      if (hit != null) return;
+      if (e.widget.key == key) {
+        hit = e;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    root.visitChildren(visit);
+    return hit;
+  }
+
+  void _reveal() {
+    final key = widget.revealKey;
+    if (key == null || !mounted) return;
+    final e = _find(context as Element, key);
+    final box = e?.renderObject;
+    if (e == null || box is! RenderBox || !_controller.hasClients) return;
+    // Only move when the card is not already fully on screen.
+    final view = context.findRenderObject();
+    if (view is RenderBox) {
+      final item = box.localToGlobal(Offset.zero) & box.size;
+      final area = view.localToGlobal(Offset.zero) & view.size;
+      if (item.top >= area.top && item.bottom <= area.bottom) return;
+    }
+    Scrollable.ensureVisible(e, alignment: 0.15, duration: Duration.zero);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_measure);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+  }
+
+  @override
+  void didUpdateWidget(SgFadingList old) {
+    super.didUpdateWidget(old);
+    if (old.revealKey != widget.revealKey) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _measure();
+    });
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [SgColors.ink, SgColors.ink, SgColors.ink.withValues(alpha: 0)],
+        stops: [0, _more ? (1 - 40 / rect.height).clamp(0.0, 1.0) : 1, 1],
+      ).createShader(rect),
+      child: ListView(
+        controller: _controller,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        children: widget.children,
+      ),
+    );
+  }
+}

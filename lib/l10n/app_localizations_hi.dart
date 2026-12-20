@@ -77,6 +77,82 @@ class AppLocalizationsHi extends AppLocalizations {
       'हम आपको एक बार उपयोग होने वाला कोड SMS करेंगे। संदेश और डेटा शुल्क लागू हो सकते हैं।';
 
   @override
+  String get paidByCash => 'नकद से भुगतान किया';
+
+  @override
+  String get paidFromWallet => 'वॉलेट से भुगतान किया';
+
+  @override
+  String get paidByCard => 'कार्ड से भुगतान किया';
+
+  @override
+  String get paidByUpi => 'UPI से भुगतान किया';
+
+  @override
+  String get paidByNetbanking => 'नेटबैंकिंग से भुगतान किया';
+
+  @override
+  String get paidOnline => 'ऑनलाइन भुगतान किया';
+
+  @override
+  String get fareByCash => 'नकद से किराया';
+
+  @override
+  String get fareFromWallet => 'वॉलेट से किराया';
+
+  @override
+  String get fareByCard => 'कार्ड से किराया';
+
+  @override
+  String get fareByUpi => 'UPI से किराया';
+
+  @override
+  String get fareByNetbanking => 'नेटबैंकिंग से किराया';
+
+  @override
+  String get fareOnline => 'ऑनलाइन किराया';
+
+  @override
+  String get fareLabel => 'किराया';
+
+  @override
+  String get paidBadge => 'भुगतान हो गया';
+
+  @override
+  String get higherDemand => 'अभी मांग ज़्यादा है';
+
+  @override
+  String get cancelWhyTitle => 'आप रद्द क्यों कर रहे हैं?';
+
+  @override
+  String get keepMyRide => 'मेरी राइड रहने दें';
+
+  @override
+  String get payByTitle => 'भुगतान का तरीका';
+
+  @override
+  String get okButton => 'ठीक है';
+
+  @override
+  String get aboutTitle => 'जानकारी';
+
+  @override
+  String get policiesHeading => 'नीतियाँ और जानकारी';
+
+  @override
+  String get invalidTripId => 'त्रुटि: ट्रिप ID का प्रारूप गलत है।';
+
+  @override
+  String get noActiveTripId =>
+      'त्रुटि: कोई सक्रिय ट्रिप नहीं मिली। कृपया रिफ्रेश करें।';
+
+  @override
+  String get receiptNotReady => 'रसीद अभी तैयार नहीं है।';
+
+  @override
+  String get pickImageFailed => 'फ़ोटो चुनने में विफल। कृपया अनुमतियाँ जाँचें।';
+
+  @override
   String get termsLink => 'सेवा की शर्तें';
 
   @override

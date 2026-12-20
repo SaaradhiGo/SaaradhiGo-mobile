@@ -51,6 +51,7 @@ Widget homeFrame({
   required List<SavedChipData> chips,
   required List<RecentPlaceData> recents,
   String greeting = 'Good evening',
+  String searchText = 'Search destination',
 }) {
   return Stack(
     children: [
@@ -87,7 +88,7 @@ Widget homeFrame({
           child: HomeSheet(
             search: SgSearchBar(
               field: Text(
-                'Search destination',
+                searchText,
                 style: SgText.body.copyWith(color: SgColors.inkSubtle),
               ),
             ),
@@ -105,6 +106,8 @@ Widget chooseFrame({
   required List<RideOption> options,
   required String? selected,
   ValueChanged<String>? onSelect,
+  String paymentLabel = 'Cash',
+  String summary = '12.4 km · 24 min',
 }) {
   return Column(
     children: [
@@ -148,8 +151,8 @@ Widget chooseFrame({
           selectedType: selected,
           onSelect: onSelect ?? (_) {},
           onConfirm: () {},
-          summary: '12.4 km · 24 min',
-          paymentLabel: 'Cash',
+          summary: summary,
+          paymentLabel: paymentLabel,
           onChangePayment: () {},
         ),
       ),

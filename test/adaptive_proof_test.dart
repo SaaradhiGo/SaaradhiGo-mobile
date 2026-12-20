@@ -29,6 +29,7 @@ import 'package:saaradhigo_rider/ui/sg_layout.dart';
 import 'package:saaradhigo_rider/ui/sg_text.dart';
 import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:saaradhigo_rider/ui/sg_widgets.dart';
+import 'package:saaradhigo_rider/ui/trip_t2_widgets.dart';
 import 'package:saaradhigo_rider/ui/trip_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,9 +58,12 @@ const _tabletMap = SgMap(
   initialCenter: LatLng(17.44, 78.38),
 );
 
-List<SavedChipData> _chips(String Function(String, String) tr) => [
-  SavedChipData(label: tr('Home', 'ఇల్లు'), icon: SgIcons.home, onTap: () {}),
-  SavedChipData(label: tr('Work', 'ఆఫీస్'), icon: SgIcons.work, onTap: () {}),
+List<SavedChipData> _chips(
+  AppLocalizations l,
+  String Function(String, String) tr,
+) => [
+  SavedChipData(label: l.navHome, icon: SgIcons.home, onTap: () {}),
+  SavedChipData(label: l.savedWork, icon: SgIcons.work, onTap: () {}),
   SavedChipData(label: tr('RGIA Airport', 'విమానాశ్రయం'), onTap: () {}),
 ];
 
@@ -137,6 +141,7 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 150)),
     );
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     if (after != null) {
       await after();
       await tester.pump(const Duration(milliseconds: 400));
@@ -198,6 +203,7 @@ void main() {
         SharedPreferences.setMockInitialValues({SgAppearance.localeKey: lang});
         await SgAppearance.instance.restore();
 
+        final l = lookupAppLocalizations(Locale(lang));
         await shot(
           tester,
           d,
@@ -216,7 +222,7 @@ void main() {
                         children: [
                           SgMapButton(
                             icon: SgIcons.menu,
-                            label: 'Menu',
+                            label: l.menu,
                             onTap: () {},
                           ),
                           SgMapButton(
@@ -233,13 +239,13 @@ void main() {
                         child: HomeSheet(
                           search: SgSearchBar(
                             field: Text(
-                              tr('Search destination', 'గమ్యం వెతకండి'),
+                              l.searchDestination,
                               style: SgText.body.copyWith(
                                 color: SgColors.inkSubtle,
                               ),
                             ),
                           ),
-                          chips: _chips(tr),
+                          chips: _chips(l, tr),
                           recents: _recents(tr),
                         ),
                       ),
@@ -247,36 +253,9 @@ void main() {
                   ],
                 )
               : homeFrame(
-                  chips: [
-                    SavedChipData(
-                      label: tr('Home', 'ఇల్లు'),
-                      icon: SgIcons.home,
-                      onTap: () {},
-                    ),
-                    SavedChipData(
-                      label: tr('Work', 'ఆఫీస్'),
-                      icon: SgIcons.work,
-                      onTap: () {},
-                    ),
-                    SavedChipData(
-                      label: tr('RGIA Airport', 'విమానాశ్రయం'),
-                      onTap: () {},
-                    ),
-                  ],
-                  recents: [
-                    RecentPlaceData(
-                      name: tr('Inorbit Mall', 'ఇన్‌ఆర్బిట్ మాల్'),
-                      address: tr('Madhapur, Hyderabad', 'మాదాపూర్, హైదరాబాద్'),
-                      distance: tr('4.2 km', '4.2 కి.మీ'),
-                      onTap: () {},
-                    ),
-                    RecentPlaceData(
-                      name: tr('Charminar', 'చార్మినార్'),
-                      address: tr('Old City, Hyderabad', 'పాత నగరం, హైదరాబాద్'),
-                      distance: tr('18 km', '18 కి.మీ'),
-                      onTap: () {},
-                    ),
-                  ],
+                  searchText: l.searchDestination,
+                  chips: _chips(l, tr),
+                  recents: _recents(tr),
                 ),
         );
 
@@ -295,57 +274,57 @@ void main() {
                     selectedType: 'sedan',
                     onSelect: (_) {},
                     onConfirm: () {},
-                    summary: tr('12.4 km · 24 min', '12.4 కి.మీ · 24 నిమి'),
-                    paymentLabel: tr('Cash', 'నగదు'),
+                    summary: l.minutesShort(24),
+                    paymentLabel: l.payCash,
                     onChangePayment: () {},
                   ),
                 )
               : chooseFrame(
                   options: RideOption.fromEstimates(fourClasses(higher: true)),
                   selected: 'sedan',
+                  paymentLabel: l.payCash,
+                  summary: l.minutesShort(24),
                 ),
         );
 
         await shot(tester, d, 'trip', lang, () {
-          final arriving = ArrivingSheet(
-            headline: tr('Ravi is 3 min away', 'రవి 3 నిమిషాల్లో వస్తున్నారు'),
-            badge: tr('On the way', 'దారిలో ఉన్నారు'),
+          final arriving = ArrivingT2Sheet(
+            eta: l.arrivingInMin(3),
+            headline: l.onTheWayTo(tr('Hitech City', 'హైటెక్ సిటీ')),
             meetLine: tr('Meet at Gate 2', 'గేట్ 2 వద్ద కలవండి'),
-            driver: DriverCardData(
+            status: l.statusOnTheWay,
+            fareLine: '${l.payCash}',
+            fareText: '₹248',
+            lockedLabel: l.locked,
+            driver: SgDriverRow(
               name: tr('Ravi Kumar', 'రవి కుమార్'),
               rating: '4.92',
               vehicleLine: tr('Maruti Dzire · White', 'మారుతి డిజైర్ · తెలుపు'),
               plate: 'TS 09 EX 4821',
             ),
-            pin: '0000',
-            onCancel: () {},
+            pinPanel: SgPinPanel(
+              label: l.yourRideCode,
+              hint: l.tellDriverInPerson,
+              pin: '0000',
+              showLabel: l.showCode,
+              hideLabel: l.hideCode,
+            ),
             actions: [
-              SgActionData(
-                key: 'c',
-                label: tr('Call', 'కాల్'),
-                icon: SgIcons.call,
-                onTap: () {},
-              ),
-              SgActionData(
-                key: 'm',
-                label: tr('Message', 'సందేశం'),
+              SgIconButtonWide(icon: SgIcons.call, label: l.call, onTap: () {}),
+              SgIconButtonWide(
                 icon: SgIcons.message,
+                label: l.message,
                 onTap: () {},
               ),
-              SgActionData(
-                key: 's',
-                label: tr('Share trip', 'ట్రిప్ షేర్'),
+              SgIconButtonWide(
                 icon: SgIcons.share,
-                onTap: () {},
-              ),
-              SgActionData(
-                key: 'x',
-                label: tr('Safety', 'భద్రత'),
-                icon: SgIcons.shield,
-                danger: true,
+                label: l.share,
                 onTap: () {},
               ),
             ],
+            cancelLabel: l.cancelRide,
+            onCancel: () {},
+            cancelNote: l.freeToCancel,
           );
           return d.tablet
               ? SgMapSplit(map: _tabletMap, sheet: arriving)
@@ -370,7 +349,7 @@ void main() {
                       'Inorbit Mall · 9:41 pm · 24 min',
                       'ఇన్‌ఆర్బిట్ మాల్ · 9:41 pm · 24 నిమి',
                     ),
-                    paidLabel: paidLabelFor('upi'),
+                    paidLabel: paidLabelFor('upi', l: l),
                     fareText: '₹248',
                     paid: true,
                     below: const SizedBox.shrink(),
@@ -394,8 +373,10 @@ void main() {
       _devices[1],
       'home-qa-badge',
       'en',
-      () =>
-          homeFrame(chips: _chips((a, b) => a), recents: _recents((a, b) => a)),
+      () => homeFrame(
+        chips: _chips(lookupAppLocalizations(const Locale('en')), (a, b) => a),
+        recents: _recents((a, b) => a),
+      ),
       badge: true,
     );
   });

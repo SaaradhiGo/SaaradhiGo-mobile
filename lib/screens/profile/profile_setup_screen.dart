@@ -1,5 +1,6 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../ui/appearance_settings.dart' show sgStrings;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -273,9 +274,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       debugPrint('Error picking image: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to pick image. Please check permissions.'),
-          ),
+          SnackBar(content: Text(sgStrings(context).pickImageFailed)),
         );
       }
     }

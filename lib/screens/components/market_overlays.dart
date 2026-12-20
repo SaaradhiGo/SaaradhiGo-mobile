@@ -315,7 +315,10 @@ class BookingRefusalCard extends StatelessWidget {
             TextButton(
               key: const Key('booking_refusal_ok'),
               onPressed: onDismiss,
-              child: Text('OK', style: TextStyle(color: _gold)),
+              child: Text(
+                sgStrings(context).okButton,
+                style: TextStyle(color: _gold),
+              ),
             ),
           ],
         ),

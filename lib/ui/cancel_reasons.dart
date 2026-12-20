@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'appearance_settings.dart' show sgStrings;
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 
@@ -47,7 +48,7 @@ Future<String?> showCancelReasonSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Why are you cancelling?', style: SgText.title),
+            Text(sgStrings(sheet).cancelWhyTitle, style: SgText.title),
             SizedBox(height: SgSpace.s3),
             for (final r in cancelReasonsFor(driverAssigned: driverAssigned))
               InkWell(
@@ -64,7 +65,7 @@ Future<String?> showCancelReasonSheet(
             TextButton(
               key: const Key('cancel_reason_keep'),
               onPressed: () => Navigator.pop(sheet),
-              child: Text('Keep my ride', style: SgText.body),
+              child: Text(sgStrings(sheet).keepMyRide, style: SgText.body),
             ),
           ],
         ),

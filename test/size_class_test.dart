@@ -13,6 +13,7 @@ import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
+import 'package:saaradhigo_rider/ui/choose_ride_sheet.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
 import 'package:saaradhigo_rider/ui/sg_layout.dart';
 import 'package:saaradhigo_rider/ui/sg_text.dart';
@@ -135,8 +136,12 @@ void main() {
       required Size size,
       double textScale = 1.0,
       SignInCountry country = SignInCountry.india,
+      double keyboard = 0,
     }) async {
       tester.view.devicePixelRatio = 1.0;
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
+      tester.view.viewPadding = tester.view.padding;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -189,6 +194,60 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    for (final lang in ['en', 'te']) {
+      testWidgets('360x640 with a 300dp keyboard ($lang): the number field and '
+          'Send code are both fully visible and do not overlap', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({SgAppearance.localeKey: lang});
+        await SgAppearance.instance.restore();
+        await pumpLogin(
+          tester,
+          size: const Size(360, 640),
+          country: SignInCountry.india,
+          keyboard: 300,
+        );
+        await tester.pumpAndSettle();
+        const visibleBottom = 640.0 - 300;
+        final field = tester.getRect(
+          find
+              .ancestor(
+                of: find.byType(TextField).first,
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        final button = tester.getRect(find.byKey(const Key('login_submit')));
+        expect(field.top, greaterThanOrEqualTo(0));
+        expect(field.bottom, lessThanOrEqualTo(visibleBottom));
+        expect(button.top, greaterThanOrEqualTo(0));
+        expect(button.bottom, lessThanOrEqualTo(visibleBottom));
+        expect(field.bottom, lessThanOrEqualTo(button.top));
+        expect(tester.takeException(), isNull);
+        await SgAppearance.instance.setLanguage('en');
+      });
+    }
+
+    testWidgets('keyboard opening on a shown sign-in scrolls the field into '
+        'view', (tester) async {
+      SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});
+      await SgAppearance.instance.restore();
+      await pumpLogin(tester, size: const Size(360, 640));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      final field = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(TextField).first,
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final button = tester.getRect(find.byKey(const Key('login_submit')));
+      expect(field.bottom, lessThanOrEqualTo(button.top));
+      expect(button.bottom, lessThanOrEqualTo(340));
+    });
+
     testWidgets('the language chips are one row of compact chips', (
       tester,
     ) async {
@@ -206,11 +265,12 @@ void main() {
       await SgAppearance.instance.setLanguage('te');
       await pumpLogin(tester, size: const Size(393, 852));
       expect(find.text('PHONE NUMBER'), findsNothing);
+      expect(find.text('ఫోన్ నంబర్'), findsNothing);
       expect(
         find.text(
           AppLocalizations.of(
             tester.element(find.byType(LoginScreen)),
-          ).phoneNumberLabel,
+          ).phoneTitle,
         ),
         findsOneWidget,
       );
@@ -281,4 +341,63 @@ void main() {
       expect(sheet.center.dx, closeTo(300, 0.5));
     });
   });
+
+  testWidgets(
+    'booking sheet on a short screen: the list scrolls, the footer is '
+    'pinned, the last card is reachable above it',
+    (tester) async {
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(360, 640);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SgSizeScope(
+            child: Scaffold(
+              body: Column(
+                children: [
+                  const Spacer(flex: 40),
+                  Expanded(
+                    flex: 60,
+                    child: ChooseRideSheet(
+                      options: RideOption.fromEstimates(
+                        fourClasses(higher: true),
+                      ),
+                      selectedType: 'sedan',
+                      onSelect: (_) {},
+                      onConfirm: () {},
+                      paymentLabel: 'Cash',
+                      onChangePayment: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      double footerTop() => [
+        for (final k in ['choose_demand', 'choose_payment', 'choose_book'])
+          if (find.byKey(Key(k)).evaluate().isNotEmpty)
+            tester.getRect(find.byKey(Key(k))).top,
+      ].reduce((a, b) => a < b ? a : b);
+      final bookBefore = tester.getRect(find.byKey(const Key('choose_book')));
+      final last = find.byKey(const Key('ride_row_suv'));
+      await tester.scrollUntilVisible(
+        last,
+        80,
+        scrollable: find.descendant(
+          of: find.byType(SgFadingList),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = tester.getRect(last);
+      expect(row.bottom, lessThanOrEqualTo(footerTop()));
+      expect(row.top, greaterThanOrEqualTo(0));
+      // The footer did not move while the list scrolled.
+      expect(tester.getRect(find.byKey(const Key('choose_book'))), bookBefore);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

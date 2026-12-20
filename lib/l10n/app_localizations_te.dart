@@ -77,6 +77,83 @@ class AppLocalizationsTe extends AppLocalizations {
       'మేము మీకు ఒక్కసారి వాడే కోడ్‌ను SMS చేస్తాము. సందేశ మరియు డేటా ఛార్జీలు వర్తించవచ్చు.';
 
   @override
+  String get paidByCash => 'నగదుతో చెల్లించారు';
+
+  @override
+  String get paidFromWallet => 'వాలెట్ నుండి చెల్లించారు';
+
+  @override
+  String get paidByCard => 'కార్డుతో చెల్లించారు';
+
+  @override
+  String get paidByUpi => 'UPI తో చెల్లించారు';
+
+  @override
+  String get paidByNetbanking => 'నెట్‌బ్యాంకింగ్‌తో చెల్లించారు';
+
+  @override
+  String get paidOnline => 'ఆన్‌లైన్‌లో చెల్లించారు';
+
+  @override
+  String get fareByCash => 'నగదు ద్వారా ఛార్జీ';
+
+  @override
+  String get fareFromWallet => 'వాలెట్ ద్వారా ఛార్జీ';
+
+  @override
+  String get fareByCard => 'కార్డు ద్వారా ఛార్జీ';
+
+  @override
+  String get fareByUpi => 'UPI ద్వారా ఛార్జీ';
+
+  @override
+  String get fareByNetbanking => 'నెట్‌బ్యాంకింగ్ ద్వారా ఛార్జీ';
+
+  @override
+  String get fareOnline => 'ఆన్‌లైన్ ఛార్జీ';
+
+  @override
+  String get fareLabel => 'ఛార్జీ';
+
+  @override
+  String get paidBadge => 'చెల్లించారు';
+
+  @override
+  String get higherDemand => 'ఇప్పుడు డిమాండ్ ఎక్కువగా ఉంది';
+
+  @override
+  String get cancelWhyTitle => 'ఎందుకు రద్దు చేస్తున్నారు?';
+
+  @override
+  String get keepMyRide => 'నా రైడ్‌ను ఉంచండి';
+
+  @override
+  String get payByTitle => 'చెల్లింపు విధానం';
+
+  @override
+  String get okButton => 'సరే';
+
+  @override
+  String get aboutTitle => 'గురించి';
+
+  @override
+  String get policiesHeading => 'విధానాలు మరియు సమాచారం';
+
+  @override
+  String get invalidTripId => 'లోపం: ట్రిప్ ID సరిగా లేదు.';
+
+  @override
+  String get noActiveTripId =>
+      'లోపం: యాక్టివ్ ట్రిప్ దొరకలేదు. దయచేసి రిఫ్రెష్ చేయండి.';
+
+  @override
+  String get receiptNotReady => 'రసీదు ఇంకా సిద్ధంగా లేదు.';
+
+  @override
+  String get pickImageFailed =>
+      'ఫోటో ఎంచుకోవడం విఫలమైంది. దయచేసి అనుమతులు చూడండి.';
+
+  @override
   String get termsLink => 'సేవా నిబంధనలు';
 
   @override

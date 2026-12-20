@@ -9,6 +9,7 @@ import '../core/vehicle_classes.dart';
 import '../utils/money.dart' show currencySymbol;
 import '../l10n/app_localizations.dart';
 import 'appearance_settings.dart' show sgStrings;
+import 'sg_layout.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
@@ -130,14 +131,14 @@ class RideOption {
         .trim();
     if (raw != null && raw.isNotEmpty) {
       return RegExp('surge', caseSensitive: false).hasMatch(raw)
-          ? 'Higher demand right now'
+          ? kHigherDemandReason
           : raw;
     }
     final bd = e['fare_breakdown'];
     final m = bd is Map
         ? num.tryParse(bd['surge_multiplier']?.toString() ?? '')
         : null;
-    return (m != null && m > 1) ? 'Higher demand right now' : null;
+    return (m != null && m > 1) ? kHigherDemandReason : null;
   }
 
   /// The sum of the quote's on-behalf extras, or null when there are none.
@@ -244,6 +245,10 @@ const kCardIconBody =
 /// "Choose a ride" (signed-in design rider-app-choose): one row per priced
 /// class with its locked fare, the payment method, how long the fare is
 /// held, and Book.
+/// The demand reason when the server gives none a rider should read; shown
+/// translated (l10n `higherDemand`).
+const kHigherDemandReason = 'Higher demand right now';
+
 class ChooseRideSheet extends StatelessWidget {
   const ChooseRideSheet({
     super.key,
@@ -301,9 +306,10 @@ class ChooseRideSheet extends StatelessWidget {
           ),
           SizedBox(height: SgSpace.s3),
           Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
+            child: SgFadingList(
+              revealKey: selectedType == null
+                  ? null
+                  : Key('ride_row_$selectedType'),
               children: [
                 for (final o in options)
                   Padding(
@@ -344,7 +350,12 @@ class ChooseRideSheet extends StatelessWidget {
             Padding(
               key: const Key('choose_demand'),
               padding: EdgeInsets.only(bottom: SgSpace.s2),
-              child: Text(selected!.reason!, style: SgText.caption),
+              child: Text(
+                selected!.reason == kHigherDemandReason
+                    ? l.higherDemand
+                    : selected.reason!,
+                style: SgText.caption,
+              ),
             ),
           Row(
             children: [

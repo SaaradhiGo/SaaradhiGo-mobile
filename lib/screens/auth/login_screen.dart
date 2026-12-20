@@ -88,6 +88,21 @@ class _LoginScreenState extends State<LoginScreen> {
   /// operator account and only after the password was accepted.
   bool _needsMfa = false;
 
+  /// The number (or email) field: scrolled into view when the keyboard opens,
+  /// so it and the pinned button are both visible.
+  final GlobalKey _fieldKey = GlobalKey();
+  bool _keyboardWasOpen = false;
+
+  void _revealField() {
+    final ctx = _fieldKey.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 150),
+    );
+  }
+
   Future<void> _safePushToOtp(String phone) async {
     // Avoid web focus traversal crash by releasing focus before route change.
     FocusManager.instance.primaryFocus?.unfocus();
@@ -214,6 +229,12 @@ class _LoginScreenState extends State<LoginScreen> {
     // With the keyboard up the small print gives its room to the form; the
     // button stays pinned.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (keyboardOpen && !_keyboardWasOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _revealField();
+      });
+    }
+    _keyboardWasOpen = keyboardOpen;
 
     final bottomBar = Padding(
       padding: EdgeInsets.fromLTRB(
@@ -350,16 +371,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           mobile ? l.phoneTitle : l.signInEmailTitle,
                           style: SgText.title,
                         ),
-                        SizedBox(height: SgSpace.s1),
-                        Text(
-                          mobile ? l.phoneNumberLabel : l.emailLabel,
-                          style: SgText.label,
-                        ),
-                        SizedBox(height: SgSpace.s2),
+                        SizedBox(height: SgSpace.s3),
                         if (!mobile) ...[
-                          _EmailField(
-                            key: const Key('login_email_field'),
-                            controller: _emailController,
+                          KeyedSubtree(
+                            key: _fieldKey,
+                            child: _EmailField(
+                              key: const Key('login_email_field'),
+                              controller: _emailController,
+                            ),
                           ),
                           SizedBox(height: SgSpace.s3),
                           _PasswordField(
@@ -410,10 +429,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                           ),
                           SizedBox(height: SgSpace.s3),
-                          _PhoneField(
-                            controller: _phoneController,
-                            dialPrefix: _country.dialPrefix,
-                            hint: l.phoneHint,
+                          KeyedSubtree(
+                            key: _fieldKey,
+                            child: _PhoneField(
+                              controller: _phoneController,
+                              dialPrefix: _country.dialPrefix,
+                              hint: l.phoneHint,
+                            ),
                           ),
                         ],
                         SizedBox(height: SgSpace.s2),
