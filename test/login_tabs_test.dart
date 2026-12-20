@@ -408,6 +408,41 @@ void main() {
     await SgAppearance.instance.setLanguage('en');
   });
 
+  testWidgets('picking a country does not bring the keyboard back', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byType(TextField).first);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('login_country_prefix')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login_country_us')));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('layout order: field, Continue directly under it, the consent '
+      'line, the email link, then the terms at the bottom', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('login_country_prefix')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login_country_us')));
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byType(TextField).first);
+    final button = tester.getRect(find.byKey(const Key('login_submit')));
+    final consent = tester.getRect(find.byKey(const Key('login_sms_consent')));
+    final email = tester.getRect(find.byKey(const Key('login_tab_email')));
+    final terms = tester.getRect(
+      find.text(
+        'By continuing you agree to the Terms of Service and Privacy Policy.',
+      ),
+    );
+    expect(button.top - field.bottom, lessThan(40));
+    expect(consent.top, greaterThanOrEqualTo(button.bottom));
+    expect(email.top, greaterThanOrEqualTo(consent.bottom));
+    expect(terms.top, greaterThanOrEqualTo(email.bottom));
+  });
+
   testWidgets('a saved language is kept on a later launch', (tester) async {
     SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'hi'});
     await SgAppearance.instance.restore();

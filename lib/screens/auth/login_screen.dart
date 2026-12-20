@@ -225,6 +225,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _pickCountry() async {
+    // Like the language sheet: closing it must not hand focus back to the
+    // number field and open the keyboard.
+    FocusManager.instance.primaryFocus?.unfocus();
     final l = sgStrings(context);
     final names = {
       SignInCountry.india: l.countryIndia,
@@ -324,32 +327,6 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (auth.isLoading)
-            SizedBox(
-              height: layout.buttonHeight,
-              child: Center(
-                child: CircularProgressIndicator(color: SgColors.gold500),
-              ),
-            )
-          else
-            SgPrimaryButton(
-              key: const Key('login_submit'),
-              label: mobile ? l.signInContinue : l.signInButton,
-              onPressed: mobile ? _requestOtp : _signInWithEmail,
-            ),
-          SizedBox(height: SgSpace.s3),
-          if (mobile && _country.dialPrefix == '+1') ...[
-            Text(
-              l.smsConsentLine,
-              key: const Key('login_sms_consent'),
-              textAlign: TextAlign.center,
-              style: SgText.caption.copyWith(
-                fontSize: SgText.sizeSmall,
-                height: 1.4,
-              ),
-            ),
-            SizedBox(height: SgSpace.s1),
-          ],
           if (!keyboardOpen) ...[
             Text(
               l.termsLine,
@@ -515,7 +492,36 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ],
-                        SizedBox(height: SgSpace.s2),
+                        SizedBox(height: SgSpace.s3),
+                        if (auth.isLoading)
+                          SizedBox(
+                            height: layout.buttonHeight,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: SgColors.gold500,
+                              ),
+                            ),
+                          )
+                        else
+                          SgPrimaryButton(
+                            key: const Key('login_submit'),
+                            label: mobile ? l.signInContinue : l.signInButton,
+                            onPressed: mobile ? _requestOtp : _signInWithEmail,
+                          ),
+                        SizedBox(height: SgSpace.s3),
+                        if (mobile && _country.dialPrefix == '+1') ...[
+                          Text(
+                            l.smsConsentLine,
+                            key: const Key('login_sms_consent'),
+                            textAlign: TextAlign.center,
+                            style: SgText.caption.copyWith(
+                              fontSize: SgText.sizeSmall,
+                              height: 1.4,
+                            ),
+                          ),
+                          SizedBox(height: SgSpace.s1),
+                        ],
+                        SizedBox(height: SgSpace.s1),
                         // Mobile is first and default: it is what a pilot rider
                         // has, it needs no password, and it is the only route
                         // that can CREATE an account. Email is for someone who
