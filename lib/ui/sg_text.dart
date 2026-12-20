@@ -12,7 +12,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import 'sg_size_class.dart';
 import 'sg_tokens.dart';
 
 class SgText {

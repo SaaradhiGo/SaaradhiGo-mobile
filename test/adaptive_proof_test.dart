@@ -28,7 +28,6 @@ import 'package:saaradhigo_rider/ui/sg_layout.dart';
 import 'package:saaradhigo_rider/ui/sg_text.dart';
 import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:saaradhigo_rider/ui/sg_widgets.dart';
-import 'package:saaradhigo_rider/ui/trip_t2_widgets.dart';
 import 'package:saaradhigo_rider/ui/trip_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
