@@ -207,6 +207,8 @@ void main() {
           country: SignInCountry.india,
           keyboard: 300,
         );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
         await tester.pumpAndSettle();
         const visibleBottom = 640.0 - 300;
         final field = tester.getRect(
@@ -239,6 +241,8 @@ void main() {
       await SgAppearance.instance.restore();
       await pumpLogin(tester, size: const Size(360, 640));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       final field = tester.getRect(
         find
@@ -252,6 +256,46 @@ void main() {
       expect(field.bottom, lessThanOrEqualTo(button.top));
       expect(button.bottom, lessThanOrEqualTo(340));
     });
+
+    testWidgets(
+      'a keyboard that keeps opening (100 to 300dp in steps) ends with '
+      'the field and Send code visible, also after a mode switch',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});
+        await SgAppearance.instance.restore();
+        await pumpLogin(tester, size: const Size(360, 640));
+        for (final inset in [100.0, 150.0, 200.0, 250.0, 300.0]) {
+          tester.view.viewInsets = FakeViewPadding(bottom: inset);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
+        void expectBoth() {
+          final field = tester.getRect(
+            find
+                .ancestor(
+                  of: find.byType(TextField).first,
+                  matching: find.byType(Container),
+                )
+                .first,
+          );
+          final button = tester.getRect(find.byKey(const Key('login_submit')));
+          expect(field.top, greaterThanOrEqualTo(24));
+          expect(field.bottom, lessThanOrEqualTo(button.top));
+          expect(button.bottom, lessThanOrEqualTo(340));
+        }
+
+        expectBoth();
+        // Switching to email while the keyboard is up changes the form height.
+        await tester.ensureVisible(find.byKey(const Key('login_tab_email')));
+        await tester.tap(find.byKey(const Key('login_tab_email')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
+        expectBoth();
+      },
+    );
 
     testWidgets('the language chips are one row of compact chips', (
       tester,

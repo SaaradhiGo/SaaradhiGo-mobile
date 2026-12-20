@@ -72,6 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// validation and every later screen use that market.
   void _setCountry(SignInCountry c) {
     setState(() => _country = c);
+    if (_keyboardWasOpen) _scheduleReveal();
     try {
       unawaited(
         Provider.of<MarketConfigStore>(
@@ -93,6 +94,19 @@ class _LoginScreenState extends State<LoginScreen> {
   final GlobalKey _fieldKey = GlobalKey();
   final GlobalKey _titleKey = GlobalKey();
   bool _keyboardWasOpen = false;
+  double _lastInset = 0;
+  Timer? _revealTimer;
+
+  /// Reveals the field once the keyboard has stopped moving: every change of
+  /// the inset (the keyboard animates open over several frames) restarts the
+  /// timer, so the last, settled inset wins. Also run after a mode or country
+  /// switch while the keyboard is up, because the form changes height.
+  void _scheduleReveal() {
+    _revealTimer?.cancel();
+    _revealTimer = Timer(const Duration(milliseconds: 120), () {
+      if (mounted) _revealField();
+    });
+  }
 
   void _revealField() {
     // Put the heading at the top edge: the heading and the field sit together,
@@ -213,6 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _revealTimer?.cancel();
     _phoneController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -232,10 +247,10 @@ class _LoginScreenState extends State<LoginScreen> {
     // With the keyboard up the small print gives its room to the form; the
     // button stays pinned.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    if (keyboardOpen && !_keyboardWasOpen) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _revealField();
-      });
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    if (inset != _lastInset) {
+      _lastInset = inset;
+      if (keyboardOpen) _scheduleReveal();
     }
     _keyboardWasOpen = keyboardOpen;
 
@@ -459,6 +474,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               padding: EdgeInsets.zero,
                             ),
                             onPressed: () => setState(() {
+                              if (_keyboardWasOpen) _scheduleReveal();
                               _mode = mobile
                                   ? LoginMode.email
                                   : LoginMode.mobile;
