@@ -263,7 +263,8 @@ jobs:
             --build-number="$code" \
             --android-project-arg maps.apiKey="$MAPS_API_KEY" \
             --dart-define=BASE_URL="$API" \
-            --dart-define=WS_BASE_URL="$WS"
+            --dart-define=WS_BASE_URL="$WS" \
+            --dart-define=ALLOW_NON_PRODUCTION_HOST="$([ "$TRACK" = internal ] && echo true || echo false)"
 
       - name: The AAB is signed with the upload key, not a debug key
         env:
