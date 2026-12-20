@@ -204,18 +204,47 @@ void main() {
           'home',
           lang,
           () => d.tablet
-              ? SgMapSplit(
-                  map: _tabletMap,
-                  sheet: HomeSheet(
-                    search: SgSearchBar(
-                      field: Text(
-                        tr('Search destination', 'గమ్యం వెతకండి'),
-                        style: SgText.body.copyWith(color: SgColors.inkSubtle),
+              ? Stack(
+                  children: [
+                    const Positioned.fill(child: _tabletMap),
+                    Positioned(
+                      top: 52,
+                      left: 16,
+                      right: 16,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SgMapButton(
+                            icon: SgIcons.menu,
+                            label: 'Menu',
+                            onTap: () {},
+                          ),
+                          SgMapButton(
+                            icon: SgIcons.user,
+                            label: 'Account',
+                            onTap: () {},
+                          ),
+                        ],
                       ),
                     ),
-                    chips: _chips(tr),
-                    recents: _recents(tr),
-                  ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: SgReadableWidth(
+                        child: HomeSheet(
+                          search: SgSearchBar(
+                            field: Text(
+                              tr('Search destination', 'గమ్యం వెతకండి'),
+                              style: SgText.body.copyWith(
+                                color: SgColors.inkSubtle,
+                              ),
+                            ),
+                          ),
+                          chips: _chips(tr),
+                          recents: _recents(tr),
+                        ),
+                      ),
+                    ),
+                  ],
                 )
               : homeFrame(
                   chips: [

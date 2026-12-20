@@ -14,6 +14,7 @@ import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
+import 'package:saaradhigo_rider/ui/sg_layout.dart';
 import 'package:saaradhigo_rider/ui/sg_text.dart';
 import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -215,5 +216,38 @@ void main() {
       );
       await SgAppearance.instance.setLanguage('en');
     });
+  });
+
+  group('tablet map split', () {
+    for (final size in const [Size(600, 960), Size(800, 1280)]) {
+      testWidgets(
+        '${size.width.toInt()}x${size.height.toInt()}: map is full width, sheet centred at 560',
+        (tester) async {
+          addTearDown(tester.view.reset);
+          tester.view.devicePixelRatio = 1.0;
+          tester.view.physicalSize = size;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: SgSizeScope(
+                child: SgMapSplit(
+                  map: const SizedBox.expand(key: Key('map')),
+                  sheet: const SizedBox(
+                    key: Key('sheet'),
+                    height: 200,
+                    width: double.infinity,
+                  ),
+                ),
+              ),
+            ),
+          );
+          final map = tester.getRect(find.byKey(const Key('map')));
+          expect(map.width, size.width);
+          expect(map.height, size.height);
+          final sheet = tester.getRect(find.byKey(const Key('sheet')));
+          expect(sheet.width, lessThanOrEqualTo(560));
+          expect(sheet.center.dx, closeTo(size.width / 2, 0.5));
+        },
+      );
+    }
   });
 }
