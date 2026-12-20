@@ -249,5 +249,36 @@ void main() {
         },
       );
     }
+
+    testWidgets('600x960: a readable-width sheet sits on the bottom edge '
+        '(above the nav padding), centred', (tester) async {
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(600, 960);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SgSizeScope(
+            child: Stack(
+              children: [
+                const Positioned.fill(child: SizedBox(key: Key('map'))),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 84),
+                    child: SgReadableWidth(
+                      child: const SizedBox(key: Key('sheet'), height: 300),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final sheet = tester.getRect(find.byKey(const Key('sheet')));
+      expect(sheet.bottom, 960 - 84);
+      expect(sheet.width, lessThanOrEqualTo(560));
+      expect(sheet.center.dx, closeTo(300, 0.5));
+    });
   });
 }

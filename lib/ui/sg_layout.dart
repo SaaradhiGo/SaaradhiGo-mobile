@@ -106,7 +106,8 @@ class SgScrollingSheet extends StatelessWidget {
 }
 
 /// Centres a list-style screen at a readable width on a tablet; a phone uses
-/// its full width.
+/// its full width. Only the width is centred: the height is the child's, so a
+/// sheet placed at the bottom stays at the bottom.
 class SgReadableWidth extends StatelessWidget {
   const SgReadableWidth({super.key, required this.child, this.maxWidth});
 
@@ -118,6 +119,7 @@ class SgReadableWidth extends StatelessWidget {
   @override
   Widget build(BuildContext context) => sgIsTablet(context)
       ? Center(
+          heightFactor: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: maxWidth ?? SgLayout.of(context).maxContentWidth,
