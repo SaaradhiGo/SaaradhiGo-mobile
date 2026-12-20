@@ -828,7 +828,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  'Save & Continue',
+                                  sgStringsNow().ltSaveContinue,
                                   style: TextStyle(
                                     fontSize: SgText.sizeTitle,
                                     fontWeight: FontWeight.w600,

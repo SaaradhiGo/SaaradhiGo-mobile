@@ -179,8 +179,8 @@ class _WalletScreenState extends State<WalletScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
-              'Show more',
+            child: Text(
+              sgStringsNow().ltShowMore,
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -340,7 +340,7 @@ class _WalletBalanceCard extends StatelessWidget {
           if (pendingReview != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Pending review: $pendingReview (not spendable yet)',
+              sgStringsNow().ltPendingNotSpendable('$pendingReview'),
               key: const Key('wallet_pending_review'),
               style: SgText.caption,
             ),
@@ -515,7 +515,7 @@ class _EmptyTransactionsState extends StatelessWidget {
         Icon(Icons.history_rounded, size: 64, color: SgColors.inkSubtle),
         const SizedBox(height: 16),
         Text(
-          'No transactions yet',
+          sgStringsNow().ltNoTransactions,
           style: TextStyle(
             color: SgColors.inkMuted,
             fontSize: SgText.sizeBody,

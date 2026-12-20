@@ -47,7 +47,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 Icon(Icons.system_update, color: _gold, size: 56),
                 const SizedBox(height: 24),
                 Text(
-                  'Update required',
+                  sgStringsNow().ltUpdateRequired,
                   key: Key('update_required_title'),
                   style: TextStyle(
                     color: SgColors.ink,
@@ -359,7 +359,7 @@ class _NotifyMeButtonState extends State<_NotifyMeButton> {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          "Thanks. We'll tell you when we launch.",
+          sgStringsNow().ltLaunchThanks,
           key: const Key('launch_interest_done'),
           style: TextStyle(color: SgColors.success, fontSize: SgText.sizeSmall),
         ),
@@ -573,7 +573,7 @@ class _PayNowButtonState extends State<_PayNowButton> {
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: _rebook,
                 child: Text(
-                  'Book now',
+                  sgStringsNow().ltBookNow,
                   style: TextStyle(color: _gold, fontWeight: FontWeight.w600),
                 ),
               ),

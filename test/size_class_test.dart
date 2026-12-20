@@ -348,6 +348,73 @@ void main() {
   });
 
   testWidgets(
+    'booking sheet at 360x640 with 1.3x system font: the list scrolls, the '
+    'last card is reachable above the footer, Book is visible and tappable',
+    (tester) async {
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(360, 640);
+      var booked = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: SgSizeScope(
+            child: Scaffold(
+              body: Column(
+                children: [
+                  const Spacer(flex: 30),
+                  Expanded(
+                    flex: 70,
+                    child: ChooseRideSheet(
+                      options: RideOption.fromEstimates(
+                        fourClasses(higher: true),
+                      ),
+                      selectedType: 'sedan',
+                      onSelect: (_) {},
+                      onConfirm: () => booked++,
+                      paymentLabel: 'Cash',
+                      onChangePayment: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final scrollable = find.descendant(
+        of: find.byType(SgFadingList),
+        matching: find.byType(Scrollable),
+      );
+      final book = find.byKey(const Key('choose_book'));
+      final bookRect = tester.getRect(book);
+      expect(bookRect.top, greaterThanOrEqualTo(0));
+      expect(bookRect.bottom, lessThanOrEqualTo(640));
+      final last = find.byKey(const Key('ride_row_suv'));
+      await tester.scrollUntilVisible(last, 80, scrollable: scrollable);
+      await tester.pumpAndSettle();
+      final row = tester.getRect(last);
+      final footerTop = [
+        for (final k in ['choose_demand', 'choose_payment', 'choose_book'])
+          if (find.byKey(Key(k)).evaluate().isNotEmpty)
+            tester.getRect(find.byKey(Key(k))).top,
+      ].reduce((a, b) => a < b ? a : b);
+      expect(row.top, greaterThanOrEqualTo(0));
+      expect(row.bottom, lessThanOrEqualTo(footerTop));
+      expect(tester.getRect(book), bookRect);
+      await tester.tap(book);
+      expect(booked, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'booking sheet on a short screen: the list scrolls, the footer is '
     'pinned, the last card is reachable above it',
     (tester) async {

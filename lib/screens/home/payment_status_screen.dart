@@ -244,14 +244,14 @@ class PaymentStatusScreen extends StatelessWidget {
 
   Widget _buildTransactionId() {
     return Text(
-      'Transaction ID: ${transactionId ?? "N/A"}',
+      sgStringsNow().ltTransactionId(transactionId ?? 'N/A'),
       style: TextStyle(fontSize: SgText.sizeSmall, color: SgColors.inkMuted),
     );
   }
 
   Widget _buildNewBalance() {
     return Text(
-      'New Balance: ${formatMoney(newBalance ?? 0, MarketConfigStore.instance.current.currencyCode)}',
+      sgStringsNow().ltNewBalance(formatMoney(newBalance ?? 0, MarketConfigStore.instance.current.currencyCode) ?? ''),
       style: TextStyle(fontSize: SgText.sizeBody, color: SgColors.ink),
     );
   }
@@ -281,7 +281,7 @@ class PaymentStatusScreen extends StatelessWidget {
           ),
         ),
         child: Text(
-          'Go Home',
+          sgStringsNow().ltGoHome,
           style: TextStyle(
             fontSize: SgText.sizeTitle,
             fontWeight: FontWeight.w600,
@@ -307,7 +307,7 @@ class PaymentStatusScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Retry',
+              sgStringsNow().ltRetry,
               style: TextStyle(
                 fontSize: SgText.sizeTitle,
                 fontWeight: FontWeight.w600,

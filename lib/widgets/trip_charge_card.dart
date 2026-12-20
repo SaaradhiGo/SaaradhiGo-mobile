@@ -67,7 +67,7 @@ class TripChargeCard extends StatelessWidget {
         children: [
           if (endedBySupport) ...[
             Text(
-              'Ride ended by SaaradhiGo support',
+              sgStringsNow().ltEndedBySupport,
               key: const Key('ops_ended_notice'),
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -79,7 +79,7 @@ class TripChargeCard extends StatelessWidget {
             if (distanceDriven != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Distance driven: $distanceDriven',
+                sgStringsNow().ltDistanceDriven('$distanceDriven'),
                 key: const Key('ops_ended_distance'),
                 style: TextStyle(color: _muted, fontSize: SgText.sizeSmall),
               ),
@@ -153,7 +153,7 @@ class TripChargeCard extends StatelessWidget {
           if (charge.notCharged && charge.hasPromo) ...[
             const SizedBox(height: 8),
             Text(
-              'Covered by your promo',
+              sgStringsNow().ltCoveredPromo,
               style: TextStyle(color: _muted, fontSize: SgText.sizeSmall),
             ),
           ],
@@ -201,7 +201,7 @@ class NotChargedPanel extends StatelessWidget {
               elevation: 0,
             ),
             child: Text(
-              'Continue',
+              sgStringsNow().ltContinue,
               style: TextStyle(
                 fontSize: SgText.sizeBody,
                 fontWeight: FontWeight.w600,

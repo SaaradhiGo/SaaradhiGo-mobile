@@ -39,7 +39,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('$label will be available soon.'),
+          content: Text(sgStringsNow().ltSoonAvailable(label)),
           backgroundColor: SgColors.bg300,
         ),
       );

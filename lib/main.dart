@@ -69,6 +69,7 @@ import 'services/push_notification_service.dart';
 import 'services/ongoing_ride_notification_service.dart';
 import 'services/ride_foreground_link.dart';
 import 'core/maps/map_style.dart';
+import 'l10n/current_strings.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -488,7 +489,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                                       PaymentPendingBanner(
                                         key: const Key('unpaid_trip_banner'),
                                         message:
-                                            'A past ride is waiting for payment',
+                                            sgStringsNow().ltPastRideWaiting,
                                         actionLabel: owed.payLabel,
                                         onOpen: unpaid.payingTripId != null
                                             ? null

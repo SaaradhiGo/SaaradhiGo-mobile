@@ -14,6 +14,7 @@ import 'choose_ride_sheet.dart' show minLabel;
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'sg_widgets.dart';
+import '../l10n/current_strings.dart';
 
 const _arrow = '→';
 
@@ -585,7 +586,7 @@ class SgStars extends StatelessWidget {
       for (var i = 1; i <= 5; i++)
         IconButton(
           key: Key('star_$i'),
-          tooltip: '$i star${i == 1 ? '' : 's'}',
+          tooltip: sgStringsNow().ltStarsTooltip(i),
           // 52px stars (Tier 2 receipt).
           iconSize: 52,
           padding: const EdgeInsets.all(2),

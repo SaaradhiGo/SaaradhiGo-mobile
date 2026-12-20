@@ -3309,6 +3309,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load notifications.'**
   String get errNotifLoad;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t start the driver search. Please try again.'**
+  String get msgDispatchFailed;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Changed my plans'**
+  String get cancelReasonChangedPlans;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Booked by mistake'**
+  String get cancelReasonMistake;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'The wait is too long'**
+  String get cancelReasonTooLong;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get cancelReasonOther;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'The driver did not arrive'**
+  String get cancelReasonNoShow;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'The pickup point is wrong'**
+  String get cancelReasonWrongLocation;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'I feel unsafe'**
+  String get cancelReasonUnsafe;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the locked fare online at the end of the trip. If it fails, you can try again or pay cash.'**
+  String get payOnlineNote;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'A past ride is waiting for payment'**
+  String get ltPastRideWaiting;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'New OTP sent. Check your messages.'**
+  String get ltOtpResent;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the complete 6-digit OTP'**
+  String get ltOtpIncomplete;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'OTP verified successfully'**
+  String get ltOtpVerified;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Ride Cancelled'**
+  String get ltRideCancelledTitle;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Returning to home...'**
+  String get ltReturningHome;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re coming soon to your area!'**
+  String get ltComingSoonTitle;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Our services are currently available only in {areas}.\nWe\'ll expand to your location soon!'**
+  String ltComingSoonBody(String areas);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get ltUpdateRequired;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. We\'ll tell you when we launch.'**
+  String get ltLaunchThanks;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Book now'**
+  String get ltBookNow;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Add Money'**
+  String get ltAddMoney;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Current Balance'**
+  String get ltCurrentBalance;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Top up amount'**
+  String get ltTopUpAmount;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Proceed to Pay'**
+  String get ltProceedToPay;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum amount is {amount}'**
+  String ltMinAmount(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum amount is {amount}'**
+  String ltMaxAmount(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get ltNotifications;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get ltMarkAllRead;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications'**
+  String get ltNotifLoadFail;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get ltNoNotifications;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID: {id}'**
+  String ltTransactionId(String id);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'New Balance: {amount}'**
+  String ltNewBalance(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Go Home'**
+  String get ltGoHome;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ltRetry;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Successful'**
+  String get ltPaymentSuccessful;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Ride?'**
+  String get ltCancelRideQ;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Ride'**
+  String get ltCancelRideBtn;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet balance ({balance}) is less than the fare ({fare}).'**
+  String ltWalletShort(String balance, String fare);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get ltViewReceipt;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Trip?'**
+  String get ltCancelTripQ;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Going'**
+  String get ltKeepGoing;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Trip chat'**
+  String get ltTripChat;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get ltShowMore;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review: {amount} (not spendable yet)'**
+  String ltPendingNotSpendable(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get ltNoTransactions;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support'**
+  String get ltHelpSupport;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Methods'**
+  String get ltPaymentMethods;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved methods'**
+  String get ltSavedMethods;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: {amount}'**
+  String ltBalance(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: '**
+  String get ltBalancePrefix;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'{label} will be available soon.'**
+  String ltSoonAvailable(String label);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Continue'**
+  String get ltSaveContinue;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Initiating secure payment...'**
+  String get ltInitiatingPayment;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this trip?'**
+  String get ltCancelThisTrip;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep trip'**
+  String get ltKeepTrip;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel trip'**
+  String get ltCancelTrip;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 star} other{{n} stars}}'**
+  String ltStarsTooltip(int n);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Charged to your card: {amount}'**
+  String ltChargedToCard(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Fare details'**
+  String get ltFareDetails;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'{code} applied'**
+  String ltPromoApplied(String code);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Discount −{amount}'**
+  String ltPromoDiscount(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {amount}'**
+  String ltYouPay(String amount);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get ltApply;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get ltNotNow;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Ride ended by SaaradhiGo support'**
+  String get ltEndedBySupport;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Distance driven: {distance}'**
+  String ltDistanceDriven(String distance);
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Covered by your promo'**
+  String get ltCoveredPromo;
+
+  /// Moved out of code (adaptive sweep)
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ltContinue;
 }
 
 class _AppLocalizationsDelegate

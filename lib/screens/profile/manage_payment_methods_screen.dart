@@ -10,6 +10,7 @@ import '../../providers/wallet_provider.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class ManagePaymentMethodsScreen extends StatelessWidget {
   const ManagePaymentMethodsScreen({super.key});
@@ -35,7 +36,7 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
           ),
         ),
         title: Text(
-          'Payment Methods',
+          sgStringsNow().ltPaymentMethods,
           style: TextStyle(
             color: SgColors.ink,
             fontSize: SgText.sizeTitle,
@@ -55,7 +56,7 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             children: [
               Text(
-                'SAVED METHODS',
+                sgStringsNow().ltSavedMethods.toUpperCase(),
                 style: TextStyle(
                   color: SgColors.inkMuted,
                   fontSize: SgText.sizeSmall,
@@ -66,7 +67,7 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
               _PaymentTile(
                 title: sgStrings(context).saaradhiWallet,
                 subtitle:
-                    'Balance: ${minusStyle(formatter.format(provider.balance))}',
+                    sgStringsNow().ltBalance(minusStyle(formatter.format(provider.balance))),
                 icon: Icons.account_balance_wallet,
                 isWallet: true,
                 onTap: () {
@@ -159,7 +160,7 @@ class _PaymentTile extends StatelessWidget {
                         fontSize: SgText.sizeSmall,
                       ),
                       children: [
-                        if (isWallet) const TextSpan(text: 'Balance: '),
+                        if (isWallet) TextSpan(text: sgStringsNow().ltBalancePrefix),
                         if (isWallet)
                           TextSpan(
                             text: subtitle.split(': ').last,

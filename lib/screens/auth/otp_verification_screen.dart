@@ -11,6 +11,7 @@ import '../../ui/appearance_settings.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
+import '../../l10n/current_strings.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String phoneNumber;
@@ -81,7 +82,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'New OTP sent. Check your messages.',
+              sgStringsNow().ltOtpResent,
               style: TextStyle(color: SgColors.onDanger),
             ),
             backgroundColor: SgColors.success,
@@ -108,7 +109,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Please enter the complete 6-digit OTP',
+            sgStringsNow().ltOtpIncomplete,
             style: TextStyle(color: SgColors.ink),
           ),
         ),
@@ -142,7 +143,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'OTP verified successfully',
+              sgStringsNow().ltOtpVerified,
               style: TextStyle(color: SgColors.onDanger),
             ),
             backgroundColor: SgColors.success,

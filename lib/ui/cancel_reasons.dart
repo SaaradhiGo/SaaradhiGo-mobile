@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import 'appearance_settings.dart' show sgStrings;
 import 'sg_text.dart';
 import 'sg_tokens.dart';
@@ -28,6 +29,20 @@ const List<CancelReason> kCancelWithDriver = [
   CancelReason('wrong_location', 'The pickup point is wrong'),
   CancelReason('safety', 'I feel unsafe'),
 ];
+
+/// The reason in the rider's language. The server value ([CancelReason.value])
+/// never changes; an unknown value shows its English label.
+String cancelReasonLabel(AppLocalizations l, CancelReason r) =>
+    switch (r.value) {
+      'changed_plans' => l.cancelReasonChangedPlans,
+      'booked_by_mistake' => l.cancelReasonMistake,
+      'too_long' => l.cancelReasonTooLong,
+      'other' => l.cancelReasonOther,
+      'no_show' => l.cancelReasonNoShow,
+      'wrong_location' => l.cancelReasonWrongLocation,
+      'safety' => l.cancelReasonUnsafe,
+      _ => r.label,
+    };
 
 List<CancelReason> cancelReasonsFor({required bool driverAssigned}) =>
     driverAssigned ? kCancelWithDriver : kCancelBeforeDriver;
@@ -58,7 +73,10 @@ Future<String?> showCancelReasonSheet(
                   constraints: const BoxConstraints(minHeight: 52),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(r.label, style: SgText.body),
+                    child: Text(
+                      cancelReasonLabel(sgStrings(sheet), r),
+                      style: SgText.body,
+                    ),
                   ),
                 ),
               ),

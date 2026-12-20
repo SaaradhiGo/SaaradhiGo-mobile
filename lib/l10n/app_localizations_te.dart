@@ -1837,4 +1837,248 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get errNotifLoad => 'నోటిఫికేషన్‌లను లోడ్ చేయలేకపోయాము.';
+
+  @override
+  String get msgDispatchFailed =>
+      'డ్రైవర్ శోధనను ప్రారంభించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get cancelReasonChangedPlans => 'నా ప్లాన్‌లు మారాయి';
+
+  @override
+  String get cancelReasonMistake => 'పొరపాటున బుక్ చేశాను';
+
+  @override
+  String get cancelReasonTooLong => 'వేచి ఉండే సమయం చాలా ఎక్కువ';
+
+  @override
+  String get cancelReasonOther => 'మరేదైనా';
+
+  @override
+  String get cancelReasonNoShow => 'డ్రైవర్ రాలేదు';
+
+  @override
+  String get cancelReasonWrongLocation => 'పికప్ పాయింట్ తప్పు';
+
+  @override
+  String get cancelReasonUnsafe => 'నాకు అసురక్షితంగా అనిపిస్తోంది';
+
+  @override
+  String get payOnlineNote =>
+      'ట్రిప్ చివరలో లాక్ చేసిన ఛార్జీని ఆన్‌లైన్‌లో చెల్లిస్తారు. విఫలమైతే మళ్లీ ప్రయత్నించవచ్చు లేదా నగదు చెల్లించవచ్చు.';
+
+  @override
+  String get ltPastRideWaiting => 'గత రైడ్ చెల్లింపు కోసం వేచి ఉంది';
+
+  @override
+  String get ltOtpResent => 'కొత్త OTP పంపబడింది. మీ సందేశాలను చూడండి.';
+
+  @override
+  String get ltOtpIncomplete => 'దయచేసి పూర్తి 6 అంకెల OTP నమోదు చేయండి';
+
+  @override
+  String get ltOtpVerified => 'OTP విజయవంతంగా ధృవీకరించబడింది';
+
+  @override
+  String get ltRideCancelledTitle => 'రైడ్ రద్దు చేయబడింది';
+
+  @override
+  String get ltReturningHome => 'హోమ్‌కు తిరిగి వెళ్తున్నాము...';
+
+  @override
+  String get ltComingSoonTitle => 'మేము త్వరలో మీ ప్రాంతానికి వస్తున్నాము!';
+
+  @override
+  String ltComingSoonBody(String areas) {
+    return 'మా సేవలు ప్రస్తుతం $areasలో మాత్రమే అందుబాటులో ఉన్నాయి.\nత్వరలో మీ ప్రాంతానికి విస్తరిస్తాము!';
+  }
+
+  @override
+  String get ltUpdateRequired => 'అప్‌డేట్ అవసరం';
+
+  @override
+  String get ltLaunchThanks =>
+      'ధన్యవాదాలు. ప్రారంభించినప్పుడు మీకు తెలియజేస్తాము.';
+
+  @override
+  String get ltBookNow => 'ఇప్పుడే బుక్ చేయండి';
+
+  @override
+  String get ltAddMoney => 'డబ్బు జోడించండి';
+
+  @override
+  String get ltCurrentBalance => 'ప్రస్తుత బ్యాలెన్స్';
+
+  @override
+  String get ltTopUpAmount => 'టాప్-అప్ మొత్తం';
+
+  @override
+  String get ltProceedToPay => 'చెల్లింపుకు కొనసాగండి';
+
+  @override
+  String ltMinAmount(String amount) {
+    return 'కనీస మొత్తం $amount';
+  }
+
+  @override
+  String ltMaxAmount(String amount) {
+    return 'గరిష్ట మొత్తం $amount';
+  }
+
+  @override
+  String get ltNotifications => 'నోటిఫికేషన్‌లు';
+
+  @override
+  String get ltMarkAllRead => 'అన్నీ చదివినట్లు గుర్తించండి';
+
+  @override
+  String get ltNotifLoadFail => 'నోటిఫికేషన్‌లను లోడ్ చేయలేకపోయాము';
+
+  @override
+  String get ltNoNotifications => 'ఇంకా నోటిఫికేషన్‌లు లేవు';
+
+  @override
+  String ltTransactionId(String id) {
+    return 'లావాదేవీ ID: $id';
+  }
+
+  @override
+  String ltNewBalance(String amount) {
+    return 'కొత్త బ్యాలెన్స్: $amount';
+  }
+
+  @override
+  String get ltGoHome => 'హోమ్‌కు వెళ్లండి';
+
+  @override
+  String get ltRetry => 'మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String get ltPaymentSuccessful => 'చెల్లింపు విజయవంతమైంది';
+
+  @override
+  String get ltCancelRideQ => 'రైడ్‌ను రద్దు చేయాలా?';
+
+  @override
+  String get ltCancelRideBtn => 'రైడ్ రద్దు చేయండి';
+
+  @override
+  String ltWalletShort(String balance, String fare) {
+    return 'మీ వాలెట్ బ్యాలెన్స్ ($balance) ఛార్జీ ($fare) కంటే తక్కువ.';
+  }
+
+  @override
+  String get ltViewReceipt => 'రసీదు చూడండి';
+
+  @override
+  String get ltCancelTripQ => 'ట్రిప్‌ను రద్దు చేయాలా?';
+
+  @override
+  String get ltKeepGoing => 'కొనసాగించండి';
+
+  @override
+  String get ltTripChat => 'ట్రిప్ చాట్';
+
+  @override
+  String get ltShowMore => 'మరిన్ని చూపించు';
+
+  @override
+  String ltPendingNotSpendable(String amount) {
+    return 'సమీక్షలో ఉన్నవి: $amount (ఇంకా ఖర్చు చేయలేరు)';
+  }
+
+  @override
+  String get ltNoTransactions => 'ఇంకా లావాదేవీలు లేవు';
+
+  @override
+  String get ltHelpSupport => 'సహాయం & మద్దతు';
+
+  @override
+  String get ltPaymentMethods => 'చెల్లింపు పద్ధతులు';
+
+  @override
+  String get ltSavedMethods => 'సేవ్ చేసిన పద్ధతులు';
+
+  @override
+  String ltBalance(String amount) {
+    return 'బ్యాలెన్స్: $amount';
+  }
+
+  @override
+  String get ltBalancePrefix => 'బ్యాలెన్స్: ';
+
+  @override
+  String ltSoonAvailable(String label) {
+    return '$label త్వరలో అందుబాటులోకి వస్తుంది.';
+  }
+
+  @override
+  String get ltSaveContinue => 'సేవ్ చేసి కొనసాగండి';
+
+  @override
+  String get ltInitiatingPayment =>
+      'సురక్షిత చెల్లింపును ప్రారంభిస్తున్నాము...';
+
+  @override
+  String get ltCancelThisTrip => 'ఈ ట్రిప్‌ను రద్దు చేయాలా?';
+
+  @override
+  String get ltKeepTrip => 'ట్రిప్‌ను ఉంచండి';
+
+  @override
+  String get ltCancelTrip => 'ట్రిప్ రద్దు చేయండి';
+
+  @override
+  String ltStarsTooltip(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n నక్షత్రాలు',
+      one: '1 నక్షత్రం',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ltChargedToCard(String amount) {
+    return 'మీ కార్డ్‌కు ఛార్జ్ చేసినది: $amount';
+  }
+
+  @override
+  String get ltFareDetails => 'ఛార్జీ వివరాలు';
+
+  @override
+  String ltPromoApplied(String code) {
+    return '$code వర్తింపజేయబడింది';
+  }
+
+  @override
+  String ltPromoDiscount(String amount) {
+    return 'తగ్గింపు −$amount';
+  }
+
+  @override
+  String ltYouPay(String amount) {
+    return 'మీరు చెల్లించేది $amount';
+  }
+
+  @override
+  String get ltApply => 'వర్తింపజేయండి';
+
+  @override
+  String get ltNotNow => 'ఇప్పుడు కాదు';
+
+  @override
+  String get ltEndedBySupport => 'రైడ్‌ను SaaradhiGo సపోర్ట్ ముగించింది';
+
+  @override
+  String ltDistanceDriven(String distance) {
+    return 'నడిపిన దూరం: $distance';
+  }
+
+  @override
+  String get ltCoveredPromo => 'మీ ప్రోమోతో కవర్ చేయబడింది';
+
+  @override
+  String get ltContinue => 'కొనసాగండి';
 }

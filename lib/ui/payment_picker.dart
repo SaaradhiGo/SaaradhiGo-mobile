@@ -68,8 +68,7 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
               Padding(
                 padding: EdgeInsets.only(top: SgSpace.s2),
                 child: Text(
-                  'You pay the locked fare online at the end of the trip. '
-                  'If it fails, you can try again or pay cash.',
+                  l.payOnlineNote,
                   style: SgText.caption,
                 ),
               ),

@@ -23,6 +23,7 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../services/fare_service.dart' show outsideAreaName;
+import '../../l10n/current_strings.dart';
 
 class RouteMapScreen extends StatefulWidget {
   const RouteMapScreen({super.key});
@@ -637,7 +638,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           builder: (context) => AlertDialog(
             backgroundColor: SgColors.bg200,
             title: Text(
-              'Cancel Trip?',
+              sgStringsNow().ltCancelTripQ,
               style: TextStyle(
                 fontSize: SgText.sizeTitle,
                 color: SgColors.ink,
@@ -652,7 +653,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(
-                  'Keep Going',
+                  sgStringsNow().ltKeepGoing,
                   style: TextStyle(color: SgColors.goldText),
                 ),
               ),

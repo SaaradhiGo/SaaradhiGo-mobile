@@ -7,6 +7,7 @@ import '../../services/models/notification_model.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -52,7 +53,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Notifications',
+          sgStringsNow().ltNotifications,
           style: TextStyle(color: SgColors.ink, fontWeight: FontWeight.w600),
         ),
         leading: IconButton(
@@ -65,7 +66,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               context.read<NotificationProvider>().markAllAsRead();
             },
             child: Text(
-              'Mark all as read',
+              sgStringsNow().ltMarkAllRead,
               style: TextStyle(color: SgColors.goldText),
             ),
           ),
@@ -142,7 +143,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             Icon(Icons.cloud_off, size: 56, color: SgColors.inkSubtle),
             const SizedBox(height: 16),
             Text(
-              'Could not load notifications',
+              sgStringsNow().ltNotifLoadFail,
               style: TextStyle(
                 color: SgColors.ink,
                 fontSize: SgText.sizeTitle,
@@ -180,7 +181,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           Icon(Icons.notifications_none, size: 80, color: SgColors.inkSubtle),
           const SizedBox(height: 16),
           Text(
-            'No notifications yet',
+            sgStringsNow().ltNoNotifications,
             style: TextStyle(
               color: SgColors.inkMuted,
               fontSize: SgText.sizeBody,

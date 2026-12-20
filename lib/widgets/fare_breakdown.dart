@@ -344,7 +344,7 @@ class FareBreakdown extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(bottom: 4),
             child: Text(
-              'Fare details',
+              sgStringsNow().ltFareDetails,
               style: TextStyle(
                 color: SgColors.ink,
                 fontSize: SgText.sizeBody,

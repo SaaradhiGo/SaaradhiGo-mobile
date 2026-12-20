@@ -454,6 +454,9 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
         final failure = ref.watch(
           rideNotifierProvider.select((s) => s.searchFailure),
         );
+        final failureKind = ref.watch(
+          rideNotifierProvider.select((s) => s.searchFailureKind),
+        );
         final mp = context.watch<MapProvider>();
         return PopScope(
           canPop: _canPop,
@@ -484,7 +487,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
             mapBottom: 400,
             sheet: failure == null
                 ? _searching(context, mp)
-                : _failed(context, mp, failure),
+                : _failed(context, mp, failure, failureKind),
           ),
         );
       },
@@ -530,7 +533,13 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
     );
   }
 
-  Widget _failed(BuildContext context, MapProvider mp, String message) {
+  Widget _failed(
+    BuildContext context,
+    MapProvider mp,
+    String stored,
+    SearchFailureKind? kind,
+  ) {
+    final message = searchFailureText(kind, stored);
     final l = sgStrings(context);
     final type = mp.selectedVehicleType;
     // Alternatives: the other classes from the same estimate calls this
@@ -572,7 +581,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                 ),
               ],
             ),
-            if (message != kNoDriverMessage) ...[
+            if (kind != SearchFailureKind.noDriver) ...[
               SizedBox(height: SgSpace.s2),
               Text(message, style: SgText.caption),
             ],
@@ -1089,7 +1098,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
           builder: (context) => AlertDialog(
             backgroundColor: SgColors.bg200,
             title: Text(
-              'Cancel Ride?',
+              sgStringsNow().ltCancelRideQ,
               style: TextStyle(
                 color: SgColors.ink,
                 fontWeight: FontWeight.w600,
@@ -1110,7 +1119,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(
-                  'Cancel Ride',
+                  sgStringsNow().ltCancelRideBtn,
                   style: TextStyle(color: SgColors.danger),
                 ),
               ),
@@ -1748,7 +1757,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Your wallet balance (${formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode)}) is less than the fare (${formatMoney(fare, MarketConfigStore.instance.current.currencyCode)}).',
+              sgStringsNow().ltWalletShort(
+                formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode) ?? '',
+                formatMoney(fare, MarketConfigStore.instance.current.currencyCode) ?? '',
+              ),
             ),
             const SizedBox(height: 16),
             Text(sgStrings(context).wouldYouLike),
@@ -2632,7 +2644,7 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
             key: const Key('view_receipt'),
             onPressed: _busy ? null : _viewReceipt,
             child: Text(
-              'View receipt',
+              sgStringsNow().ltViewReceipt,
               style: SgText.body.copyWith(
                 color: SgColors.goldText,
                 fontWeight: FontWeight.w600,

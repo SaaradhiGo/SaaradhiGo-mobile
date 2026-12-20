@@ -1850,4 +1850,246 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errNotifLoad => 'Could not load notifications.';
+
+  @override
+  String get msgDispatchFailed =>
+      'We couldn\'t start the driver search. Please try again.';
+
+  @override
+  String get cancelReasonChangedPlans => 'Changed my plans';
+
+  @override
+  String get cancelReasonMistake => 'Booked by mistake';
+
+  @override
+  String get cancelReasonTooLong => 'The wait is too long';
+
+  @override
+  String get cancelReasonOther => 'Something else';
+
+  @override
+  String get cancelReasonNoShow => 'The driver did not arrive';
+
+  @override
+  String get cancelReasonWrongLocation => 'The pickup point is wrong';
+
+  @override
+  String get cancelReasonUnsafe => 'I feel unsafe';
+
+  @override
+  String get payOnlineNote =>
+      'You pay the locked fare online at the end of the trip. If it fails, you can try again or pay cash.';
+
+  @override
+  String get ltPastRideWaiting => 'A past ride is waiting for payment';
+
+  @override
+  String get ltOtpResent => 'New OTP sent. Check your messages.';
+
+  @override
+  String get ltOtpIncomplete => 'Please enter the complete 6-digit OTP';
+
+  @override
+  String get ltOtpVerified => 'OTP verified successfully';
+
+  @override
+  String get ltRideCancelledTitle => 'Ride Cancelled';
+
+  @override
+  String get ltReturningHome => 'Returning to home...';
+
+  @override
+  String get ltComingSoonTitle => 'We\'re coming soon to your area!';
+
+  @override
+  String ltComingSoonBody(String areas) {
+    return 'Our services are currently available only in $areas.\nWe\'ll expand to your location soon!';
+  }
+
+  @override
+  String get ltUpdateRequired => 'Update required';
+
+  @override
+  String get ltLaunchThanks => 'Thanks. We\'ll tell you when we launch.';
+
+  @override
+  String get ltBookNow => 'Book now';
+
+  @override
+  String get ltAddMoney => 'Add Money';
+
+  @override
+  String get ltCurrentBalance => 'Current Balance';
+
+  @override
+  String get ltTopUpAmount => 'Top up amount';
+
+  @override
+  String get ltProceedToPay => 'Proceed to Pay';
+
+  @override
+  String ltMinAmount(String amount) {
+    return 'Minimum amount is $amount';
+  }
+
+  @override
+  String ltMaxAmount(String amount) {
+    return 'Maximum amount is $amount';
+  }
+
+  @override
+  String get ltNotifications => 'Notifications';
+
+  @override
+  String get ltMarkAllRead => 'Mark all as read';
+
+  @override
+  String get ltNotifLoadFail => 'Could not load notifications';
+
+  @override
+  String get ltNoNotifications => 'No notifications yet';
+
+  @override
+  String ltTransactionId(String id) {
+    return 'Transaction ID: $id';
+  }
+
+  @override
+  String ltNewBalance(String amount) {
+    return 'New Balance: $amount';
+  }
+
+  @override
+  String get ltGoHome => 'Go Home';
+
+  @override
+  String get ltRetry => 'Retry';
+
+  @override
+  String get ltPaymentSuccessful => 'Payment Successful';
+
+  @override
+  String get ltCancelRideQ => 'Cancel Ride?';
+
+  @override
+  String get ltCancelRideBtn => 'Cancel Ride';
+
+  @override
+  String ltWalletShort(String balance, String fare) {
+    return 'Your wallet balance ($balance) is less than the fare ($fare).';
+  }
+
+  @override
+  String get ltViewReceipt => 'View receipt';
+
+  @override
+  String get ltCancelTripQ => 'Cancel Trip?';
+
+  @override
+  String get ltKeepGoing => 'Keep Going';
+
+  @override
+  String get ltTripChat => 'Trip chat';
+
+  @override
+  String get ltShowMore => 'Show more';
+
+  @override
+  String ltPendingNotSpendable(String amount) {
+    return 'Pending review: $amount (not spendable yet)';
+  }
+
+  @override
+  String get ltNoTransactions => 'No transactions yet';
+
+  @override
+  String get ltHelpSupport => 'Help & Support';
+
+  @override
+  String get ltPaymentMethods => 'Payment Methods';
+
+  @override
+  String get ltSavedMethods => 'Saved methods';
+
+  @override
+  String ltBalance(String amount) {
+    return 'Balance: $amount';
+  }
+
+  @override
+  String get ltBalancePrefix => 'Balance: ';
+
+  @override
+  String ltSoonAvailable(String label) {
+    return '$label will be available soon.';
+  }
+
+  @override
+  String get ltSaveContinue => 'Save & Continue';
+
+  @override
+  String get ltInitiatingPayment => 'Initiating secure payment...';
+
+  @override
+  String get ltCancelThisTrip => 'Cancel this trip?';
+
+  @override
+  String get ltKeepTrip => 'Keep trip';
+
+  @override
+  String get ltCancelTrip => 'Cancel trip';
+
+  @override
+  String ltStarsTooltip(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ltChargedToCard(String amount) {
+    return 'Charged to your card: $amount';
+  }
+
+  @override
+  String get ltFareDetails => 'Fare details';
+
+  @override
+  String ltPromoApplied(String code) {
+    return '$code applied';
+  }
+
+  @override
+  String ltPromoDiscount(String amount) {
+    return 'Discount −$amount';
+  }
+
+  @override
+  String ltYouPay(String amount) {
+    return 'You pay $amount';
+  }
+
+  @override
+  String get ltApply => 'Apply';
+
+  @override
+  String get ltNotNow => 'Not now';
+
+  @override
+  String get ltEndedBySupport => 'Ride ended by SaaradhiGo support';
+
+  @override
+  String ltDistanceDriven(String distance) {
+    return 'Distance driven: $distance';
+  }
+
+  @override
+  String get ltCoveredPromo => 'Covered by your promo';
+
+  @override
+  String get ltContinue => 'Continue';
 }

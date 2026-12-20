@@ -66,7 +66,7 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Charged to your card: ${widget.amountText}',
+          sgStringsNow().ltChargedToCard(widget.amountText),
           key: const Key('card_paid_line'),
           style: SgText.body.copyWith(fontWeight: FontWeight.w600),
         ),

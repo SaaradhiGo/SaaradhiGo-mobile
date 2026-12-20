@@ -8,6 +8,7 @@ import '../../providers/wallet_provider.dart';
 
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../l10n/current_strings.dart';
 
 class AddMoneyScreen extends StatefulWidget {
   const AddMoneyScreen({super.key});
@@ -44,7 +45,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Minimum amount is ${marketOf(context, listen: false).currencySymbol}100',
+            sgStringsNow().ltMinAmount('${marketOf(context, listen: false).currencySymbol}100'),
           ),
         ),
       );
@@ -54,7 +55,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Maximum amount is ${marketOf(context, listen: false).currencySymbol}2000',
+            sgStringsNow().ltMaxAmount('${marketOf(context, listen: false).currencySymbol}2000'),
           ),
         ),
       );
@@ -106,7 +107,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          'Add Money',
+          sgStringsNow().ltAddMoney,
           style: TextStyle(
             color: SgColors.ink,
             fontSize: SgText.sizeTitle,
@@ -126,7 +127,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   const SizedBox(height: 16),
                   // Current Balance Header
                   Text(
-                    'Current Balance',
+                    sgStringsNow().ltCurrentBalance,
                     style: TextStyle(
                       color: SgColors.inkMuted,
                       fontSize: SgText.sizeSmall,
@@ -146,7 +147,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
 
                   // Amount Input
                   Text(
-                    'Top up amount',
+                    sgStringsNow().ltTopUpAmount,
                     style: TextStyle(
                       color: SgColors.inkMuted,
                       fontSize: SgText.sizeSmall,
@@ -251,7 +252,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                               ),
                             )
                           : Text(
-                              'Proceed to Pay',
+                              sgStringsNow().ltProceedToPay,
                               style: TextStyle(
                                 fontSize: SgText.sizeBody,
                                 fontWeight: FontWeight.w600,

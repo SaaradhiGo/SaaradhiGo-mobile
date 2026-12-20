@@ -15,6 +15,7 @@ import 'web_payment_stub.dart' if (dart.library.html) 'web_payment_helper.dart';
 
 import '../ui/sg_tokens.dart';
 import '../ui/sg_text.dart';
+import '../l10n/current_strings.dart';
 
 class GatewaySuccessResponse {
   final String orderId;
@@ -172,7 +173,7 @@ class PaymentService {
               Material(
                 color: Colors.transparent,
                 child: Text(
-                  'Initiating secure payment...',
+                  sgStringsNow().ltInitiatingPayment,
                   style: TextStyle(
                     color: SgColors.white,
                     fontSize: SgText.sizeBody,

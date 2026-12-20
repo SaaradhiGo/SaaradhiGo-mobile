@@ -17,6 +17,7 @@ import '../services/rating_service.dart';
 
 import '../ui/sg_tokens.dart';
 import '../ui/sg_text.dart';
+import '../l10n/current_strings.dart';
 
 /// Shows the sheet and returns true when the trip ends up rated (including
 /// when it was already rated), so the caller can stop prompting for it.
@@ -159,7 +160,7 @@ class _RateTripSheetState extends State<RateTripSheet> {
                     // A real semantic label: a screen reader user has to be
                     // able to pick a rating, and five identical "star"
                     // buttons are unusable.
-                    tooltip: '$star star${star == 1 ? '' : 's'}',
+                    tooltip: sgStringsNow().ltStarsTooltip(star),
                     iconSize: 40,
                     onPressed: _submitting
                         ? null
@@ -220,7 +221,7 @@ class _RateTripSheetState extends State<RateTripSheet> {
               // they learn to tap through without reading.
               onPressed: _submitting ? null : () => _done(false),
               child: Text(
-                'Not now',
+                sgStringsNow().ltNotNow,
                 style: TextStyle(color: SgColors.inkMuted),
               ),
             ),

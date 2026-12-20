@@ -8,6 +8,7 @@ import '../utils/money.dart';
 
 import '../ui/sg_tokens.dart';
 import '../ui/sg_text.dart';
+import '../l10n/current_strings.dart';
 
 /// Inline promo-code entry for the fare screen.
 ///
@@ -166,7 +167,7 @@ class _PromoCodeFieldState extends State<PromoCodeField> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${a.code} applied',
+                  sgStringsNow().ltPromoApplied(a.code),
                   style: TextStyle(
                     color: SgColors.success,
                     fontWeight: FontWeight.w600,
@@ -175,7 +176,7 @@ class _PromoCodeFieldState extends State<PromoCodeField> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Discount \u2212$saved',
+                  sgStringsNow().ltPromoDiscount('$saved'),
                   key: const Key('promo_discount_text'),
                   style: TextStyle(
                     color: SgColors.ink,
@@ -183,7 +184,7 @@ class _PromoCodeFieldState extends State<PromoCodeField> {
                   ),
                 ),
                 Text(
-                  'You pay $pay',
+                  sgStringsNow().ltYouPay('$pay'),
                   key: const Key('promo_payable_text'),
                   style: TextStyle(
                     color: SgColors.ink,
@@ -262,8 +263,8 @@ class _PromoCodeFieldState extends State<PromoCodeField> {
                         color: SgColors.bg000,
                       ),
                     )
-                  : const Text(
-                      'Apply',
+                  : Text(
+                      sgStringsNow().ltApply,
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
             ),

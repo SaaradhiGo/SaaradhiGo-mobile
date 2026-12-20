@@ -34,7 +34,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               Text(
-                'Payment Successful',
+                sgStringsNow().ltPaymentSuccessful,
                 style: TextStyle(
                   color: SgColors.ink,
                   fontSize: SgText.sizeHeading,
