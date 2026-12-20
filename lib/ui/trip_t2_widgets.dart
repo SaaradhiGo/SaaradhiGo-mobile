@@ -496,7 +496,7 @@ class SgStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: BoxConstraints(minHeight: SgLayout.current.tagHeight),
+    constraints: BoxConstraints(minHeight: SgLayout.current.statusBadgeHeight),
     padding: const EdgeInsets.symmetric(horizontal: 10),
     decoration: BoxDecoration(
       color: SgColors.okSoft,

@@ -63,7 +63,7 @@ class SgBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: BoxConstraints(minHeight: SgLayout.current.tagHeight),
+    constraints: BoxConstraints(minHeight: SgLayout.current.pillHeight),
     padding: EdgeInsets.symmetric(horizontal: SgSpace.s2),
     decoration: BoxDecoration(
       color: SgColors.bg300,

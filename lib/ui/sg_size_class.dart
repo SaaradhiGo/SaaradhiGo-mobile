@@ -108,7 +108,13 @@ class SgLayout {
   /// Minimum height of a chip (a filter or language choice).
   double get chipHeight => short ? 32 : (tablet ? 44 : 36);
 
-  /// Minimum height of a small status tag or pill.
+  /// Minimum height of the small status pill on a trip sheet.
+  double get pillHeight => short ? 20 : 22;
+
+  /// Minimum height of a status badge (trip chip, "paid").
+  double get statusBadgeHeight => short ? 24 : 28;
+
+  /// Minimum height of a small tag.
   double get tagHeight => short ? 28 : 32;
 
   /// Minimum height of a row that looks like an input (the home pickup and
