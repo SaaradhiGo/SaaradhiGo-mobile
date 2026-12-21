@@ -263,11 +263,7 @@ class SgDriverRow extends StatelessWidget {
               style: SgText.body.copyWith(fontWeight: FontWeight.w600),
             ),
             if (vehicleLine != null && vehicleLine!.isNotEmpty)
-              Text(
-                vehicleLine!,
-                maxLines: 2,
-                style: SgText.caption,
-              ),
+              Text(vehicleLine!, maxLines: 2, style: SgText.caption),
           ],
         ),
       ),

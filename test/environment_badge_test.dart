@@ -32,9 +32,13 @@ void main() {
         ws: 'wss://backend-qa-811d.up.railway.app/ws',
       );
 
-      expect(refusal, isNotNull,
-          reason: 'this is the real QA server; shipping it would be a '
-              'release build talking to QA data');
+      expect(
+        refusal,
+        isNotNull,
+        reason:
+            'this is the real QA server; shipping it would be a '
+            'release build talking to QA data',
+      );
       expect(refusal, contains('non-production'));
     });
 

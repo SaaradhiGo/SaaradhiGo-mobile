@@ -19,16 +19,24 @@ void main() {
   });
 
   test('zone fallback: own zone, INR -> Kolkata, else phone', () {
-    expect(tripZoneFor(timezone: 'America/Boise', currency: 'INR'),
-        'America/Boise');
+    expect(
+      tripZoneFor(timezone: 'America/Boise', currency: 'INR'),
+      'America/Boise',
+    );
     expect(tripZoneFor(currency: 'INR'), 'Asia/Kolkata');
     expect(tripZoneFor(currency: 'USD'), isNull);
   });
 
   test('trip detail line shows the trip clock, not the phone', () {
     expect(
-      tripDetailLine('Airport, Shamshabad', instant, '8 mins',
-          zoned: true, zone: 'Asia/Kolkata', currency: 'INR'),
+      tripDetailLine(
+        'Airport, Shamshabad',
+        instant,
+        '8 mins',
+        zoned: true,
+        zone: 'Asia/Kolkata',
+        currency: 'INR',
+      ),
       'Airport · 9:37 PM IST · 8 min',
     );
   });

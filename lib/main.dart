@@ -308,6 +308,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
             return SignUpDetailsScreen(
               phone: args.phone,
               phoneProof: args.phoneProof,
+              noAccountUnderSignIn: args.noAccountUnderSignIn,
             );
           },
         ),

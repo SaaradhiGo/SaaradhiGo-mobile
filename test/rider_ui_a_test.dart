@@ -17,7 +17,9 @@ import 'support/rider_ui_fixtures.dart';
 void main() {
   setUpAll(loadSgFonts);
   group('home sheet', () {
-    testWidgets('asks Where to? over a plain destination field', (tester) async {
+    testWidgets('asks Where to? over a plain destination field', (
+      tester,
+    ) async {
       setPhoneSurface(tester);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(

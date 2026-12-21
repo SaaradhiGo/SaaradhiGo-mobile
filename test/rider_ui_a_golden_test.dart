@@ -18,7 +18,10 @@ class _TolerantComparator extends LocalFileComparator {
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final result = await GoldenFileComparator.compareLists(imageBytes, await getGoldenBytes(golden));
+    final result = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
     if (result.passed || result.diffPercent <= 0.01) return true;
     throw FlutterError(await generateFailureOutput(result, golden, basedir));
   }
@@ -27,37 +30,62 @@ class _TolerantComparator extends LocalFileComparator {
 void main() {
   setUpAll(() async {
     goldenFileComparator = _TolerantComparator(
-        (goldenFileComparator as LocalFileComparator).basedir.resolve('rider_ui_a_golden_test.dart'));
+      (goldenFileComparator as LocalFileComparator).basedir.resolve(
+        'rider_ui_a_golden_test.dart',
+      ),
+    );
     await loadSgFonts();
   });
   testWidgets('home sheet over the placeholder map', (tester) async {
     setPhoneSurface(tester);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(sgApp(homeFrame(
-      chips: [
-        SavedChipData(label: 'Home', icon: SgIcons.home, onTap: () {}),
-        SavedChipData(label: 'Work', icon: SgIcons.work, onTap: () {}),
-        SavedChipData(label: 'RGIA Airport', onTap: () {}),
-      ],
-      recents: [
-        RecentPlaceData(
-            name: 'Inorbit Mall', address: 'Madhapur, Hyderabad', distance: '4.2 km', onTap: () {}),
-        RecentPlaceData(
-            name: 'Charminar', address: 'Old City, Hyderabad', distance: '18 km', onTap: () {}),
-      ],
-    )));
+    await tester.pumpWidget(
+      sgApp(
+        homeFrame(
+          chips: [
+            SavedChipData(label: 'Home', icon: SgIcons.home, onTap: () {}),
+            SavedChipData(label: 'Work', icon: SgIcons.work, onTap: () {}),
+            SavedChipData(label: 'RGIA Airport', onTap: () {}),
+          ],
+          recents: [
+            RecentPlaceData(
+              name: 'Inorbit Mall',
+              address: 'Madhapur, Hyderabad',
+              distance: '4.2 km',
+              onTap: () {},
+            ),
+            RecentPlaceData(
+              name: 'Charminar',
+              address: 'Old City, Hyderabad',
+              distance: '18 km',
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 200));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/home_sheet.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/home_sheet.png'),
+    );
   });
 
   testWidgets('choose a ride with four classes', (tester) async {
     setPhoneSurface(tester);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(sgApp(chooseFrame(
-      options: RideOption.fromEstimates(fourClasses()),
-      selected: 'sedan',
-    )));
+    await tester.pumpWidget(
+      sgApp(
+        chooseFrame(
+          options: RideOption.fromEstimates(fourClasses()),
+          selected: 'sedan',
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 200));
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/choose_ride.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/choose_ride.png'),
+    );
   });
 }

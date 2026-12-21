@@ -27,11 +27,13 @@ void main() {
   });
 
   group('symbol resolution', () {
-    test('is case- and whitespace-tolerant, because this runs on a payload',
-        () {
-      expect(currencySymbol('inr'), '₹');
-      expect(currencySymbol(' usd '), '\$');
-    });
+    test(
+      'is case- and whitespace-tolerant, because this runs on a payload',
+      () {
+        expect(currencySymbol('inr'), '₹');
+        expect(currencySymbol(' usd '), '\$');
+      },
+    );
 
     test('an absent currency falls back to India, as the app did before', () {
       expect(currencySymbol(null), '₹');
@@ -39,13 +41,15 @@ void main() {
       expect(normaliseCurrency(null), 'INR');
     });
 
-    test('an unknown code is shown as a spaced code, never glued to digits',
-        () {
-      // "CAD 42.00" is a readable price. "CAD42.00" is the bug.
-      final shown = formatMoney(42, 'CAD');
-      expect(shown, 'CAD 42.00');
-      expect(shown, isNot('CAD42.00'));
-    });
+    test(
+      'an unknown code is shown as a spaced code, never glued to digits',
+      () {
+        // "CAD 42.00" is a readable price. "CAD42.00" is the bug.
+        final shown = formatMoney(42, 'CAD');
+        expect(shown, 'CAD 42.00');
+        expect(shown, isNot('CAD42.00'));
+      },
+    );
   });
 
   group('the digits the server sent are the digits shown', () {
@@ -114,8 +118,9 @@ void main() {
       expect(find.textContaining('INR'), findsNothing);
     });
 
-    testWidgets('follows the currency the quote declares, not a default',
-        (tester) async {
+    testWidgets('follows the currency the quote declares, not a default', (
+      tester,
+    ) async {
       await pumpPanel(tester, {
         'estimated_fare': '30.83',
         'currency': 'USD',
@@ -127,8 +132,9 @@ void main() {
       expect(find.textContaining('₹'), findsNothing);
     });
 
-    testWidgets('a quote with no currency still renders in rupees',
-        (tester) async {
+    testWidgets('a quote with no currency still renders in rupees', (
+      tester,
+    ) async {
       // An older server build. The app must not regress for it.
       await pumpPanel(tester, {
         'estimated_fare': '190.00',

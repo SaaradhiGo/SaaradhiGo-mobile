@@ -341,6 +341,7 @@ Future<void> _pumpApp(
           return SignUpDetailsScreen(
             phone: a.phone,
             phoneProof: a.phoneProof,
+            noAccountUnderSignIn: a.noAccountUnderSignIn,
             deviceToken: () async => null,
           );
         },
@@ -544,6 +545,10 @@ void main() {
       expect(_stack(w).last, '/sign-up-details');
       expect(GuestSession.instance.isGuest, isTrue);
       expect(w.auth.calls.where((c) => c.startsWith('proof:')), isEmpty);
+      // On the page itself, not a snackbar that is gone in seconds.
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.byKey(const Key('signup_no_account_notice')), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
 
       await tester.enterText(find.byKey(const Key('signup_name')), 'Asha');
       await tester.tap(find.byKey(const Key('signup_create')));

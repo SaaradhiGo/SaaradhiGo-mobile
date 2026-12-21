@@ -40,12 +40,7 @@ Map<String, dynamic> _hyderabad() => {
   'state': {'code': 'TG', 'name': 'Telangana'},
   'service_area': {
     'center': {'lat': 17.385, 'lng': 78.4867},
-    'bounds': {
-      'south': 17.2,
-      'west': 78.23,
-      'north': 17.54,
-      'east': 78.55,
-    },
+    'bounds': {'south': 17.2, 'west': 78.23, 'north': 17.54, 'east': 78.55},
   },
 };
 
@@ -85,53 +80,52 @@ Map<String, dynamic> indiaBody({
   'notices': notices,
 });
 
-Map<String, dynamic> usBody({
-  List<Map<String, dynamic>> notices = const [],
-}) => _doc({
-  'country': {
-    'code': 'US',
-    'name': 'United States',
-    'calling_code': '1',
-    'phone': {
-      'calling_code': '1',
-      'national_number_lengths': [10],
-    },
-    'currency': {
-      'code': 'USD',
-      'symbol': r'$',
-      'symbol_position': 'prefix',
-      'minor_units': 2,
-    },
-    'distance_unit': 'mi',
-    'tax': {'mode': 'additive', 'label': 'Sales tax'},
-    'emergency': {
-      'numbers': [
-        {'kind': 'unified', 'number': '911'},
-      ],
-      'label': 'Emergency services',
-    },
-  },
-  'status': 'live',
-  'cities': [
-    {
-      'code': 'AUS',
-      'name': 'Austin',
-      'state': {'code': 'TX', 'name': 'Texas'},
-      'service_area': {
-        'center': {'lat': 30.2672, 'lng': -97.7431},
-        'bounds': {
-          'south': 30.1,
-          'west': -97.95,
-          'north': 30.5,
-          'east': -97.55,
+Map<String, dynamic> usBody({List<Map<String, dynamic>> notices = const []}) =>
+    _doc({
+      'country': {
+        'code': 'US',
+        'name': 'United States',
+        'calling_code': '1',
+        'phone': {
+          'calling_code': '1',
+          'national_number_lengths': [10],
+        },
+        'currency': {
+          'code': 'USD',
+          'symbol': r'$',
+          'symbol_position': 'prefix',
+          'minor_units': 2,
+        },
+        'distance_unit': 'mi',
+        'tax': {'mode': 'additive', 'label': 'Sales tax'},
+        'emergency': {
+          'numbers': [
+            {'kind': 'unified', 'number': '911'},
+          ],
+          'label': 'Emergency services',
         },
       },
-    },
-  ],
-  'languages': ['en'],
-  'app_versions': _anyVersions,
-  'notices': notices,
-});
+      'status': 'live',
+      'cities': [
+        {
+          'code': 'AUS',
+          'name': 'Austin',
+          'state': {'code': 'TX', 'name': 'Texas'},
+          'service_area': {
+            'center': {'lat': 30.2672, 'lng': -97.7431},
+            'bounds': {
+              'south': 30.1,
+              'west': -97.95,
+              'north': 30.5,
+              'east': -97.55,
+            },
+          },
+        },
+      ],
+      'languages': ['en'],
+      'app_versions': _anyVersions,
+      'notices': notices,
+    });
 
 /// A notice as notices.public_dict returns it.
 Map<String, dynamic> noticeJson({

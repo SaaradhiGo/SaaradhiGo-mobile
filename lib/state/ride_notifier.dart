@@ -49,9 +49,11 @@ String get _kDispatchFailedMessage => sgStringsNow().msgDispatchFailed;
 /// language it was written in.
 SearchFailureKind _searchFailureKindOf(String message) {
   if (message == kNoDriverMessage) return SearchFailureKind.noDriver;
-  if (message == kSearchUnreachableMessage) return SearchFailureKind.unreachable;
+  if (message == kSearchUnreachableMessage)
+    return SearchFailureKind.unreachable;
   if (message == _kBookingFailedMessage) return SearchFailureKind.bookingFailed;
-  if (message == _kDispatchFailedMessage) return SearchFailureKind.dispatchFailed;
+  if (message == _kDispatchFailedMessage)
+    return SearchFailureKind.dispatchFailed;
   return SearchFailureKind.server;
 }
 
@@ -93,9 +95,7 @@ String? searchFailureFor(Map<String, dynamic> frame) {
     return message;
   }
   if (type == 'dispatch_failed') {
-    return hasMessage
-        ? message
-        : _kDispatchFailedMessage;
+    return hasMessage ? message : _kDispatchFailedMessage;
   }
   if ((type == 'trip_update' || type == 'trip_status_update') &&
       frame['status'] == 'cancel' &&

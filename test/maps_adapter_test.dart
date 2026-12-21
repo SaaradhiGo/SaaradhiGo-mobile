@@ -28,29 +28,44 @@ void main() {
       }
     }
     expect(colours, {
-      MapTokens.ground, MapTokens.street, MapTokens.arterial, MapTokens.highway,
-      MapTokens.water, MapTokens.park, MapTokens.label,
+      MapTokens.ground,
+      MapTokens.street,
+      MapTokens.arterial,
+      MapTokens.highway,
+      MapTokens.water,
+      MapTokens.park,
+      MapTokens.label,
     });
   });
 
   test("Google's own business pins and transit are off, not recoloured", () {
     final rules = (jsonDecode(kSgMapStyle) as List).cast<Map>();
-    bool off(String feature) => rules.any((r) =>
-        r['featureType'] == feature &&
-        (r['stylers'] as List).any((s) => (s as Map)['visibility'] == 'off'));
+    bool off(String feature) => rules.any(
+      (r) =>
+          r['featureType'] == feature &&
+          (r['stylers'] as List).any((s) => (s as Map)['visibility'] == 'off'),
+    );
     expect(off('poi.business'), isTrue);
     expect(off('transit'), isTrue);
   });
 
-  testWidgets('screens describe the map; the provider draws it', (tester) async {
+  testWidgets('screens describe the map; the provider draws it', (
+    tester,
+  ) async {
     final provider = _RecordingProvider();
-    await tester.pumpWidget(SgMap(
-      provider: provider,
-      initialCenter: const LatLng(16.5062, 80.6480),
-      markers: const [
-        SgMarker(id: 'pickup', point: LatLng(16.5, 80.6), icon: SgSvgMarker('assets/markers/pickup.svg')),
-      ],
-    ));
+    await tester.pumpWidget(
+      SgMap(
+        provider: provider,
+        initialCenter: const LatLng(16.5062, 80.6480),
+        markers: const [
+          SgMarker(
+            id: 'pickup',
+            point: LatLng(16.5, 80.6),
+            icon: SgSvgMarker('assets/markers/pickup.svg'),
+          ),
+        ],
+      ),
+    );
     expect(provider.last?.markers.single.id, 'pickup');
   });
 
@@ -63,10 +78,13 @@ void main() {
 
   test('no OpenStreetMap or CARTO tiles anywhere in the app', () {
     final hits = <String>[];
-    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
-      if (src.contains('cartocdn') || src.contains('tile.openstreetmap') ||
+      if (src.contains('cartocdn') ||
+          src.contains('tile.openstreetmap') ||
           src.contains('package:flutter_map/')) {
         hits.add(f.path);
       }

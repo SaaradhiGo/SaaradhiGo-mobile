@@ -48,13 +48,17 @@ void main() {
   test('null, 0 and at_pickup show no minutes', () {
     expect(TripEta.fromJson(null), isNull);
     expect(
-      TripEta.fromJson({'phase': 'to_pickup', 'pickup_eta_min': 0})!
-          .minutesToPickup,
+      TripEta.fromJson({
+        'phase': 'to_pickup',
+        'pickup_eta_min': 0,
+      })!.minutesToPickup,
       isNull,
     );
     expect(
-      TripEta.fromJson({'phase': 'at_pickup', 'pickup_eta_min': 2})!
-          .minutesToPickup,
+      TripEta.fromJson({
+        'phase': 'at_pickup',
+        'pickup_eta_min': 2,
+      })!.minutesToPickup,
       isNull,
     );
   });

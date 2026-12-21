@@ -10,7 +10,9 @@ void main() {
   });
 
   test('logs never carry the token', () {
-    expect(redactWsToken('wss://h/ws/ride/request/?token=abc.def&x=1'),
-        'wss://h/ws/ride/request/?token=***&x=1');
+    expect(
+      redactWsToken('wss://h/ws/ride/request/?token=abc.def&x=1'),
+      'wss://h/ws/ride/request/?token=***&x=1',
+    );
   });
 }

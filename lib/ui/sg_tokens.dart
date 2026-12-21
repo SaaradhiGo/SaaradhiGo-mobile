@@ -150,7 +150,9 @@ class SgPalette {
     inkSubtle: Color(0xFF6B6B6B),
     goldText: Color(0xFF8A5A00), // gold as text, and links
     goldLine: Color(0x478A5300), // rgba(138,83,0,0.28)
-    goldSoft: Color(0xFFF6F6F6), // 18 Nov: selected fills are the grey band, not cream
+    goldSoft: Color(
+      0xFFF6F6F6,
+    ), // 18 Nov: selected fills are the grey band, not cream
     bgGlass: Color(0xCCFFFFFF),
     pickup: Color(0xFF0D7762), // spec #0E7C66 is 4.44:1 on bg-200; matches web
     success: Color(0xFF0B6B57),
@@ -249,8 +251,7 @@ class SgColors {
       isDark ? const Color(0xFF3A2E14) : const Color(0xFFFCEFD3);
   static Color get codeSoft =>
       isDark ? const Color(0xFF2A2416) : const Color(0xFFF6EBD3);
-  static Color get divider =>
-      isDark ? _active.line : const Color(0xFFF0EBE2);
+  static Color get divider => isDark ? _active.line : const Color(0xFFF0EBE2);
 
   /// Pure black and white, for the few things that are black or white in both
   /// themes (a photo scrim, the white ring on a marker).
@@ -355,36 +356,77 @@ class SgStandardPalette {
   });
 
   final Brightness brightness;
-  final Color bg, band, surface, line, lineStrong, text, text2, text3, ink, onInk;
+  final Color bg,
+      band,
+      surface,
+      line,
+      lineStrong,
+      text,
+      text2,
+      text3,
+      ink,
+      onInk;
   final Color gold, onGold, goldText, ok, okBg, warn, warnBg, bad, badBg;
 
   static const light = SgStandardPalette._(
     brightness: Brightness.light,
-    bg: Color(0xFFFFFFFF), band: Color(0xFFF6F6F6), surface: Color(0xFFFFFFFF),
-    line: Color(0xFFE4E4E4), lineStrong: Color(0xFFBDBDBD),
-    text: Color(0xFF121212), text2: Color(0xFF4A4A4A), text3: Color(0xFF6B6B6B),
-    ink: Color(0xFF000000), onInk: Color(0xFFFFFFFF),
-    gold: Color(0xFFF5A623), onGold: Color(0xFF121212), goldText: Color(0xFF8A5A00),
-    ok: Color(0xFF0D7762), okBg: Color(0xFFE8F3F0), warn: Color(0xFF8A5A00), warnBg: Color(0xFFFFF4DC),
-    bad: Color(0xFFB3261E), badBg: Color(0xFFFCECEB),
+    bg: Color(0xFFFFFFFF),
+    band: Color(0xFFF6F6F6),
+    surface: Color(0xFFFFFFFF),
+    line: Color(0xFFE4E4E4),
+    lineStrong: Color(0xFFBDBDBD),
+    text: Color(0xFF121212),
+    text2: Color(0xFF4A4A4A),
+    text3: Color(0xFF6B6B6B),
+    ink: Color(0xFF000000),
+    onInk: Color(0xFFFFFFFF),
+    gold: Color(0xFFF5A623),
+    onGold: Color(0xFF121212),
+    goldText: Color(0xFF8A5A00),
+    ok: Color(0xFF0D7762),
+    okBg: Color(0xFFE8F3F0),
+    warn: Color(0xFF8A5A00),
+    warnBg: Color(0xFFFFF4DC),
+    bad: Color(0xFFB3261E),
+    badBg: Color(0xFFFCECEB),
   );
 
   static const dark = SgStandardPalette._(
     brightness: Brightness.dark,
-    bg: Color(0xFF0B0B0B), band: Color(0xFF141414), surface: Color(0xFF161616),
-    line: Color(0xFF2C2C2C), lineStrong: Color(0xFF4A4A4A),
-    text: Color(0xFFF2F2F2), text2: Color(0xFFC4C4C4), text3: Color(0xFF9A9A9A),
-    ink: Color(0xFF000000), onInk: Color(0xFFFFFFFF),
-    gold: Color(0xFFF5A623), onGold: Color(0xFF121212), goldText: Color(0xFFF5C451),
-    ok: Color(0xFF3CC29E), okBg: Color(0xFF0F2A23), warn: Color(0xFFF5C451), warnBg: Color(0xFF2B2210),
-    bad: Color(0xFFF2867E), badBg: Color(0xFF2E1412),
+    bg: Color(0xFF0B0B0B),
+    band: Color(0xFF141414),
+    surface: Color(0xFF161616),
+    line: Color(0xFF2C2C2C),
+    lineStrong: Color(0xFF4A4A4A),
+    text: Color(0xFFF2F2F2),
+    text2: Color(0xFFC4C4C4),
+    text3: Color(0xFF9A9A9A),
+    ink: Color(0xFF000000),
+    onInk: Color(0xFFFFFFFF),
+    gold: Color(0xFFF5A623),
+    onGold: Color(0xFF121212),
+    goldText: Color(0xFFF5C451),
+    ok: Color(0xFF3CC29E),
+    okBg: Color(0xFF0F2A23),
+    warn: Color(0xFFF5C451),
+    warnBg: Color(0xFF2B2210),
+    bad: Color(0xFFF2867E),
+    badBg: Color(0xFF2E1412),
   );
 }
 
 /// The standard's sizes: type 14/16/20/28/40, an 8 px grid, 48 px buttons, one radius.
 abstract final class SgStandard {
-  static const small = 14.0, body = 16.0, title = 20.0, heading = 28.0, display = 40.0;
-  static const space1 = 8.0, space2 = 16.0, space3 = 24.0, space4 = 32.0, space6 = 48.0;
+  static const small = 14.0,
+      body = 16.0,
+      title = 20.0,
+      heading = 28.0,
+      display = 40.0;
+  static const space1 = 8.0,
+      space2 = 16.0,
+      space3 = 24.0,
+      space4 = 32.0,
+      space6 = 48.0;
   static const buttonHeight = 48.0, tapTarget = 44.0;
   static const radius = 12.0, cardRadius = 16.0;
   static const icon = 24.0, iconSmall = 20.0, iconStroke = 1.75;

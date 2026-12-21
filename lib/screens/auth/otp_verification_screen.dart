@@ -32,10 +32,18 @@ class OtpArgs {
 
 /// What the name step is opened with: the proved number and its proof.
 class SignUpArgs {
-  const SignUpArgs({required this.phone, required this.phoneProof});
+  const SignUpArgs({
+    required this.phone,
+    required this.phoneProof,
+    this.noAccountUnderSignIn = false,
+  });
 
   final String phone;
   final String phoneProof;
+
+  /// Reached from Sign in with a number that has no account: the name step
+  /// says so on screen (a snackbar is gone before most people read it).
+  final bool noAccountUnderSignIn;
 }
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -172,14 +180,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       // No account for this number: the name step creates one with the
       // proof the server gave, no second code. Under Sign in, say so.
       if (!mounted) return;
-      if (!widget.signUp) {
-        // Now, not after the "code sent" note still showing.
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(sgStrings(context).noAccountYet)),
-          );
-      }
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
       FocusManager.instance.primaryFocus?.unfocus();
       await SchedulerBinding.instance.endOfFrame;
       if (!mounted) return;
@@ -188,6 +189,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         extra: SignUpArgs(
           phone: widget.phoneNumber,
           phoneProof: authProvider.signUpProof!,
+          noAccountUnderSignIn: !widget.signUp,
         ),
       );
       return;

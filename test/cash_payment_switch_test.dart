@@ -71,9 +71,8 @@ MockClient _client({
   });
 }
 
-int _countSwitches(List<http.BaseRequest> log) => log
-    .where((r) => r.url.path.endsWith('/payments/switch/'))
-    .length;
+int _countSwitches(List<http.BaseRequest> log) =>
+    log.where((r) => r.url.path.endsWith('/payments/switch/')).length;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -107,21 +106,23 @@ void main() {
       expect(body['trip_id'], isA<int>());
     });
 
-    test('a trip id that is not a number is refused without a request',
-        () async {
-      final log = <http.BaseRequest>[];
-      final service = RideService(
-        client: _client(
-          log: log,
-          onSwitch: (_) async => _ok({'payment_id': 7, 'status': 'pending'}),
-        ),
-      );
+    test(
+      'a trip id that is not a number is refused without a request',
+      () async {
+        final log = <http.BaseRequest>[];
+        final service = RideService(
+          client: _client(
+            log: log,
+            onSwitch: (_) async => _ok({'payment_id': 7, 'status': 'pending'}),
+          ),
+        );
 
-      final outcome = await service.selectCashPayment('t', 'not-an-id');
+        final outcome = await service.selectCashPayment('t', 'not-an-id');
 
-      expect(outcome.status, CashSwitchStatus.refused);
-      expect(log, isEmpty, reason: 'nothing to ask the server about');
-    });
+        expect(outcome.status, CashSwitchStatus.refused);
+        expect(log, isEmpty, reason: 'nothing to ask the server about');
+      },
+    );
   });
 
   group('what the server says, and what we conclude', () {
@@ -192,33 +193,42 @@ void main() {
       expect(outcome.message, contains('already succeeded'));
     });
 
-    test('a refusal carries the server own reason and changes nothing',
-        () async {
-      for (final probe in [
-        [400, 'INVALID_STATE', 'Payment method can only be switched at trip completion'],
-        [403, 'FORBIDDEN', 'You can only modify payment for your own trips'],
-        [404, 'NO_PAYMENT', 'No payment found for this trip'],
-      ]) {
-        final service = RideService(
-          client: _client(
-            log: [],
-            onSwitch: (_) async => _error(
-              probe[0] as int,
-              probe[1] as String,
-              probe[2] as String,
+    test(
+      'a refusal carries the server own reason and changes nothing',
+      () async {
+        for (final probe in [
+          [
+            400,
+            'INVALID_STATE',
+            'Payment method can only be switched at trip completion',
+          ],
+          [403, 'FORBIDDEN', 'You can only modify payment for your own trips'],
+          [404, 'NO_PAYMENT', 'No payment found for this trip'],
+        ]) {
+          final service = RideService(
+            client: _client(
+              log: [],
+              onSwitch: (_) async => _error(
+                probe[0] as int,
+                probe[1] as String,
+                probe[2] as String,
+              ),
             ),
-          ),
-        );
+          );
 
-        final outcome = await service.selectCashPayment('t', '991');
+          final outcome = await service.selectCashPayment('t', '991');
 
-        expect(outcome.status, CashSwitchStatus.refused,
-            reason: '${probe[0]} is a definite no');
-        expect(outcome.code, probe[1]);
-        expect(outcome.message, probe[2]);
-        expect(outcome.isSettledOrOwed, isFalse);
-      }
-    });
+          expect(
+            outcome.status,
+            CashSwitchStatus.refused,
+            reason: '${probe[0]} is a definite no',
+          );
+          expect(outcome.code, probe[1]);
+          expect(outcome.message, probe[2]);
+          expect(outcome.isSettledOrOwed, isFalse);
+        }
+      },
+    );
 
     test('a 500 is unknown, not a refusal', () async {
       // The server may or may not have switched the trip. Reporting "no"
@@ -244,8 +254,7 @@ void main() {
       final service = RideService(
         client: _client(
           log: log,
-          onSwitch: (_) async =>
-              http.Response('not json at all', 200),
+          onSwitch: (_) async => http.Response('not json at all', 200),
           onVerify: (_) async =>
               _ok({'payment_method': 'cash', 'payment_status': 'pending'}),
         ),
@@ -260,25 +269,27 @@ void main() {
   });
 
   group('an unanswered switch is verified, never blindly repeated', () {
-    test('when the read says the switch landed, no second POST is sent',
-        () async {
-      // The dangerous case: the POST succeeded and the response was lost.
-      // Sending it again would fail the new cash row and create another.
-      final log = <http.BaseRequest>[];
-      final service = RideService(
-        client: _client(
-          log: log,
-          onSwitch: (_) async => throw TimeoutException('lost'),
-          onVerify: (_) async =>
-              _ok({'payment_method': 'cash', 'payment_status': 'pending'}),
-        ),
-      );
+    test(
+      'when the read says the switch landed, no second POST is sent',
+      () async {
+        // The dangerous case: the POST succeeded and the response was lost.
+        // Sending it again would fail the new cash row and create another.
+        final log = <http.BaseRequest>[];
+        final service = RideService(
+          client: _client(
+            log: log,
+            onSwitch: (_) async => throw TimeoutException('lost'),
+            onVerify: (_) async =>
+                _ok({'payment_method': 'cash', 'payment_status': 'pending'}),
+          ),
+        );
 
-      final outcome = await service.selectCashPayment('t', '991');
+        final outcome = await service.selectCashPayment('t', '991');
 
-      expect(outcome.status, CashSwitchStatus.awaitingCollection);
-      expect(_countSwitches(log), 1, reason: 'exactly one switch, ever');
-    });
+        expect(outcome.status, CashSwitchStatus.awaitingCollection);
+        expect(_countSwitches(log), 1, reason: 'exactly one switch, ever');
+      },
+    );
 
     test('when the read says it did NOT land, one retry is sent', () async {
       final log = <http.BaseRequest>[];
@@ -313,10 +324,7 @@ void main() {
             return _ok({'payment_id': 9, 'status': 'pending'});
           }
           order.add('verify');
-          return _ok({
-            'payment_method': 'online',
-            'payment_status': 'pending',
-          });
+          return _ok({'payment_method': 'online', 'payment_status': 'pending'});
         }),
       );
 
@@ -342,22 +350,29 @@ void main() {
       expect(_countSwitches(log), lessThanOrEqualTo(2));
     });
 
-    test('a read that finds the trip already paid reports exactly that',
-        () async {
-      final service = RideService(
-        client: _client(
-          log: [],
-          onSwitch: (_) async => throw TimeoutException('lost'),
-          onVerify: (_) async =>
-              _ok({'payment_method': 'online', 'payment_status': 'completed'}),
-        ),
-      );
+    test(
+      'a read that finds the trip already paid reports exactly that',
+      () async {
+        final service = RideService(
+          client: _client(
+            log: [],
+            onSwitch: (_) async => throw TimeoutException('lost'),
+            onVerify: (_) async => _ok({
+              'payment_method': 'online',
+              'payment_status': 'completed',
+            }),
+          ),
+        );
 
-      final outcome = await service.selectCashPayment('t', '991');
+        final outcome = await service.selectCashPayment('t', '991');
 
-      expect(outcome.status, CashSwitchStatus.alreadyPaid,
-          reason: 'asking this rider for cash would charge them twice');
-    });
+        expect(
+          outcome.status,
+          CashSwitchStatus.alreadyPaid,
+          reason: 'asking this rider for cash would charge them twice',
+        );
+      },
+    );
 
     test('settled beats selected even when the method says cash', () async {
       final service = RideService(
@@ -374,22 +389,27 @@ void main() {
       expect(outcome.status, CashSwitchStatus.alreadyPaid);
     });
 
-    test('when nothing can be confirmed, it says so rather than guessing',
-        () async {
-      final service = RideService(
-        client: _client(
-          log: [],
-          onSwitch: (_) async => throw TimeoutException('lost'),
-          onVerify: (_) async => throw TimeoutException('also lost'),
-        ),
-      );
+    test(
+      'when nothing can be confirmed, it says so rather than guessing',
+      () async {
+        final service = RideService(
+          client: _client(
+            log: [],
+            onSwitch: (_) async => throw TimeoutException('lost'),
+            onVerify: (_) async => throw TimeoutException('also lost'),
+          ),
+        );
 
-      final outcome = await service.selectCashPayment('t', '991');
+        final outcome = await service.selectCashPayment('t', '991');
 
-      expect(outcome.status, CashSwitchStatus.unconfirmed);
-      expect(outcome.isSettledOrOwed, isFalse,
-          reason: 'the rider must not be shown a success screen');
-    });
+        expect(outcome.status, CashSwitchStatus.unconfirmed);
+        expect(
+          outcome.isSettledOrOwed,
+          isFalse,
+          reason: 'the rider must not be shown a success screen',
+        );
+      },
+    );
   });
 
   group('the verification read on its own', () {
@@ -443,10 +463,7 @@ void main() {
             await Future<void>.delayed(const Duration(seconds: 40));
             return _ok({'payment_id': 1, 'status': 'pending'});
           }
-          return _ok({
-            'payment_method': 'online',
-            'payment_status': 'pending',
-          });
+          return _ok({'payment_method': 'online', 'payment_status': 'pending'});
         }),
       );
 
@@ -466,8 +483,7 @@ void main() {
       );
     });
 
-    test('the bounds are short, because the fare is outstanding meanwhile',
-        () {
+    test('the bounds are short, because the fare is outstanding meanwhile', () {
       expect(RideService.cashSwitchTimeout.inSeconds, lessThanOrEqualTo(15));
       expect(RideService.cashSwitchTimeout.inSeconds, greaterThanOrEqualTo(5));
       expect(

@@ -471,8 +471,7 @@ class _ResultBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            result.message ??
-                sgStringsNow().sosCouldNotAlert(_emergencyNumber),
+            result.message ?? sgStringsNow().sosCouldNotAlert(_emergencyNumber),
             style: TextStyle(color: SgColors.ink, fontSize: SgText.sizeSmall),
           ),
           const SizedBox(height: 8),

@@ -68,8 +68,9 @@ void main() {
     });
     test('ignores total_charged on a non-completed trip', () {
       expect(
-        Trip.fromJson(_row({'status': 'cancelled', 'total_charged': '23.00'}))
-            .displayAmount,
+        Trip.fromJson(
+          _row({'status': 'cancelled', 'total_charged': '23.00'}),
+        ).displayAmount,
         '20.00',
       );
     });
@@ -107,10 +108,7 @@ void main() {
               ),
               onPay: () async {
                 paid++;
-                return UnpaidPayResult(
-                  paid: true,
-                  message: kUnpaidPaidMessage,
-                );
+                return UnpaidPayResult(paid: true, message: kUnpaidPaidMessage);
               },
             ),
           ),

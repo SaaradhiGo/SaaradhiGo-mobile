@@ -359,7 +359,8 @@ class OnlinePaymentResult {
 }
 
 String get kPaymentConfirmingMessage => sgStringsNow().msgPaymentConfirming;
-String get kPaymentStillConfirmingMessage => sgStringsNow().msgPaymentStillConfirming;
+String get kPaymentStillConfirmingMessage =>
+    sgStringsNow().msgPaymentStillConfirming;
 
 class OnlinePaymentFlow {
   OnlinePaymentFlow({

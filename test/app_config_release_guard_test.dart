@@ -30,13 +30,12 @@ String? evaluate({
   bool allowNonProductionHost = false,
   String api = _prodApi,
   String ws = _prodWs,
-}) =>
-    AppConfig.evaluate(
-      isProduction: isProduction,
-      allowNonProductionHost: allowNonProductionHost,
-      api: api,
-      ws: ws,
-    );
+}) => AppConfig.evaluate(
+  isProduction: isProduction,
+  allowNonProductionHost: allowNonProductionHost,
+  api: api,
+  ws: ws,
+);
 
 void main() {
   group('a debug build may point anywhere', () {
@@ -62,8 +61,10 @@ void main() {
     test('is refused even with the QA opt-in set', () {
       // The opt-in means "QA on purpose", not "no host at all". An
       // unconfigured release build is a mistake in every environment.
-      expect(evaluate(allowNonProductionHost: true, api: '', ws: ''),
-          contains('BASE_URL'));
+      expect(
+        evaluate(allowNonProductionHost: true, api: '', ws: ''),
+        contains('BASE_URL'),
+      );
     });
   });
 
@@ -77,8 +78,11 @@ void main() {
         'http://127.0.0.1:8000/api/v1',
         'http://10.0.2.2:8000/api/v1',
       ]) {
-        expect(evaluate(api: host), isNotNull,
-            reason: 'a store build must not ship pointed at $host');
+        expect(
+          evaluate(api: host),
+          isNotNull,
+          reason: 'a store build must not ship pointed at $host',
+        );
       }
     });
 
@@ -96,15 +100,19 @@ void main() {
       // an engineer reading a crash needs to know which rule they tripped.
       expect(evaluate(api: _qaApi), contains('railway.app'));
       // And a host matching an older marker still names that one.
-      expect(evaluate(api: 'https://dev.api.saaradhigo.com/api/v1'),
-          contains('dev.'));
+      expect(
+        evaluate(api: 'https://dev.api.saaradhigo.com/api/v1'),
+        contains('dev.'),
+      );
     });
   });
 
   group('the deliberate QA release build', () {
     test('is allowed when the opt-in is set', () {
-      expect(evaluate(allowNonProductionHost: true, api: _qaApi, ws: _qaWs),
-          isNull);
+      expect(
+        evaluate(allowNonProductionHost: true, api: _qaApi, ws: _qaWs),
+        isNull,
+      );
     });
 
     test('a production build is unaffected either way', () {

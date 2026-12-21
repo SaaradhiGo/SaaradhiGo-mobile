@@ -176,7 +176,11 @@ void main() {
       expect(message, contains('TS09AB1234'));
       expect(message, contains('Swift Dzire'));
       expect(message, contains('Trip: HYD-261116-K7Q4'));
-      expect(message, isNot(contains('#45')), reason: 'the internal id is never shared');
+      expect(
+        message,
+        isNot(contains('#45')),
+        reason: 'the internal id is never shared',
+      );
       expect(message, contains('17.445000,78.380000'));
       // No public live-tracking endpoint exists. A link that 404s during an
       // emergency is worse than no link.

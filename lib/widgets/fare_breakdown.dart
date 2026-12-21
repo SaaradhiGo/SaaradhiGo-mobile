@@ -402,10 +402,7 @@ String? _waitingWords(Map<String, dynamic>? fareData, String? currencyCode) {
   final perValue = per is num ? per : num.tryParse(per?.toString() ?? '');
   if (perValue == null || perValue <= 0) return null;
   final rate = _money(perValue / 100, currencyCode: currencyCode);
-  return sgStringsNow().waitingTerms(
-    '${w['free_minutes'] ?? 0}',
-    rate ?? '',
-  );
+  return sgStringsNow().waitingTerms('${w['free_minutes'] ?? 0}', rate ?? '');
 }
 
 /// Shows [FareBreakdown] in a bottom sheet.

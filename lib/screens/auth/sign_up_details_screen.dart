@@ -24,11 +24,15 @@ class SignUpDetailsScreen extends StatefulWidget {
     super.key,
     required this.phone,
     required this.phoneProof,
+    this.noAccountUnderSignIn = false,
     this.deviceToken = PushNotificationService.getToken,
   });
 
   final String phone;
   final String phoneProof;
+
+  /// Shows "No account for this number yet. Let's create one." above the form.
+  final bool noAccountUnderSignIn;
 
   /// The push token sent with the new session. A parameter for tests.
   final Future<String?> Function() deviceToken;
@@ -195,6 +199,14 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                   Text(l.createAccountHeading, style: SgText.caption),
                   SizedBox(height: SgSpace.s1),
                   Text(l.signUpNameTitle, style: SgText.title),
+                  if (widget.noAccountUnderSignIn) ...[
+                    SizedBox(height: SgSpace.s2),
+                    Text(
+                      l.noAccountYet,
+                      key: const Key('signup_no_account_notice'),
+                      style: SgText.body,
+                    ),
+                  ],
                   SizedBox(height: SgSpace.s3),
                   _Field(
                     key: const Key('signup_name'),

@@ -67,10 +67,7 @@ Future<void> showPaymentPicker(BuildContext context, MapProvider provider) {
             if (provider.selectedPaymentMethod != 'cash')
               Padding(
                 padding: EdgeInsets.only(top: SgSpace.s2),
-                child: Text(
-                  l.payOnlineNote,
-                  style: SgText.caption,
-                ),
+                child: Text(l.payOnlineNote, style: SgText.caption),
               ),
           ],
         ),

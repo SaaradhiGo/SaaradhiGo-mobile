@@ -87,7 +87,9 @@ String _contentFor(RideState s) {
     case RideStatus.driverArrived:
       return sgStringsNow().notifDriverAtPickup;
     case RideStatus.rideStarted:
-      return dest != null ? sgStringsNow().notifOnTheWayTo(dest) : sgStringsNow().notifOnTheWay;
+      return dest != null
+          ? sgStringsNow().notifOnTheWayTo(dest)
+          : sgStringsNow().notifOnTheWay;
     default:
       return sgStringsNow().notifTapOpen;
   }

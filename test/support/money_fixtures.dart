@@ -89,10 +89,8 @@ Map<String, dynamic> notChargedOpsEnd() => failure(
   'This trip was ended by SaaradhiGo and you were not charged.',
 );
 
-Map<String, dynamic> noGateway() => failure(
-  'PAYMENT_GATEWAY_ERROR',
-  'No payment gateway configured',
-);
+Map<String, dynamic> noGateway() =>
+    failure('PAYMENT_GATEWAY_ERROR', 'No payment gateway configured');
 
 Map<String, dynamic> verifyOk() => success({
   'message': 'Payment verified successfully',
@@ -107,10 +105,8 @@ Map<String, dynamic> paymentNotCaptured() => failure(
   'Your payment is still being confirmed. Please check again shortly.',
 );
 
-Map<String, dynamic> signatureInvalid() => failure(
-  'SIGNATURE_INVALID',
-  'Payment verification failed',
-);
+Map<String, dynamic> signatureInvalid() =>
+    failure('SIGNATURE_INVALID', 'Payment verification failed');
 
 /// The booking socket's `trip_created` frame with a promo held on the trip.
 Map<String, dynamic> tripCreatedWithPromo() => {

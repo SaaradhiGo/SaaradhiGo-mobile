@@ -254,4 +254,10 @@ class RideState {
 }
 
 /// The app's own driver-search failure sentences, by meaning.
-enum SearchFailureKind { noDriver, unreachable, bookingFailed, dispatchFailed, server }
+enum SearchFailureKind {
+  noDriver,
+  unreachable,
+  bookingFailed,
+  dispatchFailed,
+  server,
+}

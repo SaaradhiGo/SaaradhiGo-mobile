@@ -13,8 +13,9 @@ void main() {
     expect(formatServerMoney('-4.50', 'USD'), '−\$4.50');
     expect(formatServerMoney('4.50', 'USD'), '\$4.50');
     expect(
-      minusStyle(NumberFormat.currency(symbol: '₹', decimalDigits: 2)
-          .format(-12.5)),
+      minusStyle(
+        NumberFormat.currency(symbol: '₹', decimalDigits: 2).format(-12.5),
+      ),
       '−₹12.50',
     );
   });
