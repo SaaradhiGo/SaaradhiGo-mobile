@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/services/api_service.dart';
+import 'package:saaradhigo_rider/core/guest_session.dart';
 
 class _FakeAuthApiClient implements AuthApiClient {
   // Email auth. Recorded so a test can assert what the provider sent, and
@@ -30,8 +31,10 @@ class _FakeAuthApiClient implements AuthApiClient {
     passwordResetEmail = email;
     return passwordResetResult;
   }
+
   Map<String, dynamic>? verifyOtpResponse;
   Map<String, dynamic>? updateProfileResponse;
+  final List<String> updatedNames = [];
   bool clearSessionCalled = false;
 
   @override
@@ -40,7 +43,10 @@ class _FakeAuthApiClient implements AuthApiClient {
   }
 
   @override
-  Future<Map<String, dynamic>?> requestOtp(String phoneNumber, String role) async => {'status': 'success'};
+  Future<Map<String, dynamic>?> requestOtp(
+    String phoneNumber,
+    String role,
+  ) async => {'status': 'success'};
 
   @override
   Future<Map<String, dynamic>?> getProfile() async => null;
@@ -59,17 +65,59 @@ class _FakeAuthApiClient implements AuthApiClient {
     required String zipCode,
     String? homeCity,
   }) async {
+    updatedNames.add(fullName);
     return updateProfileResponse;
   }
+
+  String? lastIntent;
 
   @override
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
-    String? deviceToken,
-  ) async {
+    String? deviceToken, {
+    String? intent,
+  }) async {
+    lastIntent = intent;
     return verifyOtpResponse;
   }
+
+  /// Answers to POST /auth/login/ with a proof, by intent.
+  final Map<String, Map<String, dynamic>?> proofLogin = {};
+  final List<String> proofCalls = [];
+
+  @override
+  Future<Map<String, dynamic>?> loginWithProof({
+    required String phoneNumber,
+    required String phoneProof,
+    required String intent,
+    String? deviceToken,
+  }) async {
+    proofCalls.add('$intent:$phoneProof');
+    return proofLogin[intent];
+  }
+
+  Map<String, dynamic>? registerResponse;
+  Map<String, String>? registered;
+
+  @override
+  Future<Map<String, dynamic>?> registerWithEmail({
+    required String fullName,
+    required String phoneNumber,
+    required String phoneProof,
+    required String email,
+    required String password,
+    String? country,
+  }) async {
+    registered = {
+      'full_name': fullName,
+      'phone_number': phoneNumber,
+      'phone_proof': phoneProof,
+      'email': email,
+    };
+    return registerResponse;
+  }
+
   @override
   Future<bool> registerPushToken(String token) async {
     registeredPushTokens.add(token);
@@ -78,7 +126,6 @@ class _FakeAuthApiClient implements AuthApiClient {
 
   /// Tokens the app asked the server to store after an FCM rotation.
   final List<String> registeredPushTokens = <String>[];
-
 }
 
 void main() {
@@ -106,7 +153,11 @@ void main() {
       final provider = AuthProvider(apiService: fakeApi);
       await provider.initializationFuture;
 
-      final success = await provider.verifyOtp('+911234567890', '123456', 'dummy-token');
+      final success = await provider.verifyOtp(
+        '+911234567890',
+        '123456',
+        'dummy-token',
+      );
 
       expect(success, isTrue);
       expect(provider.fullName, 'Alice Rider');
@@ -307,6 +358,201 @@ void main() {
       expect(prefs.getString('profile_rating'), isNull);
       expect(prefs.getBool('privacy_two_factor_enabled'), isNull);
       expect(prefs.getBool('privacy_marketing_opt_in'), isNull);
+    });
+  });
+
+  // J3: sign-up on the sign-in screen, and no silent account for an unknown
+  // number under Sign in (owner, 20 Dec). The server contract is faked here.
+  group('J3 sign-up', () {
+    Map<String, dynamic> session({String name = ''}) => {
+      'status': 'success',
+      'data': {
+        'token': 'access-1',
+        'refresh_token': 'refresh-1',
+        'user': {'full_name': name},
+      },
+    };
+    final notFound = {
+      '_error': {'code': 'AUTH_ACCOUNT_NOT_FOUND'},
+      'data': {'phone_proof': 'proof-1', 'expires_in': 600},
+    };
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      GuestSession.instance.reset();
+    });
+
+    test('unknown number under sign in: intent sign_in, nothing created, '
+        'the proof is kept for the name step', () async {
+      final api = _FakeAuthApiClient()..verifyOtpResponse = notFound;
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      GuestSession.instance.enter();
+
+      final r = await auth.signInWithCode('+919000000001', '123456', null);
+
+      expect(api.lastIntent, 'sign_in');
+      expect(r, SignInResult.noAccount);
+      expect(auth.signUpProof, 'proof-1');
+      // Not signed in: still a guest, no session stored.
+      expect(GuestSession.instance.isGuest, isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('access_token'), isNull);
+    });
+
+    test('a known number signs in and leaves guest mode', () async {
+      final api = _FakeAuthApiClient()
+        ..verifyOtpResponse = session(name: 'Ravi');
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      GuestSession.instance.enter();
+      final r = await auth.signInWithCode('+919000000001', '123456', null);
+      expect(r, SignInResult.signedIn);
+      expect(GuestSession.instance.isGuest, isFalse);
+    });
+
+    test('phone-only sign-up: login intent sign_up with the proof, then the '
+        'name is saved', () async {
+      final api = _FakeAuthApiClient()..proofLogin['sign_up'] = session();
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+      );
+      expect(r, SignUpResult.signedIn);
+      expect(api.proofCalls, ['sign_up:proof-1']);
+      expect(api.updatedNames, ['Asha']);
+      expect(api.registered, isNull);
+    });
+
+    test('phone-only sign-up on a number with an account signs in and keeps '
+        'its name', () async {
+      final api = _FakeAuthApiClient()
+        ..proofLogin['sign_up'] = {
+          '_error': {'code': 'AUTH_ACCOUNT_EXISTS'},
+        }
+        ..proofLogin['sign_in'] = session(name: 'Ravi');
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Someone else',
+      );
+      expect(r, SignUpResult.signedIn);
+      expect(api.proofCalls, ['sign_up:proof-1', 'sign_in:proof-1']);
+      expect(api.updatedNames, isEmpty);
+      expect(auth.fullName, 'Ravi');
+    });
+
+    test('sign-up with email: email/register with name, number and proof; '
+        'a session in the answer signs in', () async {
+      final api = _FakeAuthApiClient()
+        ..registerResponse = {...session(name: 'Asha'), '_status': 201};
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+19865550100',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+        email: 'asha@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(r, SignUpResult.signedIn);
+      expect(api.registered, {
+        'full_name': 'Asha',
+        'phone_number': '+19865550100',
+        'phone_proof': 'proof-1',
+        'email': 'asha@example.com',
+      });
+      expect(api.proofCalls, isEmpty);
+    });
+
+    test('sign-up with email, created without a session: the password signs '
+        'in', () async {
+      final api = _FakeAuthApiClient()
+        ..registerResponse = {
+          'status': 'success',
+          'data': {'verification_required': false},
+          '_status': 201,
+        }
+        ..emailLoginResponse = session(name: 'Asha');
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+        email: 'asha@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(r, SignUpResult.signedIn);
+      expect(api.emailLoginEmail, 'asha@example.com');
+    });
+
+    test('sign-up with email that must be confirmed first says so', () async {
+      final api = _FakeAuthApiClient()
+        ..registerResponse = {
+          'status': 'success',
+          'data': {'verification_required': true},
+          '_status': 201,
+        };
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+        email: 'asha@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(r, SignUpResult.confirmEmail);
+      expect(api.emailLoginEmail, isNull);
+    });
+
+    test('sign-up with email on a number that has an account signs in with '
+        'the proof', () async {
+      final api = _FakeAuthApiClient()
+        ..registerResponse = {
+          'status': 'error',
+          'error': {'code': 'AUTH_PHONE_TAKEN'},
+          '_status': 409,
+        }
+        ..proofLogin['sign_in'] = session(name: 'Ravi');
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Ravi',
+        email: 'ravi@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(r, SignUpResult.signedIn);
+      expect(api.proofCalls, ['sign_in:proof-1']);
+    });
+
+    test('sign-up with an email someone else has: emailInUse, stays on the '
+        'step', () async {
+      final api = _FakeAuthApiClient()
+        ..registerResponse = {
+          'status': 'error',
+          'error': {'code': 'AUTH_EMAIL_IN_USE'},
+          '_status': 409,
+        };
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+        email: 'taken@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(r, SignUpResult.emailInUse);
+      expect(auth.error, isNotNull);
     });
   });
 }

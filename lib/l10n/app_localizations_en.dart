@@ -2103,4 +2103,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ltContinue => 'Continue';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get skipForNow => 'Explore first';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get signUpPrompt => 'New to SaaradhiGo?';
+
+  @override
+  String get createAccountLink => 'Create account';
+
+  @override
+  String get createAccountHeading => 'Create your account';
+
+  @override
+  String get haveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get signInLink => 'Sign in';
+
+  @override
+  String get signInToBook =>
+      'Sign in or create an account to book this ride. Your trip stays as you set it.';
+
+  @override
+  String get signInToContinue => 'Sign in or create an account to continue.';
+
+  @override
+  String get guestMenuSignIn => 'Sign in or create account';
+
+  @override
+  String get noAccountYet =>
+      'No account for this number yet. Let\'s create one.';
+
+  @override
+  String get signUpNameTitle => 'What should we call you?';
+
+  @override
+  String get signUpNameHint => 'Your name';
+
+  @override
+  String get signUpEmailOptional => 'Email (optional)';
+
+  @override
+  String get signUpEmailHelp =>
+      'Add an email and password to also sign in with email.';
+
+  @override
+  String get signUpPasswordHint => 'Password (10+ characters)';
+
+  @override
+  String get signUpCreate => 'Create account';
+
+  @override
+  String get signUpNameRequired => 'Tell us what to call you.';
+
+  @override
+  String get signUpPasswordRequired =>
+      'Add a password of 10+ characters, or leave the email empty.';
+
+  @override
+  String get signUpEmailInUse =>
+      'That email already has an account. Use another, or leave it empty.';
+
+  @override
+  String get signUpConfirmEmail =>
+      'Account created. Confirm your email from the link we sent, then sign in.';
+
+  @override
+  String get signUpFailed => 'We couldn\'t create your account. Try again.';
+
+  @override
+  String get signUpVerifyAgain =>
+      'Your number\'s verification expired. Enter the number again.';
 }

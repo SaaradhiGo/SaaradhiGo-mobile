@@ -7,8 +7,9 @@ import 'package:saaradhigo_rider/screens/profile/privacy_security_screen.dart';
 import 'package:saaradhigo_rider/services/api_service.dart';
 
 import 'support/screen_test_harness.dart';
+import 'support/auth_fakes.dart';
 
-class _FakeAuthApiClient implements AuthApiClient {
+class _FakeAuthApiClient with NoSignUpApi implements AuthApiClient {
   // Email auth. Recorded so a test can assert what the provider sent, and
   // scripted so a test can drive the error branches.
   String? emailLoginEmail;
@@ -35,11 +36,15 @@ class _FakeAuthApiClient implements AuthApiClient {
     passwordResetEmail = email;
     return passwordResetResult;
   }
+
   @override
   Future<void> clearSession() async {}
 
   @override
-  Future<Map<String, dynamic>?> requestOtp(String phoneNumber, String role) async => {'status': 'success'};
+  Future<Map<String, dynamic>?> requestOtp(
+    String phoneNumber,
+    String role,
+  ) async => {'status': 'success'};
 
   @override
   Future<Map<String, dynamic>?> getProfile() async => null;
@@ -65,10 +70,12 @@ class _FakeAuthApiClient implements AuthApiClient {
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
-    String? deviceToken,
-  ) async {
+    String? deviceToken, {
+    String? intent,
+  }) async {
     return null;
   }
+
   @override
   Future<bool> registerPushToken(String token) async {
     registeredPushTokens.add(token);
@@ -77,7 +84,6 @@ class _FakeAuthApiClient implements AuthApiClient {
 
   /// Tokens the app asked the server to store after an FCM rotation.
   final List<String> registeredPushTokens = <String>[];
-
 }
 
 GoRouter _buildRouter({String initialLocation = '/privacy-security'}) {
@@ -150,10 +156,12 @@ void main() {
       expect(find.byKey(const Key('privacy-nav-wallet')), findsOneWidget);
       expect(find.byKey(const Key('privacy-nav-profile')), findsOneWidget);
 
-      final twoFactorSwitch = tester.widget<Switch>(find.descendant(
-        of: find.byKey(const Key('privacy-toggle-two-factor')),
-        matching: find.byType(Switch),
-      ));
+      final twoFactorSwitch = tester.widget<Switch>(
+        find.descendant(
+          of: find.byKey(const Key('privacy-toggle-two-factor')),
+          matching: find.byType(Switch),
+        ),
+      );
       expect(twoFactorSwitch.value, isTrue);
       // One notification screen, not a second local switch beside it.
       expect(
@@ -260,10 +268,12 @@ void main() {
       await rehydratedProvider.initializationFuture;
       await _pumpScreen(tester, rehydratedProvider);
 
-      final twoFactorSwitch = tester.widget<Switch>(find.descendant(
-        of: find.byKey(const Key('privacy-toggle-two-factor')),
-        matching: find.byType(Switch),
-      ));
+      final twoFactorSwitch = tester.widget<Switch>(
+        find.descendant(
+          of: find.byKey(const Key('privacy-toggle-two-factor')),
+          matching: find.byType(Switch),
+        ),
+      );
       expect(twoFactorSwitch.value, isFalse);
     });
   });

@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
 import 'app_localizations_hi.dart';
 import 'app_localizations_te.dart';
 
@@ -96,6 +97,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('es'),
     Locale('hi'),
     Locale('te'),
   ];
@@ -3741,6 +3743,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get ltContinue;
+
+  /// Language option, shown in its own script.
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// Sign-in: text button next to the globe; look around as a guest.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore first'**
+  String get skipForNow;
+
+  /// Sign-in opened from inside the app as a guest: go back without signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// Sign-in: text before the create-account link.
+  ///
+  /// In en, this message translates to:
+  /// **'New to SaaradhiGo?'**
+  String get signUpPrompt;
+
+  /// Sign-in: link that switches to creating an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountLink;
+
+  /// Create account: heading above the number field.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get createAccountHeading;
+
+  /// Create account: text before the sign-in link.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccountPrompt;
+
+  /// Create account: link back to signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInLink;
+
+  /// Sign-in opened by Book as a guest: why we ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to book this ride. Your trip stays as you set it.'**
+  String get signInToBook;
+
+  /// Sign-in opened by a menu item as a guest: why we ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to continue.'**
+  String get signInToContinue;
+
+  /// Menu header for a guest: opens sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create account'**
+  String get guestMenuSignIn;
+
+  /// Code accepted under Sign in, but the number has no account: we go on to create one.
+  ///
+  /// In en, this message translates to:
+  /// **'No account for this number yet. Let\'s create one.'**
+  String get noAccountYet;
+
+  /// Create account, after the code: heading above the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get signUpNameTitle;
+
+  /// Create account: hint in the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get signUpNameHint;
+
+  /// Create account: optional email field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get signUpEmailOptional;
+
+  /// Create account: why add an email and password.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an email and password to also sign in with email.'**
+  String get signUpEmailHelp;
+
+  /// Create account: password field hint (server needs 10+ characters).
+  ///
+  /// In en, this message translates to:
+  /// **'Password (10+ characters)'**
+  String get signUpPasswordHint;
+
+  /// Create account: the final button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signUpCreate;
+
+  /// Create account: the name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what to call you.'**
+  String get signUpNameRequired;
+
+  /// Create account: an email without a password.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a password of 10+ characters, or leave the email empty.'**
+  String get signUpPasswordRequired;
+
+  /// Create account: the email belongs to another account.
+  ///
+  /// In en, this message translates to:
+  /// **'That email already has an account. Use another, or leave it empty.'**
+  String get signUpEmailInUse;
+
+  /// Create account with email: created, the email must be confirmed before signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Confirm your email from the link we sent, then sign in.'**
+  String get signUpConfirmEmail;
+
+  /// Create account: any other failure.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t create your account. Try again.'**
+  String get signUpFailed;
+
+  /// Create account: the number's verification expired or was used.
+  ///
+  /// In en, this message translates to:
+  /// **'Your number\'s verification expired. Enter the number again.'**
+  String get signUpVerifyAgain;
 }
 
 class _AppLocalizationsDelegate
@@ -3754,7 +3900,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'hi', 'te'].contains(locale.languageCode);
+      <String>['en', 'es', 'hi', 'te'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3765,6 +3911,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
     case 'hi':
       return AppLocalizationsHi();
     case 'te':

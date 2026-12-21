@@ -2082,4 +2082,83 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ltContinue => 'जारी रखें';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get skipForNow => 'पहले देखें';
+
+  @override
+  String get notNow => 'अभी नहीं';
+
+  @override
+  String get signUpPrompt => 'SaaradhiGo पर नए हैं?';
+
+  @override
+  String get createAccountLink => 'खाता बनाएं';
+
+  @override
+  String get createAccountHeading => 'अपना खाता बनाएं';
+
+  @override
+  String get haveAccountPrompt => 'पहले से खाता है?';
+
+  @override
+  String get signInLink => 'साइन इन करें';
+
+  @override
+  String get signInToBook =>
+      'यह राइड बुक करने के लिए साइन इन करें या खाता बनाएं। आपकी यात्रा वैसी ही रहेगी।';
+
+  @override
+  String get signInToContinue => 'जारी रखने के लिए साइन इन करें या खाता बनाएं।';
+
+  @override
+  String get guestMenuSignIn => 'साइन इन करें या खाता बनाएं';
+
+  @override
+  String get noAccountYet =>
+      'इस नंबर का अभी कोई खाता नहीं है। चलिए एक बनाते हैं।';
+
+  @override
+  String get signUpNameTitle => 'हम आपको क्या कहकर बुलाएं?';
+
+  @override
+  String get signUpNameHint => 'आपका नाम';
+
+  @override
+  String get signUpEmailOptional => 'ईमेल (वैकल्पिक)';
+
+  @override
+  String get signUpEmailHelp =>
+      'ईमेल से भी साइन इन करने के लिए ईमेल और पासवर्ड जोड़ें।';
+
+  @override
+  String get signUpPasswordHint => 'पासवर्ड (10+ अक्षर)';
+
+  @override
+  String get signUpCreate => 'खाता बनाएं';
+
+  @override
+  String get signUpNameRequired => 'बताइए हम आपको क्या कहें।';
+
+  @override
+  String get signUpPasswordRequired =>
+      '10+ अक्षरों का पासवर्ड जोड़ें, या ईमेल खाली छोड़ दें।';
+
+  @override
+  String get signUpEmailInUse =>
+      'उस ईमेल का पहले से खाता है। दूसरा ईमेल डालें, या खाली छोड़ दें।';
+
+  @override
+  String get signUpConfirmEmail =>
+      'खाता बन गया। हमारे भेजे लिंक से अपना ईमेल पक्का करें, फिर साइन इन करें।';
+
+  @override
+  String get signUpFailed => 'आपका खाता नहीं बन सका। फिर से कोशिश करें।';
+
+  @override
+  String get signUpVerifyAgain =>
+      'आपके नंबर की पुष्टि की समय-सीमा खत्म हो गई। नंबर फिर से डालें।';
 }

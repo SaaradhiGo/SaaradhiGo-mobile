@@ -13,6 +13,8 @@ import '../../providers/unpaid_trips_provider.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../../core/market/market_config_store.dart';
+import '../../core/guest_session.dart';
+import '../../navigation/auth_gate.dart';
 import '../../ui/account_widgets.dart';
 import '../../ui/home_widgets.dart';
 import '../../ui/sg_appearance.dart';
@@ -76,32 +78,79 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   MapProvider? _mapProvider;
   bool _isRedirecting = false;
 
+  /// A guest who signed in while another screen was on top (the booking):
+  /// the notification prompt waits until home shows again.
+  bool _askNotificationsOnHome = false;
+  GoRouter? _router;
+
+  bool get _guest => GuestSession.instance.isGuest;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tabIndex = widget.initialTabIndex.clamp(0, 3).toInt();
+    GuestSession.instance.addListener(_onGuestChanged);
 
     // Listen to MapProvider for real-time redirection
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _mapProvider = context.read<MapProvider>();
+      _mapProvider?.addListener(_onMapProviderChanged);
+      if (_guest) {
+        // A guest: the location prompt (the map needs it), and nothing that
+        // needs an account. Notifications are asked after sign-in.
+        unawaited(_askPermissionsInOrder(notifications: false));
+        return;
+      }
       // First arrival on home after sign-in: location first, then (once per
       // device) notifications. Two system dialogs at once collide on Android.
       unawaited(_askPermissionsInOrder());
-      context.read<MapProvider>().fetchDynamicHomeData();
-      context.read<NotificationProvider>().fetchNotifications();
-      // A past trip still to pay shows the "Pay now" banner (17 Dec).
-      context.read<UnpaidTripsProvider?>()?.refresh();
-
-      _mapProvider = context.read<MapProvider>();
-      _mapProvider?.addListener(_onMapProviderChanged);
-
+      _loadSignedIn();
       _checkAndRedirectActiveRide();
     });
   }
 
+  /// What home loads for an account: places, notifications, unpaid trips.
+  void _loadSignedIn() {
+    context.read<MapProvider>().fetchDynamicHomeData();
+    context.read<NotificationProvider>().fetchNotifications();
+    // A past trip still to pay shows the "Pay now" banner (17 Dec).
+    context.read<UnpaidTripsProvider?>()?.refresh();
+  }
+
+  /// The guest signed in (from the booking or a menu item): load what an
+  /// account has, and ask for notifications once home is on top again.
+  void _onGuestChanged() {
+    if (!mounted) return;
+    setState(() {});
+    if (_guest) return;
+    _loadSignedIn();
+    _askNotificationsOnHome = true;
+    _router ??= GoRouter.of(context);
+    _router!.routerDelegate.addListener(_maybeAskNotifications);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _maybeAskNotifications(),
+    );
+  }
+
+  void _maybeAskNotifications() {
+    if (!mounted || !_askNotificationsOnHome) return;
+    final c = _router?.routerDelegate.currentConfiguration;
+    if (c == null || c.isEmpty || c.last.matchedLocation != '/home') return;
+    _askNotificationsOnHome = false;
+    _router?.routerDelegate.removeListener(_maybeAskNotifications);
+    unawaited(NotificationPermissionPrompt.askOnce());
+  }
+
+  /// Runs [then] for an account; a guest signs in first and comes back.
+  void _gate(VoidCallback then) =>
+      unawaited(requireAccount(context, then: then));
+
   @override
   void dispose() {
+    GuestSession.instance.removeListener(_onGuestChanged);
+    _router?.routerDelegate.removeListener(_maybeAskNotifications);
     WidgetsBinding.instance.removeObserver(this);
     // Use stored reference instead of context.read in dispose
     _mapProvider?.removeListener(_onMapProviderChanged);
@@ -292,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _askPermissionsInOrder() async {
+  Future<void> _askPermissionsInOrder({bool notifications = true}) async {
     // Notifications wait for the location PERMISSION to be settled, not for
     // the position fix (which can take ten seconds).
     final settled = Completer<void>();
@@ -302,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }),
     );
     await settled.future;
-    if (mounted) await NotificationPermissionPrompt.askOnce();
+    if (mounted && notifications) await NotificationPermissionPrompt.askOnce();
   }
 
   Future<void> _getCurrentLocation({Completer<void>? permissionSettled}) async {
@@ -363,14 +412,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (mounted) {
         String addressText = sgStrings(context).currentLocation;
-        final mapService = MapService();
-        final fetchedAddress = await mapService.getAddressFromCoordinates(
-          position.latitude,
-          position.longitude,
-        );
-        if (fetchedAddress != null && fetchedAddress.isNotEmpty) {
-          addressText = fetchedAddress;
+        // Reverse-geocode needs an account on the server: a guest's pickup
+        // reads "Current location".
+        if (!_guest) {
+          final mapService = MapService();
+          final fetchedAddress = await mapService.getAddressFromCoordinates(
+            position.latitude,
+            position.longitude,
+          );
+          if (fetchedAddress != null && fetchedAddress.isNotEmpty) {
+            addressText = fetchedAddress;
+          }
         }
+        if (!mounted) return;
 
         if (mounted) {
           _pickupController.text = addressText;
@@ -412,7 +466,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         currentPosition: _currentPosition,
         onActiveRideTap: _showActiveRideBookingGuard,
         onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-        onProfileTap: () => setState(() => _tabIndex = 3),
+        onProfileTap: () => _gate(() => setState(() => _tabIndex = 3)),
         searchOpen: _searchOpen,
       ),
       const HistoryScreen(),
@@ -434,7 +488,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         key: _scaffoldKey,
         backgroundColor: SgColors.bg000,
         drawer: _MenuDrawer(
-          onTab: (index) => setState(() => _tabIndex = index),
+          // Every menu item needs an account: a guest signs in first and
+          // comes back to it.
+          onTab: (index) => _gate(() => setState(() => _tabIndex = index)),
+          onOpen: (route) => _gate(() => context.push(route)),
+          onSignIn: () => unawaited(requireAccount(context)),
         ),
         // No tab bar (signed-in design rider-app-home): the map's menu
         // button opens the drawer, and Trips, Wallet and Account each carry
@@ -473,9 +531,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
 /// The menu: who is signed in, then every place the app has.
 class _MenuDrawer extends StatefulWidget {
-  const _MenuDrawer({required this.onTab});
+  const _MenuDrawer({
+    required this.onTab,
+    required this.onOpen,
+    required this.onSignIn,
+  });
 
   final ValueChanged<int> onTab;
+
+  /// Opens a route from home (not from the closing drawer).
+  final ValueChanged<String> onOpen;
+
+  /// A guest's "Sign in or create account".
+  final VoidCallback onSignIn;
 
   @override
   State<_MenuDrawer> createState() => _MenuDrawerState();
@@ -523,16 +591,24 @@ class _MenuDrawerState extends State<_MenuDrawer> {
             SgSpace.s4,
           ),
           children: [
-            SgPersonHeader(
-              name: auth.fullName,
-              rating: auth.rating,
-              avatarUrl: auth.avatarUrl,
-              onTap: () {
-                if (!_menuTaps.allow()) return;
-                Navigator.of(context).pop();
-                onTab(3);
-              },
-            ),
+            if (GuestSession.instance.isGuest)
+              row(
+                SgIcons.user,
+                sgStrings(context).guestMenuSignIn,
+                widget.onSignIn,
+                key: const Key('menu_guest_sign_in'),
+              )
+            else
+              SgPersonHeader(
+                name: auth.fullName,
+                rating: auth.rating,
+                avatarUrl: auth.avatarUrl,
+                onTap: () {
+                  if (!_menuTaps.allow()) return;
+                  Navigator.of(context).pop();
+                  onTab(3);
+                },
+              ),
             SizedBox(height: SgSpace.s3),
             Divider(height: 1, color: SgColors.line),
             SizedBox(height: SgSpace.s2),
@@ -551,19 +627,19 @@ class _MenuDrawerState extends State<_MenuDrawer> {
             row(
               kCardIcon,
               sgStrings(context).paymentMethods,
-              () => context.push('/payment-methods'),
+              () => widget.onOpen('/payment-methods'),
             ),
             row(
               SgIcons.bell,
               sgStrings(context).notifications,
-              () => context.push('/notifications'),
+              () => widget.onOpen('/notifications'),
               count: unread,
             ),
             if (MarketConfigStore.instance.current.referralsAvailable)
               row(
                 kGiftIcon,
                 sgStrings(context).referFriend,
-                () => context.push('/refer'),
+                () => widget.onOpen('/refer'),
               ),
             row(
               SgIcons.user,
@@ -574,12 +650,12 @@ class _MenuDrawerState extends State<_MenuDrawer> {
             row(
               SgIcons.lock,
               sgStrings(context).privacySecurity,
-              () => context.push('/privacy-security'),
+              () => widget.onOpen('/privacy-security'),
             ),
             row(
               SgIcons.help,
               sgStrings(context).helpSupport,
-              () => context.push('/help-support'),
+              () => widget.onOpen('/help-support'),
             ),
           ],
         ),
@@ -678,6 +754,9 @@ class _HomeTab extends StatelessWidget {
       LatLng? at,
       String? name,
     }) async {
+      // Saved places belong to an account: a guest signs in first.
+      if (!await requireAccount(context)) return;
+      if (!context.mounted) return;
       final saved = await showPlaceSheet(
         context,
         service: mapProvider.placesService,

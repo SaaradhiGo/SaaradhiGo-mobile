@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 
+import '../core/guest_session.dart';
 import '../services/session_events.dart';
 
 /// Where Log in says the session ended.
@@ -14,6 +15,8 @@ StreamSubscription<void> goToLoginOnSessionEnd(
   Future<void> Function()? beforeGo,
 }) {
   return SessionEvents.expired.listen((_) async {
+    // A guest has no session to lose.
+    if (GuestSession.instance.isGuest) return;
     if (router.routerDelegate.currentConfiguration.uri.path == '/login') {
       return;
     }

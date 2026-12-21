@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../services/push_notification_service.dart';
 import '../../providers/auth_provider.dart';
+import '../../navigation/auth_gate.dart';
 
 import 'package:flutter/services.dart';
 import '../../ui/appearance_settings.dart';
@@ -13,9 +14,38 @@ import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../l10n/current_strings.dart';
 
+/// What the code screen is opened with: the number, and whether the rider
+/// chose "Create account" (no "no account yet" note then).
+class OtpArgs {
+  const OtpArgs({required this.phone, this.signUp = false});
+
+  final String phone;
+  final bool signUp;
+
+  /// The `/otp` route's extra: these args, or a bare number (older callers).
+  static OtpArgs from(Object? extra) => switch (extra) {
+    OtpArgs a => a,
+    String phone => OtpArgs(phone: phone),
+    _ => const OtpArgs(phone: ''),
+  };
+}
+
+/// What the name step is opened with: the proved number and its proof.
+class SignUpArgs {
+  const SignUpArgs({required this.phone, required this.phoneProof});
+
+  final String phone;
+  final String phoneProof;
+}
+
 class OtpVerificationScreen extends StatefulWidget {
   final String phoneNumber;
-  const OtpVerificationScreen({super.key, required this.phoneNumber});
+  final bool signUp;
+  const OtpVerificationScreen({
+    super.key,
+    required this.phoneNumber,
+    this.signUp = false,
+  });
 
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
@@ -132,13 +162,38 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       debugPrint('Error handling FCM token: $e');
     }
 
-    final success = await authProvider.verifyOtp(
+    final result = await authProvider.signInWithCode(
       widget.phoneNumber,
       otp,
       deviceToken,
     );
 
-    if (success) {
+    if (result == SignInResult.noAccount) {
+      // No account for this number: the name step creates one with the
+      // proof the server gave, no second code. Under Sign in, say so.
+      if (!mounted) return;
+      if (!widget.signUp) {
+        // Now, not after the "code sent" note still showing.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(sgStrings(context).noAccountYet)),
+          );
+      }
+      FocusManager.instance.primaryFocus?.unfocus();
+      await SchedulerBinding.instance.endOfFrame;
+      if (!mounted) return;
+      context.push(
+        '/sign-up-details',
+        extra: SignUpArgs(
+          phone: widget.phoneNumber,
+          phoneProof: authProvider.signUpProof!,
+        ),
+      );
+      return;
+    }
+
+    if (result == SignInResult.signedIn) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -151,7 +206,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         );
         if (authProvider.isUpdated) {
           await SchedulerBinding.instance.endOfFrame;
-          if (mounted) context.go('/home');
+          // Back to where sign-in was opened (the same booking), or home.
+          if (mounted) finishSignIn(context);
         } else {
           await _safePushToProfile();
         }

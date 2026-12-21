@@ -9,11 +9,15 @@ import 'package:provider/provider.dart';
 
 import '../../core/market/market_config_store.dart';
 import '../../core/market/sign_in_country.dart';
+import '../../core/guest_session.dart';
+import '../../navigation/auth_gate.dart';
+import 'otp_verification_screen.dart' show OtpArgs;
 import '../../providers/auth_provider.dart';
 import '../../core/legal/policy_links.dart';
 import '../profile/about_screen.dart' show openPolicy;
 
 import '../../ui/appearance_settings.dart';
+import '../../ui/sg_appearance.dart';
 import '../../ui/sg_brand.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
@@ -24,10 +28,23 @@ class LoginScreen extends StatefulWidget {
     super.key,
     this.sessionExpired = false,
     this.countryResolver = resolveSignInCountry,
+    this.returnReason,
+    this.next,
+    this.startInSignUp = false,
   });
 
   /// Arrived here because the session ended: says to log in again.
   final bool sessionExpired;
+
+  /// Opened from inside the app by a guest (Book, or a menu item that needs an
+  /// account): says why, offers "Not now", and signing in returns there.
+  final SignInReason? returnReason;
+
+  /// The screen to open after signing in (a guest's deep link).
+  final String? next;
+
+  /// Opens on "Create your account" (tests, proof shots).
+  final bool startInSignUp;
 
   /// Which country a fresh install starts on (SIM, network, then device locale).
   /// A parameter so a test can answer without a phone.
@@ -54,6 +71,13 @@ class _LoginScreenState extends State<LoginScreen> {
   LoginMode _mode = LoginMode.mobile;
   bool _showPassword = false;
 
+  /// "Create your account": the same number and code, then the name step.
+  /// A number that already has an account simply signs in.
+  late bool _signUp = widget.startInSignUp;
+
+  /// Opened by a guest from inside the app (or for a screen they asked for).
+  bool get _fromApp => widget.returnReason != null || widget.next != null;
+
   /// The country the number is dialled in. India until the SIM/locale answer
   /// arrives; once the rider taps a country that answer is never applied.
   SignInCountry _country = SignInCountry.india;
@@ -62,6 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.next != null) pendingNext = widget.next;
     widget.countryResolver().then((c) {
       if (!mounted || _countryPicked) return;
       _setCountry(c);
@@ -72,6 +97,9 @@ class _LoginScreenState extends State<LoginScreen> {
   /// validation and every later screen use that market.
   void _setCountry(SignInCountry c) {
     setState(() => _country = c);
+    // The languages follow the market: in Telugu, choosing the United States
+    // switches the app to English (it offers English and Spanish there).
+    SgAppearance.instance.setMarket(c.isoCode);
     if (_keyboardWasOpen) _scheduleReveal();
     try {
       unawaited(
@@ -126,7 +154,10 @@ class _LoginScreenState extends State<LoginScreen> {
     await SchedulerBinding.instance.endOfFrame;
     await Future<void>.delayed(const Duration(milliseconds: 16));
     if (!mounted) return;
-    context.push('/otp', extra: phone);
+    context.push(
+      '/otp',
+      extra: OtpArgs(phone: phone, signUp: _signUp),
+    );
   }
 
   Future<void> _signInWithEmail() async {
@@ -156,8 +187,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (code == null) {
-      // Straight to the app. No OTP screen: the password WAS the proof.
-      context.go('/home');
+      // Straight to the app (or back to where a guest was). No OTP screen:
+      // the password WAS the proof.
+      finishSignIn(context);
       return;
     }
 
@@ -292,6 +324,32 @@ class _LoginScreenState extends State<LoginScreen> {
     _setCountry(picked);
   }
 
+  /// "Explore first": home as a guest, no account and no token.
+  void _skip() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    GuestSession.instance.enter();
+    context.go('/home');
+  }
+
+  /// "Not now": back to where the guest was, still a guest.
+  void _notNow() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    pendingNext = null;
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go('/home');
+    }
+  }
+
+  void _toggleSignUp() => setState(() {
+    if (_keyboardWasOpen) _scheduleReveal();
+    _signUp = !_signUp;
+    _mode = LoginMode.mobile;
+    _needsMfa = false;
+  });
+
   @override
   void dispose() {
     _revealTimer?.cancel();
@@ -385,11 +443,42 @@ class _LoginScreenState extends State<LoginScreen> {
                         Row(
                           children: [
                             Expanded(
+                              flex: 3,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: SgBrandLockup(
                                   badgeSize: layout.badgeSize,
+                                ),
+                              ),
+                            ),
+                            // "Explore first" (or "Not now" when opened from
+                            // inside the app). Scales down rather than push
+                            // the globe off a narrow screen in a long
+                            // language.
+                            Flexible(
+                              flex: 2,
+                              child: TextButton(
+                                key: Key(
+                                  _fromApp ? 'login_not_now' : 'login_skip',
+                                ),
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(0, kSgTouch),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: SgSpace.s2,
+                                  ),
+                                ),
+                                onPressed: _fromApp ? _notNow : _skip,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    _fromApp ? l.notNow : l.skipForNow,
+                                    maxLines: 1,
+                                    style: SgText.body.copyWith(
+                                      color: SgColors.goldText,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -433,10 +522,26 @@ class _LoginScreenState extends State<LoginScreen> {
                           SizedBox(height: SgSpace.s4),
                         ],
                         Text(
-                          mobile ? l.signInHeading : l.signInEmailTitle,
+                          !mobile
+                              ? l.signInEmailTitle
+                              : (_signUp
+                                    ? l.createAccountHeading
+                                    : l.signInHeading),
                           key: _titleKey,
                           style: SgText.title,
                         ),
+                        if (widget.returnReason != null) ...[
+                          SizedBox(height: SgSpace.s2),
+                          Text(
+                            widget.returnReason == SignInReason.book
+                                ? l.signInToBook
+                                : l.signInToContinue,
+                            key: const Key('login_return_reason'),
+                            style: SgText.body.copyWith(
+                              color: SgColors.inkMuted,
+                            ),
+                          ),
+                        ],
                         SizedBox(height: SgSpace.s3),
                         if (!mobile) ...[
                           KeyedSubtree(
@@ -528,31 +633,66 @@ class _LoginScreenState extends State<LoginScreen> {
                         // that can CREATE an account. Email is for someone who
                         // has set a password, and for QA accounts that must be
                         // reachable without waiting on an SMS.
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            key: Key(
-                              mobile ? 'login_tab_email' : 'login_tab_mobile',
-                            ),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(0, kSgTouch),
-                              padding: EdgeInsets.zero,
-                            ),
-                            onPressed: () => setState(() {
-                              if (_keyboardWasOpen) _scheduleReveal();
-                              _mode = mobile
-                                  ? LoginMode.email
-                                  : LoginMode.mobile;
-                              _needsMfa = false;
-                            }),
-                            child: Text(
-                              mobile ? l.useEmail : l.useMobile,
-                              style: SgText.body.copyWith(
-                                color: SgColors.goldText,
-                                fontWeight: FontWeight.w600,
+                        if (!_signUp)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              key: Key(
+                                mobile ? 'login_tab_email' : 'login_tab_mobile',
+                              ),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(0, kSgTouch),
+                                padding: EdgeInsets.zero,
+                              ),
+                              onPressed: () => setState(() {
+                                if (_keyboardWasOpen) _scheduleReveal();
+                                _mode = mobile
+                                    ? LoginMode.email
+                                    : LoginMode.mobile;
+                                _needsMfa = false;
+                              }),
+                              child: Text(
+                                mobile ? l.useEmail : l.useMobile,
+                                style: SgText.body.copyWith(
+                                  color: SgColors.goldText,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
+                        // Sign-up is offered on sign-in, plainly: a new rider
+                        // has no other way to an account.
+                        SizedBox(height: SgSpace.s2),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              _signUp ? l.haveAccountPrompt : l.signUpPrompt,
+                              style: SgText.body.copyWith(
+                                color: SgColors.inkMuted,
+                              ),
+                            ),
+                            SizedBox(width: SgSpace.s1),
+                            TextButton(
+                              key: Key(
+                                _signUp ? 'login_to_sign_in' : 'login_sign_up',
+                              ),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(0, kSgTouch),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: SgSpace.s1,
+                                ),
+                              ),
+                              onPressed: _toggleSignUp,
+                              child: Text(
+                                _signUp ? l.signInLink : l.createAccountLink,
+                                style: SgText.body.copyWith(
+                                  color: SgColors.goldText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

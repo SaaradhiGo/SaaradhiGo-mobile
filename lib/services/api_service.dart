@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
+import '../core/guest_session.dart';
 import '../core/app_config.dart';
 import 'package:image_picker/image_picker.dart';
 import 'push_notification_service.dart';
@@ -28,11 +29,38 @@ abstract class AuthApiClient {
   /// it preserves whatever good token the server already had -- while a
   /// placeholder overwrites it with something that can never receive
   /// anything, and dispatch then counts this rider as push-capable.
+  ///
+  /// [intent] `sign_in` asks the server not to create an account: a number
+  /// with none comes back as `{'_error': {code: AUTH_ACCOUNT_NOT_FOUND},
+  /// 'data': {phone_proof, expires_in}}` (HTTP 404), and creates nothing.
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
+    String? deviceToken, {
+    String? intent,
+  });
+
+  /// `POST /auth/login/` with a `phone_proof` instead of a code: `sign_up`
+  /// creates the account, `sign_in` signs an existing one in. Same answers
+  /// as [verifyOtpAndLogin]; any other refusal is `{'_error': {...}}`.
+  Future<Map<String, dynamic>?> loginWithProof({
+    required String phoneNumber,
+    required String phoneProof,
+    required String intent,
     String? deviceToken,
-  );
+  });
+
+  /// `POST /auth/email/register/`: a rider account with an email and a
+  /// password, on a number proved by [phoneProof]. Returns the decoded
+  /// envelope with `_status` (the HTTP status), or null with no answer.
+  Future<Map<String, dynamic>?> registerWithEmail({
+    required String fullName,
+    required String phoneNumber,
+    required String phoneProof,
+    required String email,
+    required String password,
+    String? country,
+  });
 
   /// Register a push token obtained outside a login -- after FCM rotates it.
   ///
@@ -97,6 +125,8 @@ class ApiService implements AuthApiClient {
   /// share the same in-flight request — important during a burst of
   /// 401s when several screens reload at once.
   Future<String?> refreshAccessToken() async {
+    // A guest has no session to refresh, and none to end.
+    if (GuestSession.instance.isGuest) return null;
     if (_inflightRefresh != null) {
       try {
         return await _inflightRefresh!;
@@ -251,13 +281,81 @@ class ApiService implements AuthApiClient {
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
+    String? deviceToken, {
+    String? intent,
+  }) => _login({
+    'phone_number': phoneNumber,
+    'otp': otp,
+    'intent': ?intent,
+  }, deviceToken);
+
+  @override
+  Future<Map<String, dynamic>?> loginWithProof({
+    required String phoneNumber,
+    required String phoneProof,
+    required String intent,
+    String? deviceToken,
+  }) => _login({
+    'phone_number': phoneNumber,
+    'phone_proof': phoneProof,
+    'role': 'rider',
+    'intent': intent,
+  }, deviceToken);
+
+  @override
+  Future<Map<String, dynamic>?> registerWithEmail({
+    required String fullName,
+    required String phoneNumber,
+    required String phoneProof,
+    required String email,
+    required String password,
+    String? country,
+  }) async {
+    try {
+      final response = await _client.post(
+        Uri.parse('$baseUrl${AppConfig.authEmailRegister}'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'full_name': fullName,
+          'phone_number': phoneNumber,
+          'phone_proof': phoneProof,
+          'email': email,
+          'password': password,
+          'confirm_password': password,
+          'role': 'rider',
+          'country': ?country,
+        }),
+      );
+      debugPrint('Email register status: ${response.statusCode}');
+      final decoded = jsonDecode(response.body);
+      final out = decoded is Map<String, dynamic>
+          ? Map<String, dynamic>.of(decoded)
+          : <String, dynamic>{};
+      out['_status'] = response.statusCode;
+      final data = out['data'];
+      if (data is Map<String, dynamic>) {
+        final access = data['token'];
+        final refresh = data['refresh_token'];
+        if (access is String && refresh is String) {
+          await _saveTokens(access, refresh);
+        }
+      }
+      return out;
+    } catch (e) {
+      debugPrint('Email register error: $e');
+      return null;
+    }
+  }
+
+  /// `POST /auth/login/`. Saves the session on success.
+  Future<Map<String, dynamic>?> _login(
+    Map<String, dynamic> body,
     String? deviceToken,
   ) async {
     try {
       // The key is omitted, never sent as a placeholder. The caller used to
       // default it to the literal 'dummy_token' whenever FCM was
       // unavailable, which the backend stored verbatim.
-      final body = <String, dynamic>{'phone_number': phoneNumber, 'otp': otp};
       if (deviceToken != null && deviceToken.isNotEmpty) {
         body['device_token'] = deviceToken;
       }
@@ -269,6 +367,15 @@ class ApiService implements AuthApiClient {
       );
 
       if (response.statusCode != 200) {
+        // The one refusal the app acts on: no account for this number, with
+        // a proof to create one without a second code. Any other refusal
+        // keeps its code for the caller.
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic> && decoded['error'] is Map) {
+            return {'_error': decoded['error'], 'data': decoded['data']};
+          }
+        } catch (_) {}
         return null;
       }
 

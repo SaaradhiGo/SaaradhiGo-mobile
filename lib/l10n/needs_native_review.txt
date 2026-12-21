@@ -35,3 +35,16 @@ onlinePayUnavailableCash, onlinePayUnavailable, onlinePayUnavailableBooking
 
 Saved card may be charged (US card booking), 2026-12-18:
 savedCardMayBeCharged, useAnotherCard, savedCardCantBeUsed
+
+Sign-in v2: guest, sign-up, market languages, 2026-12-20 (te, hi and es):
+languageSpanish, skipForNow, notNow, signUpPrompt, createAccountLink,
+createAccountHeading, haveAccountPrompt, signInLink, signInToBook,
+signInToContinue, guestMenuSignIn, noAccountYet, signUpNameTitle,
+signUpNameHint, signUpEmailOptional, signUpEmailHelp, signUpPasswordHint,
+signUpCreate, signUpNameRequired, signUpPasswordRequired, signUpEmailInUse,
+signUpConfirmEmail, signUpFailed, signUpVerifyAgain
+
+Spanish (app_es.arb, 2026-12-20): every key is a draft for US riders and is
+marked "needs native review". Where the website (SaaradhiGo-web
+apps/web/src/i18n/area/es.json and website/es.json) has the same English
+text, its Spanish wording is reused.

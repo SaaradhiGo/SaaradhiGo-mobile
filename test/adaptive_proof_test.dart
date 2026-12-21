@@ -22,6 +22,8 @@ import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/components/misconfigured_build_screen.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
+import 'package:saaradhigo_rider/screens/auth/sign_up_details_screen.dart';
+import 'package:saaradhigo_rider/navigation/auth_gate.dart';
 import 'package:saaradhigo_rider/ui/choose_ride_sheet.dart';
 import 'package:saaradhigo_rider/ui/home_sheet.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
@@ -105,7 +107,7 @@ Widget _wrap(Widget child, String lang, double font, {bool badge = false}) =>
           ).copyWith(textScaler: TextScaler.linear(font)),
           child: SgSizeScope(child: badge ? EnvironmentBadge(child: c!) : c!),
         ),
-        home: child is LoginScreen
+        home: child is LoginScreen || child is SignUpDetailsScreen
             ? child
             : Scaffold(backgroundColor: SgColors.bg000, body: child),
       ),
@@ -347,9 +349,17 @@ void main() {
     }
   }
 
-  // Sign-in v2: one number field with the prefix inside, globe top-right.
-  // 360x640 and 393x852, en and te, keyboard closed and open, +91 and +1.
-  for (final lang in ['en', 'te']) {
+  // Sign-in v2 (20 Dec): one number field with the prefix inside, globe and
+  // "Explore first" top-right, "New to SaaradhiGo? Create account". 360x640
+  // and 393x852; keyboard closed and open. Languages follow the market, so
+  // Telugu is shown with +91, Spanish with +1 and English with both; each
+  // language sheet lists only its market's languages.
+  const signinSets = [
+    ('en', [SignInCountry.india, SignInCountry.usa]),
+    ('te', [SignInCountry.india]),
+    ('es', [SignInCountry.usa]),
+  ];
+  for (final (lang, countries) in signinSets) {
     for (final d in _devices.where(
       (d) => d.name == '360x640' || d.name == '393x852',
     )) {
@@ -357,13 +367,17 @@ void main() {
         'proof sign-in v2 ${d.name} $lang',
         skip: _dir == null || !_signinOnly,
         (tester) async {
-          for (final country in [SignInCountry.india, SignInCountry.usa]) {
+          Future<void> prepare(SignInCountry country) async {
+            SharedPreferences.setMockInitialValues({
+              SgAppearance.localeKey: lang,
+            });
+            await SgAppearance.instance.restore(null, lang, country.isoCode);
+          }
+
+          for (final country in countries) {
             final tag = country == SignInCountry.india ? '91' : '1';
             for (final keyboard in [0.0, 300.0]) {
-              SharedPreferences.setMockInitialValues({
-                SgAppearance.localeKey: lang,
-              });
-              await SgAppearance.instance.restore();
+              await prepare(country);
               await shot(
                 tester,
                 d,
@@ -379,33 +393,71 @@ void main() {
                     : null,
               );
             }
+            // The globe's sheet: only this market's languages.
+            await prepare(country);
+            await shot(
+              tester,
+              d,
+              'signin-language-sheet-plus$tag',
+              lang,
+              () => LoginScreen(countryResolver: () async => country),
+              after: () async {
+                await tester.tap(
+                  find.byKey(const Key('login_language_button')),
+                );
+                await tester.pump(const Duration(milliseconds: 500));
+              },
+            );
           }
-          // The two sheets, opened from the globe and from the prefix.
-          SharedPreferences.setMockInitialValues({
-            SgAppearance.localeKey: lang,
-          });
-          await SgAppearance.instance.restore();
-          await shot(
-            tester,
-            d,
-            'signin-language-sheet',
-            lang,
-            () => LoginScreen(countryResolver: () async => SignInCountry.india),
-            after: () async {
-              await tester.tap(find.byKey(const Key('login_language_button')));
-              await tester.pump(const Duration(milliseconds: 500));
-            },
-          );
+          final country = countries.first;
+          final tag = country == SignInCountry.india ? '91' : '1';
+          await prepare(country);
           await shot(
             tester,
             d,
             'signin-country-sheet',
             lang,
-            () => LoginScreen(countryResolver: () async => SignInCountry.india),
+            () => LoginScreen(countryResolver: () async => country),
             after: () async {
               await tester.tap(find.byKey(const Key('login_country_prefix')));
               await tester.pump(const Duration(milliseconds: 500));
             },
+          );
+          // Create account: the same number, then the name step.
+          await prepare(country);
+          await shot(
+            tester,
+            d,
+            'signup-plus$tag',
+            lang,
+            () => LoginScreen(
+              countryResolver: () async => country,
+              startInSignUp: true,
+            ),
+          );
+          await prepare(country);
+          await shot(
+            tester,
+            d,
+            'signup-name',
+            lang,
+            () => SignUpDetailsScreen(
+              phone: country.phoneFor('9000000000'),
+              phoneProof: 'proof',
+              deviceToken: () async => null,
+            ),
+          );
+          // Opened by Book as a guest: why we ask, and "Not now".
+          await prepare(country);
+          await shot(
+            tester,
+            d,
+            'signin-from-book',
+            lang,
+            () => LoginScreen(
+              countryResolver: () async => country,
+              returnReason: SignInReason.book,
+            ),
           );
         },
       );

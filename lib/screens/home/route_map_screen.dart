@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import '../../core/guest_session.dart';
+import '../../navigation/auth_gate.dart';
 import 'package:flutter/material.dart';
 
 import '../../ui/sg_layout.dart';
@@ -100,7 +104,10 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       _mapProvider = Provider.of<MapProvider>(context, listen: false);
       _mapProvider?.addListener(_handleStateChange);
 
-      if (_mapProvider?.pickupLocation != null) {
+      // A guest sees routes and fares only: nearby drivers and payment
+      // options need an account.
+      if (_mapProvider?.pickupLocation != null &&
+          !GuestSession.instance.isGuest) {
         _mapProvider?.fetchNearbyDrivers(_mapProvider!.pickupLocation!.latLng);
         // How the rider can pay here, before they choose a ride.
         _mapProvider?.loadPaymentOptions(_mapProvider!.pickupLocation!.latLng);
@@ -592,7 +599,18 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
       onChangePayment: () => showPaymentPicker(context, provider),
       onPriceDetails: () =>
           showFareBreakdownSheet(context, provider.fareEstimates[chosen]),
-      onConfirm: () {
+      onConfirm: () async {
+        // A guest books by signing in or creating an account first, then
+        // comes back to this same trip (pickup, drop and ride kept) to
+        // confirm it.
+        if (GuestSession.instance.isGuest) {
+          final ok = await requireAccount(context, reason: SignInReason.book);
+          final pickup = provider.pickupLocation?.latLng;
+          if (ok && pickup != null) {
+            unawaited(provider.loadPaymentOptions(pickup));
+          }
+          return;
+        }
         // The city has not launched: fares stay on screen, booking says so
         // and offers to tell the rider when we do.
         final launching = provider.launchingMessage;

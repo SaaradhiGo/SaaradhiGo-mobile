@@ -22,8 +22,9 @@ import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
 import 'package:saaradhigo_rider/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/auth_fakes.dart';
 
-class _FakeAuthApiClient implements AuthApiClient {
+class _FakeAuthApiClient with NoSignUpApi implements AuthApiClient {
   String? emailLoginEmail;
   String? emailLoginPassword;
   String? emailLoginMfaCode;
@@ -63,8 +64,9 @@ class _FakeAuthApiClient implements AuthApiClient {
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
-    String? deviceToken,
-  ) async => null;
+    String? deviceToken, {
+    String? intent,
+  }) async => null;
 
   @override
   Future<bool> registerPushToken(String token) async {

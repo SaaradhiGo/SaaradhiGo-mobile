@@ -21,8 +21,9 @@ import 'package:saaradhigo_rider/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/screen_test_harness.dart';
+import 'support/auth_fakes.dart';
 
-class _Api implements AuthApiClient {
+class _Api with NoSignUpApi implements AuthApiClient {
   @override
   Future<Map<String, dynamic>?> requestOtp(String phone, String role) async => {
     'status': 'success',
@@ -33,8 +34,9 @@ class _Api implements AuthApiClient {
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
-    String? deviceToken,
-  ) async => null;
+    String? deviceToken, {
+    String? intent,
+  }) async => null;
 
   @override
   noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -49,9 +49,31 @@ String zoneLabel(DateTime instant, String? zone) {
 }
 
 class MarketDates {
-  const MarketDates({required this.isUs});
+  const MarketDates({required this.isUs, this.language});
 
   final bool isUs;
+
+  /// The app language for month and weekday names; null means the app's
+  /// current one ([appLanguage]). Spanish reads day-first with Spanish names
+  /// ("sáb, 14 nov", "14 nov 2026", "7:30 p. m."); the other languages keep
+  /// the market wording above.
+  final String? language;
+
+  /// The app's language, kept in step by SgAppearance.
+  static String appLanguage = 'en';
+
+  bool get _es => (language ?? appLanguage) == 'es';
+
+  DateFormat _f(String pattern, String esPattern) {
+    if (!_es) return DateFormat(pattern);
+    try {
+      return DateFormat(esPattern, 'es');
+    } catch (_) {
+      // Spanish date names not loaded (main loads them before the first
+      // frame): the market wording rather than a crash.
+      return DateFormat(pattern);
+    }
+  }
 
   /// A trip is US when its currency is USD or its timezone is `America/...`.
   factory MarketDates.forTrip({String? currency, String? timezone}) =>
@@ -63,18 +85,18 @@ class MarketDates {
 
   /// "Sat, Nov 14" / "Sat, 14 Nov".
   String weekdayDay(DateTime d) =>
-      DateFormat(isUs ? 'EEE, MMM d' : 'EEE, d MMM').format(d);
+      _f(isUs ? 'EEE, MMM d' : 'EEE, d MMM', 'EEE, d MMM').format(d);
 
   /// "Nov 14, 2026" / "14 Nov 2026".
   String date(DateTime d) =>
-      DateFormat(isUs ? 'MMM d, yyyy' : 'd MMM yyyy').format(d);
+      _f(isUs ? 'MMM d, yyyy' : 'd MMM yyyy', 'd MMM yyyy').format(d);
 
   /// "7:30 PM" in both markets (India's existing `h:mm a`).
-  String time(DateTime d) => DateFormat('h:mm a').format(d);
+  String time(DateTime d) => _f('h:mm a', 'h:mm a').format(d);
 
   /// A history row's date line: "Nov 14, 7:30 PM" / "14 Nov, 7:30 PM".
   String shortDateTime(DateTime d) =>
-      DateFormat(isUs ? 'MMM d, h:mm a' : 'd MMM, h:mm a').format(d);
+      _f(isUs ? 'MMM d, h:mm a' : 'd MMM, h:mm a', 'd MMM, h:mm a').format(d);
 
   /// The website's full stamp, in the trip's own zone and never the phone's:
   /// "16 Nov 2026, 9:37 PM IST" / "Nov 16, 2026, 9:37 PM MST".
@@ -88,5 +110,5 @@ class MarketDates {
       '${time(inTripZone(instant, zone))} ${zoneLabel(instant, zone)}';
 
   /// The history list's month heading: "November 2026".
-  String monthYear(DateTime d) => DateFormat('MMMM yyyy').format(d);
+  String monthYear(DateTime d) => _f('MMMM yyyy', "MMMM 'de' yyyy").format(d);
 }

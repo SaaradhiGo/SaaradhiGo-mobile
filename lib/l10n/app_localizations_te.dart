@@ -2092,4 +2092,83 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get ltContinue => 'కొనసాగండి';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get skipForNow => 'ముందు చూడండి';
+
+  @override
+  String get notNow => 'ఇప్పుడు కాదు';
+
+  @override
+  String get signUpPrompt => 'SaaradhiGo కి కొత్తా?';
+
+  @override
+  String get createAccountLink => 'ఖాతా సృష్టించండి';
+
+  @override
+  String get createAccountHeading => 'మీ ఖాతాను సృష్టించండి';
+
+  @override
+  String get haveAccountPrompt => 'ఇప్పటికే ఖాతా ఉందా?';
+
+  @override
+  String get signInLink => 'సైన్ ఇన్ చేయండి';
+
+  @override
+  String get signInToBook =>
+      'ఈ రైడ్ బుక్ చేయడానికి సైన్ ఇన్ చేయండి లేదా ఖాతా సృష్టించండి. మీ ప్రయాణం మీరు ఎంచుకున్నట్లే ఉంటుంది.';
+
+  @override
+  String get signInToContinue =>
+      'కొనసాగించడానికి సైన్ ఇన్ చేయండి లేదా ఖాతా సృష్టించండి.';
+
+  @override
+  String get guestMenuSignIn => 'సైన్ ఇన్ లేదా ఖాతా సృష్టించండి';
+
+  @override
+  String get noAccountYet => 'ఈ నంబర్‌కు ఇంకా ఖాతా లేదు. ఒకటి సృష్టిద్దాం.';
+
+  @override
+  String get signUpNameTitle => 'మిమ్మల్ని ఏమని పిలవాలి?';
+
+  @override
+  String get signUpNameHint => 'మీ పేరు';
+
+  @override
+  String get signUpEmailOptional => 'ఈమెయిల్ (ఐచ్ఛికం)';
+
+  @override
+  String get signUpEmailHelp =>
+      'ఈమెయిల్‌తో కూడా సైన్ ఇన్ చేయడానికి ఈమెయిల్, పాస్‌వర్డ్ జోడించండి.';
+
+  @override
+  String get signUpPasswordHint => 'పాస్‌వర్డ్ (10+ అక్షరాలు)';
+
+  @override
+  String get signUpCreate => 'ఖాతా సృష్టించండి';
+
+  @override
+  String get signUpNameRequired => 'మిమ్మల్ని ఏమని పిలవాలో చెప్పండి.';
+
+  @override
+  String get signUpPasswordRequired =>
+      '10+ అక్షరాల పాస్‌వర్డ్ జోడించండి, లేదా ఈమెయిల్ ఖాళీగా వదిలేయండి.';
+
+  @override
+  String get signUpEmailInUse =>
+      'ఆ ఈమెయిల్‌కు ఇప్పటికే ఖాతా ఉంది. వేరేది వాడండి, లేదా ఖాళీగా వదిలేయండి.';
+
+  @override
+  String get signUpConfirmEmail =>
+      'ఖాతా సృష్టించబడింది. మేము పంపిన లింక్‌తో మీ ఈమెయిల్ నిర్ధారించి, సైన్ ఇన్ చేయండి.';
+
+  @override
+  String get signUpFailed => 'మీ ఖాతాను సృష్టించలేకపోయాం. మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get signUpVerifyAgain =>
+      'మీ నంబర్ ధృవీకరణ గడువు ముగిసింది. నంబర్ మళ్లీ నమోదు చేయండి.';
 }

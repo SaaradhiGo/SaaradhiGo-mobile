@@ -1,0 +1,656 @@
+// Rider journeys J1, J2, J3 and J5 (owner, 20 Dec), walked end to end through
+// the real sign-in, code, name, home and choose-a-ride screens.
+//
+// Every request goes through the app's own AppHttpClient (as main() installs
+// it) over a fake server. While the rider is a guest, any request that carries
+// a token or is not a public endpoint fails the test, and so does anything the
+// guest guard had to refuse.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:saaradhigo_rider/core/guest_session.dart';
+import 'package:saaradhigo_rider/core/market/app_http_client.dart';
+import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
+import 'package:saaradhigo_rider/l10n/app_localizations.dart';
+import 'package:saaradhigo_rider/navigation/auth_gate.dart';
+import 'package:saaradhigo_rider/providers/auth_provider.dart';
+import 'package:saaradhigo_rider/providers/map_provider.dart';
+import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
+import 'package:saaradhigo_rider/screens/auth/otp_verification_screen.dart';
+import 'package:saaradhigo_rider/screens/auth/sign_up_details_screen.dart';
+import 'package:saaradhigo_rider/screens/home/home_screen.dart';
+import 'package:saaradhigo_rider/screens/home/route_map_screen.dart';
+import 'package:saaradhigo_rider/services/api_service.dart';
+import 'package:saaradhigo_rider/services/session_events.dart';
+import 'package:saaradhigo_rider/ui/sg_appearance.dart';
+
+import 'support/screen_test_harness.dart';
+
+const _known = '+919000000001';
+const _unknown = '+919000000002';
+
+Map<String, dynamic> _session(String name) => {
+  'status': 'success',
+  'data': {
+    'token': 'access-1',
+    'refresh_token': 'refresh-1',
+    'user': {'full_name': name, 'is_updated': name.isNotEmpty},
+  },
+};
+
+/// The auth server, faked: a known number signs in, an unknown one gets
+/// AUTH_ACCOUNT_NOT_FOUND with a proof (and nothing is created).
+class _FakeAuth implements AuthApiClient {
+  final calls = <String>[];
+
+  @override
+  Future<Map<String, dynamic>?> requestOtp(String phone, String role) async {
+    calls.add('otp:$phone');
+    return {'status': 'success'};
+  }
+
+  @override
+  Future<Map<String, dynamic>?> verifyOtpAndLogin(
+    String phone,
+    String otp,
+    String? deviceToken, {
+    String? intent,
+  }) async {
+    calls.add('login:$phone:$intent');
+    if (phone == _known) return _session('Ravi');
+    return {
+      '_error': {'code': 'AUTH_ACCOUNT_NOT_FOUND'},
+      'data': {'phone_proof': 'proof-1', 'expires_in': 600},
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loginWithProof({
+    required String phoneNumber,
+    required String phoneProof,
+    required String intent,
+    String? deviceToken,
+  }) async {
+    calls.add('proof:$intent:$phoneProof');
+    return _session('');
+  }
+
+  @override
+  Future<Map<String, dynamic>?> registerWithEmail({
+    required String fullName,
+    required String phoneNumber,
+    required String phoneProof,
+    required String email,
+    required String password,
+    String? country,
+  }) async => null;
+
+  @override
+  Future<Map<String, dynamic>?> updateProfile({
+    String? profilePicPath,
+    required String fullName,
+    required String email,
+    required String gender,
+    required String dob,
+    required String emergencyContact,
+    required String houseNo,
+    required String street,
+    required String city,
+    required String zipCode,
+    String? homeCity,
+  }) async {
+    calls.add('name:$fullName');
+    return {
+      'status': 'success',
+      'data': {
+        'user': {'full_name': fullName, 'is_updated': true},
+      },
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>?> emailLogin({
+    required String email,
+    required String password,
+    String? mfaCode,
+  }) async => null;
+
+  @override
+  Future<bool> requestPasswordReset(String email) async => true;
+
+  @override
+  Future<bool> registerPushToken(String token) async => true;
+
+  @override
+  Future<Map<String, dynamic>?> getProfile() async => null;
+
+  @override
+  Future<void> clearSession() async {}
+}
+
+/// The public endpoints a guest uses, answered like the real server.
+http.Response _public(http.Request r) {
+  final p = r.url.path;
+  http.Response ok(Object body) => http.Response(
+    jsonEncode(body),
+    200,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
+  if (p.endsWith('/ride/maps/geocode')) {
+    return ok({
+      'status': 'success',
+      'data': {
+        'status': 'OK',
+        'predictions': [
+          {
+            'place_id': 'p-charminar',
+            'description': 'Charminar, Hyderabad',
+            'structured_formatting': {
+              'main_text': 'Charminar',
+              'secondary_text': 'Hyderabad',
+            },
+          },
+        ],
+      },
+    });
+  }
+  if (p.endsWith('/ride/maps/place-details')) {
+    return ok({
+      'status': 'success',
+      'data': {
+        'status': 'OK',
+        'result': {
+          'place_id': 'p-charminar',
+          'name': 'Charminar',
+          'formatted_address': 'Charminar, Hyderabad',
+          'geometry': {
+            'location': {'lat': 17.3616, 'lng': 78.4747},
+          },
+        },
+      },
+    });
+  }
+  if (p.endsWith('/ride/maps/directions')) {
+    return ok({
+      'status': 'success',
+      'data': {
+        'status': 'OK',
+        'routes': [
+          {
+            'legs': [
+              {
+                'distance': {'value': 12000, 'text': '12 km'},
+                'duration': {'value': 1800, 'text': '30 mins'},
+              },
+            ],
+            'overview_polyline': {'points': '_p~iF~ps|U_ulLnnqC'},
+          },
+        ],
+      },
+    });
+  }
+  if (p.contains('/pricing/vehicle-types/')) {
+    return ok({
+      'status': 'success',
+      'data': {
+        'vehicle_types': [
+          {'type': 'auto'},
+          {'type': 'sedan'},
+        ],
+      },
+    });
+  }
+  if (p.endsWith('/ride/estimate-fare/')) {
+    final type = (jsonDecode(r.body) as Map)['vehicle_type'];
+    return ok({
+      'status': 'success',
+      'data': {
+        'estimated_fare': type == 'auto' ? '150.00' : '320.00',
+        'currency': 'INR',
+        'drivers_nearby': true,
+        'quote_id': 'q-$type',
+      },
+    });
+  }
+  return http.Response('{}', 404);
+}
+
+class _World {
+  final auth = _FakeAuth();
+
+  /// Requests made while a guest that were not public (or carried a token).
+  final guestViolations = <String>[];
+  final guestRequests = <String>[];
+
+  late final GoRouter router;
+
+  http.Client client() => AppHttpClient(
+    MockClient((r) async {
+      if (GuestSession.instance.isGuest) {
+        final authed = (r.headers['Authorization'] ?? '').isNotEmpty;
+        guestRequests.add(r.url.path);
+        if (authed || !GuestSession.isPublic(r.url)) {
+          guestViolations.add('${r.method} ${r.url.path}');
+        }
+      }
+      return _public(r);
+    }),
+  );
+}
+
+/// Pumps frames, letting real I/O finish between them: the token store's
+/// platform reads complete outside the fake clock.
+Future<void> _settle(WidgetTester tester, [int frames = 20]) async {
+  for (var i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+  }
+}
+
+/// Pumps the app over [_World]'s fake server and runs [body] inside it.
+Future<void> _run(
+  WidgetTester tester,
+  Future<void> Function(_World w) body, {
+  String initial = '/login',
+  bool guest = false,
+}) async {
+  final w = _World();
+  await http.runWithClient(() async {
+    await _pumpApp(tester, w, initial: initial, guest: guest);
+    await body(w);
+  }, w.client);
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester,
+  _World w, {
+  required String initial,
+  required bool guest,
+}) async {
+  usePhoneSurface(tester);
+  // A phone to MediaQuery as well, so choose-a-ride lays out as on a phone.
+  tester.view.physicalSize = const Size(412, 915);
+  addTearDown(tester.view.resetPhysicalSize);
+  SharedPreferences.setMockInitialValues({});
+  GuestSession.instance.reset();
+  if (guest) GuestSession.instance.enter();
+  AppIdentity.debugSetVersion('1.0.0');
+  await SgAppearance.instance.restore(null, 'en', 'IN');
+  final auth = AuthProvider(apiService: w.auth);
+  await auth.initializationFuture;
+  final map = MapProvider();
+  Widget stub(String text) => Scaffold(body: Center(child: Text(text)));
+  w.router = GoRouter(
+    initialLocation: initial,
+    redirect: (_, state) => guestRedirect(state.uri),
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (_, state) => LoginScreen(
+          countryResolver: () async => SignInCountry.india,
+          returnReason: SignInReason.values
+              .where((r) => r.name == state.uri.queryParameters['return'])
+              .firstOrNull,
+          next: state.uri.queryParameters['next'],
+        ),
+      ),
+      GoRoute(
+        path: '/otp',
+        builder: (_, state) {
+          final a = OtpArgs.from(state.extra);
+          return OtpVerificationScreen(phoneNumber: a.phone, signUp: a.signUp);
+        },
+      ),
+      GoRoute(
+        path: '/sign-up-details',
+        builder: (_, state) {
+          final a = state.extra as SignUpArgs;
+          return SignUpDetailsScreen(
+            phone: a.phone,
+            phoneProof: a.phoneProof,
+            deviceToken: () async => null,
+          );
+        },
+      ),
+      GoRoute(path: '/profile-setup', builder: (_, _) => stub('Profile setup')),
+      GoRoute(path: '/home', builder: (_, state) => buildHomeRoute(state)),
+      GoRoute(path: '/route-map', builder: (_, _) => const RouteMapScreen()),
+      GoRoute(path: '/precise-pickup', builder: (_, _) => stub('Pickup pin')),
+      GoRoute(
+        path: '/payment-methods',
+        builder: (_, _) => stub('Payment methods page'),
+      ),
+      GoRoute(path: '/wallet', builder: (_, _) => stub('Wallet page')),
+    ],
+  );
+  await tester.pumpWidget(
+    wrapWithRiderProviders(
+      auth: auth,
+      map: map,
+      child: MaterialApp.router(
+        routerConfig: w.router,
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
+    ),
+  );
+  await _settle(tester, 5);
+}
+
+List<String> _stack(_World w) => [
+  for (final m in w.router.routerDelegate.currentConfiguration.matches)
+    m.matchedLocation,
+];
+
+/// J1: home as a guest, search a destination, see ride options with fares.
+Future<void> _exploreToFares(WidgetTester tester, _World w) async {
+  await tester.tap(find.byKey(const Key('login_skip')));
+  await _settle(tester);
+  expect(GuestSession.instance.isGuest, isTrue);
+  expect(_stack(w), ['/home']);
+  expect(find.text('Where to?'), findsOneWidget);
+  // Reverse-geocode needs an account: the guest's pickup is "Current location".
+  final pickup = Provider.of<MapProvider>(
+    tester.element(find.byType(HomeScreen)),
+    listen: false,
+  ).pickupLocation;
+  expect(pickup?.placeId, 'current');
+  expect(pickup?.name, 'Current Location');
+
+  final to = find.widgetWithText(TextField, 'Search a destination');
+  await tester.tap(to, warnIfMissed: false);
+  await tester.pump();
+  await tester.enterText(to, 'Charminar');
+  await _settle(tester, 12);
+  // ignore: avoid_print
+  await tester.tap(find.text('Charminar').last);
+  await _settle(tester, 30);
+  expect(_stack(w), ['/home', '/route-map']);
+  expect(find.byKey(const Key('ride_row_auto')), findsOneWidget);
+  expect(find.byKey(const Key('ride_row_sedan')), findsOneWidget);
+  expect(find.textContaining('150'), findsWidgets);
+}
+
+Future<void> _enterNumberAndCode(WidgetTester tester, String phone) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byType(LoginScreen),
+      matching: find.byType(TextField),
+    ),
+    phone.substring(3),
+  );
+  await tester.tap(find.byKey(const Key('login_submit')));
+  await _settle(tester, 6);
+  expect(find.byType(OtpVerificationScreen), findsOneWidget);
+  await tester.enterText(find.byKey(const Key('otp_field')), '123456');
+  await tester.tap(find.byKey(const Key('otp_verify')));
+  await _settle(tester, 10);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(stubStartupPluginChannels);
+  tearDown(GuestSession.instance.reset);
+
+  testWidgets('J1: sign-in shows Explore first and Create account; a guest '
+      'sees fares and never makes an authenticated request', (tester) async {
+    final expired = <void>[];
+    final sub = SessionEvents.expired.listen(expired.add);
+    addTearDown(sub.cancel);
+    await _run(tester, (w) async {
+      expect(find.text('Explore first'), findsOneWidget);
+      expect(find.text('New to SaaradhiGo?'), findsOneWidget);
+      expect(find.text('Create account'), findsOneWidget);
+
+      await _exploreToFares(tester, w);
+
+      expect(w.guestRequests, isNotEmpty);
+      expect(w.guestViolations, isEmpty);
+      expect(GuestSession.instance.blocked, isEmpty);
+      expect(expired, isEmpty);
+      expect(tester.takeException(), isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('access_token'), isNull);
+    });
+  });
+
+  testWidgets('J1: the guard refuses a signed-in endpoint for a guest '
+      'locally, with no 401 and no session-expired sign-out', (tester) async {
+    GuestSession.instance.reset();
+    GuestSession.instance.enter();
+    final expired = <void>[];
+    final sub = SessionEvents.expired.listen(expired.add);
+    addTearDown(sub.cancel);
+    var reachedServer = 0;
+    final r = await http.runWithClient(
+      () => http.get(
+        Uri.parse('https://qa.example/api/v1/rider/notifications/'),
+        headers: {'Authorization': 'Bearer x'},
+      ),
+      () => AppHttpClient(
+        MockClient((_) async {
+          reachedServer++;
+          return http.Response('{}', 200);
+        }),
+      ),
+    );
+    expect(reachedServer, 0);
+    expect(r.statusCode, 403);
+    expect(GuestSession.instance.blocked, ['GET /api/v1/rider/notifications/']);
+    expect(await ApiService().refreshAccessToken(), isNull);
+    expect(expired, isEmpty);
+    expect(
+      GuestSession.isPublic(
+        Uri.parse('https://qa.example/api/v1/ride/estimate-fare/'),
+      ),
+      isTrue,
+    );
+    expect(
+      GuestSession.isPublic(
+        Uri.parse('https://qa.example/api/v1/ride/maps/reverse-geocode'),
+      ),
+      isFalse,
+    );
+  });
+
+  testWidgets('J2: a guest taps Book, signs in with an existing number and '
+      'is back on the same booking, ready to confirm', (tester) async {
+    await _run(tester, (w) async {
+      await _exploreToFares(tester, w);
+      await tester.tap(find.byKey(const Key('ride_row_sedan')));
+      await _settle(tester, 3);
+      final map = Provider.of<MapProvider>(
+        tester.element(find.byType(RouteMapScreen)),
+        listen: false,
+      );
+      final drop = map.dropLocation?.name;
+      expect(map.selectedVehicleType, 'sedan');
+
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+      expect(_stack(w), ['/home', '/route-map', '/login']);
+      expect(find.byKey(const Key('login_return_reason')), findsOneWidget);
+      expect(find.byKey(const Key('login_not_now')), findsOneWidget);
+      expect(w.guestViolations, isEmpty);
+
+      await _enterNumberAndCode(tester, _known);
+
+      expect(GuestSession.instance.isGuest, isFalse);
+      expect(w.auth.calls, contains('login:$_known:sign_in'));
+      // An existing account skips setup and the name step.
+      expect(w.auth.calls.where((c) => c.startsWith('name:')), isEmpty);
+      expect(_stack(w), ['/home', '/route-map']);
+      expect(map.dropLocation?.name, drop);
+      expect(map.selectedVehicleType, 'sedan');
+      expect(find.byKey(const Key('choose_book')), findsOneWidget);
+      expect(find.text('Pickup pin'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      // Now signed in, Book goes on to confirm the pickup (J5's path).
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+      expect(find.text('Pickup pin'), findsOneWidget);
+    });
+  });
+
+  testWidgets('J2 + J3: a guest books with a NEW number: "no account yet", '
+      'the name step, and back on the same booking', (tester) async {
+    await _run(tester, (w) async {
+      await _exploreToFares(tester, w);
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+
+      await _enterNumberAndCode(tester, _unknown);
+
+      // Nothing was created by the code: sign-up continues with the proof.
+      expect(
+        find.text("No account for this number yet. Let's create one."),
+        findsOneWidget,
+      );
+      expect(_stack(w).last, '/sign-up-details');
+      expect(GuestSession.instance.isGuest, isTrue);
+      expect(w.auth.calls.where((c) => c.startsWith('proof:')), isEmpty);
+
+      await tester.enterText(find.byKey(const Key('signup_name')), 'Asha');
+      await tester.tap(find.byKey(const Key('signup_create')));
+      await _settle(tester, 10);
+
+      expect(
+        w.auth.calls,
+        containsAllInOrder(['proof:sign_up:proof-1', 'name:Asha']),
+      );
+      expect(GuestSession.instance.isGuest, isFalse);
+      expect(_stack(w), ['/home', '/route-map']);
+      expect(find.byKey(const Key('choose_book')), findsOneWidget);
+      expect(w.guestViolations, isEmpty);
+    });
+  });
+
+  testWidgets('J3: "Create account" opens "Create your account", then the '
+      'code, then the name step, then home', (tester) async {
+    await _run(tester, (w) async {
+      await tester.tap(find.byKey(const Key('login_sign_up')));
+      await _settle(tester, 3);
+      expect(find.text('Create your account'), findsOneWidget);
+      // Email sign-in is for signing in only.
+      expect(find.byKey(const Key('login_tab_email')), findsNothing);
+      expect(find.text('Already have an account?'), findsOneWidget);
+
+      await _enterNumberAndCode(tester, _unknown);
+      // Chosen "Create account": no "no account yet" note, straight on.
+      expect(
+        find.text("No account for this number yet. Let's create one."),
+        findsNothing,
+      );
+      expect(find.text('What should we call you?'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('signup_name')), 'Asha');
+      await tester.tap(find.byKey(const Key('signup_create')));
+      await _settle(tester, 10);
+      expect(_stack(w), ['/home']);
+    });
+  });
+
+  testWidgets('J3: an existing number under "Create account" simply signs '
+      'in', (tester) async {
+    await _run(tester, (w) async {
+      await tester.tap(find.byKey(const Key('login_sign_up')));
+      await _settle(tester, 3);
+      await _enterNumberAndCode(tester, _known);
+      expect(find.byType(SignUpDetailsScreen), findsNothing);
+      expect(_stack(w), ['/home']);
+    });
+  });
+
+  testWidgets('J2: a menu item that needs an account opens sign-in and goes '
+      'on to it afterwards', (tester) async {
+    await _run(tester, (w) async {
+      await tester.tap(find.byKey(const Key('login_skip')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('home_menu')));
+      await _settle(tester, 5);
+      expect(find.byKey(const Key('menu_guest_sign_in')), findsOneWidget);
+      await tester.tap(find.text('Payment methods'));
+      await _settle(tester, 8);
+      expect(_stack(w), ['/home', '/login']);
+      expect(
+        find.text('Sign in or create an account to continue.'),
+        findsOneWidget,
+      );
+
+      await _enterNumberAndCode(tester, _known);
+      expect(_stack(w), ['/home', '/payment-methods']);
+      expect(find.text('Payment methods page'), findsOneWidget);
+      expect(w.guestViolations, isEmpty);
+    });
+  });
+
+  testWidgets('J2: "Not now" returns the guest to the booking, still a '
+      'guest', (tester) async {
+    await _run(tester, (w) async {
+      await _exploreToFares(tester, w);
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+      await tester.tap(find.byKey(const Key('login_not_now')));
+      await _settle(tester, 6);
+      expect(_stack(w), ['/home', '/route-map']);
+      expect(GuestSession.instance.isGuest, isTrue);
+    });
+  });
+
+  testWidgets('a deep link to a signed-in screen while a guest goes to '
+      'sign-in, and on to that screen afterwards', (tester) async {
+    await _run(tester, initial: '/home', guest: true, (w) async {
+      w.router.go('/wallet');
+      await _settle(tester, 6);
+      expect(_stack(w), ['/login']);
+      expect(find.text('Wallet page'), findsNothing);
+      await _enterNumberAndCode(tester, _known);
+      expect(_stack(w), ['/home', '/wallet']);
+    });
+  });
+
+  test('guestRedirect: only the guest screens are open to a guest', () {
+    GuestSession.instance.reset();
+    expect(guestRedirect(Uri.parse('/wallet')), isNull);
+    GuestSession.instance.enter();
+    for (final open in ['/home', '/route-map', '/login', '/otp', '/about']) {
+      expect(guestRedirect(Uri.parse(open)), isNull, reason: open);
+    }
+    for (final closed in [
+      '/wallet',
+      '/payment-methods',
+      '/saved-places',
+      '/precise-pickup',
+      '/searching-driver',
+      '/home?tab=1',
+    ]) {
+      expect(
+        guestRedirect(Uri.parse(closed)),
+        startsWith('/login?'),
+        reason: closed,
+      );
+    }
+  });
+
+  testWidgets('sign-out ends guest mode and the guest session never stores '
+      'a token', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    GuestSession.instance.enter();
+    final auth = AuthProvider(apiService: _FakeAuth());
+    await auth.initializationFuture;
+    await auth.logout();
+    expect(GuestSession.instance.isGuest, isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys().where((k) => k.contains('token')), isEmpty);
+  });
+}

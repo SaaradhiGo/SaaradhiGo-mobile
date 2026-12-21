@@ -10,6 +10,7 @@ import 'ui/sg_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'dart:async';
 import 'core/app_config.dart';
@@ -39,8 +40,10 @@ import 'state/ride_state.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/api_service.dart';
 import 'navigation/session_end.dart';
+import 'navigation/auth_gate.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/otp_verification_screen.dart';
+import 'screens/auth/sign_up_details_screen.dart';
 import 'screens/profile/about_screen.dart';
 import 'screens/profile/profile_setup_screen.dart';
 import 'screens/profile/referral_screen.dart';
@@ -136,8 +139,23 @@ Future<void> _main() async {
     );
   }
   unawaited(MarketConfigStore.instance.refresh());
-  // Theme and language before the first frame, so nothing flashes.
-  await SgAppearance.instance.restore(prefs);
+  // Theme and language before the first frame, so nothing flashes. The
+  // languages offered follow the market (India te/hi/en, US en/es), and
+  // re-follow it whenever it changes (the country on sign-in, the account's).
+  await SgAppearance.instance.restore(
+    prefs,
+    null,
+    MarketConfigStore.instance.current.countryCode,
+  );
+  MarketConfigStore.instance.addListener(
+    () => SgAppearance.instance.setMarket(
+      MarketConfigStore.instance.current.countryCode,
+    ),
+  );
+  // Spanish month and weekday names for trip dates (MarketDates).
+  try {
+    await initializeDateFormatting('es');
+  } catch (_) {}
   SgAppearance.onLanguagePicked = (code) {
     final token = prefs.getString('access_token');
     if (token == null || token.isEmpty) return;
@@ -243,6 +261,8 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
       initialLocation: isFirstLaunch
           ? '/splash'
           : (isLoggedIn ? '/home' : '/login'),
+      // A guest opening a screen that needs an account goes to sign-in.
+      redirect: (context, state) => guestRedirect(state.uri),
       routes: <RouteBase>[
         GoRoute(
           path: '/splash',
@@ -253,13 +273,31 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
           path: '/login',
           builder: (BuildContext context, GoRouterState state) => LoginScreen(
             sessionExpired: state.uri.queryParameters['expired'] == '1',
+            returnReason: SignInReason.values
+                .where((r) => r.name == state.uri.queryParameters['return'])
+                .firstOrNull,
+            next: state.uri.queryParameters['next'],
           ),
         ),
         GoRoute(
           path: '/otp',
           builder: (BuildContext context, GoRouterState state) {
-            final phone = state.extra as String? ?? '';
-            return OtpVerificationScreen(phoneNumber: phone);
+            final args = OtpArgs.from(state.extra);
+            return OtpVerificationScreen(
+              phoneNumber: args.phone,
+              signUp: args.signUp,
+            );
+          },
+        ),
+        GoRoute(
+          path: '/sign-up-details',
+          builder: (BuildContext context, GoRouterState state) {
+            final args = state.extra;
+            if (args is! SignUpArgs) return const LoginScreen();
+            return SignUpDetailsScreen(
+              phone: args.phone,
+              phoneProof: args.phoneProof,
+            );
           },
         ),
         GoRoute(
