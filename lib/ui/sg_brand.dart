@@ -10,12 +10,6 @@ import 'package:flutter/material.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 
-/// "Go" in every theme.
-const kBrandGold = Color(0xFFF5A623);
-
-/// Ink for "Saaradhi" on light surfaces.
-const kBrandInkLight = Color(0xFF111111);
-
 /// "SaaradhiGo" text wordmark at [size]. [ink] defaults to the theme's
 /// brand ink (white on dark, #111111 on light).
 class SgBrandWordmark extends StatelessWidget {
@@ -36,12 +30,14 @@ class SgBrandWordmark extends StatelessWidget {
             TextSpan(
               text: 'Saaradhi',
               style: base.copyWith(
-                color: ink ?? (dark ? Colors.white : kBrandInkLight),
+                color:
+                    ink ??
+                    (dark ? SgColors.wordmarkOnDark : SgColors.wordmarkInk),
               ),
             ),
             TextSpan(
               text: 'Go',
-              style: base.copyWith(color: kBrandGold),
+              style: base.copyWith(color: SgColors.wordmarkGold),
             ),
           ],
         ),

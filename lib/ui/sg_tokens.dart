@@ -204,6 +204,11 @@ class SgColors {
   /// badges and the PIN panel are black and gold in both themes.
   static const brandGold = Color(0xFFFFD700);
 
+  /// SaaradhiGo wordmark (brand v2): "Go", ink on light, white on dark.
+  static const wordmarkGold = Color(0xFFF5A623);
+  static const wordmarkInk = Color(0xFF111111);
+  static const wordmarkOnDark = Color(0xFFFFFFFF);
+
   /// The brand logo (#7A6000 on light).
   static Color get logo => _active.logo;
 
