@@ -142,8 +142,8 @@ class SgLayout {
   /// Minimum height of a card.
   double get cardHeight => short ? 72 : (tablet ? 104 : 88);
 
-  /// The brand badge in headers and on sign-in.
-  double get badgeSize => short ? 32 : (tablet ? 48 : 40);
+  /// The brand wordmark size in headers and on sign-in.
+  double get wordmarkSize => short ? 32 : (tablet ? 48 : 40);
 
   /// A hero image or illustration box.
   double get heroSize => short ? 96 : (tablet ? 200 : 144);

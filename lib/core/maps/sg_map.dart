@@ -69,7 +69,7 @@ class SgIconMarker extends SgMarkerIcon {
   String get key => 'icon:${icon.codePoint}:${color.toARGB32()}@$size';
 }
 
-/// The driver's car on the rider's map: the badge's favicon cut, gold on
+/// The driver's car on the rider's map: the brand's favicon cut, gold on
 /// black, white ring (assets/markers/driver-car.png, 1x/2x/3x).
 class SgCarMarker extends SgMarkerIcon {
   const SgCarMarker({double size = 40}) : super(size);

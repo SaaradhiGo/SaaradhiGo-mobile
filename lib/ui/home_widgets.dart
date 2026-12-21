@@ -30,7 +30,7 @@ String durationLabel(int minutes) {
   return sgStringsNow().durationHoursMin('${minutes ~/ 60}', m);
 }
 
-/// Badge and name, the language chip, the account avatar.
+/// Wordmark, the language chip, the account avatar.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     super.key,
@@ -60,7 +60,7 @@ class HomeHeader extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: SgBrandLockup(badgeSize: 32),
+          child: SgBrandLockup(wordmarkSize: 32),
         ),
       ),
       const Spacer(),
