@@ -38,7 +38,7 @@ class LoginScreen extends StatefulWidget {
   final bool sessionExpired;
 
   /// Opened from inside the app by a guest (Book, or a menu item that needs an
-  /// account): says why, offers "Not now", and signing in returns there.
+  /// account): says why, offers "Skip for now", and signing in returns there.
   final SignInReason? returnReason;
 
   /// The screen to open after signing in (a guest's deep link).
@@ -354,15 +354,17 @@ class _LoginScreenState extends State<LoginScreen> {
     _setCountry(picked);
   }
 
-  /// "Explore first": home as a guest, no account and no token.
+  /// "Skip for now" on the first screen: home as a guest, no account and no
+  /// token.
   void _skip() {
     FocusManager.instance.primaryFocus?.unfocus();
     GuestSession.instance.enter();
     context.go('/home');
   }
 
-  /// "Not now": back to where the guest was, still a guest.
-  void _notNow() {
+  /// "Skip for now" when opened from inside the app: back to where the guest
+  /// was, still a guest.
+  void _backAsGuest() {
     FocusManager.instance.primaryFocus?.unfocus();
     pendingNext = null;
     final router = GoRouter.of(context);
@@ -482,36 +484,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 alignment: Alignment.centerLeft,
                                 child: SgBrandLockup(
                                   badgeSize: layout.badgeSize,
-                                ),
-                              ),
-                            ),
-                            // "Explore first" (or "Not now" when opened from
-                            // inside the app). Scales down rather than push
-                            // the globe off a narrow screen in a long
-                            // language.
-                            Flexible(
-                              flex: 2,
-                              child: TextButton(
-                                key: Key(
-                                  _fromApp ? 'login_not_now' : 'login_skip',
-                                ),
-                                style: TextButton.styleFrom(
-                                  minimumSize: const Size(0, kSgTouch),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: SgSpace.s2,
-                                  ),
-                                ),
-                                onPressed: _fromApp ? _notNow : _skip,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    _fromApp ? l.notNow : l.skipForNow,
-                                    maxLines: 1,
-                                    style: SgText.body.copyWith(
-                                      color: SgColors.goldText,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
                                 ),
                               ),
                             ),
@@ -647,6 +619,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             label: mobile ? l.signInContinue : l.signInButton,
                             onPressed: mobile ? _requestOtp : _signInWithEmail,
                           ),
+                        SizedBox(height: SgSpace.s3),
+                        // Carry on as a guest: home from the first screen,
+                        // back to the booking (or menu) when opened from
+                        // inside the app.
+                        SgOutlineButton(
+                          key: const Key('login_skip'),
+                          label: l.skipForNow,
+                          onPressed: auth.isLoading
+                              ? null
+                              : (_fromApp ? _backAsGuest : _skip),
+                        ),
                         SizedBox(height: SgSpace.s3),
                         if (mobile && _country.dialPrefix == '+1') ...[
                           Text(

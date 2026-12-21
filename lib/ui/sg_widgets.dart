@@ -147,6 +147,46 @@ class SgPrimaryButton extends StatelessWidget {
   }
 }
 
+/// The secondary choice under [SgPrimaryButton]: same size and shape,
+/// outlined instead of filled.
+class SgOutlineButton extends StatelessWidget {
+  const SgOutlineButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(SgStandard.radius),
+      side: BorderSide(color: SgColors.lineStrong),
+    ),
+    child: InkWell(
+      customBorder: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SgStandard.radius),
+      ),
+      onTap: onPressed,
+      child: Container(
+        constraints: BoxConstraints(minHeight: SgLayout.current.buttonHeight),
+        alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(
+          horizontal: SgSpace.s5,
+          vertical: SgSpace.s2,
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: SgText.button.copyWith(color: SgColors.ink),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Bottom sheet surface (signed-in designs, 2026-11-08): bg-100, 24 top
 /// corners, a soft upward shadow, padding 12/20/20 and a 40x5 grab handle.
 class SgSheetSurface extends StatelessWidget {

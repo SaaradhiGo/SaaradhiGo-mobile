@@ -2108,10 +2108,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSpanish => 'Español';
 
   @override
-  String get skipForNow => 'Explore first';
-
-  @override
-  String get notNow => 'Not now';
+  String get skipForNow => 'Skip for now';
 
   @override
   String get signUpPrompt => 'New to SaaradhiGo?';
@@ -2143,17 +2140,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'No account for this number yet. Let\'s create one.';
 
   @override
-  String get signUpNameTitle => 'What should we call you?';
+  String get signUpNameTitle => 'Your details';
 
   @override
-  String get signUpNameHint => 'Your name';
+  String get signUpFirstName => 'First name';
 
   @override
-  String get signUpEmailOptional => 'Email (optional)';
+  String get signUpLastName => 'Last name';
 
   @override
-  String get signUpEmailHelp =>
-      'Add an email and password to also sign in with email.';
+  String get signUpEmail => 'Email';
+
+  @override
+  String get signUpEmailWhy =>
+      'We send receipts here and use it to recover your account.';
+
+  @override
+  String get signUpPasswordOptional =>
+      'Create a password to also sign in with email (optional)';
+
+  @override
+  String get signUpFirstNameRequired => 'Enter your first name.';
+
+  @override
+  String get signUpLastNameRequired => 'Enter your last name.';
+
+  @override
+  String get signUpEmailRequired => 'Enter your email address.';
+
+  @override
+  String get signUpEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get signUpPasswordShort =>
+      'Use at least 10 characters, or leave the password empty.';
+
+  @override
+  String get signUpFinishDetails => 'Finish your details to continue.';
+
+  @override
+  String get signUpVerifySent =>
+      'We sent a link to verify your email. Check your inbox.';
 
   @override
   String get signUpPasswordHint => 'Password (10+ characters)';
@@ -2162,15 +2189,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpCreate => 'Create account';
 
   @override
-  String get signUpNameRequired => 'Tell us what to call you.';
-
-  @override
-  String get signUpPasswordRequired =>
-      'Add a password of 10+ characters, or leave the email empty.';
-
-  @override
   String get signUpEmailInUse =>
-      'That email already has an account. Use another, or leave it empty.';
+      'That email already has an account. Use another.';
 
   @override
   String get signUpFailed => 'We couldn\'t create your account. Try again.';

@@ -138,7 +138,7 @@ void main() {
     await tester.tap(find.byKey(const Key('choice_es')));
     await tester.pumpAndSettle();
     expect(SgAppearance.instance.language, 'es');
-    expect(find.text('Explorar primero'), findsOneWidget);
+    expect(find.text('Omitir por ahora'), findsOneWidget);
     expect(find.text('Crear cuenta'), findsOneWidget);
 
     // Back to India: the saved Spanish is not offered there, so the phone's

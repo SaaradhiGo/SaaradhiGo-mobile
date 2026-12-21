@@ -64,7 +64,7 @@ String launchLocation({
 
 /// The screen sign-in was asked for by (the `next` of [signInLocation]);
 /// set by each sign-in screen as it opens (null when it has none), cleared
-/// when that screen goes away by Back, pop or "Not now", and used once by
+/// when that screen goes away by Back, pop or "Skip for now", and used once by
 /// [finishSignIn].
 String? pendingNext;
 

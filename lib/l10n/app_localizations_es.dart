@@ -2118,10 +2118,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageSpanish => 'Español';
 
   @override
-  String get skipForNow => 'Explorar primero';
-
-  @override
-  String get notNow => 'Ahora no';
+  String get skipForNow => 'Omitir por ahora';
 
   @override
   String get signUpPrompt => '¿Nuevo en SaaradhiGo?';
@@ -2154,17 +2151,47 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no hay una cuenta con este número. Vamos a crear una.';
 
   @override
-  String get signUpNameTitle => '¿Cómo te llamamos?';
+  String get signUpNameTitle => 'Tus datos';
 
   @override
-  String get signUpNameHint => 'Tu nombre';
+  String get signUpFirstName => 'Nombre';
 
   @override
-  String get signUpEmailOptional => 'Correo electrónico (opcional)';
+  String get signUpLastName => 'Apellido';
 
   @override
-  String get signUpEmailHelp =>
-      'Agrega un correo y una contraseña para iniciar sesión también con tu correo.';
+  String get signUpEmail => 'Correo electrónico';
+
+  @override
+  String get signUpEmailWhy =>
+      'Aquí enviamos tus recibos y lo usamos para recuperar tu cuenta.';
+
+  @override
+  String get signUpPasswordOptional =>
+      'Crea una contraseña para iniciar sesión también con tu correo (opcional)';
+
+  @override
+  String get signUpFirstNameRequired => 'Escribe tu nombre.';
+
+  @override
+  String get signUpLastNameRequired => 'Escribe tu apellido.';
+
+  @override
+  String get signUpEmailRequired => 'Escribe tu correo electrónico.';
+
+  @override
+  String get signUpEmailInvalid => 'Escribe un correo electrónico válido.';
+
+  @override
+  String get signUpPasswordShort =>
+      'Usa al menos 10 caracteres o deja la contraseña vacía.';
+
+  @override
+  String get signUpFinishDetails => 'Completa tus datos para continuar.';
+
+  @override
+  String get signUpVerifySent =>
+      'Te enviamos un enlace para verificar tu correo. Revisa tu bandeja de entrada.';
 
   @override
   String get signUpPasswordHint => 'Contraseña (10+ caracteres)';
@@ -2173,15 +2200,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signUpCreate => 'Crear cuenta';
 
   @override
-  String get signUpNameRequired => 'Dinos cómo llamarte.';
-
-  @override
-  String get signUpPasswordRequired =>
-      'Agrega una contraseña de 10+ caracteres o deja el correo vacío.';
-
-  @override
-  String get signUpEmailInUse =>
-      'Ese correo ya tiene una cuenta. Usa otro o déjalo vacío.';
+  String get signUpEmailInUse => 'Ese correo ya tiene una cuenta. Usa otro.';
 
   @override
   String get signUpFailed => 'No pudimos crear tu cuenta. Inténtalo de nuevo.';

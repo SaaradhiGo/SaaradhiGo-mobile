@@ -2097,10 +2097,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get languageSpanish => 'Español';
 
   @override
-  String get skipForNow => 'ముందు చూడండి';
-
-  @override
-  String get notNow => 'ఇప్పుడు కాదు';
+  String get skipForNow => 'ప్రస్తుతానికి దాటవేయండి';
 
   @override
   String get signUpPrompt => 'SaaradhiGo కి కొత్తా?';
@@ -2132,17 +2129,47 @@ class AppLocalizationsTe extends AppLocalizations {
   String get noAccountYet => 'ఈ నంబర్‌కు ఇంకా ఖాతా లేదు. ఒకటి సృష్టిద్దాం.';
 
   @override
-  String get signUpNameTitle => 'మిమ్మల్ని ఏమని పిలవాలి?';
+  String get signUpNameTitle => 'మీ వివరాలు';
 
   @override
-  String get signUpNameHint => 'మీ పేరు';
+  String get signUpFirstName => 'మొదటి పేరు';
 
   @override
-  String get signUpEmailOptional => 'ఈమెయిల్ (ఐచ్ఛికం)';
+  String get signUpLastName => 'ఇంటి పేరు';
 
   @override
-  String get signUpEmailHelp =>
-      'ఈమెయిల్‌తో కూడా సైన్ ఇన్ చేయడానికి ఈమెయిల్, పాస్‌వర్డ్ జోడించండి.';
+  String get signUpEmail => 'ఈమెయిల్';
+
+  @override
+  String get signUpEmailWhy =>
+      'రసీదులు ఇక్కడికే పంపుతాం, ఖాతాను తిరిగి పొందడానికీ దీన్నే వాడతాం.';
+
+  @override
+  String get signUpPasswordOptional =>
+      'ఈమెయిల్‌తో కూడా సైన్ ఇన్ చేయడానికి పాస్‌వర్డ్ సృష్టించండి (ఐచ్ఛికం)';
+
+  @override
+  String get signUpFirstNameRequired => 'మీ మొదటి పేరు నమోదు చేయండి.';
+
+  @override
+  String get signUpLastNameRequired => 'మీ ఇంటి పేరు నమోదు చేయండి.';
+
+  @override
+  String get signUpEmailRequired => 'మీ ఈమెయిల్ చిరునామా నమోదు చేయండి.';
+
+  @override
+  String get signUpEmailInvalid => 'సరైన ఈమెయిల్ చిరునామా నమోదు చేయండి.';
+
+  @override
+  String get signUpPasswordShort =>
+      'కనీసం 10 అక్షరాలు వాడండి, లేదా పాస్‌వర్డ్ ఖాళీగా వదిలేయండి.';
+
+  @override
+  String get signUpFinishDetails => 'కొనసాగడానికి మీ వివరాలు పూర్తి చేయండి.';
+
+  @override
+  String get signUpVerifySent =>
+      'మీ ఈమెయిల్ ధృవీకరణకు లింక్ పంపాం. మీ ఇన్‌బాక్స్ చూడండి.';
 
   @override
   String get signUpPasswordHint => 'పాస్‌వర్డ్ (10+ అక్షరాలు)';
@@ -2151,15 +2178,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get signUpCreate => 'ఖాతా సృష్టించండి';
 
   @override
-  String get signUpNameRequired => 'మిమ్మల్ని ఏమని పిలవాలో చెప్పండి.';
-
-  @override
-  String get signUpPasswordRequired =>
-      '10+ అక్షరాల పాస్‌వర్డ్ జోడించండి, లేదా ఈమెయిల్ ఖాళీగా వదిలేయండి.';
-
-  @override
   String get signUpEmailInUse =>
-      'ఆ ఈమెయిల్‌కు ఇప్పటికే ఖాతా ఉంది. వేరేది వాడండి, లేదా ఖాళీగా వదిలేయండి.';
+      'ఆ ఈమెయిల్‌కు ఇప్పటికే ఖాతా ఉంది. వేరేది వాడండి.';
 
   @override
   String get signUpFailed => 'మీ ఖాతాను సృష్టించలేకపోయాం. మళ్లీ ప్రయత్నించండి.';

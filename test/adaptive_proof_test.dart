@@ -362,9 +362,9 @@ void main() {
     }
   }
 
-  // Sign-in v2 (20 Dec): one number field with the prefix inside, globe and
-  // "Explore first" top-right, "New to SaaradhiGo? Create account". 360x640
-  // and 393x852; keyboard closed and open. Languages follow the market, so
+  // Sign-in v2 (20 Dec): one number field with the prefix inside, globe
+  // top-right, "Skip for now" under Continue, "New to SaaradhiGo? Create
+  // account". 360x640 and 393x852; keyboard closed and open. Languages follow the market, so
   // Telugu is shown with +91, Spanish with +1 and English with both; each
   // language sheet lists only its market's languages.
   const signinSets = [
@@ -460,7 +460,7 @@ void main() {
               deviceToken: () async => null,
             ),
           );
-          // Opened by Book as a guest: why we ask, and "Not now". It keeps
+          // Opened by Book as a guest: why we ask, and "Skip for now". It keeps
           // the market the guest is browsing in.
           await prepare(country);
           final store = MarketConfigStore.instance;

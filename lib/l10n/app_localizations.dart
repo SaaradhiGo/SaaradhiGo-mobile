@@ -3750,17 +3750,11 @@ abstract class AppLocalizations {
   /// **'Español'**
   String get languageSpanish;
 
-  /// Sign-in: text button next to the globe; look around as a guest.
+  /// Sign-in (first screen and opened by Book): full-width outlined button under Continue; carry on as a guest.
   ///
   /// In en, this message translates to:
-  /// **'Explore first'**
+  /// **'Skip for now'**
   String get skipForNow;
-
-  /// Sign-in opened from inside the app as a guest: go back without signing in.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get notNow;
 
   /// Sign-in: text before the create-account link.
   ///
@@ -3816,29 +3810,83 @@ abstract class AppLocalizations {
   /// **'No account for this number yet. Let\'s create one.'**
   String get noAccountYet;
 
-  /// Create account, after the code: heading above the name field.
+  /// Create account, after the code: heading above the details form.
   ///
   /// In en, this message translates to:
-  /// **'What should we call you?'**
+  /// **'Your details'**
   String get signUpNameTitle;
 
-  /// Create account: hint in the name field.
+  /// Create account: first name field label (required).
   ///
   /// In en, this message translates to:
-  /// **'Your name'**
-  String get signUpNameHint;
+  /// **'First name'**
+  String get signUpFirstName;
 
-  /// Create account: optional email field label.
+  /// Create account: last name field label (required).
   ///
   /// In en, this message translates to:
-  /// **'Email (optional)'**
-  String get signUpEmailOptional;
+  /// **'Last name'**
+  String get signUpLastName;
 
-  /// Create account: why add an email and password.
+  /// Create account: email field label (required).
   ///
   /// In en, this message translates to:
-  /// **'Add an email and password to also sign in with email.'**
-  String get signUpEmailHelp;
+  /// **'Email'**
+  String get signUpEmail;
+
+  /// Create account: why the email is required.
+  ///
+  /// In en, this message translates to:
+  /// **'We send receipts here and use it to recover your account.'**
+  String get signUpEmailWhy;
+
+  /// Create account: optional password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password to also sign in with email (optional)'**
+  String get signUpPasswordOptional;
+
+  /// Create account: first name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your first name.'**
+  String get signUpFirstNameRequired;
+
+  /// Create account: last name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your last name.'**
+  String get signUpLastNameRequired;
+
+  /// Create account: email left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address.'**
+  String get signUpEmailRequired;
+
+  /// Create account: email not a valid address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get signUpEmailInvalid;
+
+  /// Create account: optional password shorter than 10 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 10 characters, or leave the password empty.'**
+  String get signUpPasswordShort;
+
+  /// Create account: Back pressed after the account exists but before details are saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your details to continue.'**
+  String get signUpFinishDetails;
+
+  /// Create account: shown after sign-up; the verification email was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to verify your email. Check your inbox.'**
+  String get signUpVerifySent;
 
   /// Create account: password field hint (server needs 10+ characters).
   ///
@@ -3852,22 +3900,10 @@ abstract class AppLocalizations {
   /// **'Create account'**
   String get signUpCreate;
 
-  /// Create account: the name is empty.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us what to call you.'**
-  String get signUpNameRequired;
-
-  /// Create account: an email without a password.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a password of 10+ characters, or leave the email empty.'**
-  String get signUpPasswordRequired;
-
   /// Create account: the email belongs to another account.
   ///
   /// In en, this message translates to:
-  /// **'That email already has an account. Use another, or leave it empty.'**
+  /// **'That email already has an account. Use another.'**
   String get signUpEmailInUse;
 
   /// Create account: any other failure.

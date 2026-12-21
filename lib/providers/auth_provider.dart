@@ -15,12 +15,17 @@ enum SignInResult { signedIn, noAccount, roleMismatch, failed }
 
 /// How finishing sign-up ended.
 ///
+/// [emailInUse] / [emailInvalid]: the account exists and has its name, but
+/// the email was refused; the rider fixes it and retries without the phone
+/// step again.
+///
 /// [signInWithEmail]: the account and its password exist, but the fresh
 /// email sign-in after the password change failed; the session is cleared
 /// (the change revoked its refresh token) and the rider signs in by email.
 enum SignUpResult {
   signedIn,
   emailInUse,
+  emailInvalid,
   verifyAgain,
   roleMismatch,
   signInWithEmail,
@@ -906,25 +911,32 @@ class AuthProvider extends ChangeNotifier {
     return SignInResult.signedIn;
   }
 
-  /// Finishes sign-up on a proved number: [fullName], and optionally an
-  /// [email] and [password] to sign in with later.
+  /// Whether the last [completeSignUp] sent a verification link (false when
+  /// the address was linked but the mail could not go out).
+  bool _signUpVerificationSent = false;
+  bool get signUpVerificationSent => _signUpVerificationSent;
+
+  /// Finishes sign-up on a proved number: [fullName] and [email] (both
+  /// required), and optionally a [password] to sign in with email later.
   ///
   /// `/auth/login/` intent sign_up with the proof. When that made the
-  /// account (`created`), the name and email go through PATCH /auth/update/
-  /// and the password through POST /auth/password/change/ (no current
-  /// password on a phone-only account), then a fresh email sign-in replaces
-  /// the session the password change revoked. An account that already
-  /// existed keeps its own details.
+  /// account (`created`): the name through PATCH /auth/update/, then the
+  /// email through POST /auth/email/verify/request/ (links it and sends the
+  /// verification link), then the password through POST
+  /// /auth/password/change/ (no current password on a phone-only account)
+  /// and a fresh email sign-in replacing the session the change revoked. An
+  /// account that already existed keeps its own details.
   Future<SignUpResult> completeSignUp({
     required String phone,
     required String phoneProof,
     required String fullName,
-    String? email,
+    required String email,
     String? password,
     String? deviceToken,
   }) async {
     _setLoading(true);
     _setError(null);
+    _signUpVerificationSent = false;
     try {
       if (_signUpSessionPhone != phone) {
         final response = await _apiService.loginWithProof(
@@ -946,42 +958,41 @@ class AuthProvider extends ChangeNotifier {
         }
       }
 
-      final mail = email?.trim() ?? '';
-      final saved = await _apiService.saveSignUpDetails(
-        fullName: fullName,
-        email: mail.isEmpty ? null : mail,
-      );
-      final savedCode = _codeOf(saved);
-      final savedField = _fieldOf(saved);
-      final savedOk = _ok(saved);
-      if (!savedOk) {
-        if (mail.isNotEmpty &&
-            (savedCode == 'AUTH_EMAIL_IN_USE' ||
-                savedField == 'email' ||
-                // What the server sends today (PATCH /auth/update/): the generic
-                // validation error, with the serializer's email message in `issue`.
-                (savedCode == 'AUTH_VALIDATION_ERROR' &&
-                    (_issueOf(saved) ?? '').toLowerCase().contains('email')))) {
-          _setError(sgStringsNow().signUpEmailInUse);
-          return SignUpResult.emailInUse;
-        }
-        return _signUpFailed(saved);
-      }
+      final saved = await _apiService.saveSignUpDetails(fullName: fullName);
+      if (!_ok(saved)) return _signUpFailed(saved);
       _fullName = fullName;
-      if (mail.isNotEmpty) _email = mail;
       _isUpdated = true;
       await _persistProfileToPrefs();
       notifyListeners();
 
-      if (mail.isNotEmpty) {
-        final set = await _apiService.setFirstPassword(password ?? '');
+      final mail = email.trim();
+      final linked = await _apiService.requestEmailVerification(mail);
+      final linkedCode = _codeOf(linked);
+      // 503 EMAIL_NOT_SENT: the address is linked, only the mail failed.
+      final mailFailed = linkedCode == 'EMAIL_NOT_SENT';
+      if (!_ok(linked) && !mailFailed) {
+        if (linkedCode == 'AUTH_EMAIL_IN_USE') {
+          _setError(sgStringsNow().signUpEmailInUse);
+          return SignUpResult.emailInUse;
+        }
+        if (linkedCode == 'AUTH_EMAIL_INVALID') {
+          _setError(sgStringsNow().signUpEmailInvalid);
+          return SignUpResult.emailInvalid;
+        }
+        return _signUpFailed(linked);
+      }
+      _signUpVerificationSent = !mailFailed;
+      _email = mail;
+      await _persistProfileToPrefs();
+      notifyListeners();
+
+      final pass = password ?? '';
+      if (pass.isNotEmpty) {
+        final set = await _apiService.setFirstPassword(pass);
         if (!_ok(set)) return _signUpFailed(set);
         // The password change revoked every refresh token, this one too.
         _setLoading(false);
-        final failed = await loginWithEmail(
-          email: mail,
-          password: password ?? '',
-        );
+        final failed = await loginWithEmail(email: mail, password: pass);
         _setLoading(true);
         if (failed != null) {
           // Never carry on with a revoked refresh token.
@@ -1007,18 +1018,6 @@ class AuthProvider extends ChangeNotifier {
   static String? _codeOf(Map<String, dynamic>? r) {
     final error = r?['_error'] ?? r?['error'];
     return error is Map ? error['code']?.toString() : null;
-  }
-
-  static String? _fieldOf(Map<String, dynamic>? r) {
-    final error = r?['error'];
-    final details = error is Map ? error['details'] : null;
-    return details is Map ? details['field']?.toString() : null;
-  }
-
-  static String? _issueOf(Map<String, dynamic>? r) {
-    final error = r?['error'];
-    final details = error is Map ? error['details'] : null;
-    return details is Map ? details['issue']?.toString() : null;
   }
 
   SignUpResult _signUpFailed(Map<String, dynamic>? response) {

@@ -1,5 +1,6 @@
-/// Create account, after the code: the name, then an optional email and
-/// password to sign in with later.
+/// Create account, after the code: first name, last name and email (all
+/// required: receipts and account recovery use the email), then an optional
+/// password to also sign in with email.
 ///
 /// The number is already proved (its `phone_proof` came from the code), so
 /// no second code is asked for. Finishing returns to where sign-in was
@@ -41,22 +42,24 @@ class SignUpDetailsScreen extends StatefulWidget {
   State<SignUpDetailsScreen> createState() => _SignUpDetailsScreenState();
 }
 
+/// A sensible shape check; the server has the last word (AUTH_EMAIL_INVALID).
+final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
 class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
-  final _name = TextEditingController();
+  final _first = TextEditingController();
+  final _last = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _showPassword = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // The password field shows once an email is typed.
-    _email.addListener(() => setState(() {}));
-  }
+  String? _firstError;
+  String? _lastError;
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
-    _name.dispose();
+    _first.dispose();
+    _last.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -67,17 +70,30 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
 
   Future<void> _create() async {
     final l = sgStrings(context);
-    final name = _name.text.trim();
+    final first = _first.text.trim();
+    final last = _last.text.trim();
     final email = _email.text.trim();
     final password = _password.text;
-    if (name.isEmpty) return _say(l.signUpNameRequired);
-    if (email.isNotEmpty && !email.contains('@')) return _say(l.enterEmail);
-    if (email.isNotEmpty && password.length < 10) {
-      return _say(l.signUpPasswordRequired);
+    setState(() {
+      _firstError = first.isEmpty ? l.signUpFirstNameRequired : null;
+      _lastError = last.isEmpty ? l.signUpLastNameRequired : null;
+      _emailError = email.isEmpty
+          ? l.signUpEmailRequired
+          : (_emailShape.hasMatch(email) ? null : l.signUpEmailInvalid);
+      _passwordError = password.isNotEmpty && password.length < 10
+          ? l.signUpPasswordShort
+          : null;
+    });
+    if (_firstError != null ||
+        _lastError != null ||
+        _emailError != null ||
+        _passwordError != null) {
+      return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
 
     final auth = context.read<AuthProvider>();
+    final messenger = ScaffoldMessenger.of(context);
     String? token;
     try {
       token = await widget.deviceToken();
@@ -85,16 +101,22 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     final result = await auth.completeSignUp(
       phone: widget.phone,
       phoneProof: auth.signUpProof ?? widget.phoneProof,
-      fullName: name,
-      email: email.isEmpty ? null : email,
-      password: email.isEmpty ? null : password,
+      fullName: '$first $last',
+      email: email,
+      password: password.isEmpty ? null : password,
       deviceToken: token,
     );
     if (!mounted) return;
     switch (result) {
       case SignUpResult.signedIn:
+        if (auth.signUpVerificationSent) {
+          messenger.showSnackBar(SnackBar(content: Text(l.signUpVerifySent)));
+        }
         finishSignIn(context);
       case SignUpResult.emailInUse:
+        setState(() => _emailError = l.signUpEmailInUse);
+      case SignUpResult.emailInvalid:
+        setState(() => _emailError = l.signUpEmailInvalid);
       case SignUpResult.failed:
         _say(auth.error ?? l.signUpFailed);
       case SignUpResult.signInWithEmail:
@@ -157,14 +179,13 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     final l = sgStrings(context);
     final auth = context.watch<AuthProvider>();
     final layout = SgLayout.of(context);
-    final withEmail = _email.text.trim().isNotEmpty;
     // Once sign-up holds a session the account exists: no way out of this
-    // step without a name.
+    // step without the details.
     final locked = auth.signUpSessionHeld;
     return PopScope(
       canPop: !locked,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _say(l.signUpNameRequired);
+        if (!didPop) _say(l.signUpFinishDetails);
       },
       child: Scaffold(
         backgroundColor: SgColors.bg000,
@@ -207,49 +228,67 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                       style: SgText.body,
                     ),
                   ],
-                  SizedBox(height: SgSpace.s3),
+                  SizedBox(height: SgSpace.s4),
                   _Field(
-                    key: const Key('signup_name'),
-                    controller: _name,
-                    hint: l.signUpNameHint,
+                    key: const Key('signup_first_name'),
+                    errorKey: const Key('signup_first_name_error'),
+                    label: l.signUpFirstName,
+                    controller: _first,
+                    error: _firstError,
+                    onChanged: () => setState(() => _firstError = null),
                     keyboardType: TextInputType.name,
                     capitalization: TextCapitalization.words,
-                    autofillHints: const [AutofillHints.name],
+                    autofillHints: const [AutofillHints.givenName],
                   ),
-                  SizedBox(height: SgSpace.s5),
-                  Text(l.signUpEmailOptional, style: SgText.label),
-                  SizedBox(height: SgSpace.s1),
-                  Text(l.signUpEmailHelp, style: SgText.caption),
-                  SizedBox(height: SgSpace.s2),
+                  SizedBox(height: SgSpace.s3),
+                  _Field(
+                    key: const Key('signup_last_name'),
+                    errorKey: const Key('signup_last_name_error'),
+                    label: l.signUpLastName,
+                    controller: _last,
+                    error: _lastError,
+                    onChanged: () => setState(() => _lastError = null),
+                    keyboardType: TextInputType.name,
+                    capitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.familyName],
+                  ),
+                  SizedBox(height: SgSpace.s3),
                   _Field(
                     key: const Key('signup_email'),
+                    errorKey: const Key('signup_email_error'),
+                    label: l.signUpEmail,
+                    help: l.signUpEmailWhy,
                     controller: _email,
+                    error: _emailError,
+                    onChanged: () => setState(() => _emailError = null),
                     hint: 'you@example.com',
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                   ),
-                  if (withEmail) ...[
-                    SizedBox(height: SgSpace.s3),
-                    _Field(
-                      key: const Key('signup_password'),
-                      controller: _password,
-                      hint: l.signUpPasswordHint,
-                      obscure: !_showPassword,
-                      autofillHints: const [AutofillHints.newPassword],
-                      suffix: IconButton(
-                        key: const Key('signup_password_visibility'),
-                        onPressed: () =>
-                            setState(() => _showPassword = !_showPassword),
-                        icon: Icon(
-                          _showPassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: SgColors.inkMuted,
-                          size: 20,
-                        ),
+                  SizedBox(height: SgSpace.s3),
+                  _Field(
+                    key: const Key('signup_password'),
+                    errorKey: const Key('signup_password_error'),
+                    label: l.signUpPasswordOptional,
+                    controller: _password,
+                    error: _passwordError,
+                    onChanged: () => setState(() => _passwordError = null),
+                    hint: l.signUpPasswordHint,
+                    obscure: !_showPassword,
+                    autofillHints: const [AutofillHints.newPassword],
+                    suffix: IconButton(
+                      key: const Key('signup_password_visibility'),
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: SgColors.inkMuted,
+                        size: 20,
                       ),
                     ),
-                  ],
+                  ),
                   SizedBox(height: SgSpace.s5),
                   if (auth.isLoading)
                     SizedBox(
@@ -276,12 +315,18 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
   }
 }
 
-/// A text field styled like the sign-in fields.
+/// A labelled text field styled like the sign-in fields, with an optional
+/// help line under the label and an error line under the field.
 class _Field extends StatelessWidget {
   const _Field({
     super.key,
+    required this.errorKey,
+    required this.label,
     required this.controller,
-    required this.hint,
+    required this.onChanged,
+    this.help,
+    this.error,
+    this.hint,
     this.keyboardType = TextInputType.text,
     this.capitalization = TextCapitalization.none,
     this.obscure = false,
@@ -289,8 +334,13 @@ class _Field extends StatelessWidget {
     this.suffix,
   });
 
+  final Key errorKey;
+  final String label;
+  final String? help;
+  final String? error;
+  final String? hint;
   final TextEditingController controller;
-  final String hint;
+  final VoidCallback onChanged;
   final TextInputType keyboardType;
   final TextCapitalization capitalization;
   final bool obscure;
@@ -298,35 +348,63 @@ class _Field extends StatelessWidget {
   final Widget? suffix;
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: BoxConstraints(minHeight: SgLayout.current.fieldHeight),
-    decoration: BoxDecoration(
-      color: SgColors.bg200,
-      border: Border.all(color: SgColors.line),
-      borderRadius: BorderRadius.circular(SgRadius.md),
-    ),
-    padding: EdgeInsets.only(left: SgSpace.s4, right: suffix == null ? 16 : 4),
-    child: Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: controller,
-            keyboardType: keyboardType,
-            textCapitalization: capitalization,
-            obscureText: obscure,
-            autocorrect: false,
-            enableSuggestions: !obscure && keyboardType == TextInputType.name,
-            autofillHints: autofillHints,
-            style: SgText.body.copyWith(color: SgColors.ink),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: hint,
-              hintStyle: SgText.body.copyWith(color: SgColors.inkSubtle),
-            ),
-          ),
-        ),
-        ?suffix,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(label, style: SgText.label),
+      if (help != null) ...[
+        SizedBox(height: SgSpace.s1),
+        Text(help!, style: SgText.caption),
       ],
-    ),
+      SizedBox(height: SgSpace.s1),
+      Container(
+        constraints: BoxConstraints(minHeight: SgLayout.current.fieldHeight),
+        decoration: BoxDecoration(
+          color: SgColors.bg200,
+          border: Border.all(
+            color: error == null ? SgColors.line : SgColors.danger,
+          ),
+          borderRadius: BorderRadius.circular(SgRadius.md),
+        ),
+        padding: EdgeInsets.only(
+          left: SgSpace.s4,
+          right: suffix == null ? 16 : 4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                onChanged: (_) {
+                  if (error != null) onChanged();
+                },
+                keyboardType: keyboardType,
+                textCapitalization: capitalization,
+                obscureText: obscure,
+                autocorrect: false,
+                enableSuggestions:
+                    !obscure && keyboardType == TextInputType.name,
+                autofillHints: autofillHints,
+                style: SgText.body.copyWith(color: SgColors.ink),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: hint,
+                  hintStyle: SgText.body.copyWith(color: SgColors.inkSubtle),
+                ),
+              ),
+            ),
+            ?suffix,
+          ],
+        ),
+      ),
+      if (error != null) ...[
+        SizedBox(height: SgSpace.s1),
+        Text(
+          error!,
+          key: errorKey,
+          style: SgText.caption.copyWith(color: SgColors.danger),
+        ),
+      ],
+    ],
   );
 }

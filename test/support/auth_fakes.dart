@@ -21,4 +21,8 @@ mixin NoSignUpApi implements AuthApiClient {
   @override
   Future<Map<String, dynamic>?> setFirstPassword(String newPassword) async =>
       null;
+
+  @override
+  Future<Map<String, dynamic>?> requestEmailVerification(String email) async =>
+      null;
 }

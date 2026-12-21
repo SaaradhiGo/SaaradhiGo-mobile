@@ -2087,10 +2087,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get languageSpanish => 'Español';
 
   @override
-  String get skipForNow => 'पहले देखें';
-
-  @override
-  String get notNow => 'अभी नहीं';
+  String get skipForNow => 'अभी छोड़ें';
 
   @override
   String get signUpPrompt => 'SaaradhiGo पर नए हैं?';
@@ -2122,17 +2119,47 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस नंबर का अभी कोई खाता नहीं है। चलिए एक बनाते हैं।';
 
   @override
-  String get signUpNameTitle => 'हम आपको क्या कहकर बुलाएं?';
+  String get signUpNameTitle => 'आपका विवरण';
 
   @override
-  String get signUpNameHint => 'आपका नाम';
+  String get signUpFirstName => 'पहला नाम';
 
   @override
-  String get signUpEmailOptional => 'ईमेल (वैकल्पिक)';
+  String get signUpLastName => 'उपनाम';
 
   @override
-  String get signUpEmailHelp =>
-      'ईमेल से भी साइन इन करने के लिए ईमेल और पासवर्ड जोड़ें।';
+  String get signUpEmail => 'ईमेल';
+
+  @override
+  String get signUpEmailWhy =>
+      'रसीदें यहीं भेजी जाती हैं और खाता वापस पाने के लिए इसी का उपयोग होता है।';
+
+  @override
+  String get signUpPasswordOptional =>
+      'ईमेल से भी साइन इन करने के लिए पासवर्ड बनाएँ (वैकल्पिक)';
+
+  @override
+  String get signUpFirstNameRequired => 'अपना पहला नाम डालें।';
+
+  @override
+  String get signUpLastNameRequired => 'अपना उपनाम डालें।';
+
+  @override
+  String get signUpEmailRequired => 'अपना ईमेल पता डालें।';
+
+  @override
+  String get signUpEmailInvalid => 'सही ईमेल पता डालें।';
+
+  @override
+  String get signUpPasswordShort =>
+      'कम से कम 10 अक्षर रखें, या पासवर्ड खाली छोड़ दें।';
+
+  @override
+  String get signUpFinishDetails => 'जारी रखने के लिए अपना विवरण पूरा करें।';
+
+  @override
+  String get signUpVerifySent =>
+      'हमने आपका ईमेल सत्यापित करने का लिंक भेजा है। अपना इनबॉक्स देखें।';
 
   @override
   String get signUpPasswordHint => 'पासवर्ड (10+ अक्षर)';
@@ -2141,15 +2168,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get signUpCreate => 'खाता बनाएं';
 
   @override
-  String get signUpNameRequired => 'बताइए हम आपको क्या कहें।';
-
-  @override
-  String get signUpPasswordRequired =>
-      '10+ अक्षरों का पासवर्ड जोड़ें, या ईमेल खाली छोड़ दें।';
-
-  @override
   String get signUpEmailInUse =>
-      'उस ईमेल का पहले से खाता है। दूसरा ईमेल डालें, या खाली छोड़ दें।';
+      'उस ईमेल का पहले से खाता है। दूसरा ईमेल डालें।';
 
   @override
   String get signUpFailed => 'आपका खाता नहीं बन सका। फिर से कोशिश करें।';

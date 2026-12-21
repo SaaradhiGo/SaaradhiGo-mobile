@@ -64,6 +64,13 @@ abstract class AuthApiClient {
   /// decoded envelope with `_status`, or null with no answer.
   Future<Map<String, dynamic>?> setFirstPassword(String newPassword);
 
+  /// `POST /auth/email/verify/request/` with `{"email": ...}`: links the
+  /// address to the signed-in account and sends it a verification link.
+  /// 400 AUTH_EMAIL_INVALID / 409 AUTH_EMAIL_IN_USE (field `email`), 503
+  /// EMAIL_NOT_SENT when the address was linked but the mail failed. Returns
+  /// the decoded envelope with `_status`, or null with no answer.
+  Future<Map<String, dynamic>?> requestEmailVerification(String email);
+
   /// Register a push token obtained outside a login -- after FCM rotates it.
   ///
   /// `fcm_token` is write-only on the profile serializer, so PATCH
@@ -327,6 +334,16 @@ class ApiService implements AuthApiClient {
           Uri.parse('$baseUrl${AppConfig.authPasswordChange}'),
           headers: headers,
           body: jsonEncode({'new_password': newPassword}),
+        ),
+      );
+
+  @override
+  Future<Map<String, dynamic>?> requestEmailVerification(String email) =>
+      _authedJson(
+        (headers) => _client.post(
+          Uri.parse('$baseUrl${AppConfig.authEmailVerifyRequest}'),
+          headers: headers,
+          body: jsonEncode({'email': email}),
         ),
       );
 
