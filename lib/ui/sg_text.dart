@@ -1,5 +1,5 @@
 /// Type: Inter 400 and 600 for the interface (Noto Sans Telugu and Devanagari
-/// as fallbacks), Cinzel 600 for the "Saaradhi Go" lettering beside the badge
+/// as fallbacks), Inter Display 900 for the "SaaradhiGo" wordmark
 /// and nothing else. Every font is bundled (assets/fonts); nothing is fetched
 /// at runtime.
 ///
@@ -21,8 +21,8 @@ class SgText {
   static const telugu = 'NotoSansTelugu';
   static const devanagari = 'NotoSansDevanagari';
 
-  /// Brand lettering only. Never a heading or body text.
-  static const brand = 'Cinzel';
+  /// Wordmark lettering only (Inter Display Black). Never a heading or body text.
+  static const brand = 'InterDisplay';
 
   /// The active locale's language code. Only the appearance controller sets it.
   static String language = 'en';
@@ -128,15 +128,6 @@ class SgText {
   /// The label on a button: 16/24, 600.
   static TextStyle get button =>
       _style(16, 24, FontWeight.w600, color: SgColors.onGold);
-
-  /// "Saaradhi Go" beside the badge in headers.
-  static TextStyle brandLockup(double size) => TextStyle(
-    fontFamily: brand,
-    fontSize: size,
-    height: 1.1,
-    fontWeight: FontWeight.w600,
-    color: SgColors.logo,
-  );
 }
 
 /// Sets [SgLayout.current] and [SgText.scale] from the window's width and

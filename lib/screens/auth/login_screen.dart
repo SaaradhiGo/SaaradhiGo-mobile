@@ -483,7 +483,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: SgBrandLockup(
-                                  badgeSize: layout.badgeSize,
+                                  wordmarkSize: layout.wordmarkSize,
                                 ),
                               ),
                             ),

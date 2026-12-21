@@ -75,7 +75,6 @@ flutter:
   assets:
     - assets/markers/
     - assets/maps/
-    - assets/brand/
     - assets/vehicles/
   fonts:
     # Inter 400 and 600 (OFL, assets/fonts/OFL-Inter.txt) for all text; Noto Sans
@@ -98,9 +97,9 @@ flutter:
           weight: 400
         - asset: assets/fonts/NotoSansDevanagari-SemiBold.ttf
           weight: 600
-    # Cinzel 600 (OFL, assets/fonts/OFL-Cinzel.txt): "Saaradhi Go" beside the
-    # badge only.
-    - family: Cinzel
+    # Inter Display Black 900 (OFL, assets/fonts/OFL-Inter.txt): the
+    # SaaradhiGo wordmark only.
+    - family: InterDisplay
       fonts:
-        - asset: assets/fonts/Cinzel-SemiBold.ttf
-          weight: 600
+        - asset: assets/fonts/InterDisplay-Black.ttf
+          weight: 900

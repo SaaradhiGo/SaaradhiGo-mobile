@@ -64,8 +64,8 @@ void main() {
       final tablet = _at(600, 960);
       expect(short.spaceFactor, lessThan(tall.spaceFactor));
       expect(tablet.spaceFactor, greaterThan(tall.spaceFactor));
-      expect(short.badgeSize, lessThan(tall.badgeSize));
-      expect(tablet.badgeSize, greaterThan(tall.badgeSize));
+      expect(short.wordmarkSize, lessThan(tall.wordmarkSize));
+      expect(tablet.wordmarkSize, greaterThan(tall.wordmarkSize));
       expect(short.heroSize, lessThan(tall.heroSize));
       expect(tablet.maxContentWidth, 560);
       expect(tall.maxContentWidth, double.infinity);

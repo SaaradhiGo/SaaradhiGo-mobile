@@ -99,7 +99,7 @@ class SgPalette {
   /// Text and icons on [primary].
   final Color onPrimary;
 
-  /// The badge and the full logo.
+  /// The brand logo.
   final Color logo;
 
   /// The trip's route line on the map.
@@ -204,7 +204,7 @@ class SgColors {
   /// badges and the PIN panel are black and gold in both themes.
   static const brandGold = Color(0xFFFFD700);
 
-  /// The badge and the full logo (#7A6000 on light).
+  /// The brand logo (#7A6000 on light).
   static Color get logo => _active.logo;
 
   /// The trip's route line: ink on light, gold on dark.

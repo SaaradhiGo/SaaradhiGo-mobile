@@ -1,5 +1,5 @@
 /// The map drawn when there is no Google Maps key: a plain surface in the
-/// basemap's land colour, the faint badge, and the app's own route and pins.
+/// basemap's land colour, the faint wordmark, and the app's own route and pins.
 /// No streets are drawn: it must never pass for a real map.
 library;
 
@@ -57,7 +57,7 @@ class _PlaceholderMapState extends State<_PlaceholderMap> {
             Center(
               child: Opacity(
                 opacity: 0.05,
-                child: Image.asset(kBrandMarkAsset, width: 190),
+                child: const SgBrandWordmark(fontSize: 48),
               ),
             ),
             CustomPaint(painter: _OverlayPainter(map)),
