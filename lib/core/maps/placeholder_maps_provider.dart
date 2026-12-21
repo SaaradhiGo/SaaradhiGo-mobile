@@ -57,7 +57,7 @@ class _PlaceholderMapState extends State<_PlaceholderMap> {
             Center(
               child: Opacity(
                 opacity: 0.05,
-                child: const SgBrandWordmark(fontSize: 48),
+                child: const SgBrandWordmark(size: 48),
               ),
             ),
             CustomPaint(painter: _OverlayPainter(map)),

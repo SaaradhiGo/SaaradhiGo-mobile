@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SgBrandWordmark(fontSize: 44),
+            const SgBrandWordmark(size: 44),
             SizedBox(height: SgSpace.s6),
             SizedBox(
               width: 28,

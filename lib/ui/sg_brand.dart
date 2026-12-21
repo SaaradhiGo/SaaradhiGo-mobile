@@ -16,17 +16,17 @@ const kBrandGold = Color(0xFFF5A623);
 /// Ink for "Saaradhi" on light surfaces.
 const kBrandInkLight = Color(0xFF111111);
 
-/// "SaaradhiGo" text wordmark at [fontSize]. [ink] defaults to the theme's
+/// "SaaradhiGo" text wordmark at [size]. [ink] defaults to the theme's
 /// brand ink (white on dark, #111111 on light).
 class SgBrandWordmark extends StatelessWidget {
-  const SgBrandWordmark({super.key, required this.fontSize, this.ink});
-  final double fontSize;
+  const SgBrandWordmark({super.key, required this.size, this.ink});
+  final double size;
   final Color? ink;
 
   @override
   Widget build(BuildContext context) {
     final dark = SgColors.isDark;
-    final base = SgText.wordmark(fontSize);
+    final base = SgText.wordmark(size);
     return Semantics(
       label: 'SaaradhiGo',
       excludeSemantics: true,
@@ -60,5 +60,5 @@ class SgBrandLockup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      SgBrandWordmark(fontSize: wordmarkSize * 0.75);
+      SgBrandWordmark(size: wordmarkSize * 0.75);
 }
