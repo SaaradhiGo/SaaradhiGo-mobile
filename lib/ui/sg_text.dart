@@ -125,6 +125,15 @@ class SgText {
   /// A fare in a row: 20/28, 600, tabular.
   static TextStyle get fare => _style(20, 28, FontWeight.w600, figures: true);
 
+  /// The SaaradhiGo wordmark: Inter Display Black 900, slightly tight.
+  static TextStyle wordmark(double size) => TextStyle(
+    fontFamily: brand,
+    fontSize: size,
+    height: 1.1,
+    fontWeight: FontWeight.w900,
+    letterSpacing: -size * 0.02,
+  );
+
   /// The label on a button: 16/24, 600.
   static TextStyle get button =>
       _style(16, 24, FontWeight.w600, color: SgColors.onGold);

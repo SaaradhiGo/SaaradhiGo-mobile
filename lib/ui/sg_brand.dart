@@ -26,13 +26,7 @@ class SgBrandWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = SgColors.isDark;
-    final base = TextStyle(
-      fontFamily: SgText.brand,
-      fontSize: fontSize,
-      height: 1.1,
-      fontWeight: FontWeight.w900,
-      letterSpacing: -fontSize * 0.02,
-    );
+    final base = SgText.wordmark(fontSize);
     return Semantics(
       label: 'SaaradhiGo',
       excludeSemantics: true,
