@@ -42,7 +42,7 @@ createAccountHeading, haveAccountPrompt, signInLink, signInToBook,
 signInToContinue, guestMenuSignIn, noAccountYet, signUpNameTitle,
 signUpNameHint, signUpEmailOptional, signUpEmailHelp, signUpPasswordHint,
 signUpCreate, signUpNameRequired, signUpPasswordRequired, signUpEmailInUse,
-signUpConfirmEmail, signUpFailed, signUpVerifyAgain
+signUpFailed, signUpVerifyAgain, roleMismatchDriver
 
 Spanish (app_es.arb, 2026-12-20): every key is a draft for US riders and is
 marked "needs native review". Where the website (SaaradhiGo-web

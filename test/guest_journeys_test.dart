@@ -35,13 +35,15 @@ import 'support/screen_test_harness.dart';
 
 const _known = '+919000000001';
 const _unknown = '+919000000002';
+const _driver = '+919000000003';
 
-Map<String, dynamic> _session(String name) => {
+Map<String, dynamic> _session(String name, {bool? created}) => {
   'status': 'success',
   'data': {
     'token': 'access-1',
     'refresh_token': 'refresh-1',
     'user': {'full_name': name, 'is_updated': name.isNotEmpty},
+    'created': ?created,
   },
 };
 
@@ -64,7 +66,13 @@ class _FakeAuth implements AuthApiClient {
     String? intent,
   }) async {
     calls.add('login:$phone:$intent');
-    if (phone == _known) return _session('Ravi');
+    if (phone == _known) return _session('Ravi', created: false);
+    if (phone == _driver) {
+      return {
+        '_error': {'code': 'AUTH_ROLE_MISMATCH'},
+        'data': null,
+      };
+    }
     return {
       '_error': {'code': 'AUTH_ACCOUNT_NOT_FOUND'},
       'data': {'phone_proof': 'proof-1', 'expires_in': 600},
@@ -79,18 +87,24 @@ class _FakeAuth implements AuthApiClient {
     String? deviceToken,
   }) async {
     calls.add('proof:$intent:$phoneProof');
-    return _session('');
+    if (phoneNumber == _known) return _session('Ravi', created: false);
+    return _session('', created: true);
   }
 
   @override
-  Future<Map<String, dynamic>?> registerWithEmail({
+  Future<Map<String, dynamic>?> saveSignUpDetails({
     required String fullName,
-    required String phoneNumber,
-    required String phoneProof,
-    required String email,
-    required String password,
-    String? country,
-  }) async => null;
+    String? email,
+  }) async {
+    calls.add('name:$fullName');
+    return {'status': 'success', '_status': 200};
+  }
+
+  @override
+  Future<Map<String, dynamic>?> setFirstPassword(String newPassword) async {
+    calls.add('password');
+    return {'status': 'success', '_status': 200};
+  }
 
   @override
   Future<Map<String, dynamic>?> updateProfile({
@@ -532,6 +546,26 @@ void main() {
       expect(GuestSession.instance.isGuest, isFalse);
       expect(_stack(w), ['/home', '/route-map']);
       expect(find.byKey(const Key('choose_book')), findsOneWidget);
+      expect(w.guestViolations, isEmpty);
+    });
+  });
+
+  testWidgets('a driver number under sign in: "registered for a driver '
+      'account", back on sign-in, still a guest', (tester) async {
+    await _run(tester, (w) async {
+      await _exploreToFares(tester, w);
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+
+      await _enterNumberAndCode(tester, _driver);
+
+      expect(
+        find.text('This number is registered for a driver account.'),
+        findsOneWidget,
+      );
+      expect(_stack(w), ['/home', '/route-map', '/login']);
+      expect(GuestSession.instance.isGuest, isTrue);
+      expect(w.auth.calls.where((c) => c.startsWith('proof:')), isEmpty);
       expect(w.guestViolations, isEmpty);
     });
   });

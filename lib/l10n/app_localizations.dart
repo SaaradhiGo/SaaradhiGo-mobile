@@ -3870,12 +3870,6 @@ abstract class AppLocalizations {
   /// **'That email already has an account. Use another, or leave it empty.'**
   String get signUpEmailInUse;
 
-  /// Create account with email: created, the email must be confirmed before signing in.
-  ///
-  /// In en, this message translates to:
-  /// **'Account created. Confirm your email from the link we sent, then sign in.'**
-  String get signUpConfirmEmail;
-
   /// Create account: any other failure.
   ///
   /// In en, this message translates to:
@@ -3887,6 +3881,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your number\'s verification expired. Enter the number again.'**
   String get signUpVerifyAgain;
+
+  /// Sign-in: the number belongs to a driver account (HTTP 409 AUTH_ROLE_MISMATCH).
+  ///
+  /// In en, this message translates to:
+  /// **'This number is registered for a driver account.'**
+  String get roleMismatchDriver;
 }
 
 class _AppLocalizationsDelegate

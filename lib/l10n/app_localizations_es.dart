@@ -2184,13 +2184,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese correo ya tiene una cuenta. Usa otro o déjalo vacío.';
 
   @override
-  String get signUpConfirmEmail =>
-      'Cuenta creada. Confirma tu correo con el enlace que te enviamos y luego inicia sesión.';
-
-  @override
   String get signUpFailed => 'No pudimos crear tu cuenta. Inténtalo de nuevo.';
 
   @override
   String get signUpVerifyAgain =>
       'La verificación de tu número venció. Ingresa el número de nuevo.';
+
+  @override
+  String get roleMismatchDriver =>
+      'Este número está registrado para una cuenta de conductor.';
 }

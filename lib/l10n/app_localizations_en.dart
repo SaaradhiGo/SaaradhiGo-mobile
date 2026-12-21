@@ -2173,13 +2173,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'That email already has an account. Use another, or leave it empty.';
 
   @override
-  String get signUpConfirmEmail =>
-      'Account created. Confirm your email from the link we sent, then sign in.';
-
-  @override
   String get signUpFailed => 'We couldn\'t create your account. Try again.';
 
   @override
   String get signUpVerifyAgain =>
       'Your number\'s verification expired. Enter the number again.';
+
+  @override
+  String get roleMismatchDriver =>
+      'This number is registered for a driver account.';
 }

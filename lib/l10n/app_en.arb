@@ -1255,10 +1255,10 @@
   "@signUpPasswordRequired": {"description": "Create account: an email without a password."},
   "signUpEmailInUse": "That email already has an account. Use another, or leave it empty.",
   "@signUpEmailInUse": {"description": "Create account: the email belongs to another account."},
-  "signUpConfirmEmail": "Account created. Confirm your email from the link we sent, then sign in.",
-  "@signUpConfirmEmail": {"description": "Create account with email: created, the email must be confirmed before signing in."},
   "signUpFailed": "We couldn't create your account. Try again.",
   "@signUpFailed": {"description": "Create account: any other failure."},
   "signUpVerifyAgain": "Your number's verification expired. Enter the number again.",
-  "@signUpVerifyAgain": {"description": "Create account: the number's verification expired or was used."}
+  "@signUpVerifyAgain": {"description": "Create account: the number's verification expired or was used."},
+  "roleMismatchDriver": "This number is registered for a driver account.",
+  "@roleMismatchDriver": {"description": "Sign-in: the number belongs to a driver account (HTTP 409 AUTH_ROLE_MISMATCH)."}
 }

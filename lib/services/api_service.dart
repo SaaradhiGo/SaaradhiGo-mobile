@@ -50,17 +50,19 @@ abstract class AuthApiClient {
     String? deviceToken,
   });
 
-  /// `POST /auth/email/register/`: a rider account with an email and a
-  /// password, on a number proved by [phoneProof]. Returns the decoded
-  /// envelope with `_status` (the HTTP status), or null with no answer.
-  Future<Map<String, dynamic>?> registerWithEmail({
+  /// `PATCH /auth/update/` right after sign-up created the account: the
+  /// name, and the optional email. Returns the decoded envelope with
+  /// `_status` (the HTTP status), or null with no answer.
+  Future<Map<String, dynamic>?> saveSignUpDetails({
     required String fullName,
-    required String phoneNumber,
-    required String phoneProof,
-    required String email,
-    required String password,
-    String? country,
+    String? email,
   });
+
+  /// `POST /auth/password/change/` with only `new_password`: a phone-only
+  /// account has no password yet, so none is asked for. The server then
+  /// revokes every refresh token, so the caller signs in again. Returns the
+  /// decoded envelope with `_status`, or null with no answer.
+  Future<Map<String, dynamic>?> setFirstPassword(String newPassword);
 
   /// Register a push token obtained outside a login -- after FCM rotates it.
   ///
@@ -303,46 +305,50 @@ class ApiService implements AuthApiClient {
   }, deviceToken);
 
   @override
-  Future<Map<String, dynamic>?> registerWithEmail({
+  Future<Map<String, dynamic>?> saveSignUpDetails({
     required String fullName,
-    required String phoneNumber,
-    required String phoneProof,
-    required String email,
-    required String password,
-    String? country,
-  }) async {
-    try {
-      final response = await _client.post(
-        Uri.parse('$baseUrl${AppConfig.authEmailRegister}'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'full_name': fullName,
-          'phone_number': phoneNumber,
-          'phone_proof': phoneProof,
-          'email': email,
-          'password': password,
-          'confirm_password': password,
-          'role': 'rider',
-          'country': ?country,
-        }),
+    String? email,
+  }) => _authedJson(
+    (headers) => _client.patch(
+      Uri.parse('$baseUrl${AppConfig.authUpdate}'),
+      headers: headers,
+      body: jsonEncode({
+        'full_name': fullName,
+        'email': ?email,
+        'is_updated': true,
+      }),
+    ),
+  );
+
+  @override
+  Future<Map<String, dynamic>?> setFirstPassword(String newPassword) =>
+      _authedJson(
+        (headers) => _client.post(
+          Uri.parse('$baseUrl${AppConfig.authPasswordChange}'),
+          headers: headers,
+          body: jsonEncode({'new_password': newPassword}),
+        ),
       );
-      debugPrint('Email register status: ${response.statusCode}');
-      final decoded = jsonDecode(response.body);
+
+  /// An authed JSON call: the decoded envelope plus `_status`, or null when
+  /// there was no answer.
+  Future<Map<String, dynamic>?> _authedJson(
+    Future<http.Response> Function(Map<String, String> headers) send,
+  ) async {
+    try {
+      final response = await authedRequest(send);
+      if (response == null) return null;
+      Object? decoded;
+      try {
+        decoded = jsonDecode(response.body);
+      } catch (_) {}
       final out = decoded is Map<String, dynamic>
           ? Map<String, dynamic>.of(decoded)
           : <String, dynamic>{};
       out['_status'] = response.statusCode;
-      final data = out['data'];
-      if (data is Map<String, dynamic>) {
-        final access = data['token'];
-        final refresh = data['refresh_token'];
-        if (access is String && refresh is String) {
-          await _saveTokens(access, refresh);
-        }
-      }
       return out;
     } catch (e) {
-      debugPrint('Email register error: $e');
+      debugPrint('Sign-up details error: $e');
       return null;
     }
   }
@@ -367,9 +373,10 @@ class ApiService implements AuthApiClient {
       );
 
       if (response.statusCode != 200) {
-        // The one refusal the app acts on: no account for this number, with
-        // a proof to create one without a second code. Any other refusal
-        // keeps its code for the caller.
+        // Every refusal keeps its code (and data) for the caller: 404
+        // AUTH_ACCOUNT_NOT_FOUND (with a proof after a spent SMS code, none
+        // after a proof), 409 AUTH_ROLE_MISMATCH and the rest. Nothing in
+        // the client turns a 404 into a generic failure first.
         try {
           final decoded = jsonDecode(response.body);
           if (decoded is Map<String, dynamic> && decoded['error'] is Map) {

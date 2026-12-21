@@ -1256,10 +1256,10 @@
   "@signUpPasswordRequired": {"description": "needs native review"},
   "signUpEmailInUse": "Ese correo ya tiene una cuenta. Usa otro o déjalo vacío.",
   "@signUpEmailInUse": {"description": "needs native review"},
-  "signUpConfirmEmail": "Cuenta creada. Confirma tu correo con el enlace que te enviamos y luego inicia sesión.",
-  "@signUpConfirmEmail": {"description": "needs native review"},
   "signUpFailed": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
   "@signUpFailed": {"description": "needs native review"},
   "signUpVerifyAgain": "La verificación de tu número venció. Ingresa el número de nuevo.",
-  "@signUpVerifyAgain": {"description": "needs native review"}
+  "@signUpVerifyAgain": {"description": "needs native review"},
+  "roleMismatchDriver": "Este número está registrado para una cuenta de conductor.",
+  "@roleMismatchDriver": {"description": "needs native review"}
 }

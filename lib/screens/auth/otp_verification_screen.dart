@@ -193,6 +193,18 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       return;
     }
 
+    if (result == SignInResult.roleMismatch) {
+      // A driver's number: say so and stay on sign-in.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(sgStrings(context).roleMismatchDriver)),
+        );
+      if (context.canPop()) context.pop();
+      return;
+    }
+
     if (result == SignInResult.signedIn) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -204,7 +216,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             backgroundColor: SgColors.success,
           ),
         );
-        if (authProvider.isUpdated) {
+        // `created`: this sign-in made the account (an older server that
+        // ignores the intent), so profile setup first.
+        if (authProvider.isUpdated && authProvider.accountCreated != true) {
           await SchedulerBinding.instance.endOfFrame;
           // Back to where sign-in was opened (the same booking), or home.
           if (mounted) finishSignIn(context);

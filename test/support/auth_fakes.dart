@@ -13,12 +13,12 @@ mixin NoSignUpApi implements AuthApiClient {
   }) async => null;
 
   @override
-  Future<Map<String, dynamic>?> registerWithEmail({
+  Future<Map<String, dynamic>?> saveSignUpDetails({
     required String fullName,
-    required String phoneNumber,
-    required String phoneProof,
-    required String email,
-    required String password,
-    String? country,
+    String? email,
   }) async => null;
+
+  @override
+  Future<Map<String, dynamic>?> setFirstPassword(String newPassword) async =>
+      null;
 }

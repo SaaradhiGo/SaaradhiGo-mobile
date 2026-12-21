@@ -2152,13 +2152,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'उस ईमेल का पहले से खाता है। दूसरा ईमेल डालें, या खाली छोड़ दें।';
 
   @override
-  String get signUpConfirmEmail =>
-      'खाता बन गया। हमारे भेजे लिंक से अपना ईमेल पक्का करें, फिर साइन इन करें।';
-
-  @override
   String get signUpFailed => 'आपका खाता नहीं बन सका। फिर से कोशिश करें।';
 
   @override
   String get signUpVerifyAgain =>
       'आपके नंबर की पुष्टि की समय-सीमा खत्म हो गई। नंबर फिर से डालें।';
+
+  @override
+  String get roleMismatchDriver => 'यह नंबर ड्राइवर खाते के लिए रजिस्टर है।';
 }

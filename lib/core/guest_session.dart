@@ -46,7 +46,6 @@ class GuestSession extends ChangeNotifier {
     '/auth/otp/',
     '/auth/login/',
     '/auth/email/login/',
-    '/auth/email/register/',
     '/auth/password/forgot/',
     '/ride/estimate-fare/',
     '/ride/maps/geocode',

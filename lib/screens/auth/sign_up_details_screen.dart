@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/market/market_config_store.dart';
 import '../../navigation/auth_gate.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/push_notification_service.dart';
@@ -74,26 +73,17 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
 
     final auth = context.read<AuthProvider>();
-    String? country;
-    try {
-      country = context.read<MarketConfigStore>().current.countryCode;
-    } on ProviderNotFoundException {
-      country = MarketConfigStore.instance.current.countryCode;
-    }
     String? token;
     try {
       token = await widget.deviceToken();
     } catch (_) {}
     final result = await auth.completeSignUp(
       phone: widget.phone,
-      // A refused email attempt may have spent the first proof and handed
-      // back a fresh one.
       phoneProof: auth.signUpProof ?? widget.phoneProof,
       fullName: name,
       email: email.isEmpty ? null : email,
       password: email.isEmpty ? null : password,
       deviceToken: token,
-      country: country,
     );
     if (!mounted) return;
     switch (result) {
@@ -102,10 +92,10 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
       case SignUpResult.emailInUse:
       case SignUpResult.failed:
         _say(auth.error ?? l.signUpFailed);
-      case SignUpResult.confirmEmail:
       case SignUpResult.verifyAgain:
-        // Back to the number: this proof is spent or the account waits on
-        // its email. Still a guest, still on the same booking underneath.
+      case SignUpResult.roleMismatch:
+        // Back to the number: this proof is spent, or the number is a
+        // driver's. Still a guest, still on the same booking underneath.
         _say(auth.error ?? l.signUpFailed);
         _backToNumber();
     }

@@ -2162,13 +2162,12 @@ class AppLocalizationsTe extends AppLocalizations {
       'ఆ ఈమెయిల్‌కు ఇప్పటికే ఖాతా ఉంది. వేరేది వాడండి, లేదా ఖాళీగా వదిలేయండి.';
 
   @override
-  String get signUpConfirmEmail =>
-      'ఖాతా సృష్టించబడింది. మేము పంపిన లింక్‌తో మీ ఈమెయిల్ నిర్ధారించి, సైన్ ఇన్ చేయండి.';
-
-  @override
   String get signUpFailed => 'మీ ఖాతాను సృష్టించలేకపోయాం. మళ్లీ ప్రయత్నించండి.';
 
   @override
   String get signUpVerifyAgain =>
       'మీ నంబర్ ధృవీకరణ గడువు ముగిసింది. నంబర్ మళ్లీ నమోదు చేయండి.';
+
+  @override
+  String get roleMismatchDriver => 'ఈ నంబర్ డ్రైవర్ ఖాతాకు నమోదైంది.';
 }
