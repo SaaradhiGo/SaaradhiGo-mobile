@@ -65,8 +65,9 @@ void main() {
       expect(find.text('₹88'), findsOneWidget);
     });
 
-    testWidgets('money arriving as a number, not a String, still renders',
-        (tester) async {
+    testWidgets('money arriving as a number, not a String, still renders', (
+      tester,
+    ) async {
       await pumpPanel(tester, {
         'estimated_fare': 87.5,
         'fare_breakdown': {'base_fare': 30, 'distance_fare': 45.5},
@@ -77,8 +78,9 @@ void main() {
       expect(find.text('₹88'), findsOneWidget);
     });
 
-    testWidgets('a field the server omits does not render as zero',
-        (tester) async {
+    testWidgets('a field the server omits does not render as zero', (
+      tester,
+    ) async {
       // The quote endpoint sends no waiting_fare or taxes today. Rendering
       // "₹0" for them would read as a real charge of nothing.
       await pumpPanel(tester, quote());
@@ -99,13 +101,15 @@ void main() {
   });
 
   group('promotions are not live, so a zero discount must stay invisible', () {
-    testWidgets('a "0.00" String discount shows no promo line and does not throw',
-        (tester) async {
-      await pumpPanel(tester, quote(discount: '0.00'));
+    testWidgets(
+      'a "0.00" String discount shows no promo line and does not throw',
+      (tester) async {
+        await pumpPanel(tester, quote(discount: '0.00'));
 
-      expect(find.text('Promo discount'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Promo discount'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('a numeric zero discount shows no promo line', (tester) async {
       await pumpPanel(tester, {
@@ -169,8 +173,7 @@ void main() {
   });
 
   group('degraded and hostile payloads', () {
-    testWidgets('no fare data at all renders without throwing',
-        (tester) async {
+    testWidgets('no fare data at all renders without throwing', (tester) async {
       await pumpPanel(tester, null);
 
       expect(find.text('Estimated total'), findsOneWidget);
@@ -178,16 +181,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a total with no breakdown still shows the total',
-        (tester) async {
+    testWidgets('a total with no breakdown still shows the total', (
+      tester,
+    ) async {
       await pumpPanel(tester, {'estimated_fare': '99.00'});
 
       expect(find.text('₹99'), findsOneWidget);
       expect(find.text('Base fare'), findsNothing);
     });
 
-    testWidgets('unparseable money is skipped rather than crashing',
-        (tester) async {
+    testWidgets('unparseable money is skipped rather than crashing', (
+      tester,
+    ) async {
       await pumpPanel(tester, {
         'estimated_fare': 'not-a-number',
         'fare_breakdown': {'base_fare': 'abc', 'distance_fare': '45.50'},
@@ -200,8 +205,9 @@ void main() {
     });
   });
 
-  testWidgets('no internal pricing concept is shown to a rider',
-      (tester) async {
+  testWidgets('no internal pricing concept is shown to a rider', (
+    tester,
+  ) async {
     // A rider should never read FarePricing, RateCard or fare_basis.
     await pumpPanel(
       tester,
@@ -248,8 +254,9 @@ void main() {
       expect(find.textContaining('nearest paisa'), findsOneWidget);
     });
 
-    testWidgets('a minimum-fare uplift is shown with its real amount',
-        (tester) async {
+    testWidgets('a minimum-fare uplift is shown with its real amount', (
+      tester,
+    ) async {
       await pumpPanel(tester, {
         'estimated_fare': '50.00',
         'fare_breakdown': {
@@ -259,8 +266,11 @@ void main() {
           'min_fare_applied': true,
         },
         'fare_adjustments': [
-          {'code': 'minimum_fare', 'label': 'Minimum fare adjustment',
-           'amount': '15.60'},
+          {
+            'code': 'minimum_fare',
+            'label': 'Minimum fare adjustment',
+            'amount': '15.60',
+          },
         ],
       });
 
@@ -270,16 +280,14 @@ void main() {
       expect(find.text('Minimum fare applied'), findsNothing);
     });
 
-    testWidgets('the old minimum-fare flag still shows when no line is sent',
-        (tester) async {
+    testWidgets('the old minimum-fare flag still shows when no line is sent', (
+      tester,
+    ) async {
       // Negative control: an older server that sends no adjustments must not
       // lose the disclosure entirely.
       await pumpPanel(tester, {
         'estimated_fare': '50.00',
-        'fare_breakdown': {
-          'base_fare': '30.00',
-          'min_fare_applied': true,
-        },
+        'fare_breakdown': {'base_fare': '30.00', 'min_fare_applied': true},
       });
 
       expect(find.text('Minimum fare applied'), findsOneWidget);
@@ -292,15 +300,16 @@ void main() {
       expect(find.textContaining('adjustment'), findsNothing);
     });
 
-    testWidgets('a malformed adjustment list does not crash the panel',
-        (tester) async {
+    testWidgets('a malformed adjustment list does not crash the panel', (
+      tester,
+    ) async {
       await pumpPanel(tester, {
         'estimated_fare': '100.00',
         'fare_breakdown': {'base_fare': '60.00'},
         'fare_adjustments': [
           'not-a-map',
-          {'code': 'rounding'},                 // no amount
-          {'amount': 'not-a-number'},           // unparseable
+          {'code': 'rounding'}, // no amount
+          {'amount': 'not-a-number'}, // unparseable
           {'code': 'surge', 'label': 'Busy-time surcharge', 'amount': '5.00'},
         ],
       });

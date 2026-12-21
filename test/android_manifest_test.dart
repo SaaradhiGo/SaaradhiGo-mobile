@@ -38,17 +38,25 @@ void main() {
     // XML forbids `--` inside a comment, and it is easy to reintroduce by
     // pasting a `--dart-define` command line into an explanation. The driver
     // app shipped exactly that and was unbuildable for weeks.
-    final comments = RegExp(r'<!--(.*?)-->', dotAll: true)
-        .allMatches(manifest.readAsStringSync());
+    final comments = RegExp(
+      r'<!--(.*?)-->',
+      dotAll: true,
+    ).allMatches(manifest.readAsStringSync());
     for (final c in comments) {
-      expect(c.group(1)!.contains('--'), isFalse,
-          reason: 'a double hyphen in an XML comment breaks every APK build');
+      expect(
+        c.group(1)!.contains('--'),
+        isFalse,
+        reason: 'a double hyphen in an XML comment breaks every APK build',
+      );
     }
   });
 
   test('no API key is committed', () {
-    expect(manifest.readAsStringSync(), isNot(contains('AIza')),
-        reason: 'a Google API key literal is committed in the manifest');
+    expect(
+      manifest.readAsStringSync(),
+      isNot(contains('AIza')),
+      reason: 'a Google API key literal is committed in the manifest',
+    );
   });
 
   test('every Gradle placeholder the manifest uses is actually supplied', () {
@@ -63,27 +71,39 @@ void main() {
 
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     for (final name in placeholders) {
-      expect(gradle.contains('manifestPlaceholders["$name"]'), isTrue,
-          reason: 'the manifest uses \${$name} and build.gradle.kts does not '
-              'define it; the build fails');
+      expect(
+        gradle.contains('manifestPlaceholders["$name"]'),
+        isTrue,
+        reason:
+            'the manifest uses \${$name} and build.gradle.kts does not '
+            'define it; the build fails',
+      );
     }
   });
 
-  test('the ongoing-trip foreground service declares its Android 14 type (dataSync, not location)', () {
-    // The rider app runs a foreground service (a notification only; it never
-    // reads location) while a ride is in progress, so it is dataSync, not location.
-    // (Original note: From API 34 a location service with no declared
-    // foregroundServiceType throws MissingForegroundServiceTypeException.)
-    final doc = XmlDocument.parse(manifest.readAsStringSync());
-    final background = doc.findAllElements('service').where(
-          (e) => (e.getAttribute('android:name') ?? '')
-              .endsWith('flutter_background_service.BackgroundService'),
-        );
+  test(
+    'the ongoing-trip foreground service declares its Android 14 type (dataSync, not location)',
+    () {
+      // The rider app runs a foreground service (a notification only; it never
+      // reads location) while a ride is in progress, so it is dataSync, not location.
+      // (Original note: From API 34 a location service with no declared
+      // foregroundServiceType throws MissingForegroundServiceTypeException.)
+      final doc = XmlDocument.parse(manifest.readAsStringSync());
+      final background = doc
+          .findAllElements('service')
+          .where(
+            (e) => (e.getAttribute('android:name') ?? '').endsWith(
+              'flutter_background_service.BackgroundService',
+            ),
+          );
 
-    expect(background, isNotEmpty);
-    expect(background.first.getAttribute('android:foregroundServiceType'),
-        'dataSync');
-  });
+      expect(background, isNotEmpty);
+      expect(
+        background.first.getAttribute('android:foregroundServiceType'),
+        'dataSync',
+      );
+    },
+  );
 
   test('no advertising ID permission is declared or allowed to merge', () {
     final doc = XmlDocument.parse(manifest.readAsStringSync());
@@ -93,8 +113,10 @@ void main() {
         .map((e) => e.getAttribute('android:name'))
         .toSet();
     expect(removed, contains('com.google.android.gms.permission.AD_ID'));
-    expect(File('android/app/build.gradle.kts').readAsStringSync(),
-        isNot(contains('firebase-analytics')));
+    expect(
+      File('android/app/build.gradle.kts').readAsStringSync(),
+      isNot(contains('firebase-analytics')),
+    );
   });
 
   test('the rider app does NOT request background location', () {
@@ -109,7 +131,9 @@ void main() {
         .toSet();
 
     expect(declared, contains('android.permission.ACCESS_FINE_LOCATION'));
-    expect(declared,
-        isNot(contains('android.permission.ACCESS_BACKGROUND_LOCATION')));
+    expect(
+      declared,
+      isNot(contains('android.permission.ACCESS_BACKGROUND_LOCATION')),
+    );
   });
 }

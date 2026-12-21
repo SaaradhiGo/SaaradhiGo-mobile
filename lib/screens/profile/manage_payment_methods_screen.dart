@@ -66,8 +66,9 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _PaymentTile(
                 title: sgStrings(context).saaradhiWallet,
-                subtitle:
-                    sgStringsNow().ltBalance(minusStyle(formatter.format(provider.balance))),
+                subtitle: sgStringsNow().ltBalance(
+                  minusStyle(formatter.format(provider.balance)),
+                ),
                 icon: Icons.account_balance_wallet,
                 isWallet: true,
                 onTap: () {
@@ -160,7 +161,8 @@ class _PaymentTile extends StatelessWidget {
                         fontSize: SgText.sizeSmall,
                       ),
                       children: [
-                        if (isWallet) TextSpan(text: sgStringsNow().ltBalancePrefix),
+                        if (isWallet)
+                          TextSpan(text: sgStringsNow().ltBalancePrefix),
                         if (isWallet)
                           TextSpan(
                             text: subtitle.split(': ').last,

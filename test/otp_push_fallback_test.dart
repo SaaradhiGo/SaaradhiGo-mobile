@@ -32,7 +32,10 @@ class _CountingRideService implements RideService {
   Future<Map<String, dynamic>?> fetchActiveTrip(String token) async => null;
 
   @override
-  Future<Map<String, dynamic>?> getTripStatus(String token, String tripId) async {
+  Future<Map<String, dynamic>?> getTripStatus(
+    String token,
+    String tripId,
+  ) async {
     statusCalls++;
     return {
       'status': 'success',
@@ -41,7 +44,10 @@ class _CountingRideService implements RideService {
   }
 
   @override
-  Future<Map<String, dynamic>?> getTripDetails(String token, String tripId) async {
+  Future<Map<String, dynamic>?> getTripDetails(
+    String token,
+    String tripId,
+  ) async {
     detailCalls++;
     return {
       'status': 'success',
@@ -84,7 +90,8 @@ void main() {
     expect(
       service.detailCalls,
       greaterThanOrEqualTo(1),
-      reason: 'a rider left without an OTP never asked the server for it, so they '
+      reason:
+          'a rider left without an OTP never asked the server for it, so they '
           'would see "----" with a driver waiting outside until the app resynced',
     );
   });
@@ -103,12 +110,10 @@ void main() {
     expect(
       service.detailCalls,
       0,
-      reason: 'the happy path must not pay for an extra round trip on every accept',
+      reason:
+          'the happy path must not pay for an extra round trip on every accept',
     );
-    expect(
-      container.read(rideNotifierProvider).rawResponse?['otp'],
-      '1234',
-    );
+    expect(container.read(rideNotifierProvider).rawResponse?['otp'], '1234');
   });
 
   test('a reached push with no OTP also triggers a refetch', () async {

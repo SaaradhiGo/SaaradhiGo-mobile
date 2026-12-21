@@ -17,6 +17,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../guest_session.dart';
+
 /// Who this build is, as the backend wants to hear it.
 class AppIdentity {
   AppIdentity._();
@@ -116,6 +118,23 @@ class AppHttpClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    // A guest never makes an authenticated request. The screens already skip
+    // them; this is the backstop. Refused locally with a 403 (never a 401,
+    // which would start a token refresh and a "session expired" sign-out).
+    final guest = GuestSession.instance;
+    if (!guest.allows(request.url, request.headers)) {
+      guest.blocked.add('${request.method} ${request.url.path}');
+      debugPrint('Guest: refused ${request.method} ${request.url.path}');
+      final body = utf8.encode(
+        '{"status":"error","error":{"code":"GUEST_SIGN_IN_REQUIRED"}}',
+      );
+      return http.StreamedResponse(
+        http.ByteStream.fromBytes(body),
+        403,
+        contentLength: body.length,
+        request: request,
+      );
+    }
     final version = await AppIdentity.version();
     if (version.isNotEmpty) {
       request.headers.putIfAbsent('X-App-Version', () => version);

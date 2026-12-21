@@ -2,13 +2,21 @@
 ///
 /// Light (Daylight) is the default (owner, 2026-11-06): a rider who never chose
 /// gets Light, and an explicit earlier choice is kept. Dark is the black and
-/// gold theme. Automatic follows the device's light/dark setting. The language is English, Telugu or Hindi; with no saved choice the
-/// app starts in English.
+/// gold theme. Automatic follows the device's light/dark setting.
+///
+/// Languages follow the market (owner, 20 Dec): India offers Telugu, Hindi
+/// and English; the United States English and Spanish. The app starts in the
+/// phone's language when the market offers it, else English. A saved choice
+/// wins only where the market offers it, and is kept for when it does again.
 library;
+
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/market/market_dates.dart';
 
 import 'sg_text.dart';
 import 'sg_tokens.dart';
@@ -37,12 +45,32 @@ class SgAppearance extends ChangeNotifier {
 
   static const themeKey = 'sg_theme_choice';
   static const localeKey = 'sg_locale';
-  static const supportedLanguages = ['en', 'te', 'hi'];
+
+  /// Every language the app has.
+  static const supportedLanguages = ['te', 'hi', 'en', 'es'];
+
+  /// The languages offered in a market, in the order the sheet lists them.
+  /// Anything but the United States is treated as India.
+  static List<String> languagesFor(String? country) =>
+      country?.trim().toUpperCase() == 'US'
+      ? const ['en', 'es']
+      : const ['te', 'hi', 'en'];
 
   SgThemeChoice _theme = SgThemeChoice.light;
   bool _themeSaved = false;
   String _language = 'en';
   bool _languageSaved = false;
+
+  /// What the rider picked, kept even while the market does not offer it.
+  String? _savedLanguage;
+  String _systemLanguage = 'en';
+  String _market = 'IN';
+
+  /// The market (ISO country) the language list follows.
+  String get market => _market;
+
+  /// The languages the current market offers.
+  List<String> get languages => languagesFor(_market);
 
   /// Called when the rider picks a language, so the account can keep it
   /// (PATCH /auth/profile/ preferred_language). Fire and forget; set in main.
@@ -81,22 +109,68 @@ class SgAppearance extends ChangeNotifier {
   }
 
   /// Reads the saved choices. Called once before the first frame.
-  Future<void> restore([SharedPreferences? prefs]) async {
+  ///
+  /// With no saved language the phone's own language is used when the market
+  /// offers it, else English. A saved choice wins where the market offers it.
+  /// The default is not "saved": the rider has not chosen it.
+  Future<void> restore([
+    SharedPreferences? prefs,
+    String? systemLanguage,
+    String? market,
+  ]) async {
     final p = prefs ?? await SharedPreferences.getInstance();
     final saved = p.getString(themeKey);
     final match = SgThemeChoice.values.where((c) => c.name == saved);
     _themeSaved = match.isNotEmpty;
     _theme = _themeSaved ? match.first : SgThemeChoice.light;
     final lang = p.getString(localeKey);
-    _languageSaved = supportedLanguages.contains(lang);
-    _language = _languageSaved ? lang! : 'en';
+    _savedLanguage = supportedLanguages.contains(lang) ? lang : null;
+    _systemLanguage =
+        (systemLanguage ?? PlatformDispatcher.instance.locale.languageCode)
+            .toLowerCase();
+    _market = (market ?? 'IN').toUpperCase();
+    _resolveLanguage();
     apply();
+  }
+
+  /// The app language for a phone language code in [country]'s market: the
+  /// phone's language when the market offers it, else English.
+  static String languageForSystem(String? code, [String? country]) {
+    final c = code?.toLowerCase();
+    return languagesFor(country).contains(c) ? c! : 'en';
+  }
+
+  /// The saved choice if this market offers it, else the phone's language if
+  /// it does, else English.
+  void _resolveLanguage() {
+    final allowed = languages;
+    final saved = _savedLanguage;
+    _languageSaved = saved != null && allowed.contains(saved);
+    _language = _languageSaved
+        ? saved!
+        : languageForSystem(_systemLanguage, _market);
+  }
+
+  /// The market changed (the country on sign-in, or the account's country):
+  /// re-applies the language rule. Telugu in India becomes English in the
+  /// United States; the saved Telugu comes back if India is chosen again.
+  void setMarket(String? country) {
+    final next = (country == null || country.trim().isEmpty)
+        ? 'IN'
+        : country.trim().toUpperCase();
+    if (next == _market) return;
+    _market = next;
+    final before = _language;
+    _resolveLanguage();
+    apply();
+    if (before != _language) notifyListeners();
   }
 
   /// Pushes the choice into [SgColors] and [SgText]. Safe to call any time.
   void apply() {
     SgColors.palette = palette;
     SgText.language = _language;
+    MarketDates.appLanguage = _language;
   }
 
   Future<void> setTheme(SgThemeChoice choice) async {
@@ -134,11 +208,12 @@ class SgAppearance extends ChangeNotifier {
       setTheme(SgColors.isDark ? SgThemeChoice.light : SgThemeChoice.dark);
 
   Future<void> setLanguage(String code) async {
-    if (!supportedLanguages.contains(code)) return;
+    if (!languages.contains(code)) return;
     final changed = code != _language;
     if (!changed && _languageSaved) return;
     _language = code;
     _languageSaved = true;
+    _savedLanguage = code;
     apply();
     if (changed) notifyListeners();
     try {
@@ -148,16 +223,18 @@ class SgAppearance extends ChangeNotifier {
     await p.setString(localeKey, code);
   }
 
-  /// The account's saved language, used only when this device has none.
+  /// The account's saved language, used only when this device has none, and
+  /// only shown where the market offers it.
   Future<void> adoptServerLanguage(String? code) async {
-    if (_languageSaved || !supportedLanguages.contains(code)) return;
-    _language = code!;
-    _languageSaved = true;
+    if (_savedLanguage != null || !supportedLanguages.contains(code)) return;
+    _savedLanguage = code;
+    final before = _language;
+    _resolveLanguage();
     apply();
-    notifyListeners();
+    if (before != _language) notifyListeners();
     try {
       final p = await SharedPreferences.getInstance();
-      await p.setString(localeKey, code);
+      await p.setString(localeKey, code!);
     } catch (_) {}
   }
 

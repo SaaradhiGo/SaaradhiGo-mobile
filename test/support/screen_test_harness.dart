@@ -130,7 +130,8 @@ Widget wrapWithRiderProviders({
       ChangeNotifierProvider<AuthProvider>.value(value: auth),
       ChangeNotifierProvider<MapProvider>.value(value: map ?? MapProvider()),
       ChangeNotifierProvider<NotificationProvider>.value(
-        value: notifications ??
+        value:
+            notifications ??
             NotificationProvider(
               notificationService: FakeNotificationService(),
             ),

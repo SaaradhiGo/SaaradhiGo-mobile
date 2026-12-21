@@ -40,8 +40,10 @@ Map<String, dynamic> _endpoint(String name) {
   final endpoints = _loadContract()['endpoints'] as Map<String, dynamic>;
   final entry = endpoints[name];
   if (entry == null) {
-    fail('The contract has no entry "$name". Captured: '
-        '${endpoints.keys.join(", ")}');
+    fail(
+      'The contract has no entry "$name". Captured: '
+      '${endpoints.keys.join(", ")}',
+    );
   }
   return entry as Map<String, dynamic>;
 }
@@ -49,11 +51,13 @@ Map<String, dynamic> _endpoint(String name) {
 /// A client that replays one captured response.
 http.Client _replaying(String name) {
   final entry = _endpoint(name);
-  return MockClient((_) async => http.Response(
-        jsonEncode(entry['body']),
-        entry['status_code'] as int,
-        headers: {'content-type': 'application/json'},
-      ));
+  return MockClient(
+    (_) async => http.Response(
+      jsonEncode(entry['body']),
+      entry['status_code'] as int,
+      headers: {'content-type': 'application/json'},
+    ),
+  );
 }
 
 void main() {
@@ -77,8 +81,11 @@ void main() {
 
       expect(data.containsKey('token'), isTrue);
       expect(data.containsKey('refresh_token'), isTrue);
-      expect(data.containsKey('access'), isFalse,
-          reason: 'the driver app read `access` here and could never log in');
+      expect(
+        data.containsKey('access'),
+        isFalse,
+        reason: 'the driver app read `access` here and could never log in',
+      );
     });
 
     test('the OTP and email logins have the SAME envelope', () {
@@ -86,8 +93,7 @@ void main() {
           .keys
           .toSet();
       final email =
-          ((_endpoint('auth_login_email')['body'] as Map)['data'] as Map)
-              .keys
+          ((_endpoint('auth_login_email')['body'] as Map)['data'] as Map).keys
               .toSet();
       expect(email, otp);
     });
@@ -144,20 +150,24 @@ void main() {
       expect(prefs.getString('access_token'), isNull);
     });
 
-    test('an operator MFA challenge is distinguishable from a bad password',
-        () async {
-      // The ONLY distinction the server makes, and only after the password
-      // was accepted -- so the app can show the code field without leaking
-      // anything to someone who does not already hold the password.
-      final api = ApiService(client: _replaying('auth_login_email_mfa_required'));
+    test(
+      'an operator MFA challenge is distinguishable from a bad password',
+      () async {
+        // The ONLY distinction the server makes, and only after the password
+        // was accepted -- so the app can show the code field without leaking
+        // anything to someone who does not already hold the password.
+        final api = ApiService(
+          client: _replaying('auth_login_email_mfa_required'),
+        );
 
-      final result = await api.emailLogin(
-        email: 'contract-ops@example.test',
-        password: 'Cadence-Harbour-74',
-      );
+        final result = await api.emailLogin(
+          email: 'contract-ops@example.test',
+          password: 'Cadence-Harbour-74',
+        );
 
-      expect((result!['_error'] as Map)['code'], 'AUTH_MFA_REQUIRED');
-    });
+        expect((result!['_error'] as Map)['code'], 'AUTH_MFA_REQUIRED');
+      },
+    );
 
     test('the refusal carries no hint about which part was wrong', () {
       final error =
@@ -168,8 +178,11 @@ void main() {
       expect(error['message'], 'Invalid email or password.');
       final text = jsonEncode(error).toLowerCase();
       for (final leak in ['no account', 'not found', 'unknown', 'no such']) {
-        expect(text.contains(leak), isFalse,
-            reason: 'the refusal leaks "$leak"');
+        expect(
+          text.contains(leak),
+          isFalse,
+          reason: 'the refusal leaks "$leak"',
+        );
       }
     });
   });
@@ -184,22 +197,28 @@ void main() {
     });
 
     test('the response body reveals nothing', () {
-      final message = (((_endpoint('auth_password_forgot')['body']
-              as Map)['data'] as Map)['message'] as String)
-          .toLowerCase();
+      final message =
+          (((_endpoint('auth_password_forgot')['body'] as Map)['data']
+                      as Map)['message']
+                  as String)
+              .toLowerCase();
       expect(message, contains('if that address belongs to an account'));
     });
   });
 
   group('role-based access', () {
     test('a rider token is refused at an operator endpoint', () {
-      expect(_endpoint('auth_rbac_rider_denied_admin')['status_code'],
-          anyOf(401, 403));
+      expect(
+        _endpoint('auth_rbac_rider_denied_admin')['status_code'],
+        anyOf(401, 403),
+      );
     });
 
     test('an anonymous request is refused', () {
-      expect(_endpoint('auth_profile_anonymous_denied')['status_code'],
-          anyOf(401, 403));
+      expect(
+        _endpoint('auth_profile_anonymous_denied')['status_code'],
+        anyOf(401, 403),
+      );
     });
   });
 }

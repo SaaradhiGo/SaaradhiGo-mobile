@@ -60,7 +60,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countryIndia => 'India';
 
   @override
-  String get countryUnitedStates => 'USA';
+  String get countryUnitedStates => 'United States';
+
+  @override
+  String get signInHeading => 'Enter your mobile number';
+
+  @override
+  String get signInContinue => 'Continue';
+
+  @override
+  String get changeLanguage => 'Change language';
+
+  @override
+  String get changeCountry => 'Change country code';
 
   @override
   String get useEmail => 'Use email instead';
@@ -73,8 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'By continuing you agree to the Terms of Service and Privacy Policy.';
 
   @override
-  String get smsConsentLine =>
-      'We\'ll text you a one-time code. Msg & data rates may apply.';
+  String get smsConsentLine => 'Msg & data rates may apply.';
 
   @override
   String get paidByCash => 'PAID BY CASH';
@@ -2092,4 +2103,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ltContinue => 'Continue';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get skipForNow => 'Skip for now';
+
+  @override
+  String get signUpPrompt => 'New to SaaradhiGo?';
+
+  @override
+  String get createAccountLink => 'Create account';
+
+  @override
+  String get createAccountHeading => 'Create your account';
+
+  @override
+  String get haveAccountPrompt => 'Already have an account?';
+
+  @override
+  String get signInLink => 'Sign in';
+
+  @override
+  String get signInToBook =>
+      'Sign in or create an account to book this ride. Your trip stays as you set it.';
+
+  @override
+  String get signInToContinue => 'Sign in or create an account to continue.';
+
+  @override
+  String get guestMenuSignIn => 'Sign in or create account';
+
+  @override
+  String get noAccountYet =>
+      'No account for this number yet. Let\'s create one.';
+
+  @override
+  String get signUpNameTitle => 'Your details';
+
+  @override
+  String get signUpFirstName => 'First name';
+
+  @override
+  String get signUpLastName => 'Last name';
+
+  @override
+  String get signUpEmail => 'Email';
+
+  @override
+  String get signUpEmailWhy =>
+      'We send receipts here and use it to recover your account.';
+
+  @override
+  String get signUpPasswordOptional =>
+      'Create a password to also sign in with email (optional)';
+
+  @override
+  String get signUpFirstNameRequired => 'Enter your first name.';
+
+  @override
+  String get signUpLastNameRequired => 'Enter your last name.';
+
+  @override
+  String get signUpEmailRequired => 'Enter your email address.';
+
+  @override
+  String get signUpEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get signUpPasswordShort =>
+      'Use at least 10 characters, or leave the password empty.';
+
+  @override
+  String get signUpFinishDetails => 'Finish your details to continue.';
+
+  @override
+  String get signUpVerifySent =>
+      'We sent a link to verify your email. Check your inbox.';
+
+  @override
+  String get signUpPasswordHint => 'Password (10+ characters)';
+
+  @override
+  String get signUpCreate => 'Create account';
+
+  @override
+  String get signUpEmailInUse =>
+      'That email already has an account. Use another.';
+
+  @override
+  String get signUpFailed => 'We couldn\'t create your account. Try again.';
+
+  @override
+  String get signUpVerifyAgain =>
+      'Your number\'s verification expired. Enter the number again.';
+
+  @override
+  String get roleMismatchDriver =>
+      'This number is registered for a driver account.';
+
+  @override
+  String get passwordSetSignIn =>
+      'Your password is set. Sign in with your email and new password.';
 }

@@ -1,3 +1,4 @@
+import '../core/guest_session.dart';
 import 'dart:async';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,29 @@ import '../ui/sg_appearance.dart';
 import '../core/market/market_config_store.dart';
 import '../core/market/market_hosts.dart';
 import '../l10n/current_strings.dart';
+
+/// How a sign-in with a code ended. [roleMismatch]: the number belongs to
+/// a driver account (HTTP 409 AUTH_ROLE_MISMATCH).
+enum SignInResult { signedIn, noAccount, roleMismatch, failed }
+
+/// How finishing sign-up ended.
+///
+/// [emailInUse] / [emailInvalid]: the account exists and has its name, but
+/// the email was refused; the rider fixes it and retries without the phone
+/// step again.
+///
+/// [signInWithEmail]: the account and its password exist, but the fresh
+/// email sign-in after the password change failed; the session is cleared
+/// (the change revoked its refresh token) and the rider signs in by email.
+enum SignUpResult {
+  signedIn,
+  emailInUse,
+  emailInvalid,
+  verifyAgain,
+  roleMismatch,
+  signInWithEmail,
+  failed,
+}
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
@@ -759,6 +783,7 @@ class AuthProvider extends ChangeNotifier {
     // Same session handling as the OTP path, minus the phone capture: an
     // email login does not tell us a phone number, and inventing one would
     // overwrite whatever the profile already holds.
+    GuestSession.instance.leave();
     final user = _extractUserPayload(response);
     final profileUpdated = _applyProfileFromUserPayload(user);
     await _persistIfNeeded([profileUpdated]);
@@ -801,25 +826,218 @@ class AuthProvider extends ChangeNotifier {
     return response;
   }
 
-  Future<bool> verifyOtp(String phone, String otp, String? deviceToken) async {
+  Future<bool> verifyOtp(String phone, String otp, String? deviceToken) async =>
+      await signInWithCode(phone, otp, deviceToken) == SignInResult.signedIn;
+
+  /// The proof the server gave for a number with no account (sign-in of an
+  /// unknown number): the name step finishes sign-up with it, no second code.
+  String? _signUpProof;
+  String? get signUpProof => _signUpProof;
+
+  /// `data.created` of the last successful /auth/login/: true when that
+  /// request made the account (profile setup next), false for an existing
+  /// one (home, or back to the kept booking). Null from a server that does
+  /// not say.
+  bool? _accountCreated;
+  bool? get accountCreated => _accountCreated;
+
+  /// The number sign-up already holds a session for. A retry of the details
+  /// step (email in use, a refused password) must not log in again: the
+  /// proof is spent by then.
+  String? _signUpSessionPhone;
+
+  /// Sign-up holds a session but the details step has not finished: the
+  /// rider may not leave it without a name.
+  bool get signUpSessionHeld => _signUpSessionPhone != null;
+
+  /// Signs in with the SMS code. Never creates an account: an unknown number
+  /// comes back as [SignInResult.noAccount] with [signUpProof] set (the
+  /// server answers 404 AUTH_ACCOUNT_NOT_FOUND with a phone_proof).
+  Future<SignInResult> signInWithCode(
+    String phone,
+    String otp,
+    String? deviceToken,
+  ) async {
     _setLoading(true);
     _setError(null);
+    _signUpProof = null;
+    _signUpSessionPhone = null;
     final response = await _apiService.verifyOtpAndLogin(
       phone,
       otp,
       deviceToken,
+      intent: 'sign_in',
     );
 
-    if (response == null) {
+    final result = await _sessionFrom(response, phone);
+    if (result == SignInResult.failed) {
       _setError(sgStringsNow().errOtpInvalid);
-      _setLoading(false);
-      return false;
     }
-
-    await _handleSuccessfulOtpSync(response: response, phone: phone);
-
     _setLoading(false);
-    return true;
+    return result;
+  }
+
+  /// Reads a /auth/login/ answer: a session, no account (keeps the proof),
+  /// a driver's number, or a failure.
+  Future<SignInResult> _sessionFrom(
+    Map<String, dynamic>? response,
+    String phone,
+  ) async {
+    if (response == null) return SignInResult.failed;
+    final error = response['_error'];
+    if (error is Map) {
+      final code = error['code'];
+      if (code == 'AUTH_ROLE_MISMATCH') {
+        _setError(sgStringsNow().roleMismatchDriver);
+        return SignInResult.roleMismatch;
+      }
+      if (code == 'AUTH_ACCOUNT_NOT_FOUND') {
+        final data = response['data'];
+        final proof = data is Map ? data['phone_proof'] : null;
+        if (proof is String && proof.isNotEmpty) _signUpProof = proof;
+        // Sign-in with a proof answers without data and leaves that proof
+        // unspent: keep using the one already held.
+        if (_signUpProof != null) return SignInResult.noAccount;
+      }
+      return SignInResult.failed;
+    }
+    final data = response['data'];
+    final created = data is Map ? data['created'] : null;
+    _accountCreated = created is bool ? created : null;
+    // Signed in: no longer a guest, so profile setup and the rest may call
+    // the signed-in endpoints.
+    GuestSession.instance.leave();
+    await _handleSuccessfulOtpSync(response: response, phone: phone);
+    return SignInResult.signedIn;
+  }
+
+  /// Whether the last [completeSignUp] sent a verification link (false when
+  /// the address was linked but the mail could not go out).
+  bool _signUpVerificationSent = false;
+  bool get signUpVerificationSent => _signUpVerificationSent;
+
+  /// Finishes sign-up on a proved number: [fullName] and [email] (both
+  /// required), and optionally a [password] to sign in with email later.
+  ///
+  /// `/auth/login/` intent sign_up with the proof. When that made the
+  /// account (`created`): the name through PATCH /auth/update/, then the
+  /// email through POST /auth/email/verify/request/ (links it and sends the
+  /// verification link), then the password through POST
+  /// /auth/password/change/ (no current password on a phone-only account)
+  /// and a fresh email sign-in replacing the session the change revoked. An
+  /// account that already existed keeps its own details.
+  Future<SignUpResult> completeSignUp({
+    required String phone,
+    required String phoneProof,
+    required String fullName,
+    required String email,
+    String? password,
+    String? deviceToken,
+  }) async {
+    _setLoading(true);
+    _setError(null);
+    _signUpVerificationSent = false;
+    try {
+      if (_signUpSessionPhone != phone) {
+        final response = await _apiService.loginWithProof(
+          phoneNumber: phone,
+          phoneProof: phoneProof,
+          intent: 'sign_up',
+          deviceToken: deviceToken,
+        );
+        final result = await _sessionFrom(response, phone);
+        if (result == SignInResult.roleMismatch) {
+          return SignUpResult.roleMismatch;
+        }
+        if (result != SignInResult.signedIn) return _signUpFailed(response);
+        _signUpSessionPhone = phone;
+        if (_accountCreated == false) {
+          // The number had an account after all: signed in, details kept.
+          _signUpSessionPhone = null;
+          return SignUpResult.signedIn;
+        }
+      }
+
+      final saved = await _apiService.saveSignUpDetails(fullName: fullName);
+      if (!_ok(saved)) return _signUpFailed(saved);
+      _fullName = fullName;
+      _isUpdated = true;
+      await _persistProfileToPrefs();
+      notifyListeners();
+
+      final mail = email.trim();
+      final linked = await _apiService.requestEmailVerification(mail);
+      final linkedCode = _codeOf(linked);
+      // 503 EMAIL_NOT_SENT: the address is linked, only the mail failed.
+      final mailFailed = linkedCode == 'EMAIL_NOT_SENT';
+      if (!_ok(linked) && !mailFailed) {
+        if (linkedCode == 'AUTH_EMAIL_IN_USE') {
+          _setError(sgStringsNow().signUpEmailInUse);
+          return SignUpResult.emailInUse;
+        }
+        if (linkedCode == 'AUTH_EMAIL_INVALID') {
+          _setError(sgStringsNow().signUpEmailInvalid);
+          return SignUpResult.emailInvalid;
+        }
+        return _signUpFailed(linked);
+      }
+      _signUpVerificationSent = !mailFailed;
+      _email = mail;
+      await _persistProfileToPrefs();
+      notifyListeners();
+
+      final pass = password ?? '';
+      if (pass.isNotEmpty) {
+        final set = await _apiService.setFirstPassword(pass);
+        if (!_ok(set)) return _signUpFailed(set);
+        // The password change revoked every refresh token, this one too.
+        _setLoading(false);
+        final failed = await loginWithEmail(email: mail, password: pass);
+        _setLoading(true);
+        if (failed != null) {
+          // Never carry on with a revoked refresh token.
+          await _apiService.clearSession();
+          _signUpSessionPhone = null;
+          _setError(sgStringsNow().passwordSetSignIn);
+          return SignUpResult.signInWithEmail;
+        }
+        _setError(null);
+      }
+      _signUpSessionPhone = null;
+      return SignUpResult.signedIn;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  static bool _ok(Map<String, dynamic>? r) {
+    final status = r?['_status'];
+    return status is int && status >= 200 && status < 300;
+  }
+
+  static String? _codeOf(Map<String, dynamic>? r) {
+    final error = r?['_error'] ?? r?['error'];
+    return error is Map ? error['code']?.toString() : null;
+  }
+
+  SignUpResult _signUpFailed(Map<String, dynamic>? response) {
+    if (response == null) {
+      _setError(sgStringsNow().errNoConnection);
+      return SignUpResult.failed;
+    }
+    final error = response['_error'] ?? response['error'];
+    final code = error is Map ? error['code']?.toString() ?? '' : '';
+    if (code.startsWith('AUTH_PHONE_PROOF')) {
+      _setError(sgStringsNow().signUpVerifyAgain);
+      return SignUpResult.verifyAgain;
+    }
+    final message = error is Map ? error['message']?.toString() : null;
+    _setError(
+      (message != null && message.isNotEmpty)
+          ? message
+          : sgStringsNow().signUpFailed,
+    );
+    return SignUpResult.failed;
   }
 
   Future<bool> updateProfile(Map<String, dynamic> profileData) async {
@@ -879,6 +1097,10 @@ class AuthProvider extends ChangeNotifier {
   Future<void> logout() async {
     _setLoading(true);
     _setError(null);
+    GuestSession.instance.leave();
+    _signUpSessionPhone = null;
+    _signUpProof = null;
+    _accountCreated = null;
     try {
       await _apiService.clearSession();
       await MarketHosts.instance.clear();

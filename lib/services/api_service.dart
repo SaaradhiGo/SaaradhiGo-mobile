@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
+import '../core/guest_session.dart';
 import '../core/app_config.dart';
 import 'package:image_picker/image_picker.dart';
 import 'push_notification_service.dart';
@@ -28,11 +29,47 @@ abstract class AuthApiClient {
   /// it preserves whatever good token the server already had -- while a
   /// placeholder overwrites it with something that can never receive
   /// anything, and dispatch then counts this rider as push-capable.
+  ///
+  /// [intent] `sign_in` asks the server not to create an account: a number
+  /// with none comes back as `{'_error': {code: AUTH_ACCOUNT_NOT_FOUND},
+  /// 'data': {phone_proof, expires_in}}` (HTTP 404), and creates nothing.
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
+    String? deviceToken, {
+    String? intent,
+  });
+
+  /// `POST /auth/login/` with a `phone_proof` instead of a code: `sign_up`
+  /// creates the account, `sign_in` signs an existing one in. Same answers
+  /// as [verifyOtpAndLogin]; any other refusal is `{'_error': {...}}`.
+  Future<Map<String, dynamic>?> loginWithProof({
+    required String phoneNumber,
+    required String phoneProof,
+    required String intent,
     String? deviceToken,
-  );
+  });
+
+  /// `PATCH /auth/update/` right after sign-up created the account: the
+  /// name, and the optional email. Returns the decoded envelope with
+  /// `_status` (the HTTP status), or null with no answer.
+  Future<Map<String, dynamic>?> saveSignUpDetails({
+    required String fullName,
+    String? email,
+  });
+
+  /// `POST /auth/password/change/` with only `new_password`: a phone-only
+  /// account has no password yet, so none is asked for. The server then
+  /// revokes every refresh token, so the caller signs in again. Returns the
+  /// decoded envelope with `_status`, or null with no answer.
+  Future<Map<String, dynamic>?> setFirstPassword(String newPassword);
+
+  /// `POST /auth/email/verify/request/` with `{"email": ...}`: links the
+  /// address to the signed-in account and sends it a verification link.
+  /// 400 AUTH_EMAIL_INVALID / 409 AUTH_EMAIL_IN_USE (field `email`), 503
+  /// EMAIL_NOT_SENT when the address was linked but the mail failed. Returns
+  /// the decoded envelope with `_status`, or null with no answer.
+  Future<Map<String, dynamic>?> requestEmailVerification(String email);
 
   /// Register a push token obtained outside a login -- after FCM rotates it.
   ///
@@ -97,6 +134,8 @@ class ApiService implements AuthApiClient {
   /// share the same in-flight request — important during a burst of
   /// 401s when several screens reload at once.
   Future<String?> refreshAccessToken() async {
+    // A guest has no session to refresh, and none to end.
+    if (GuestSession.instance.isGuest) return null;
     if (_inflightRefresh != null) {
       try {
         return await _inflightRefresh!;
@@ -251,13 +290,95 @@ class ApiService implements AuthApiClient {
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
+    String? deviceToken, {
+    String? intent,
+  }) => _login({
+    'phone_number': phoneNumber,
+    'otp': otp,
+    'intent': ?intent,
+  }, deviceToken);
+
+  @override
+  Future<Map<String, dynamic>?> loginWithProof({
+    required String phoneNumber,
+    required String phoneProof,
+    required String intent,
+    String? deviceToken,
+  }) => _login({
+    'phone_number': phoneNumber,
+    'phone_proof': phoneProof,
+    'role': 'rider',
+    'intent': intent,
+  }, deviceToken);
+
+  @override
+  Future<Map<String, dynamic>?> saveSignUpDetails({
+    required String fullName,
+    String? email,
+  }) => _authedJson(
+    (headers) => _client.patch(
+      Uri.parse('$baseUrl${AppConfig.authUpdate}'),
+      headers: headers,
+      body: jsonEncode({
+        'full_name': fullName,
+        'email': ?email,
+        'is_updated': true,
+      }),
+    ),
+  );
+
+  @override
+  Future<Map<String, dynamic>?> setFirstPassword(String newPassword) =>
+      _authedJson(
+        (headers) => _client.post(
+          Uri.parse('$baseUrl${AppConfig.authPasswordChange}'),
+          headers: headers,
+          body: jsonEncode({'new_password': newPassword}),
+        ),
+      );
+
+  @override
+  Future<Map<String, dynamic>?> requestEmailVerification(String email) =>
+      _authedJson(
+        (headers) => _client.post(
+          Uri.parse('$baseUrl${AppConfig.authEmailVerifyRequest}'),
+          headers: headers,
+          body: jsonEncode({'email': email}),
+        ),
+      );
+
+  /// An authed JSON call: the decoded envelope plus `_status`, or null when
+  /// there was no answer.
+  Future<Map<String, dynamic>?> _authedJson(
+    Future<http.Response> Function(Map<String, String> headers) send,
+  ) async {
+    try {
+      final response = await authedRequest(send);
+      if (response == null) return null;
+      Object? decoded;
+      try {
+        decoded = jsonDecode(response.body);
+      } catch (_) {}
+      final out = decoded is Map<String, dynamic>
+          ? Map<String, dynamic>.of(decoded)
+          : <String, dynamic>{};
+      out['_status'] = response.statusCode;
+      return out;
+    } catch (e) {
+      debugPrint('Sign-up details error: $e');
+      return null;
+    }
+  }
+
+  /// `POST /auth/login/`. Saves the session on success.
+  Future<Map<String, dynamic>?> _login(
+    Map<String, dynamic> body,
     String? deviceToken,
   ) async {
     try {
       // The key is omitted, never sent as a placeholder. The caller used to
       // default it to the literal 'dummy_token' whenever FCM was
       // unavailable, which the backend stored verbatim.
-      final body = <String, dynamic>{'phone_number': phoneNumber, 'otp': otp};
       if (deviceToken != null && deviceToken.isNotEmpty) {
         body['device_token'] = deviceToken;
       }
@@ -269,6 +390,16 @@ class ApiService implements AuthApiClient {
       );
 
       if (response.statusCode != 200) {
+        // Every refusal keeps its code (and data) for the caller: 404
+        // AUTH_ACCOUNT_NOT_FOUND (with a proof after a spent SMS code, none
+        // after a proof), 409 AUTH_ROLE_MISMATCH and the rest. Nothing in
+        // the client turns a 404 into a generic failure first.
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic> && decoded['error'] is Map) {
+            return {'_error': decoded['error'], 'data': decoded['data']};
+          }
+        } catch (_) {}
         return null;
       }
 

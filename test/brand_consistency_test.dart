@@ -20,12 +20,14 @@ void main() {
     for (final dir in ['lib', 'test']) {
       final d = Directory(dir);
       if (!d.existsSync()) continue;
-      files.addAll(d
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart'))
-          // This file necessarily contains the string it searches for.
-          .where((f) => !f.path.endsWith('brand_consistency_test.dart')));
+      files.addAll(
+        d
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))
+            // This file necessarily contains the string it searches for.
+            .where((f) => !f.path.endsWith('brand_consistency_test.dart')),
+      );
     }
     for (final p in [
       'pubspec.yaml',
@@ -57,26 +59,36 @@ void main() {
         }
       }
     }
-    expect(offenders, isEmpty,
-        reason: 'the retired brand is still present:\n${offenders.join('\n')}');
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'the retired brand is still present:\n${offenders.join('\n')}',
+    );
   });
 
   test('the dart package is named for the product', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('name: saaradhigo_rider'));
-    expect(pubspec, isNot(contains('A new Flutter project')),
-        reason: 'the scaffold description made this look like a throwaway app');
+    expect(
+      pubspec,
+      isNot(contains('A new Flutter project')),
+      reason: 'the scaffold description made this look like a throwaway app',
+    );
   });
 
   test('android and ios agree on the app name', () {
     // They did not. Android said SaaradhiGo, iOS said Vahango, so the same build
     // wore two names depending on the platform.
-    final manifest =
-        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
     expect(manifest, contains('android:label="SaaradhiGo"'));
 
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
-    expect(plist, contains('<string>SaaradhiGo</string>'),
-        reason: 'CFBundleDisplayName is the name under the iOS icon');
+    expect(
+      plist,
+      contains('<string>SaaradhiGo</string>'),
+      reason: 'CFBundleDisplayName is the name under the iOS icon',
+    );
   });
 }

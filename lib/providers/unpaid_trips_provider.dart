@@ -60,7 +60,8 @@ String unpaidPayMessage(OnlinePaymentResult r) => switch (r.outcome) {
   OnlinePaymentOutcome.paid => r.message ?? sgStringsNow().msgPaidThanks,
   OnlinePaymentOutcome.notCharged => r.message ?? kNotChargedMessage,
   OnlinePaymentOutcome.cancelled => r.message ?? 'Payment cancelled.',
-  OnlinePaymentOutcome.failed => r.message ?? sgStringsNow().msgPaymentVerifyFailed,
+  OnlinePaymentOutcome.failed =>
+    r.message ?? sgStringsNow().msgPaymentVerifyFailed,
   OnlinePaymentOutcome.confirming =>
     r.message ?? kPaymentStillConfirmingMessage,
   OnlinePaymentOutcome.unavailable ||

@@ -251,7 +251,13 @@ class PaymentStatusScreen extends StatelessWidget {
 
   Widget _buildNewBalance() {
     return Text(
-      sgStringsNow().ltNewBalance(formatMoney(newBalance ?? 0, MarketConfigStore.instance.current.currencyCode) ?? ''),
+      sgStringsNow().ltNewBalance(
+        formatMoney(
+              newBalance ?? 0,
+              MarketConfigStore.instance.current.currencyCode,
+            ) ??
+            '',
+      ),
       style: TextStyle(fontSize: SgText.sizeBody, color: SgColors.ink),
     );
   }

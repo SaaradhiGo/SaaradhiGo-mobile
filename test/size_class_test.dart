@@ -169,10 +169,14 @@ void main() {
       await pumpLogin(tester, size: const Size(393, 852));
       expect(find.byKey(const Key('login_sms_consent')), findsNothing);
 
+      await tester.tap(find.byKey(const Key('login_country_prefix')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('login_country_us')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('login_sms_consent')), findsOneWidget);
 
+      await tester.tap(find.byKey(const Key('login_country_prefix')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('login_country_in')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('login_sms_consent')), findsNothing);
@@ -188,7 +192,7 @@ void main() {
         country: SignInCountry.usa,
       );
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('lang_tile_te')), findsOneWidget);
+      expect(find.byKey(const Key('login_language_button')), findsOneWidget);
       await tester.tap(find.byKey(const Key('login_tab_email')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -196,9 +200,7 @@ void main() {
 
     for (final lang in ['en', 'te']) {
       testWidgets('360x640 with a 300dp keyboard ($lang): the number field and '
-          'Send code are both fully visible and do not overlap', (
-        tester,
-      ) async {
+          'Continue are both fully visible and do not overlap', (tester) async {
         SharedPreferences.setMockInitialValues({SgAppearance.localeKey: lang});
         await SgAppearance.instance.restore();
         await pumpLogin(
@@ -221,7 +223,7 @@ void main() {
         );
         final button = tester.getRect(find.byKey(const Key('login_submit')));
         final title = tester.getRect(
-          find.text(lookupAppLocalizations(Locale(lang)).phoneTitle),
+          find.text(lookupAppLocalizations(Locale(lang)).signInHeading),
         );
         // The heading is never half-cut by the scroll position.
         expect(title.top, greaterThanOrEqualTo(24));
@@ -234,6 +236,80 @@ void main() {
         await SgAppearance.instance.setLanguage('en');
       });
     }
+
+    testWidgets('+1 with the consent line, keyboard open at 360x640 and 1.3x '
+        'font: the number field and Continue are both visible', (tester) async {
+      SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});
+      await SgAppearance.instance.restore();
+      await pumpLogin(
+        tester,
+        size: const Size(360, 640),
+        textScale: 1.3,
+        country: SignInCountry.usa,
+        keyboard: 300,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('login_sms_consent')), findsOneWidget);
+      final field = tester.getRect(find.byType(TextField).first);
+      final button = tester.getRect(find.byKey(const Key('login_submit')));
+      expect(field.top, greaterThanOrEqualTo(0));
+      expect(field.bottom, lessThanOrEqualTo(button.top));
+      expect(button.bottom, lessThanOrEqualTo(340));
+    });
+
+    testWidgets('Telugu, 360x640, 1.3x font, keyboard open: Continue is fully '
+        'visible above the keyboard and the number field keeps its room', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'te'});
+      await SgAppearance.instance.restore();
+      await pumpLogin(
+        tester,
+        size: const Size(360, 640),
+        textScale: 1.3,
+        country: SignInCountry.usa,
+        keyboard: 300,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final button = tester.getRect(find.byKey(const Key('login_submit')));
+      expect(button.top, greaterThanOrEqualTo(0));
+      expect(button.bottom, lessThanOrEqualTo(640.0 - 300));
+      expect(button.left, greaterThanOrEqualTo(0));
+      expect(button.right, lessThanOrEqualTo(360));
+      await SgAppearance.instance.setLanguage('en');
+    });
+
+    testWidgets('1.3x font on 360 wide: the prefix scales down and the number '
+        'field keeps at least half the row', (tester) async {
+      await pumpLogin(
+        tester,
+        size: const Size(360, 640),
+        textScale: 1.3,
+        country: SignInCountry.usa,
+      );
+      expect(tester.takeException(), isNull);
+      final prefix = tester.getRect(
+        find.byKey(const Key('login_country_prefix')),
+      );
+      final field = tester.getRect(find.byType(TextField).first);
+      expect(prefix.width, lessThan(140));
+      expect(field.width, greaterThan(150));
+    });
+
+    testWidgets('the number field takes digits only, at most ten', (
+      tester,
+    ) async {
+      await pumpLogin(tester, size: const Size(393, 852));
+      await tester.enterText(find.byType(TextField).first, '98a-76 5432109999');
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        '9876543210',
+      );
+    });
 
     testWidgets('keyboard opening on a shown sign-in scrolls the field into '
         'view', (tester) async {
@@ -259,7 +335,7 @@ void main() {
 
     testWidgets(
       'a keyboard that keeps opening (100 to 300dp in steps) ends with '
-      'the field and Send code visible, also after a mode switch',
+      'the field and Continue visible, also after a mode switch',
       (tester) async {
         SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});
         await SgAppearance.instance.restore();
@@ -297,17 +373,6 @@ void main() {
       },
     );
 
-    testWidgets('the language chips are one row of compact chips', (
-      tester,
-    ) async {
-      await pumpLogin(tester, size: const Size(393, 852));
-      final tops = {
-        for (final c in ['te', 'hi', 'en'])
-          tester.getTopLeft(find.byKey(Key('lang_tile_$c'))).dy,
-      };
-      expect(tops.length, 1, reason: 'tops $tops');
-    });
-
     testWidgets('sign-in labels are translated, not hard-coded English', (
       tester,
     ) async {
@@ -319,7 +384,7 @@ void main() {
         find.text(
           AppLocalizations.of(
             tester.element(find.byType(LoginScreen)),
-          ).phoneTitle,
+          ).signInHeading,
         ),
         findsOneWidget,
       );

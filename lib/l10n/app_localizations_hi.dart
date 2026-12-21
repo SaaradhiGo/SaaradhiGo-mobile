@@ -60,7 +60,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get countryIndia => 'भारत';
 
   @override
-  String get countryUnitedStates => 'अमेरिका';
+  String get countryUnitedStates => 'संयुक्त राज्य अमेरिका';
+
+  @override
+  String get signInHeading => 'अपना मोबाइल नंबर दर्ज करें';
+
+  @override
+  String get signInContinue => 'जारी रखें';
+
+  @override
+  String get changeLanguage => 'भाषा बदलें';
+
+  @override
+  String get changeCountry => 'देश कोड बदलें';
 
   @override
   String get useEmail => 'ईमेल से जारी रखें';
@@ -73,8 +85,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'जारी रखकर आप सेवा की शर्तों और गोपनीयता नीति से सहमत होते हैं।';
 
   @override
-  String get smsConsentLine =>
-      'हम आपको एक बार उपयोग होने वाला कोड SMS करेंगे। संदेश और डेटा शुल्क लागू हो सकते हैं।';
+  String get smsConsentLine => 'संदेश और डेटा शुल्क लागू हो सकते हैं।';
 
   @override
   String get paidByCash => 'नकद से भुगतान किया';
@@ -2071,4 +2082,106 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ltContinue => 'जारी रखें';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get skipForNow => 'अभी छोड़ें';
+
+  @override
+  String get signUpPrompt => 'SaaradhiGo पर नए हैं?';
+
+  @override
+  String get createAccountLink => 'खाता बनाएं';
+
+  @override
+  String get createAccountHeading => 'अपना खाता बनाएं';
+
+  @override
+  String get haveAccountPrompt => 'पहले से खाता है?';
+
+  @override
+  String get signInLink => 'साइन इन करें';
+
+  @override
+  String get signInToBook =>
+      'यह राइड बुक करने के लिए साइन इन करें या खाता बनाएं। आपकी यात्रा वैसी ही रहेगी।';
+
+  @override
+  String get signInToContinue => 'जारी रखने के लिए साइन इन करें या खाता बनाएं।';
+
+  @override
+  String get guestMenuSignIn => 'साइन इन करें या खाता बनाएं';
+
+  @override
+  String get noAccountYet =>
+      'इस नंबर का अभी कोई खाता नहीं है। चलिए एक बनाते हैं।';
+
+  @override
+  String get signUpNameTitle => 'आपका विवरण';
+
+  @override
+  String get signUpFirstName => 'पहला नाम';
+
+  @override
+  String get signUpLastName => 'उपनाम';
+
+  @override
+  String get signUpEmail => 'ईमेल';
+
+  @override
+  String get signUpEmailWhy =>
+      'रसीदें यहीं भेजी जाती हैं और खाता वापस पाने के लिए इसी का उपयोग होता है।';
+
+  @override
+  String get signUpPasswordOptional =>
+      'ईमेल से भी साइन इन करने के लिए पासवर्ड बनाएँ (वैकल्पिक)';
+
+  @override
+  String get signUpFirstNameRequired => 'अपना पहला नाम डालें।';
+
+  @override
+  String get signUpLastNameRequired => 'अपना उपनाम डालें।';
+
+  @override
+  String get signUpEmailRequired => 'अपना ईमेल पता डालें।';
+
+  @override
+  String get signUpEmailInvalid => 'सही ईमेल पता डालें।';
+
+  @override
+  String get signUpPasswordShort =>
+      'कम से कम 10 अक्षर रखें, या पासवर्ड खाली छोड़ दें।';
+
+  @override
+  String get signUpFinishDetails => 'जारी रखने के लिए अपना विवरण पूरा करें।';
+
+  @override
+  String get signUpVerifySent =>
+      'हमने आपका ईमेल सत्यापित करने का लिंक भेजा है। अपना इनबॉक्स देखें।';
+
+  @override
+  String get signUpPasswordHint => 'पासवर्ड (10+ अक्षर)';
+
+  @override
+  String get signUpCreate => 'खाता बनाएं';
+
+  @override
+  String get signUpEmailInUse =>
+      'उस ईमेल का पहले से खाता है। दूसरा ईमेल डालें।';
+
+  @override
+  String get signUpFailed => 'आपका खाता नहीं बन सका। फिर से कोशिश करें।';
+
+  @override
+  String get signUpVerifyAgain =>
+      'आपके नंबर की पुष्टि की समय-सीमा खत्म हो गई। नंबर फिर से डालें।';
+
+  @override
+  String get roleMismatchDriver => 'यह नंबर ड्राइवर खाते के लिए रजिस्टर है।';
+
+  @override
+  String get passwordSetSignIn =>
+      'आपका पासवर्ड सेट हो गया है। अपने ईमेल और नए पासवर्ड से साइन इन करें।';
 }

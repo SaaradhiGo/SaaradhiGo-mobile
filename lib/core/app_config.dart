@@ -206,7 +206,9 @@ class AppConfig {
   // Email + password. Additive: phone + OTP above is unchanged and remains
   // the primary route for a rider.
   static const String authEmailLogin = '/auth/email/login/';
+  static const String authPasswordChange = '/auth/password/change/';
   static const String authPasswordForgot = '/auth/password/forgot/';
+  static const String authEmailVerifyRequest = '/auth/email/verify/request/';
   static const String authRefresh = '/auth/refresh/';
 
   // Server-side logout. Blacklists the refresh token and clears the stored

@@ -25,6 +25,7 @@ String themeChoiceLabel(AppLocalizations l, SgThemeChoice c) => switch (c) {
 String languageLabel(AppLocalizations l, String code) => switch (code) {
   'te' => l.languageTelugu,
   'hi' => l.languageHindi,
+  'es' => l.languageSpanish,
   _ => l.languageEnglish,
 };
 
@@ -64,8 +65,7 @@ List<Widget> appearanceRows(BuildContext context, {SgAppearance? appearance}) {
         context,
         title: l.language,
         options: [
-          for (final code in SgAppearance.supportedLanguages)
-            (code, languageLabel(l, code), null),
+          for (final code in a.languages) (code, languageLabel(l, code), null),
         ],
         selected: a.language,
         onSelected: a.setLanguage,
@@ -85,8 +85,9 @@ Future<void> showLanguagePicker(
     context,
     title: l.language,
     options: [
-      for (final code in SgAppearance.supportedLanguages)
-        (code, languageLabel(l, code), null),
+      // Only the market's languages: India Telugu, Hindi, English; the
+      // United States English, Spanish.
+      for (final code in a.languages) (code, languageLabel(l, code), null),
     ],
     selected: a.language,
     onSelected: a.setLanguage,
@@ -109,6 +110,7 @@ String paymentMethodLabel(AppLocalizations l, String method) =>
 String languageShort(String code) => switch (code) {
   'te' => 'తె',
   'hi' => 'हि',
+  'es' => 'ES',
   _ => 'EN',
 };
 

@@ -16,11 +16,10 @@ import 'sg_widgets.dart';
 import '../l10n/current_strings.dart';
 
 /// "92 mins" -> "92 min": the app says min everywhere.
-String minLabel(String s) =>
-    s.replaceAllMapped(
-      RegExp(r'(\d+)\s*(?:mins|minutes|minute|min)\b'),
-      (m) => sgStringsNow().minutesShort(int.parse(m[1]!)),
-    );
+String minLabel(String s) => s.replaceAllMapped(
+  RegExp(r'(\d+)\s*(?:mins|minutes|minute|min)\b'),
+  (m) => sgStringsNow().minutesShort(int.parse(m[1]!)),
+);
 
 /// One bookable class, built from a `/ride/estimate-fare/` response.
 class RideOption {

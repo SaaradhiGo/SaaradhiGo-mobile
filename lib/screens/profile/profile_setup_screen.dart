@@ -2,6 +2,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../ui/appearance_settings.dart' show sgStrings;
 import 'package:go_router/go_router.dart';
+import '../../navigation/auth_gate.dart';
 import 'package:provider/provider.dart';
 
 import 'dart:io';
@@ -308,7 +309,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             context,
           ).showSnackBar(SnackBar(content: Text(referralNote)));
         }
-        context.go('/home');
+        finishSignIn(context);
       }
     } else {
       if (mounted) {

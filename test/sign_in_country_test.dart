@@ -53,6 +53,78 @@ void main() {
       expect(defaultSignInCountry(localeCountry: 'IN'), SignInCountry.india);
     });
 
+    test('no SIM: the network country decides before the locale', () {
+      expect(
+        defaultSignInCountry(networkIso: 'us', localeCountry: 'IN'),
+        SignInCountry.usa,
+      );
+      expect(
+        defaultSignInCountry(simIso: '', networkIso: 'in', localeCountry: 'US'),
+        SignInCountry.india,
+      );
+    });
+
+    test('SIM over network over locale', () {
+      expect(
+        defaultSignInCountry(
+          simIso: 'in',
+          networkIso: 'us',
+          localeCountry: 'US',
+        ),
+        SignInCountry.india,
+      );
+      expect(
+        defaultSignInCountry(
+          simIso: 'gb',
+          networkIso: 'us',
+          localeCountry: 'US',
+        ),
+        SignInCountry.india,
+      );
+    });
+
+    test('empty answers and other countries are India', () {
+      expect(
+        defaultSignInCountry(simIso: '', networkIso: ' ', localeCountry: ''),
+        SignInCountry.india,
+      );
+      expect(
+        defaultSignInCountry(networkIso: 'de', localeCountry: 'US'),
+        SignInCountry.india,
+      );
+    });
+
+    test(
+      'the lookup is injected; a missing channel falls back to locale',
+      () async {
+        expect(
+          await resolveSignInCountry(
+            sim: () async => 'us',
+            network: () async => 'in',
+            localeCountry: 'IN',
+          ),
+          SignInCountry.usa,
+        );
+        expect(
+          await resolveSignInCountry(
+            sim: () async => null,
+            network: () async => 'us',
+            localeCountry: 'IN',
+          ),
+          SignInCountry.usa,
+        );
+        // The real lookups: no platform channel in a test, so null, so locale.
+        expect(
+          await resolveSignInCountry(localeCountry: 'US'),
+          SignInCountry.usa,
+        );
+        expect(
+          await resolveSignInCountry(localeCountry: 'FR'),
+          SignInCountry.india,
+        );
+      },
+    );
+
     test('anything else, or nothing, is India', () {
       expect(
         defaultSignInCountry(simIso: 'gb', localeCountry: 'US'),
@@ -124,18 +196,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> send(WidgetTester tester, String digits) async {
-      await tester.enterText(find.byType(TextField).first, digits);
-      await tester.tap(find.text('Send code'));
+    /// Opens the country sheet from the prefix and taps a country.
+    Future<void> choose(WidgetTester tester, String iso) async {
+      await tester.tap(find.byKey(const Key('login_country_prefix')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key('login_country_$iso')));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('offers exactly India and USA', (tester) async {
+    Future<void> send(WidgetTester tester, String digits) async {
+      await tester.enterText(find.byType(TextField).first, digits);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the prefix opens a sheet with exactly India and United '
+        'States, and no country buttons sit on the page', (tester) async {
       await pump(tester, SignInCountry.india);
+      expect(find.byKey(const Key('login_country_in')), findsNothing);
+      expect(find.text('+91'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('login_country_prefix')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('login_country_in')), findsOneWidget);
       expect(find.byKey(const Key('login_country_us')), findsOneWidget);
-      expect(find.textContaining('India'), findsOneWidget);
-      expect(find.textContaining('USA'), findsOneWidget);
+      expect(find.text('India +91'), findsOneWidget);
+      expect(find.text('United States +1'), findsOneWidget);
     });
 
     testWidgets('India: the OTP is asked for +91XXXXXXXXXX', (tester) async {
@@ -155,8 +240,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, SignInCountry.india);
-      await tester.tap(find.byKey(const Key('login_country_us')));
-      await tester.pumpAndSettle();
+      await choose(tester, 'us');
       expect(find.text('+1'), findsOneWidget);
       await send(tester, '2025550123');
       expect(api.requestedOtpPhone, '+12025550123');
@@ -170,7 +254,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(1200, 3000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final late = Future<SignInCountry>.delayed(
-        const Duration(milliseconds: 200),
+        const Duration(milliseconds: 1500),
         () => SignInCountry.india,
       );
       final router = GoRouter(
@@ -197,8 +281,12 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.byKey(const Key('login_country_prefix')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('login_country_us')));
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+      // Now the late SIM answer arrives; it must not undo the choice.
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('+1'), findsOneWidget);
     });
 
@@ -206,12 +294,10 @@ void main() {
       await pump(tester, SignInCountry.india);
       // Offline in tests: the fetch fails and the store keeps its config, but
       // the country is remembered for the next refresh.
-      await tester.tap(find.byKey(const Key('login_country_us')));
-      await tester.pumpAndSettle();
+      await choose(tester, 'us');
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(MarketConfigStore.countryKey), 'US');
-      await tester.tap(find.byKey(const Key('login_country_in')));
-      await tester.pumpAndSettle();
+      await choose(tester, 'in');
       expect(prefs.getString(MarketConfigStore.countryKey), 'IN');
       expect(MarketConfigStore.instance.current.countryCode, 'IN');
     });

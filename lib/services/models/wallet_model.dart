@@ -85,7 +85,9 @@ class Transaction {
       title:
           _label(json['label']) ??
           json['description'] ??
-          (type == 'payment' ? sgStringsNow().ridePayment : sgStringsNow().walletTopUp),
+          (type == 'payment'
+              ? sgStringsNow().ridePayment
+              : sgStringsNow().walletTopUp),
       amount: amountStr,
       isCredit:
           type == 'credit' ||

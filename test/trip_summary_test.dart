@@ -64,10 +64,7 @@ void main() {
     expect(find.text('PAID BY CASH'), findsOneWidget);
     expect(find.byKey(const Key('summary_driver_name')), findsOneWidget);
     expect(find.text('Ravi Kumar'), findsOneWidget);
-    expect(
-      find.text('White Maruti Suzuki Dzire · TS09AB1234'),
-      findsOneWidget,
-    );
+    expect(find.text('White Maruti Suzuki Dzire · TS09AB1234'), findsOneWidget);
     expect(find.byKey(const Key('view_receipt')), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
     expect(find.text('HOME SCREEN'), findsNothing);

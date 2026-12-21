@@ -1694,8 +1694,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           // The server rejected it and the trip is unchanged. Its own
           // message is more specific than anything this screen could invent.
           _showCashError(
-            outcome.message ??
-                sgStringsNow().msgCashNotAvailableTrip,
+            outcome.message ?? sgStringsNow().msgCashNotAvailableTrip,
           );
           return;
 
@@ -1758,8 +1757,16 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           children: [
             Text(
               sgStringsNow().ltWalletShort(
-                formatMoney(walletProvider.balance, MarketConfigStore.instance.current.currencyCode) ?? '',
-                formatMoney(fare, MarketConfigStore.instance.current.currencyCode) ?? '',
+                formatMoney(
+                      walletProvider.balance,
+                      MarketConfigStore.instance.current.currencyCode,
+                    ) ??
+                    '',
+                formatMoney(
+                      fare,
+                      MarketConfigStore.instance.current.currencyCode,
+                    ) ??
+                    '',
               ),
             ),
             const SizedBox(height: 16),
@@ -1941,9 +1948,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         debugPrint(e.toString());
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(sgStringsNow().paymentStartFailed),
-            ),
+            SnackBar(content: Text(sgStringsNow().paymentStartFailed)),
           );
         }
       } finally {
@@ -1988,7 +1993,9 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       case OnlinePaymentOutcome.failed:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.message ?? sgStringsNow().msgPaymentVerifyFailed),
+            content: Text(
+              result.message ?? sgStringsNow().msgPaymentVerifyFailed,
+            ),
           ),
         );
       case OnlinePaymentOutcome.confirming:

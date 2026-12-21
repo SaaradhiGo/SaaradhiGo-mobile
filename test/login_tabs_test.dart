@@ -15,16 +15,18 @@ import 'package:flutter/material.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
-import 'package:saaradhigo_rider/ui/sg_tokens.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:saaradhigo_rider/core/market/market_config.dart';
 import 'package:saaradhigo_rider/core/market/market_config_store.dart';
+import 'package:saaradhigo_rider/navigation/auth_gate.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
 import 'package:saaradhigo_rider/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/auth_fakes.dart';
 
-class _FakeAuthApiClient implements AuthApiClient {
+class _FakeAuthApiClient with NoSignUpApi implements AuthApiClient {
   String? emailLoginEmail;
   String? emailLoginPassword;
   String? emailLoginMfaCode;
@@ -64,8 +66,9 @@ class _FakeAuthApiClient implements AuthApiClient {
   Future<Map<String, dynamic>?> verifyOtpAndLogin(
     String phoneNumber,
     String otp,
-    String? deviceToken,
-  ) async => null;
+    String? deviceToken, {
+    String? intent,
+  }) async => null;
 
   @override
   Future<bool> registerPushToken(String token) async {
@@ -167,8 +170,8 @@ void main() {
     expect(find.byKey(const Key('login_tab_email')), findsOneWidget);
     // The email form is not built until the tab is chosen.
     expect(find.byKey(const Key('login_email_field')), findsNothing);
-    expect(find.text('Your mobile number'), findsOneWidget);
-    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets(
@@ -180,7 +183,7 @@ void main() {
       await pump(tester, withMarket: true);
 
       await tester.enterText(find.byType(TextField).first, '9876543210');
-      await tester.tap(find.text('Send code'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -360,22 +363,32 @@ void main() {
     await tester.tap(find.byKey(const Key('login_tab_mobile')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your mobile number'), findsOneWidget);
+    expect(find.text('Enter your mobile number'), findsOneWidget);
     expect(find.byKey(const Key('login_email_field')), findsNothing);
-    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
-  testWidgets('a first launch shows the three language tiles; a tap switches '
-      'and keeps the language', (tester) async {
+  testWidgets('no language chips on sign-in; the globe opens the sheet and a '
+      'tap switches and keeps the language', (tester) async {
     await pump(tester);
+    expect(find.byKey(const Key('lang_tile_te')), findsNothing);
+    await tester.tap(find.byKey(const Key('login_language_button')));
+    await tester.pumpAndSettle();
     for (final code in ['te', 'hi', 'en']) {
-      expect(find.byKey(Key('lang_tile_$code')), findsOneWidget);
-      expect(
-        tester.getSize(find.byKey(Key('lang_tile_$code'))).height,
-        greaterThanOrEqualTo(SgLayout.current.touchHeight),
-      );
+      expect(find.byKey(Key('choice_$code')), findsOneWidget);
     }
-    await tester.tap(find.byKey(const Key('lang_tile_te')));
+    // Order: Telugu, Hindi, English.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('choice_te'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('choice_hi'))).dy),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('choice_hi'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('choice_en'))).dy),
+    );
+    expect(find.text('తెలుగు'), findsOneWidget);
+    expect(find.text('हिन्दी'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('choice_te')));
     await tester.pumpAndSettle();
     expect(SgAppearance.instance.language, 'te');
     expect(SgAppearance.instance.hasSavedLanguage, isTrue);
@@ -384,13 +397,147 @@ void main() {
     await SgAppearance.instance.setLanguage('en');
   });
 
-  testWidgets('a later launch skips the tiles', (tester) async {
+  testWidgets('picking a language does not bring the keyboard back', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byType(TextField).first);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.hasFocus, isTrue);
+    await tester.tap(find.byKey(const Key('login_language_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('choice_hi')));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    await SgAppearance.instance.setLanguage('en');
+  });
+
+  testWidgets('picking a country does not bring the keyboard back', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byType(TextField).first);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('login_country_prefix')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login_country_us')));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('layout order: field, Continue directly under it, the consent '
+      'line, the email link, then the terms at the bottom', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('login_country_prefix')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login_country_us')));
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byType(TextField).first);
+    final button = tester.getRect(find.byKey(const Key('login_submit')));
+    final consent = tester.getRect(find.byKey(const Key('login_sms_consent')));
+    final email = tester.getRect(find.byKey(const Key('login_tab_email')));
+    final terms = tester.getRect(
+      find.text(
+        'By continuing you agree to the Terms of Service and Privacy Policy.',
+      ),
+    );
+    expect(button.top - field.bottom, lessThan(40));
+    expect(consent.top, greaterThanOrEqualTo(button.bottom));
+    expect(email.top, greaterThanOrEqualTo(consent.bottom));
+    expect(terms.top, greaterThanOrEqualTo(email.bottom));
+  });
+
+  testWidgets('a saved language is kept on a later launch', (tester) async {
     SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'hi'});
     await SgAppearance.instance.restore();
     await pump(tester);
-    expect(find.byKey(const Key('lang_tile_te')), findsNothing);
     expect(SgAppearance.instance.language, 'hi');
     SharedPreferences.setMockInitialValues({});
     await SgAppearance.instance.restore();
+  });
+
+  group('language default from the phone', () {
+    Future<String> restored(Map<String, Object> saved, String? system) async {
+      SharedPreferences.setMockInitialValues(saved);
+      await SgAppearance.instance.restore(null, system);
+      return SgAppearance.instance.language;
+    }
+
+    tearDown(() async {
+      SharedPreferences.setMockInitialValues({});
+      await SgAppearance.instance.restore();
+    });
+
+    test('te, hi and en on the phone are used', () async {
+      expect(await restored({}, 'te'), 'te');
+      expect(await restored({}, 'hi'), 'hi');
+      expect(await restored({}, 'en'), 'en');
+    });
+
+    test('any other phone language is English', () async {
+      expect(await restored({}, 'fr'), 'en');
+      expect(await restored({}, 'ta'), 'en');
+      expect(await restored({}, null), 'en');
+    });
+
+    test('a saved choice wins over the phone', () async {
+      expect(await restored({SgAppearance.localeKey: 'en'}, 'te'), 'en');
+      expect(await restored({SgAppearance.localeKey: 'hi'}, 'fr'), 'hi');
+    });
+
+    test('the default is not a saved choice', () async {
+      await restored({}, 'te');
+      expect(SgAppearance.instance.hasSavedLanguage, isFalse);
+    });
+  });
+
+  testWidgets('sign-in opened from inside the app keeps the current market '
+      'and language, whatever the SIM says', (tester) async {
+    const us = MarketConfig(
+      countryCode: 'US',
+      countryName: 'United States',
+      callingCode: '1',
+      currency: CurrencyConfig(code: 'USD', symbol: r'$'),
+      distanceUnit: 'mi',
+      emergency: EmergencyConfig(number: '911', label: 'Emergency services'),
+      nationalNumberLengths: [10],
+      cities: [],
+    );
+    final store = MarketConfigStore.instance;
+    final before = store.current;
+    store.debugSet(us);
+    addTearDown(() => store.debugSet(before));
+    SgAppearance.instance.setMarket('US');
+    await SgAppearance.instance.setLanguage('es');
+    addTearDown(() => SgAppearance.instance.setMarket('IN'));
+
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => LoginScreen(
+            returnReason: SignInReason.book,
+            // The SIM says India: must not win over the rider's market.
+            countryResolver: () async => SignInCountry.india,
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<MarketConfigStore>.value(
+        value: store,
+        child: ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(apiService: api),
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('+1'), findsWidgets);
+    expect(find.text('+91'), findsNothing);
+    expect(store.current.countryCode, 'US');
+    expect(SgAppearance.instance.language, 'es');
   });
 }

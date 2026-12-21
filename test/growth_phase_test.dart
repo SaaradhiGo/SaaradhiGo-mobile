@@ -556,16 +556,17 @@ void main() {
       }
     });
 
-    testWidgets('Refer a friend shows and opens the referral screen when live', (
-      t,
-    ) async {
-      await pumpProfile(t, _market(referrals: true));
-      expect(find.text('Refer a friend'), findsOneWidget);
-      await t.ensureVisible(find.text('Refer a friend'));
-      await t.tap(find.text('Refer a friend'));
-      await t.pumpAndSettle();
-      expect(find.text('REFER SCREEN'), findsOneWidget);
-    });
+    testWidgets(
+      'Refer a friend shows and opens the referral screen when live',
+      (t) async {
+        await pumpProfile(t, _market(referrals: true));
+        expect(find.text('Refer a friend'), findsOneWidget);
+        await t.ensureVisible(find.text('Refer a friend'));
+        await t.tap(find.text('Refer a friend'));
+        await t.pumpAndSettle();
+        expect(find.text('REFER SCREEN'), findsOneWidget);
+      },
+    );
   });
 
   group('R3 referral screen', () {

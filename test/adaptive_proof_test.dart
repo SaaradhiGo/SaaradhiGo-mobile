@@ -17,11 +17,15 @@ import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:saaradhigo_rider/core/maps/placeholder_maps_provider.dart';
 import 'package:saaradhigo_rider/core/maps/sg_map.dart';
+import 'package:saaradhigo_rider/core/market/market_config.dart';
+import 'package:saaradhigo_rider/core/market/market_config_store.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/components/misconfigured_build_screen.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
+import 'package:saaradhigo_rider/screens/auth/sign_up_details_screen.dart';
+import 'package:saaradhigo_rider/navigation/auth_gate.dart';
 import 'package:saaradhigo_rider/ui/choose_ride_sheet.dart';
 import 'package:saaradhigo_rider/ui/home_sheet.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
@@ -35,7 +39,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/rider_ui_fixtures.dart';
 
+const _usMarket = MarketConfig(
+  countryCode: 'US',
+  countryName: 'United States',
+  callingCode: '1',
+  currency: CurrencyConfig(code: 'USD', symbol: r'$'),
+  distanceUnit: 'mi',
+  emergency: EmergencyConfig(number: '911', label: 'Emergency services'),
+  nationalNumberLengths: [10],
+  cities: [],
+);
+
 final String? _dir = Platform.environment['PROOF_DIR'];
+
+/// PROOF_ONLY=signin renders only the sign-in set (to signin-v2/), skipping
+/// every other screen.
+final bool _signinOnly = Platform.environment['PROOF_ONLY'] == 'signin';
+final bool _skipAll = _dir == null || _signinOnly;
 
 class _Device {
   const _Device(this.name, this.w, this.h, [this.font = 1.0]);
@@ -100,7 +120,7 @@ Widget _wrap(Widget child, String lang, double font, {bool badge = false}) =>
           ).copyWith(textScaler: TextScaler.linear(font)),
           child: SgSizeScope(child: badge ? EnvironmentBadge(child: c!) : c!),
         ),
-        home: child is LoginScreen
+        home: child is LoginScreen || child is SignUpDetailsScreen
             ? child
             : Scaffold(backgroundColor: SgColors.bg000, body: child),
       ),
@@ -178,43 +198,7 @@ void main() {
     String tr(String en, String t) => te ? t : en;
 
     for (final d in _devices) {
-      testWidgets('proof ${d.name} $lang', skip: _dir == null, (tester) async {
-        Future<void> login(String name, {required bool first}) async {
-          SharedPreferences.setMockInitialValues(
-            first ? {} : {SgAppearance.localeKey: lang},
-          );
-          await SgAppearance.instance.restore();
-          await shot(
-            tester,
-            d,
-            name,
-            lang,
-            () => LoginScreen(countryResolver: () async => SignInCountry.india),
-            after: first && te
-                ? () async {
-                    await SgAppearance.instance.setLanguage('te');
-                    await tester.pump(const Duration(milliseconds: 400));
-                  }
-                : null,
-          );
-        }
-
-        await login('signin-first-launch', first: true);
-        await login('signin-returning', first: false);
-        if (d.name == '393x852' || d.name == '360x640') {
-          SharedPreferences.setMockInitialValues({
-            SgAppearance.localeKey: lang,
-          });
-          await SgAppearance.instance.restore();
-          await shot(
-            tester,
-            d,
-            'signin-keyboard-open',
-            lang,
-            () => LoginScreen(countryResolver: () async => SignInCountry.india),
-            keyboard: 300,
-          );
-        }
+      testWidgets('proof ${d.name} $lang', skip: _skipAll, (tester) async {
         SharedPreferences.setMockInitialValues({SgAppearance.localeKey: lang});
         await SgAppearance.instance.restore();
 
@@ -378,7 +362,127 @@ void main() {
     }
   }
 
-  testWidgets('proof QA badge on home 393x852 en', skip: _dir == null, (
+  // Sign-in v2 (20 Dec): one number field with the prefix inside, globe
+  // top-right, "Skip for now" under Continue, "New to SaaradhiGo? Create
+  // account". 360x640 and 393x852; keyboard closed and open. Languages follow the market, so
+  // Telugu is shown with +91, Spanish with +1 and English with both; each
+  // language sheet lists only its market's languages.
+  const signinSets = [
+    ('en', [SignInCountry.india, SignInCountry.usa]),
+    ('te', [SignInCountry.india]),
+    ('es', [SignInCountry.usa]),
+  ];
+  for (final (lang, countries) in signinSets) {
+    for (final d in _devices.where(
+      (d) => d.name == '360x640' || d.name == '393x852',
+    )) {
+      testWidgets(
+        'proof sign-in v2 ${d.name} $lang',
+        skip: _dir == null || !_signinOnly,
+        (tester) async {
+          Future<void> prepare(SignInCountry country) async {
+            SharedPreferences.setMockInitialValues({
+              SgAppearance.localeKey: lang,
+            });
+            await SgAppearance.instance.restore(null, lang, country.isoCode);
+          }
+
+          for (final country in countries) {
+            final tag = country == SignInCountry.india ? '91' : '1';
+            for (final keyboard in [0.0, 300.0]) {
+              await prepare(country);
+              await shot(
+                tester,
+                d,
+                'signin-plus$tag-${keyboard > 0 ? 'keyboard-open' : 'keyboard-closed'}',
+                lang,
+                () => LoginScreen(countryResolver: () async => country),
+                keyboard: keyboard,
+                after: keyboard > 0
+                    ? () async {
+                        await tester.tap(find.byType(TextField).first);
+                        await tester.pump(const Duration(milliseconds: 400));
+                      }
+                    : null,
+              );
+            }
+            // The globe's sheet: only this market's languages.
+            await prepare(country);
+            await shot(
+              tester,
+              d,
+              'signin-language-sheet-plus$tag',
+              lang,
+              () => LoginScreen(countryResolver: () async => country),
+              after: () async {
+                await tester.tap(
+                  find.byKey(const Key('login_language_button')),
+                );
+                await tester.pump(const Duration(milliseconds: 500));
+              },
+            );
+          }
+          final country = countries.first;
+          final tag = country == SignInCountry.india ? '91' : '1';
+          await prepare(country);
+          await shot(
+            tester,
+            d,
+            'signin-country-sheet',
+            lang,
+            () => LoginScreen(countryResolver: () async => country),
+            after: () async {
+              await tester.tap(find.byKey(const Key('login_country_prefix')));
+              await tester.pump(const Duration(milliseconds: 500));
+            },
+          );
+          // Create account: the same number, then the name step.
+          await prepare(country);
+          await shot(
+            tester,
+            d,
+            'signup-plus$tag',
+            lang,
+            () => LoginScreen(
+              countryResolver: () async => country,
+              startInSignUp: true,
+            ),
+          );
+          await prepare(country);
+          await shot(
+            tester,
+            d,
+            'signup-name',
+            lang,
+            () => SignUpDetailsScreen(
+              phone: country.phoneFor('9000000000'),
+              phoneProof: 'proof',
+              deviceToken: () async => null,
+            ),
+          );
+          // Opened by Book as a guest: why we ask, and "Skip for now". It keeps
+          // the market the guest is browsing in.
+          await prepare(country);
+          final store = MarketConfigStore.instance;
+          final before = store.current;
+          if (country == SignInCountry.usa) store.debugSet(_usMarket);
+          addTearDown(() => store.debugSet(before));
+          await shot(
+            tester,
+            d,
+            'signin-from-book',
+            lang,
+            () => LoginScreen(
+              countryResolver: () async => country,
+              returnReason: SignInReason.book,
+            ),
+          );
+        },
+      );
+    }
+  }
+
+  testWidgets('proof QA badge on home 393x852 en', skip: _skipAll, (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({SgAppearance.localeKey: 'en'});

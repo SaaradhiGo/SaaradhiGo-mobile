@@ -64,7 +64,10 @@ class AboutScreen extends StatelessWidget {
             future: (versionLoader ?? _version)(),
             builder: (c, snap) => (snap.data ?? '').isEmpty
                 ? const SizedBox.shrink()
-                : Text(sgStringsNow().versionLabel(snap.data ?? ''), style: SgText.caption),
+                : Text(
+                    sgStringsNow().versionLabel(snap.data ?? ''),
+                    style: SgText.caption,
+                  ),
           ),
           SizedBox(height: SgSpace.s4),
           Text(

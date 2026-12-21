@@ -475,10 +475,7 @@ Future<UnpaidPayResult> payTripForBooking(
     );
   } catch (e) {
     debugPrint('Unpaid trip pay at booking failed: $e');
-    return UnpaidPayResult(
-      paid: false,
-      message: kPaymentUnavailableMessage,
-    );
+    return UnpaidPayResult(paid: false, message: kPaymentUnavailableMessage);
   }
 }
 

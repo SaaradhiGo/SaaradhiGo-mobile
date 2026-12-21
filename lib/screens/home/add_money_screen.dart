@@ -45,7 +45,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            sgStringsNow().ltMinAmount('${marketOf(context, listen: false).currencySymbol}100'),
+            sgStringsNow().ltMinAmount(
+              '${marketOf(context, listen: false).currencySymbol}100',
+            ),
           ),
         ),
       );
@@ -55,7 +57,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            sgStringsNow().ltMaxAmount('${marketOf(context, listen: false).currencySymbol}2000'),
+            sgStringsNow().ltMaxAmount(
+              '${marketOf(context, listen: false).currencySymbol}2000',
+            ),
           ),
         ),
       );

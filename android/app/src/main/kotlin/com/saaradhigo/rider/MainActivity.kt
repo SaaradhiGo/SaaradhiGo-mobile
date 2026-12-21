@@ -25,12 +25,17 @@ class MainActivity : FlutterFragmentActivity() {
         // permission is needed for this call; empty when there is no SIM.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "saaradhigo/sim")
             .setMethodCallHandler { call, result ->
-                if (call.method == "simCountry") {
-                    val iso = try {
-                        (getSystemService(TELEPHONY_SERVICE) as? TelephonyManager)?.simCountryIso
-                    } catch (e: Exception) {
-                        null
+                val tm = getSystemService(TELEPHONY_SERVICE) as? TelephonyManager
+                val iso = try {
+                    when (call.method) {
+                        "simCountry" -> tm?.simCountryIso
+                        "networkCountry" -> tm?.networkCountryIso
+                        else -> null
                     }
+                } catch (e: Exception) {
+                    null
+                }
+                if (call.method == "simCountry" || call.method == "networkCountry") {
                     result.success(iso.orEmpty())
                 } else result.notImplemented()
             }

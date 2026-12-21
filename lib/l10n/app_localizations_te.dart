@@ -60,7 +60,19 @@ class AppLocalizationsTe extends AppLocalizations {
   String get countryIndia => 'భారతదేశం';
 
   @override
-  String get countryUnitedStates => 'అమెరికా';
+  String get countryUnitedStates => 'అమెరికా సంయుక్త రాష్ట్రాలు';
+
+  @override
+  String get signInHeading => 'మీ మొబైల్ నంబర్ నమోదు చేయండి';
+
+  @override
+  String get signInContinue => 'కొనసాగించండి';
+
+  @override
+  String get changeLanguage => 'భాష మార్చండి';
+
+  @override
+  String get changeCountry => 'దేశ కోడ్ మార్చండి';
 
   @override
   String get useEmail => 'ఈమెయిల్‌తో కొనసాగండి';
@@ -73,8 +85,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'కొనసాగడం ద్వారా మీరు సేవా నిబంధనలు మరియు గోప్యతా విధానానికి అంగీకరిస్తున్నారు.';
 
   @override
-  String get smsConsentLine =>
-      'మేము మీకు ఒక్కసారి వాడే కోడ్‌ను SMS చేస్తాము. సందేశ మరియు డేటా ఛార్జీలు వర్తించవచ్చు.';
+  String get smsConsentLine => 'సందేశ మరియు డేటా ఛార్జీలు వర్తించవచ్చు.';
 
   @override
   String get paidByCash => 'నగదుతో చెల్లించారు';
@@ -2081,4 +2092,106 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get ltContinue => 'కొనసాగండి';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get skipForNow => 'ప్రస్తుతానికి దాటవేయండి';
+
+  @override
+  String get signUpPrompt => 'SaaradhiGo కి కొత్తా?';
+
+  @override
+  String get createAccountLink => 'ఖాతా సృష్టించండి';
+
+  @override
+  String get createAccountHeading => 'మీ ఖాతాను సృష్టించండి';
+
+  @override
+  String get haveAccountPrompt => 'ఇప్పటికే ఖాతా ఉందా?';
+
+  @override
+  String get signInLink => 'సైన్ ఇన్ చేయండి';
+
+  @override
+  String get signInToBook =>
+      'ఈ రైడ్ బుక్ చేయడానికి సైన్ ఇన్ చేయండి లేదా ఖాతా సృష్టించండి. మీ ప్రయాణం మీరు ఎంచుకున్నట్లే ఉంటుంది.';
+
+  @override
+  String get signInToContinue =>
+      'కొనసాగించడానికి సైన్ ఇన్ చేయండి లేదా ఖాతా సృష్టించండి.';
+
+  @override
+  String get guestMenuSignIn => 'సైన్ ఇన్ లేదా ఖాతా సృష్టించండి';
+
+  @override
+  String get noAccountYet => 'ఈ నంబర్‌కు ఇంకా ఖాతా లేదు. ఒకటి సృష్టిద్దాం.';
+
+  @override
+  String get signUpNameTitle => 'మీ వివరాలు';
+
+  @override
+  String get signUpFirstName => 'మొదటి పేరు';
+
+  @override
+  String get signUpLastName => 'ఇంటి పేరు';
+
+  @override
+  String get signUpEmail => 'ఈమెయిల్';
+
+  @override
+  String get signUpEmailWhy =>
+      'రసీదులు ఇక్కడికే పంపుతాం, ఖాతాను తిరిగి పొందడానికీ దీన్నే వాడతాం.';
+
+  @override
+  String get signUpPasswordOptional =>
+      'ఈమెయిల్‌తో కూడా సైన్ ఇన్ చేయడానికి పాస్‌వర్డ్ సృష్టించండి (ఐచ్ఛికం)';
+
+  @override
+  String get signUpFirstNameRequired => 'మీ మొదటి పేరు నమోదు చేయండి.';
+
+  @override
+  String get signUpLastNameRequired => 'మీ ఇంటి పేరు నమోదు చేయండి.';
+
+  @override
+  String get signUpEmailRequired => 'మీ ఈమెయిల్ చిరునామా నమోదు చేయండి.';
+
+  @override
+  String get signUpEmailInvalid => 'సరైన ఈమెయిల్ చిరునామా నమోదు చేయండి.';
+
+  @override
+  String get signUpPasswordShort =>
+      'కనీసం 10 అక్షరాలు వాడండి, లేదా పాస్‌వర్డ్ ఖాళీగా వదిలేయండి.';
+
+  @override
+  String get signUpFinishDetails => 'కొనసాగడానికి మీ వివరాలు పూర్తి చేయండి.';
+
+  @override
+  String get signUpVerifySent =>
+      'మీ ఈమెయిల్ ధృవీకరణకు లింక్ పంపాం. మీ ఇన్‌బాక్స్ చూడండి.';
+
+  @override
+  String get signUpPasswordHint => 'పాస్‌వర్డ్ (10+ అక్షరాలు)';
+
+  @override
+  String get signUpCreate => 'ఖాతా సృష్టించండి';
+
+  @override
+  String get signUpEmailInUse =>
+      'ఆ ఈమెయిల్‌కు ఇప్పటికే ఖాతా ఉంది. వేరేది వాడండి.';
+
+  @override
+  String get signUpFailed => 'మీ ఖాతాను సృష్టించలేకపోయాం. మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get signUpVerifyAgain =>
+      'మీ నంబర్ ధృవీకరణ గడువు ముగిసింది. నంబర్ మళ్లీ నమోదు చేయండి.';
+
+  @override
+  String get roleMismatchDriver => 'ఈ నంబర్ డ్రైవర్ ఖాతాకు నమోదైంది.';
+
+  @override
+  String get passwordSetSignIn =>
+      'మీ పాస్‌వర్డ్ సెట్ అయింది. మీ ఇమెయిల్ మరియు కొత్త పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.';
 }

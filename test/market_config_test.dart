@@ -36,9 +36,11 @@ import 'package:saaradhigo_rider/state/ride_state.dart';
 
 import 'support/app_config_fixtures.dart';
 
-http.Response _json(Object body, [int status = 200]) =>
-    http.Response(jsonEncode(body), status,
-        headers: {'content-type': 'application/json'});
+http.Response _json(Object body, [int status = 200]) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json'},
+);
 
 MarketConfigStore _store(
   http.Client client, {
@@ -85,7 +87,9 @@ void main() {
     });
 
     test('a partial or empty document falls back field by field', () {
-      final c = MarketConfig.fromData({'country': {'code': 'IN'}});
+      final c = MarketConfig.fromData({
+        'country': {'code': 'IN'},
+      });
       expect(c.dialPrefix, '+91');
       expect(c.currencySymbol, '₹');
       final empty = MarketConfig.fromData({});
@@ -120,45 +124,53 @@ void main() {
       expect(s.current.dialPrefix, '+91');
     });
 
-    test('a good response is adopted and cached; a later failure uses the cache',
-        () async {
-      final good = _store(MockClient((_) async => _json(usBody())));
-      await good.refresh(country: 'US');
-      expect(good.source, 'fresh');
-      expect(good.current.dialPrefix, '+1');
+    test(
+      'a good response is adopted and cached; a later failure uses the cache',
+      () async {
+        final good = _store(MockClient((_) async => _json(usBody())));
+        await good.refresh(country: 'US');
+        expect(good.source, 'fresh');
+        expect(good.current.dialPrefix, '+1');
 
-      // A new process: cache is read before any network.
-      final next = _store(MockClient((_) async => throw Exception('offline')));
-      await next.restoreCached();
-      expect(next.source, 'cached');
-      expect(next.current.currencySymbol, r'$');
-      await next.refresh();
-      expect(next.source, 'cached', reason: 'a failed fetch keeps the cache');
-      expect(next.current.dialPrefix, '+1');
-    });
+        // A new process: cache is read before any network.
+        final next = _store(
+          MockClient((_) async => throw Exception('offline')),
+        );
+        await next.restoreCached();
+        expect(next.source, 'cached');
+        expect(next.current.currencySymbol, r'$');
+        await next.refresh();
+        expect(next.source, 'cached', reason: 'a failed fetch keeps the cache');
+        expect(next.current.dialPrefix, '+1');
+      },
+    );
 
-    test('an unknown country (404) keeps the cached/built-in config, no crash',
-        () async {
-      final notFound = jsonEncode({
-        'status': 'error',
-        'error': {
-          'code': 'UNKNOWN_COUNTRY',
-          'message': "Unknown country 'ZZ'.",
-          'details': {'field': 'country', 'issue': 'x'},
-        },
-      });
-      final s = _store(MockClient((_) async => http.Response(notFound, 404)));
-      await s.refresh(country: 'ZZ');
-      expect(s.source, 'built-in');
-      expect(s.current.countryCode, 'IN');
+    test(
+      'an unknown country (404) keeps the cached/built-in config, no crash',
+      () async {
+        final notFound = jsonEncode({
+          'status': 'error',
+          'error': {
+            'code': 'UNKNOWN_COUNTRY',
+            'message': "Unknown country 'ZZ'.",
+            'details': {'field': 'country', 'issue': 'x'},
+          },
+        });
+        final s = _store(MockClient((_) async => http.Response(notFound, 404)));
+        await s.refresh(country: 'ZZ');
+        expect(s.source, 'built-in');
+        expect(s.current.countryCode, 'IN');
 
-      final cached = _store(MockClient((_) async => _json(usBody())));
-      await cached.refresh(country: 'US');
-      final again = _store(MockClient((_) async => http.Response(notFound, 404)));
-      await again.restoreCached();
-      await again.refresh(country: 'ZZ');
-      expect(again.current.countryCode, 'US');
-    });
+        final cached = _store(MockClient((_) async => _json(usBody())));
+        await cached.refresh(country: 'US');
+        final again = _store(
+          MockClient((_) async => http.Response(notFound, 404)),
+        );
+        await again.restoreCached();
+        await again.refresh(country: 'ZZ');
+        expect(again.current.countryCode, 'US');
+      },
+    );
 
     test(
       'cold start with a stored India session uses the India market',
@@ -235,23 +247,25 @@ void main() {
 
     test('refreshForPhone resolves the signed-in user\'s country', () async {
       final urls = <Uri>[];
-      final s = _store(MockClient((req) async {
-        urls.add(req.url);
-        if (req.url.queryParameters.isEmpty) {
-          return _json({
-            'status': 'success',
-            'data': {
-              'countries': [
-                {'code': 'IN', 'name': 'India', 'calling_code': '91'},
-                {'code': 'US', 'name': 'United States', 'calling_code': '1'},
-              ],
-            },
-          });
-        }
-        return _json(
-          req.url.queryParameters['country'] == 'US' ? usBody() : indiaBody(),
-        );
-      }));
+      final s = _store(
+        MockClient((req) async {
+          urls.add(req.url);
+          if (req.url.queryParameters.isEmpty) {
+            return _json({
+              'status': 'success',
+              'data': {
+                'countries': [
+                  {'code': 'IN', 'name': 'India', 'calling_code': '91'},
+                  {'code': 'US', 'name': 'United States', 'calling_code': '1'},
+                ],
+              },
+            });
+          }
+          return _json(
+            req.url.queryParameters['country'] == 'US' ? usBody() : indiaBody(),
+          );
+        }),
+      );
       await s.refreshForPhone('+12025550123');
       expect(s.current.countryCode, 'US');
       expect(
@@ -262,58 +276,73 @@ void main() {
   });
 
   group('headers on every request', () {
-    test('X-App-Version / Platform / Name on get, post and streamed sends',
-        () async {
-      final seen = <http.BaseRequest>[];
-      final client = AppHttpClient(
-        MockClient((req) async {
-          seen.add(req);
-          return http.Response('{}', 200);
-        }),
-      );
-      await client.get(Uri.parse('https://x.example/a'));
-      await client.post(Uri.parse('https://x.example/b'), body: '{}');
-      await client.send(http.MultipartRequest('PATCH', Uri.parse('https://x.example/c')));
-      expect(seen, hasLength(3));
-      for (final r in seen) {
-        expect(r.headers['X-App-Version'], '1.4.2');
-        expect(r.headers['X-App-Platform'], 'android');
-        expect(r.headers['X-App-Name'], 'rider');
-      }
-    });
+    test(
+      'X-App-Version / Platform / Name on get, post and streamed sends',
+      () async {
+        final seen = <http.BaseRequest>[];
+        final client = AppHttpClient(
+          MockClient((req) async {
+            seen.add(req);
+            return http.Response('{}', 200);
+          }),
+        );
+        await client.get(Uri.parse('https://x.example/a'));
+        await client.post(Uri.parse('https://x.example/b'), body: '{}');
+        await client.send(
+          http.MultipartRequest('PATCH', Uri.parse('https://x.example/c')),
+        );
+        expect(seen, hasLength(3));
+        for (final r in seen) {
+          expect(r.headers['X-App-Version'], '1.4.2');
+          expect(r.headers['X-App-Platform'], 'android');
+          expect(r.headers['X-App-Name'], 'rider');
+        }
+      },
+    );
 
-    test('top-level http.get and http.Client() are covered via runWithClient',
-        () async {
-      final seen = <Map<String, String>>[];
-      await http.runWithClient(() async {
-        await http.get(Uri.parse('https://x.example/a'));
-        final c = http.Client();
-        await c.post(Uri.parse('https://x.example/b'));
-        c.close();
-      }, () => AppHttpClient(MockClient((req) async {
-        seen.add(req.headers);
-        return http.Response('{}', 200);
-      })));
-      expect(seen, hasLength(2));
-      expect(seen.every((h) => h['X-App-Name'] == 'rider'), isTrue);
-    });
+    test(
+      'top-level http.get and http.Client() are covered via runWithClient',
+      () async {
+        final seen = <Map<String, String>>[];
+        await http.runWithClient(
+          () async {
+            await http.get(Uri.parse('https://x.example/a'));
+            final c = http.Client();
+            await c.post(Uri.parse('https://x.example/b'));
+            c.close();
+          },
+          () => AppHttpClient(
+            MockClient((req) async {
+              seen.add(req.headers);
+              return http.Response('{}', 200);
+            }),
+          ),
+        );
+        expect(seen, hasLength(2));
+        expect(seen.every((h) => h['X-App-Name'] == 'rider'), isTrue);
+      },
+    );
   });
 
   group('426 APP_UPDATE_REQUIRED', () {
-    test('is published with the store link and the response is untouched',
-        () async {
-      final body = updateRequiredBody();
-      final client = AppHttpClient(
-        MockClient((_) async => http.Response(body, 426)),
-        UpdateRequiredState.instance,
-      );
-      final res = await client.get(Uri.parse('https://x.example/ride/estimate-fare/'));
-      expect(res.statusCode, 426);
-      expect(res.body, body);
-      final info = UpdateRequiredState.instance.info!;
-      expect(info.storeUrl, contains('play.google.com'));
-      expect(info.message, 'Please update the app to continue.');
-    });
+    test(
+      'is published with the store link and the response is untouched',
+      () async {
+        final body = updateRequiredBody();
+        final client = AppHttpClient(
+          MockClient((_) async => http.Response(body, 426)),
+          UpdateRequiredState.instance,
+        );
+        final res = await client.get(
+          Uri.parse('https://x.example/ride/estimate-fare/'),
+        );
+        expect(res.statusCode, 426);
+        expect(res.body, body);
+        final info = UpdateRequiredState.instance.info!;
+        expect(info.storeUrl, contains('play.google.com'));
+        expect(info.message, 'Please update the app to continue.');
+      },
+    );
 
     test('a 426 that is not ours (or other statuses) shows nothing', () async {
       final client = AppHttpClient(
@@ -321,13 +350,16 @@ void main() {
       );
       await client.get(Uri.parse('https://x.example/a'));
       expect(UpdateRequiredState.instance.info, isNull);
-      final ok = AppHttpClient(MockClient((_) async => http.Response('{}', 500)));
+      final ok = AppHttpClient(
+        MockClient((_) async => http.Response('{}', 500)),
+      );
       await ok.get(Uri.parse('https://x.example/a'));
       expect(UpdateRequiredState.instance.info, isNull);
     });
 
-    testWidgets('shows a blocking update screen with the store button',
-        (tester) async {
+    testWidgets('shows a blocking update screen with the store button', (
+      tester,
+    ) async {
       String? opened;
       await tester.pumpWidget(
         MaterialApp(
@@ -343,8 +375,9 @@ void main() {
       expect(opened, contains('play.google.com'));
     });
 
-    testWidgets('MarketOverlays replaces the app with the update screen',
-        (tester) async {
+    testWidgets('MarketOverlays replaces the app with the update screen', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: MarketOverlays(child: Scaffold(body: Text('THE APP'))),
@@ -361,8 +394,9 @@ void main() {
   });
 
   group('notices', () {
-    testWidgets('a notice shows as a dismissible banner; none shows nothing',
-        (tester) async {
+    testWidgets('a notice shows as a dismissible banner; none shows nothing', (
+      tester,
+    ) async {
       final store = MarketConfigStore.instance;
       await tester.pumpWidget(
         const MaterialApp(
@@ -409,111 +443,154 @@ void main() {
         bookingRefusalMessage(kCityNotLive, city: 'Austin'),
         "We're not in Austin yet.",
       );
-      expect(bookingRefusalMessage(kCityNotLive), "We're not in your area yet.");
+      expect(
+        bookingRefusalMessage(kCityNotLive),
+        "We're not in your area yet.",
+      );
       expect(bookingRefusalMessage(kCityPaused), contains('your area'));
     });
 
-    test('estimate-fare 400 CITY_PAUSED reaches the rider with the city name',
-        () async {
-      MarketConfigStore.instance.debugSet(
-        MarketConfig.fromData((indiaBody()['data'] as Map).cast<String, dynamic>()),
-      );
-      await http.runWithClient(() async {
-        final r = await FareService().estimateFare(
-          pickupLat: 17.4,
-          pickupLng: 78.45,
-          destinationLat: 17.45,
-          destinationLng: 78.5,
-          distanceKm: 5,
-          durationMin: 12,
-          vehicleType: 'car',
+    test(
+      'estimate-fare 400 CITY_PAUSED reaches the rider with the city name',
+      () async {
+        MarketConfigStore.instance.debugSet(
+          MarketConfig.fromData(
+            (indiaBody()['data'] as Map).cast<String, dynamic>(),
+          ),
         );
-        expect(r, isNull);
-      }, () => MockClient((_) async => http.Response(
-            bookingRefusalBody(kCityPaused, 'paused'),
-            400,
-          )));
-      expect(
-        BookingRefusalState.instance.latest!.message,
-        'Rides are paused in Hyderabad right now. Please try again later.',
-      );
-    });
+        await http.runWithClient(
+          () async {
+            final r = await FareService().estimateFare(
+              pickupLat: 17.4,
+              pickupLng: 78.45,
+              destinationLat: 17.45,
+              destinationLng: 78.5,
+              distanceKm: 5,
+              durationMin: 12,
+              vehicleType: 'car',
+            );
+            expect(r, isNull);
+          },
+          () => MockClient(
+            (_) async =>
+                http.Response(bookingRefusalBody(kCityPaused, 'paused'), 400),
+          ),
+        );
+        expect(
+          BookingRefusalState.instance.latest!.message,
+          'Rides are paused in Hyderabad right now. Please try again later.',
+        );
+      },
+    );
 
     test('a different 400 is not reported as a refusal', () async {
-      await http.runWithClient(() async {
-        await FareService().estimateFare(
-          pickupLat: 1,
-          pickupLng: 1,
-          destinationLat: 1,
-          destinationLng: 1,
-          distanceKm: 1,
-          durationMin: 1,
-          vehicleType: 'car',
-        );
-      }, () => MockClient((_) async => http.Response(
+      await http.runWithClient(
+        () async {
+          await FareService().estimateFare(
+            pickupLat: 1,
+            pickupLng: 1,
+            destinationLat: 1,
+            destinationLng: 1,
+            distanceKm: 1,
+            durationMin: 1,
+            vehicleType: 'car',
+          );
+        },
+        () => MockClient(
+          (_) async => http.Response(
             bookingRefusalBody('OUT_OF_SERVICE_AREA', 'outside'),
             400,
-          )));
+          ),
+        ),
+      );
       expect(BookingRefusalState.instance.latest, isNull);
     });
 
-    test('a websocket CITY_NOT_LIVE error leaves "searching" and is reported',
-        () async {
-      final container = rp.ProviderContainer();
-      addTearDown(container.dispose);
-      final notifier = container.read(rideNotifierProvider.notifier);
-      notifier.setSearching(vehicleType: 'car');
-      expect(container.read(rideNotifierProvider).status, RideStatus.searchingDriver);
-      notifier.updateFromWebSocket({
-        'type': 'error',
-        'code': 'CITY_NOT_LIVE',
-        'message': 'SaaradhiGo is not available in this area yet.',
-      });
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(rideNotifierProvider).status, RideStatus.none);
-      expect(BookingRefusalState.instance.latest!.code, kCityNotLive);
-      expect(
-        BookingRefusalState.instance.latest!.message,
-        "We're not in your area yet.",
-      );
-    });
+    test(
+      'a websocket CITY_NOT_LIVE error leaves "searching" and is reported',
+      () async {
+        final container = rp.ProviderContainer();
+        addTearDown(container.dispose);
+        final notifier = container.read(rideNotifierProvider.notifier);
+        notifier.setSearching(vehicleType: 'car');
+        expect(
+          container.read(rideNotifierProvider).status,
+          RideStatus.searchingDriver,
+        );
+        notifier.updateFromWebSocket({
+          'type': 'error',
+          'code': 'CITY_NOT_LIVE',
+          'message': 'SaaradhiGo is not available in this area yet.',
+        });
+        await Future<void>.delayed(Duration.zero);
+        expect(container.read(rideNotifierProvider).status, RideStatus.none);
+        expect(BookingRefusalState.instance.latest!.code, kCityNotLive);
+        expect(
+          BookingRefusalState.instance.latest!.message,
+          "We're not in your area yet.",
+        );
+      },
+    );
 
-    testWidgets('the card shows the CITY_NOT_LIVE message and OK dismisses it',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: MarketOverlays(child: Scaffold(body: Text('THE APP'))),
-        ),
-      );
-      BookingRefusalState.instance.report(kCityNotLive);
-      await tester.pump();
-      expect(find.byKey(const Key('booking_refusal_message')), findsOneWidget);
-      expect(find.text("We're not in your area yet."), findsOneWidget);
-      await tester.tap(find.byKey(const Key('booking_refusal_ok')));
-      await tester.pump();
-      expect(find.byKey(const Key('booking_refusal_card')), findsNothing);
-    });
+    testWidgets(
+      'the card shows the CITY_NOT_LIVE message and OK dismisses it',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: MarketOverlays(child: Scaffold(body: Text('THE APP'))),
+          ),
+        );
+        BookingRefusalState.instance.report(kCityNotLive);
+        await tester.pump();
+        expect(
+          find.byKey(const Key('booking_refusal_message')),
+          findsOneWidget,
+        );
+        expect(find.text("We're not in your area yet."), findsOneWidget);
+        await tester.tap(find.byKey(const Key('booking_refusal_ok')));
+        await tester.pump();
+        expect(find.byKey(const Key('booking_refusal_card')), findsNothing);
+      },
+    );
   });
 
   group('service area', () {
     test('no configured city: the built-in Hyderabad area, as before', () {
-      expect(ServiceAreaService.isWithinServiceArea(const LatLng(17.385, 78.4867)), isTrue);
-      expect(ServiceAreaService.isWithinServiceArea(const LatLng(12.97, 77.59)), isFalse);
+      expect(
+        ServiceAreaService.isWithinServiceArea(const LatLng(17.385, 78.4867)),
+        isTrue,
+      );
+      expect(
+        ServiceAreaService.isWithinServiceArea(const LatLng(12.97, 77.59)),
+        isFalse,
+      );
     });
 
     test('configured cities replace the polygon', () {
       MarketConfigStore.instance.debugSet(
-        MarketConfig.fromData((usBody()['data'] as Map).cast<String, dynamic>()),
+        MarketConfig.fromData(
+          (usBody()['data'] as Map).cast<String, dynamic>(),
+        ),
       );
-      expect(ServiceAreaService.isWithinServiceArea(const LatLng(30.2672, -97.7431)), isTrue);
+      expect(
+        ServiceAreaService.isWithinServiceArea(const LatLng(30.2672, -97.7431)),
+        isTrue,
+      );
       // Hyderabad is no longer "in" once the market is the US.
-      expect(ServiceAreaService.isWithinServiceArea(const LatLng(17.385, 78.4867)), isFalse);
+      expect(
+        ServiceAreaService.isWithinServiceArea(const LatLng(17.385, 78.4867)),
+        isFalse,
+      );
     });
   });
 
   group('screens read the market', () {
-    Future<void> pumpLogin(WidgetTester tester, {SignInCountry country = SignInCountry.india}) async {
-      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    Future<void> pumpLogin(
+      WidgetTester tester, {
+      SignInCountry country = SignInCountry.india,
+    }) async {
+      final view =
+          TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
       view.physicalSize = const Size(1200, 3000);
       view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -526,20 +603,23 @@ void main() {
             ChangeNotifierProvider<MarketConfigStore>.value(
               value: MarketConfigStore.instance,
             ),
-            ChangeNotifierProvider<AuthProvider>(
-              create: (_) => AuthProvider(),
-            ),
+            ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
           ],
-          child: MaterialApp(home: LoginScreen(countryResolver: () async => country)),
+          child: MaterialApp(
+            home: LoginScreen(countryResolver: () async => country),
+          ),
         ),
       );
       await tester.pumpAndSettle();
     }
 
-    testWidgets('India config: the phone field shows +91 exactly as today',
-        (tester) async {
+    testWidgets('India config: the phone field shows +91 exactly as today', (
+      tester,
+    ) async {
       MarketConfigStore.instance.debugSet(
-        MarketConfig.fromData((indiaBody()['data'] as Map).cast<String, dynamic>()),
+        MarketConfig.fromData(
+          (indiaBody()['data'] as Map).cast<String, dynamic>(),
+        ),
       );
       await pumpLogin(tester);
       expect(find.text('+91'), findsOneWidget);
@@ -548,7 +628,9 @@ void main() {
 
     testWidgets('US config: the phone field shows +1', (tester) async {
       MarketConfigStore.instance.debugSet(
-        MarketConfig.fromData((usBody()['data'] as Map).cast<String, dynamic>()),
+        MarketConfig.fromData(
+          (usBody()['data'] as Map).cast<String, dynamic>(),
+        ),
       );
       await pumpLogin(tester, country: SignInCountry.usa);
       expect(find.text('+1'), findsOneWidget);
@@ -556,9 +638,9 @@ void main() {
     });
 
     Future<void> pumpAddMoney(WidgetTester tester) async {
-      final router = GoRouter(routes: [
-        GoRoute(path: '/', builder: (_, _) => const AddMoneyScreen()),
-      ]);
+      final router = GoRouter(
+        routes: [GoRoute(path: '/', builder: (_, _) => const AddMoneyScreen())],
+      );
       addTearDown(router.dispose);
       await tester.pumpWidget(
         MultiProvider(
@@ -576,21 +658,27 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('India config: wallet top-up shows the rupee exactly as today',
-        (tester) async {
-      MarketConfigStore.instance.debugSet(
-        MarketConfig.fromData((indiaBody()['data'] as Map).cast<String, dynamic>()),
-      );
-      await pumpAddMoney(tester);
-      final field = tester.widget<TextField>(find.byType(TextField).first);
-      expect(field.decoration!.prefixText, '₹ ');
-      expect(find.text('+ ₹100'), findsOneWidget);
-      expect(find.textContaining(r'$'), findsNothing);
-    });
+    testWidgets(
+      'India config: wallet top-up shows the rupee exactly as today',
+      (tester) async {
+        MarketConfigStore.instance.debugSet(
+          MarketConfig.fromData(
+            (indiaBody()['data'] as Map).cast<String, dynamic>(),
+          ),
+        );
+        await pumpAddMoney(tester);
+        final field = tester.widget<TextField>(find.byType(TextField).first);
+        expect(field.decoration!.prefixText, '₹ ');
+        expect(find.text('+ ₹100'), findsOneWidget);
+        expect(find.textContaining(r'$'), findsNothing);
+      },
+    );
 
     testWidgets('US config: wallet top-up shows dollars', (tester) async {
       MarketConfigStore.instance.debugSet(
-        MarketConfig.fromData((usBody()['data'] as Map).cast<String, dynamic>()),
+        MarketConfig.fromData(
+          (usBody()['data'] as Map).cast<String, dynamic>(),
+        ),
       );
       await pumpAddMoney(tester);
       final field = tester.widget<TextField>(find.byType(TextField).first);
@@ -599,8 +687,9 @@ void main() {
       expect(find.textContaining('₹'), findsNothing);
     });
 
-    testWidgets('the coming-soon overlay names the configured cities',
-        (tester) async {
+    testWidgets('the coming-soon overlay names the configured cities', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(home: Scaffold(body: ComingSoonOverlay())),
       );

@@ -24,16 +24,14 @@ void main() {
             as Map<String, dynamic>;
     final te = arb('te');
     final hi = arb('hi');
-    expect([te['themeDark'], te['themeLight'], te['themeAutomatic']], [
-      'డార్క్ (నలుపు, బంగారు)',
-      'లైట్',
-      'ఆటోమేటిక్',
-    ]);
-    expect([hi['themeDark'], hi['themeLight'], hi['themeAutomatic']], [
-      'डार्क (काला और सुनहरा)',
-      'लाइट',
-      'ऑटोमैटिक',
-    ]);
+    expect(
+      [te['themeDark'], te['themeLight'], te['themeAutomatic']],
+      ['డార్క్ (నలుపు, బంగారు)', 'లైట్', 'ఆటోమేటిక్'],
+    );
+    expect(
+      [hi['themeDark'], hi['themeLight'], hi['themeAutomatic']],
+      ['डार्क (काला और सुनहरा)', 'लाइट', 'ऑटोमैटिक'],
+    );
     for (final k in ['themeDark', 'themeLight', 'themeAutomatic']) {
       expect(te['@$k']['description'], 'needs native review');
       expect(hi['@$k']['description'], 'needs native review');

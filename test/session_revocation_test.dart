@@ -46,8 +46,7 @@ class _HostileSecureStorage extends FlutterSecureStoragePlatform {
   Future<bool> containsKey({
     required String key,
     required Map<String, String> options,
-  }) async =>
-      data.containsKey(key);
+  }) async => data.containsKey(key);
 
   @override
   Future<void> delete({
@@ -77,14 +76,12 @@ class _HostileSecureStorage extends FlutterSecureStoragePlatform {
   Future<String?> read({
     required String key,
     required Map<String, String> options,
-  }) async =>
-      data[key];
+  }) async => data[key];
 
   @override
   Future<Map<String, String>> readAll({
     required Map<String, String> options,
-  }) async =>
-      data;
+  }) async => data;
 
   @override
   Future<void> write({
@@ -124,8 +121,11 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('access_token'), isNull);
-      expect(prefs.getBool('auth_session_revoked'), isNull,
-          reason: 'a successful logout should leave no trace');
+      expect(
+        prefs.getBool('auth_session_revoked'),
+        isNull,
+        reason: 'a successful logout should leave no trace',
+      );
     });
 
     test('a later login is readable again', () async {
@@ -150,13 +150,17 @@ void main() {
       await expectLater(TokenStore.clear(), completes);
     });
 
-    test('it still attempts both keys -- one failure shields neither',
-        () async {
-      await TokenStore.clear();
+    test(
+      'it still attempts both keys -- one failure shields neither',
+      () async {
+        await TokenStore.clear();
 
-      expect(store.deleteAttempts, containsAll(['access_token',
-        'refresh_token']));
-    });
+        expect(
+          store.deleteAttempts,
+          containsAll(['access_token', 'refresh_token']),
+        );
+      },
+    );
 
     test('the prefs copies are still removed', () async {
       // The half that was already fixed. Asserted so it stays fixed.
@@ -186,8 +190,11 @@ void main() {
       TokenStore.resetSessionRevocationCacheForTests();
 
       expect(store.data['access_token'], 'live-access-token');
-      expect(await TokenStore.readAccessToken(), isNull,
-          reason: 'this is the cold start that used to restore the session');
+      expect(
+        await TokenStore.readAccessToken(),
+        isNull,
+        reason: 'this is the cold start that used to restore the session',
+      );
     });
 
     test('the prefs migration path cannot resurrect it either', () async {
