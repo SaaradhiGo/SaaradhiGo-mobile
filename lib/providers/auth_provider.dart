@@ -14,7 +14,18 @@ import '../l10n/current_strings.dart';
 enum SignInResult { signedIn, noAccount, roleMismatch, failed }
 
 /// How finishing sign-up ended.
-enum SignUpResult { signedIn, emailInUse, verifyAgain, roleMismatch, failed }
+///
+/// [signInWithEmail]: the account and its password exist, but the fresh
+/// email sign-in after the password change failed; the session is cleared
+/// (the change revoked its refresh token) and the rider signs in by email.
+enum SignUpResult {
+  signedIn,
+  emailInUse,
+  verifyAgain,
+  roleMismatch,
+  signInWithEmail,
+  failed,
+}
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
@@ -830,6 +841,10 @@ class AuthProvider extends ChangeNotifier {
   /// proof is spent by then.
   String? _signUpSessionPhone;
 
+  /// Sign-up holds a session but the details step has not finished: the
+  /// rider may not leave it without a name.
+  bool get signUpSessionHeld => _signUpSessionPhone != null;
+
   /// Signs in with the SMS code. Never creates an account: an unknown number
   /// comes back as [SignInResult.noAccount] with [signUpProof] set (the
   /// server answers 404 AUTH_ACCOUNT_NOT_FOUND with a phone_proof).
@@ -963,8 +978,18 @@ class AuthProvider extends ChangeNotifier {
         if (!_ok(set)) return _signUpFailed(set);
         // The password change revoked every refresh token, this one too.
         _setLoading(false);
-        await loginWithEmail(email: mail, password: password ?? '');
+        final failed = await loginWithEmail(
+          email: mail,
+          password: password ?? '',
+        );
         _setLoading(true);
+        if (failed != null) {
+          // Never carry on with a revoked refresh token.
+          await _apiService.clearSession();
+          _signUpSessionPhone = null;
+          _setError(sgStringsNow().passwordSetSignIn);
+          return SignUpResult.signInWithEmail;
+        }
         _setError(null);
       }
       _signUpSessionPhone = null;

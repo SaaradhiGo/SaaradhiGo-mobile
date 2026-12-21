@@ -31,6 +31,7 @@ class LoginScreen extends StatefulWidget {
     this.returnReason,
     this.next,
     this.startInSignUp = false,
+    this.startInEmail = false,
   });
 
   /// Arrived here because the session ended: says to log in again.
@@ -45,6 +46,10 @@ class LoginScreen extends StatefulWidget {
 
   /// Opens on "Create your account" (tests, proof shots).
   final bool startInSignUp;
+
+  /// Opens on email + password (after sign-up set a password but could not
+  /// sign in with it).
+  final bool startInEmail;
 
   /// Which country a fresh install starts on (SIM, network, then device locale).
   /// A parameter so a test can answer without a phone.
@@ -68,7 +73,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _mfaController = TextEditingController();
 
-  LoginMode _mode = LoginMode.mobile;
+  late LoginMode _mode = widget.startInEmail
+      ? LoginMode.email
+      : LoginMode.mobile;
   bool _showPassword = false;
 
   /// "Create your account": the same number and code, then the name step.
@@ -86,11 +93,34 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.next != null) pendingNext = widget.next;
+    // This screen's own target, or none: never one left by an earlier
+    // sign-in screen.
+    pendingNext = widget.next;
+    if (_fromApp) {
+      // Opened from inside the app: keep the market and language the rider
+      // is in. The SIM could flip a US guest back to +91 and English.
+      final current = _currentCountryCode();
+      _country = current == SignInCountry.usa.isoCode
+          ? SignInCountry.usa
+          : SignInCountry.india;
+      _countryPicked = true;
+      return;
+    }
     widget.countryResolver().then((c) {
       if (!mounted || _countryPicked) return;
       _setCountry(c);
     });
+  }
+
+  String? _currentCountryCode() {
+    try {
+      return Provider.of<MarketConfigStore>(
+        context,
+        listen: false,
+      ).current.countryCode;
+    } on ProviderNotFoundException {
+      return MarketConfigStore.instance.current.countryCode;
+    }
   }
 
   /// Sets the country and switches the app's market to it, so the OTP request,
@@ -352,6 +382,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    // Gone by Back or pop without signing in: its target goes with it.
+    // (finishSignIn has already taken it on success.)
+    if (pendingNext != null && pendingNext == widget.next) pendingNext = null;
     _revealTimer?.cancel();
     _phoneController.dispose();
     _emailController.dispose();

@@ -45,10 +45,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get langChooseTitle => 'Elige tu idioma';
 
   @override
-  String get phoneTitle => 'Tu número de celular';
+  String get phoneTitle => 'Tu número de móvil';
 
   @override
-  String get phoneHint => 'Número de celular';
+  String get phoneHint => 'Número de móvil';
 
   @override
   String get sendCode => 'Enviar código';
@@ -63,7 +63,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get countryUnitedStates => 'Estados Unidos';
 
   @override
-  String get signInHeading => 'Ingresa tu número de celular';
+  String get signInHeading => 'Ingresa tu número de móvil';
 
   @override
   String get signInContinue => 'Continuar';
@@ -78,14 +78,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get useEmail => 'Usar correo en su lugar';
 
   @override
-  String get useMobile => 'Usar número de celular en su lugar';
+  String get useMobile => 'Usar número de móvil en su lugar';
 
   @override
   String get termsLine =>
       'Al continuar, aceptas los Términos de servicio y la Política de privacidad.';
 
   @override
-  String get smsConsentLine => 'Pueden aplicar tarifas de mensajes y datos.';
+  String get smsConsentLine => 'Pueden aplicarse tarifas de mensajes y datos.';
 
   @override
   String get paidByCash => 'PAGADO EN EFECTIVO';
@@ -2193,4 +2193,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get roleMismatchDriver =>
       'Este número está registrado para una cuenta de conductor.';
+
+  @override
+  String get passwordSetSignIn =>
+      'Tu contraseña está lista. Inicia sesión con tu correo y tu nueva contraseña.';
 }

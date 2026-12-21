@@ -97,6 +97,16 @@ class _FakeAuth implements AuthApiClient {
     String? email,
   }) async {
     calls.add('name:$fullName');
+    if (email == 'taken@example.com') {
+      return {
+        'status': 'error',
+        'error': {
+          'code': 'AUTH_VALIDATION_ERROR',
+          'details': {'field': 'email'},
+        },
+        '_status': 400,
+      };
+    }
     return {'status': 'success', '_status': 200};
   }
 
@@ -650,6 +660,74 @@ void main() {
       expect(find.text('Wallet page'), findsNothing);
       await _enterNumberAndCode(tester, _known);
       expect(_stack(w), ['/home', '/wallet']);
+    });
+  });
+
+  testWidgets('a Wallet deep link left with Back is forgotten: Book, sign '
+      'in, and only the booking shows', (tester) async {
+    await _run(tester, (w) async {
+      await _exploreToFares(tester, w);
+      w.router.push('/wallet');
+      await _settle(tester, 6);
+      expect(_stack(w), ['/home', '/route-map', '/login']);
+      expect(pendingNext, '/wallet');
+
+      // System Back, not "Not now".
+      await tester.binding.handlePopRoute();
+      await _settle(tester, 6);
+      expect(_stack(w), ['/home', '/route-map']);
+      expect(pendingNext, isNull);
+
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+      await _enterNumberAndCode(tester, _known);
+      expect(_stack(w), ['/home', '/route-map']);
+      expect(find.text('Wallet page'), findsNothing);
+      expect(find.byKey(const Key('choose_book')), findsOneWidget);
+    });
+  });
+
+  testWidgets('once sign-up holds a session the name step cannot be left '
+      'with Back', (tester) async {
+    await _run(tester, (w) async {
+      await _exploreToFares(tester, w);
+      await tester.tap(find.byKey(const Key('choose_book')));
+      await _settle(tester, 6);
+      await _enterNumberAndCode(tester, _unknown);
+      expect(_stack(w).last, '/sign-up-details');
+
+      await tester.enterText(find.byKey(const Key('signup_name')), 'Asha');
+      await tester.enterText(
+        find.byKey(const Key('signup_email')),
+        'taken@example.com',
+      );
+      await _settle(tester, 2);
+      await tester.enterText(
+        find.byKey(const Key('signup_password')),
+        'long-enough-pass',
+      );
+      await tester.tap(find.byKey(const Key('signup_create')));
+      await _settle(tester, 10);
+      // The account exists now (the email was refused afterwards).
+      expect(_stack(w).last, '/sign-up-details');
+
+      await tester.binding.handlePopRoute();
+      await _settle(tester, 4);
+      expect(_stack(w).last, '/sign-up-details');
+      final back = tester.widget<IconButton>(
+        find.byKey(const Key('signup_back')),
+      );
+      expect(back.onPressed, isNull);
+
+      // Without the email it finishes, and back to the same booking.
+      await tester.enterText(find.byKey(const Key('signup_email')), '');
+      await _settle(tester, 2);
+      await tester.tap(find.byKey(const Key('signup_create')));
+      await _settle(tester, 10);
+      expect(_stack(w), ['/home', '/route-map']);
+      expect(w.auth.calls.where((c) => c.startsWith('proof:')), [
+        'proof:sign_up:proof-1',
+      ]);
     });
   });
 

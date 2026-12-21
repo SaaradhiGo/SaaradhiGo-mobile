@@ -17,6 +17,8 @@ import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:saaradhigo_rider/core/maps/placeholder_maps_provider.dart';
 import 'package:saaradhigo_rider/core/maps/sg_map.dart';
+import 'package:saaradhigo_rider/core/market/market_config.dart';
+import 'package:saaradhigo_rider/core/market/market_config_store.dart';
 import 'package:saaradhigo_rider/core/market/sign_in_country.dart';
 import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
@@ -36,6 +38,17 @@ import 'package:saaradhigo_rider/ui/trip_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/rider_ui_fixtures.dart';
+
+const _usMarket = MarketConfig(
+  countryCode: 'US',
+  countryName: 'United States',
+  callingCode: '1',
+  currency: CurrencyConfig(code: 'USD', symbol: r'$'),
+  distanceUnit: 'mi',
+  emergency: EmergencyConfig(number: '911', label: 'Emergency services'),
+  nationalNumberLengths: [10],
+  cities: [],
+);
 
 final String? _dir = Platform.environment['PROOF_DIR'];
 
@@ -447,8 +460,13 @@ void main() {
               deviceToken: () async => null,
             ),
           );
-          // Opened by Book as a guest: why we ask, and "Not now".
+          // Opened by Book as a guest: why we ask, and "Not now". It keeps
+          // the market the guest is browsing in.
           await prepare(country);
+          final store = MarketConfigStore.instance;
+          final before = store.current;
+          if (country == SignInCountry.usa) store.debugSet(_usMarket);
+          addTearDown(() => store.debugSet(before));
           await shot(
             tester,
             d,

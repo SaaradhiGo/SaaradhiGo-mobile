@@ -1260,5 +1260,7 @@
   "signUpVerifyAgain": "Your number's verification expired. Enter the number again.",
   "@signUpVerifyAgain": {"description": "Create account: the number's verification expired or was used."},
   "roleMismatchDriver": "This number is registered for a driver account.",
-  "@roleMismatchDriver": {"description": "Sign-in: the number belongs to a driver account (HTTP 409 AUTH_ROLE_MISMATCH)."}
+  "@roleMismatchDriver": {"description": "Sign-in: the number belongs to a driver account (HTTP 409 AUTH_ROLE_MISMATCH)."},
+  "passwordSetSignIn": "Your password is set. Sign in with your email and new password.",
+  "@passwordSetSignIn": {"description": "Sign-up: the password was set but the automatic sign-in failed."}
 }

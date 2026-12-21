@@ -2182,4 +2182,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get roleMismatchDriver =>
       'This number is registered for a driver account.';
+
+  @override
+  String get passwordSetSignIn =>
+      'Your password is set. Sign in with your email and new password.';
 }

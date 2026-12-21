@@ -49,8 +49,23 @@ String? guestRedirect(Uri uri) {
   return signInLocation(reason: SignInReason.account, next: uri.toString());
 }
 
+/// Where the app opens. A token holder whose account has no name yet (sign-up
+/// left before the name step) finishes profile setup first.
+String launchLocation({
+  required bool firstLaunch,
+  String? token,
+  String? fullName,
+}) {
+  if (firstLaunch) return '/splash';
+  if (token == null || token.isEmpty) return '/login';
+  if ((fullName ?? '').trim().isEmpty) return '/profile-setup';
+  return '/home';
+}
+
 /// The screen sign-in was asked for by (the `next` of [signInLocation]);
-/// set by the sign-in screen, used once by [finishSignIn].
+/// set by each sign-in screen as it opens (null when it has none), cleared
+/// when that screen goes away by Back, pop or "Not now", and used once by
+/// [finishSignIn].
 String? pendingNext;
 
 /// Runs [then] now for a signed-in rider. For a guest, opens sign-in on top of

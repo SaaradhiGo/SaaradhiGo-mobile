@@ -1261,5 +1261,7 @@
   "signUpVerifyAgain": "आपके नंबर की पुष्टि की समय-सीमा खत्म हो गई। नंबर फिर से डालें।",
   "@signUpVerifyAgain": {"description": "needs native review"},
   "roleMismatchDriver": "यह नंबर ड्राइवर खाते के लिए रजिस्टर है।",
-  "@roleMismatchDriver": {"description": "needs native review"}
+  "@roleMismatchDriver": {"description": "needs native review"},
+  "passwordSetSignIn": "आपका पासवर्ड सेट हो गया है। अपने ईमेल और नए पासवर्ड से साइन इन करें।",
+  "@passwordSetSignIn": {"description": "needs native review"}
 }

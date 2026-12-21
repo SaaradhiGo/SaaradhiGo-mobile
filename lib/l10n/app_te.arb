@@ -1261,5 +1261,7 @@
   "signUpVerifyAgain": "మీ నంబర్ ధృవీకరణ గడువు ముగిసింది. నంబర్ మళ్లీ నమోదు చేయండి.",
   "@signUpVerifyAgain": {"description": "needs native review"},
   "roleMismatchDriver": "ఈ నంబర్ డ్రైవర్ ఖాతాకు నమోదైంది.",
-  "@roleMismatchDriver": {"description": "needs native review"}
+  "@roleMismatchDriver": {"description": "needs native review"},
+  "passwordSetSignIn": "మీ పాస్‌వర్డ్ సెట్ అయింది. మీ ఇమెయిల్ మరియు కొత్త పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.",
+  "@passwordSetSignIn": {"description": "needs native review"}
 }

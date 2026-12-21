@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/guest_session.dart';
 import '../../navigation/auth_gate.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/push_notification_service.dart';
@@ -92,6 +93,9 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
       case SignUpResult.emailInUse:
       case SignUpResult.failed:
         _say(auth.error ?? l.signUpFailed);
+      case SignUpResult.signInWithEmail:
+        _say(auth.error ?? l.signUpFailed);
+        _toEmailSignIn();
       case SignUpResult.verifyAgain:
       case SignUpResult.roleMismatch:
         // Back to the number: this proof is spent, or the number is a
@@ -99,6 +103,28 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
         _say(auth.error ?? l.signUpFailed);
         _backToNumber();
     }
+  }
+
+  /// The password is set but signing in with it failed: replace the sign-in
+  /// screens with email sign-in, over the screen sign-in was opened from.
+  void _toEmailSignIn() {
+    final router = GoRouter.of(context);
+    final matches = router.routerDelegate.currentConfiguration.matches;
+    var n = 0;
+    for (final m in matches.reversed) {
+      if (!kAuthRoutes.contains(m.matchedLocation)) break;
+      n++;
+    }
+    if (n == 0 || n >= matches.length) {
+      router.go('/login?mode=email');
+      return;
+    }
+    // Opened from inside the app: back to browsing as a guest underneath.
+    GuestSession.instance.enter();
+    for (var i = 0; i < n; i++) {
+      router.pop();
+    }
+    router.push('/login?mode=email&return=account');
   }
 
   /// Pops this step and the code screen, back to the number.
@@ -128,97 +154,108 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     final auth = context.watch<AuthProvider>();
     final layout = SgLayout.of(context);
     final withEmail = _email.text.trim().isNotEmpty;
-    return Scaffold(
-      backgroundColor: SgColors.bg000,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: layout.maxContentWidth),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                SgSpace.s5,
-                SgSpace.s2,
-                SgSpace.s5,
-                SgSpace.s5,
-              ),
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(
-                    key: const Key('signup_back'),
-                    tooltip: l.back,
-                    constraints: const BoxConstraints(
-                      minWidth: kSgTouch,
-                      minHeight: kSgTouch,
+    // Once sign-up holds a session the account exists: no way out of this
+    // step without a name.
+    final locked = auth.signUpSessionHeld;
+    return PopScope(
+      canPop: !locked,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _say(l.signUpNameRequired);
+      },
+      child: Scaffold(
+        backgroundColor: SgColors.bg000,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: layout.maxContentWidth),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  SgSpace.s5,
+                  SgSpace.s2,
+                  SgSpace.s5,
+                  SgSpace.s5,
+                ),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      key: const Key('signup_back'),
+                      tooltip: l.back,
+                      constraints: const BoxConstraints(
+                        minWidth: kSgTouch,
+                        minHeight: kSgTouch,
+                      ),
+                      padding: EdgeInsets.zero,
+                      onPressed: locked ? null : () => context.pop(),
+                      icon: SgIcon(SgIcons.back, size: 24, color: SgColors.ink),
                     ),
-                    padding: EdgeInsets.zero,
-                    onPressed: () => context.pop(),
-                    icon: SgIcon(SgIcons.back, size: 24, color: SgColors.ink),
                   ),
-                ),
-                SizedBox(height: SgSpace.s3),
-                Text(l.createAccountHeading, style: SgText.caption),
-                SizedBox(height: SgSpace.s1),
-                Text(l.signUpNameTitle, style: SgText.title),
-                SizedBox(height: SgSpace.s3),
-                _Field(
-                  key: const Key('signup_name'),
-                  controller: _name,
-                  hint: l.signUpNameHint,
-                  keyboardType: TextInputType.name,
-                  capitalization: TextCapitalization.words,
-                  autofillHints: const [AutofillHints.name],
-                ),
-                SizedBox(height: SgSpace.s5),
-                Text(l.signUpEmailOptional, style: SgText.label),
-                SizedBox(height: SgSpace.s1),
-                Text(l.signUpEmailHelp, style: SgText.caption),
-                SizedBox(height: SgSpace.s2),
-                _Field(
-                  key: const Key('signup_email'),
-                  controller: _email,
-                  hint: 'you@example.com',
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                ),
-                if (withEmail) ...[
+                  SizedBox(height: SgSpace.s3),
+                  Text(l.createAccountHeading, style: SgText.caption),
+                  SizedBox(height: SgSpace.s1),
+                  Text(l.signUpNameTitle, style: SgText.title),
                   SizedBox(height: SgSpace.s3),
                   _Field(
-                    key: const Key('signup_password'),
-                    controller: _password,
-                    hint: l.signUpPasswordHint,
-                    obscure: !_showPassword,
-                    autofillHints: const [AutofillHints.newPassword],
-                    suffix: IconButton(
-                      key: const Key('signup_password_visibility'),
-                      onPressed: () =>
-                          setState(() => _showPassword = !_showPassword),
-                      icon: Icon(
-                        _showPassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        color: SgColors.inkMuted,
-                        size: 20,
+                    key: const Key('signup_name'),
+                    controller: _name,
+                    hint: l.signUpNameHint,
+                    keyboardType: TextInputType.name,
+                    capitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.name],
+                  ),
+                  SizedBox(height: SgSpace.s5),
+                  Text(l.signUpEmailOptional, style: SgText.label),
+                  SizedBox(height: SgSpace.s1),
+                  Text(l.signUpEmailHelp, style: SgText.caption),
+                  SizedBox(height: SgSpace.s2),
+                  _Field(
+                    key: const Key('signup_email'),
+                    controller: _email,
+                    hint: 'you@example.com',
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                  ),
+                  if (withEmail) ...[
+                    SizedBox(height: SgSpace.s3),
+                    _Field(
+                      key: const Key('signup_password'),
+                      controller: _password,
+                      hint: l.signUpPasswordHint,
+                      obscure: !_showPassword,
+                      autofillHints: const [AutofillHints.newPassword],
+                      suffix: IconButton(
+                        key: const Key('signup_password_visibility'),
+                        onPressed: () =>
+                            setState(() => _showPassword = !_showPassword),
+                        icon: Icon(
+                          _showPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          color: SgColors.inkMuted,
+                          size: 20,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-                SizedBox(height: SgSpace.s5),
-                if (auth.isLoading)
-                  SizedBox(
-                    height: layout.buttonHeight,
-                    child: Center(
-                      child: CircularProgressIndicator(color: SgColors.gold500),
+                  ],
+                  SizedBox(height: SgSpace.s5),
+                  if (auth.isLoading)
+                    SizedBox(
+                      height: layout.buttonHeight,
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: SgColors.gold500,
+                        ),
+                      ),
+                    )
+                  else
+                    SgPrimaryButton(
+                      key: const Key('signup_create'),
+                      label: l.signUpCreate,
+                      onPressed: _create,
                     ),
-                  )
-                else
-                  SgPrimaryButton(
-                    key: const Key('signup_create'),
-                    label: l.signUpCreate,
-                    onPressed: _create,
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

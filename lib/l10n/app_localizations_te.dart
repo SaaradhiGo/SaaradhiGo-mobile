@@ -2170,4 +2170,8 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get roleMismatchDriver => 'ఈ నంబర్ డ్రైవర్ ఖాతాకు నమోదైంది.';
+
+  @override
+  String get passwordSetSignIn =>
+      'మీ పాస్‌వర్డ్ సెట్ అయింది. మీ ఇమెయిల్ మరియు కొత్త పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.';
 }

@@ -3887,6 +3887,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This number is registered for a driver account.'**
   String get roleMismatchDriver;
+
+  /// Sign-up: the password was set but the automatic sign-in failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is set. Sign in with your email and new password.'**
+  String get passwordSetSignIn;
 }
 
 class _AppLocalizationsDelegate

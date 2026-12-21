@@ -171,6 +171,11 @@ Future<void> _main() async {
   final isFirstLaunch = prefs.getBool('isFirstLaunch') ?? true;
   final token = prefs.getString('access_token');
   final isLoggedIn = token != null && token.isNotEmpty;
+  final initialLocation = launchLocation(
+    firstLaunch: isFirstLaunch,
+    token: token,
+    fullName: prefs.getString('profile_full_name'),
+  );
 
   runApp(
     // Wrapped so a non-production build is identifiable in the hand.
@@ -206,6 +211,7 @@ Future<void> _main() async {
           child: SaaradhiGoApp(
             isFirstLaunch: isFirstLaunch,
             isLoggedIn: isLoggedIn,
+            initialLocation: initialLocation,
           ),
         ),
       ),
@@ -217,10 +223,14 @@ class SaaradhiGoApp extends StatefulWidget {
   final bool isFirstLaunch;
   final bool isLoggedIn;
 
+  /// From [launchLocation]; null works it out from the two flags above.
+  final String? initialLocation;
+
   const SaaradhiGoApp({
     super.key,
     required this.isFirstLaunch,
     required this.isLoggedIn,
+    this.initialLocation,
   });
 
   @override
@@ -258,9 +268,9 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
 
   GoRouter _buildRouter() {
     return GoRouter(
-      initialLocation: isFirstLaunch
-          ? '/splash'
-          : (isLoggedIn ? '/home' : '/login'),
+      initialLocation:
+          widget.initialLocation ??
+          (isFirstLaunch ? '/splash' : (isLoggedIn ? '/home' : '/login')),
       // A guest opening a screen that needs an account goes to sign-in.
       redirect: (context, state) => guestRedirect(state.uri),
       routes: <RouteBase>[
@@ -277,6 +287,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                 .where((r) => r.name == state.uri.queryParameters['return'])
                 .firstOrNull,
             next: state.uri.queryParameters['next'],
+            startInEmail: state.uri.queryParameters['mode'] == 'email',
           ),
         ),
         GoRoute(

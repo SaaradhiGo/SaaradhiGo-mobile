@@ -1,3 +1,9 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:saaradhigo_rider/navigation/auth_gate.dart';
+import 'package:saaradhigo_rider/services/token_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
@@ -577,6 +583,105 @@ void main() {
       );
       expect(r, SignUpResult.failed);
       expect(auth.signUpProof, 'proof-1');
+    });
+    test('password set but the email sign-in fails: the revoked session is '
+        'cleared and the rider is sent to email sign-in', () async {
+      final api = _FakeAuthApiClient()
+        ..proofLogin['sign_up'] = session(created: true)
+        ..emailLoginResponse = {
+          '_error': {'code': 'AUTH_INVALID_CREDENTIALS'},
+        };
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      final r = await auth.completeSignUp(
+        phone: '+19865550100',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+        email: 'asha@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(r, SignUpResult.signInWithEmail);
+      expect(api.passwordsSet, ['long-enough-pass']);
+      expect(api.clearSessionCalled, isTrue);
+      expect(auth.signUpSessionHeld, isFalse);
+      expect(
+        auth.error,
+        'Your password is set. Sign in with your email and new password.',
+      );
+    });
+
+    test('the details step is locked once sign-up holds a session', () async {
+      final api = _FakeAuthApiClient()
+        ..proofLogin['sign_up'] = session(created: true)
+        ..saveDetailsResponse = {
+          'status': 'error',
+          'error': {'code': 'AUTH_EMAIL_IN_USE'},
+          '_status': 400,
+        };
+      final auth = AuthProvider(apiService: api);
+      await auth.initializationFuture;
+      expect(auth.signUpSessionHeld, isFalse);
+      await auth.completeSignUp(
+        phone: '+919000000001',
+        phoneProof: 'proof-1',
+        fullName: 'Asha',
+        email: 'taken@example.com',
+        password: 'long-enough-pass',
+      );
+      expect(auth.signUpSessionHeld, isTrue);
+      await auth.logout();
+      expect(auth.signUpSessionHeld, isFalse);
+    });
+
+    test('unknown number through the real ApiService: the 404 body reaches '
+        'the provider and no session is stored', () async {
+      final requests = <http.Request>[];
+      final client = MockClient((r) async {
+        requests.add(r);
+        return http.Response(
+          jsonEncode({
+            'status': 'error',
+            'error': {
+              'code': 'AUTH_ACCOUNT_NOT_FOUND',
+              'message': 'There is no account for this number yet.',
+            },
+            'data': {'phone_proof': 'proof-real', 'expires_in': 600},
+          }),
+          404,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final auth = AuthProvider(apiService: ApiService(client: client));
+      await auth.initializationFuture;
+      GuestSession.instance.enter();
+
+      final r = await auth.signInWithCode('+919000000001', '123456', null);
+
+      expect(r, SignInResult.noAccount);
+      expect(auth.signUpProof, 'proof-real');
+      expect(requests.single.url.path, endsWith('/auth/login/'));
+      expect(jsonDecode(requests.single.body)['intent'], 'sign_in');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('access_token'), isNull);
+      expect(await TokenStore.readAccessToken(), isNull);
+      expect(GuestSession.instance.isGuest, isTrue);
+    });
+  });
+
+  group('launchLocation', () {
+    test('first launch, signed out, signed in, and a token without a name', () {
+      expect(launchLocation(firstLaunch: true), '/splash');
+      expect(launchLocation(firstLaunch: false), '/login');
+      expect(
+        launchLocation(firstLaunch: false, token: 't', fullName: 'Ravi'),
+        '/home',
+      );
+      // Sign-up left before the name step: profile setup, not home.
+      expect(launchLocation(firstLaunch: false, token: 't'), '/profile-setup');
+      expect(
+        launchLocation(firstLaunch: false, token: 't', fullName: '  '),
+        '/profile-setup',
+      );
     });
   });
 }

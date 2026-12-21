@@ -155,6 +155,6 @@ void main() {
     await _restore(system: 'es', market: 'IN');
     await pumpLogin(tester, SignInCountry.usa);
     expect(SgAppearance.instance.language, 'es');
-    expect(find.text('Ingresa tu número de celular'), findsWidgets);
+    expect(find.text('Ingresa tu número de móvil'), findsWidgets);
   });
 }

@@ -17,7 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_appearance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:saaradhigo_rider/core/market/market_config.dart';
 import 'package:saaradhigo_rider/core/market/market_config_store.dart';
+import 'package:saaradhigo_rider/navigation/auth_gate.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/screens/auth/login_screen.dart';
 import 'package:saaradhigo_rider/services/api_service.dart';
@@ -487,5 +489,55 @@ void main() {
       await restored({}, 'te');
       expect(SgAppearance.instance.hasSavedLanguage, isFalse);
     });
+  });
+
+  testWidgets('sign-in opened from inside the app keeps the current market '
+      'and language, whatever the SIM says', (tester) async {
+    const us = MarketConfig(
+      countryCode: 'US',
+      countryName: 'United States',
+      callingCode: '1',
+      currency: CurrencyConfig(code: 'USD', symbol: r'$'),
+      distanceUnit: 'mi',
+      emergency: EmergencyConfig(number: '911', label: 'Emergency services'),
+      nationalNumberLengths: [10],
+      cities: [],
+    );
+    final store = MarketConfigStore.instance;
+    final before = store.current;
+    store.debugSet(us);
+    addTearDown(() => store.debugSet(before));
+    SgAppearance.instance.setMarket('US');
+    await SgAppearance.instance.setLanguage('es');
+    addTearDown(() => SgAppearance.instance.setMarket('IN'));
+
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => LoginScreen(
+            returnReason: SignInReason.book,
+            // The SIM says India: must not win over the rider's market.
+            countryResolver: () async => SignInCountry.india,
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<MarketConfigStore>.value(
+        value: store,
+        child: ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(apiService: api),
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('+1'), findsWidgets);
+    expect(find.text('+91'), findsNothing);
+    expect(store.current.countryCode, 'US');
+    expect(SgAppearance.instance.language, 'es');
   });
 }

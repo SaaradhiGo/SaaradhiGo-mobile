@@ -2160,4 +2160,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get roleMismatchDriver => 'यह नंबर ड्राइवर खाते के लिए रजिस्टर है।';
+
+  @override
+  String get passwordSetSignIn =>
+      'आपका पासवर्ड सेट हो गया है। अपने ईमेल और नए पासवर्ड से साइन इन करें।';
 }
