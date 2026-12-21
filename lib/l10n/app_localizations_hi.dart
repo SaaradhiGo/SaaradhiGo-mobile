@@ -85,8 +85,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'जारी रखकर आप सेवा की शर्तों और गोपनीयता नीति से सहमत होते हैं।';
 
   @override
-  String get smsConsentLine =>
-      'हम आपको एक बार उपयोग होने वाला कोड SMS करेंगे। संदेश और डेटा शुल्क लागू हो सकते हैं।';
+  String get smsConsentLine => 'संदेश और डेटा शुल्क लागू हो सकते हैं।';
 
   @override
   String get paidByCash => 'नकद से भुगतान किया';

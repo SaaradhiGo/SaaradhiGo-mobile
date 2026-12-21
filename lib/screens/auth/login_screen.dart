@@ -3,6 +3,7 @@ import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -611,24 +612,29 @@ class _PhoneField extends StatelessWidget {
                 top: SgSpace.s2,
                 bottom: SgSpace.s2,
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(country.flag, style: SgText.title),
-                  SizedBox(width: SgSpace.s2),
-                  Text(
-                    country.dialPrefix,
-                    style: SgText.title.copyWith(
-                      fontSize: SgText.sizeTitle,
-                      height: 26 / 20,
+              // Scales down rather than squeeze the number field at large
+              // text sizes.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(country.flag, style: SgText.title),
+                    SizedBox(width: SgSpace.s2),
+                    Text(
+                      country.dialPrefix,
+                      style: SgText.title.copyWith(
+                        fontSize: SgText.sizeTitle,
+                        height: 26 / 20,
+                      ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_drop_down,
-                    color: SgColors.inkMuted,
-                    size: 24,
-                  ),
-                ],
+                    Icon(
+                      Icons.arrow_drop_down,
+                      color: SgColors.inkMuted,
+                      size: 24,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -642,6 +648,10 @@ class _PhoneField extends StatelessWidget {
           child: TextField(
             controller: controller,
             keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
             autofillHints: const [AutofillHints.telephoneNumberNational],
             style: SgText.title.copyWith(
               fontSize: SgText.sizeTitle,

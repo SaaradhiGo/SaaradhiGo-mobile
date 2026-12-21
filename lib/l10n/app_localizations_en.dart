@@ -85,8 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'By continuing you agree to the Terms of Service and Privacy Policy.';
 
   @override
-  String get smsConsentLine =>
-      'We\'ll text you a one-time code. Msg & data rates may apply.';
+  String get smsConsentLine => 'Msg & data rates may apply.';
 
   @override
   String get paidByCash => 'PAID BY CASH';

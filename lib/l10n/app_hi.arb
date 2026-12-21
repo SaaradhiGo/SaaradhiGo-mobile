@@ -50,7 +50,7 @@
   "@useMobile": {"description": "needs native review"},
   "termsLine": "जारी रखकर आप सेवा की शर्तों और गोपनीयता नीति से सहमत होते हैं।",
   "@termsLine": {"description": "needs native review"},
-  "smsConsentLine": "हम आपको एक बार उपयोग होने वाला कोड SMS करेंगे। संदेश और डेटा शुल्क लागू हो सकते हैं।",
+  "smsConsentLine": "संदेश और डेटा शुल्क लागू हो सकते हैं।",
   "@smsConsentLine": {"description": "needs native review"},
   "paidByCash": "नकद से भुगतान किया",
   "@paidByCash": {"description": "needs native review"},

@@ -85,9 +85,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Listen to MapProvider for real-time redirection
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _getCurrentLocation();
-      // First arrival on home after sign-in; asks once per device.
-      unawaited(NotificationPermissionPrompt.askOnce());
+      // First arrival on home after sign-in: location first, then (once per
+      // device) notifications. Two system dialogs at once collide on Android.
+      unawaited(_askPermissionsInOrder());
       context.read<MapProvider>().fetchDynamicHomeData();
       context.read<NotificationProvider>().fetchNotifications();
       // A past trip still to pay shows the "Pay now" banner (17 Dec).
@@ -292,7 +292,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _getCurrentLocation() async {
+  Future<void> _askPermissionsInOrder() async {
+    // Notifications wait for the location PERMISSION to be settled, not for
+    // the position fix (which can take ten seconds).
+    final settled = Completer<void>();
+    unawaited(
+      _getCurrentLocation(permissionSettled: settled).catchError((Object e) {
+        debugPrint('Location on arrival failed: $e');
+      }),
+    );
+    await settled.future;
+    if (mounted) await NotificationPermissionPrompt.askOnce();
+  }
+
+  Future<void> _getCurrentLocation({Completer<void>? permissionSettled}) async {
     setState(() {
       _isGettingLocation = true;
     });
@@ -330,6 +343,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return;
       }
 
+      if (permissionSettled?.isCompleted == false)
+        permissionSettled!.complete();
       final position = await currentOrLastKnownPosition();
       if (position == null) {
         if (mounted) {
@@ -374,6 +389,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ).showSnackBar(SnackBar(content: Text(sgStringsNow().locationError)));
       }
     } finally {
+      if (permissionSettled?.isCompleted == false)
+        permissionSettled!.complete();
       if (mounted) {
         setState(() {
           _isGettingLocation = false;

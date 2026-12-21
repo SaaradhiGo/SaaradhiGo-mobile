@@ -50,7 +50,7 @@
   "@useMobile": {"description": "Sign-in: switch back to the phone number."},
   "termsLine": "By continuing you agree to the Terms of Service and Privacy Policy.",
   "@termsLine": {"description": "Sign-in: small print under the button."},
-  "smsConsentLine": "We'll text you a one-time code. Msg & data rates may apply.",
+  "smsConsentLine": "Msg & data rates may apply.",
   "@smsConsentLine": {"description": "Sign-in, phone mode: SMS consent line above the terms line."},
   "paidByCash": "PAID BY CASH",
   "@paidByCash": {"description": "Shown on proof screens; moved out of code."},

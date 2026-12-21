@@ -7,21 +7,39 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/api_service.dart';
+import '../../services/push_notification_service.dart';
+
 class NotificationPermissionPrompt {
   NotificationPermissionPrompt._();
 
   static const askedKey = 'notification_permission_asked';
 
-  /// The platform request. A field so a test can count calls without Firebase.
+  /// The platform request; true when the rider allowed notifications. A field
+  /// so a test can count calls without Firebase.
   @visibleForTesting
-  static Future<void> Function() requester = _request;
+  static Future<bool> Function() requester = _request;
 
-  static Future<void> _request() async {
-    await FirebaseMessaging.instance.requestPermission(
+  /// What follows a grant: the token is registered with the server (sign-in
+  /// ran before the prompt, so it had no token to send).
+  @visibleForTesting
+  static Future<void> Function() onGranted = _registerToken;
+
+  static Future<bool> _request() async {
+    final settings = await FirebaseMessaging.instance.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
+    return settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional;
+  }
+
+  static Future<void> _registerToken() async {
+    final token = await PushNotificationService.getToken();
+    if (token != null && token.isNotEmpty) {
+      await ApiService().registerPushToken(token);
+    }
   }
 
   /// Asks if it never has on this device; returns whether it asked now.
@@ -31,7 +49,7 @@ class NotificationPermissionPrompt {
     // Marked first: a crash or a second home mount must not ask twice.
     await prefs.setBool(askedKey, true);
     try {
-      await requester();
+      if (await requester()) await onGranted();
     } catch (e) {
       debugPrint('Notification permission request failed: $e');
     }

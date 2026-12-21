@@ -19,7 +19,7 @@ class _SplashScreenState extends State<SplashScreen> {
     _start();
   }
 
-  /// The badge while the location permission is asked (notifications are asked after sign-in), then sign-in. The stock-photo onboarding slides
+  /// The badge, then sign-in. No permission is asked here: location and notifications are asked on first arrival on home. The stock-photo onboarding slides
   /// ("Our Inspiration", "Better Together") are gone (product standard, 17 Nov 2026): the app
   /// opens on what it is for, like the other ride apps.
   Future<void> _start() async {

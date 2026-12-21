@@ -75,15 +75,12 @@ class PushNotificationService {
     }
   }
 
+  /// The current token, or null when notifications are not allowed. It only
+  /// READS the permission: the one prompt is
+  /// `NotificationPermissionPrompt.askOnce` on home, after sign-in.
   static Future<String?> getToken() async {
     try {
-      // Ensure we have permissions before requesting token
-      NotificationSettings settings = await _messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
+      final settings = await _messaging.getNotificationSettings();
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
         String? token = await _messaging.getToken();
@@ -98,9 +95,7 @@ class PushNotificationService {
         );
         return token;
       } else {
-        debugPrint(
-          'User declined or has not accepted notification permissions',
-        );
+        debugPrint('Notifications not allowed (yet); no FCM token');
         return null;
       }
     } catch (e) {

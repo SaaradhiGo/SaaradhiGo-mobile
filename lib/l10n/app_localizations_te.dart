@@ -85,8 +85,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'కొనసాగడం ద్వారా మీరు సేవా నిబంధనలు మరియు గోప్యతా విధానానికి అంగీకరిస్తున్నారు.';
 
   @override
-  String get smsConsentLine =>
-      'మేము మీకు ఒక్కసారి వాడే కోడ్‌ను SMS చేస్తాము. సందేశ మరియు డేటా ఛార్జీలు వర్తించవచ్చు.';
+  String get smsConsentLine => 'సందేశ మరియు డేటా ఛార్జీలు వర్తించవచ్చు.';
 
   @override
   String get paidByCash => 'నగదుతో చెల్లించారు';

@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// Sign-in, phone mode: SMS consent line above the terms line.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll text you a one-time code. Msg & data rates may apply.'**
+  /// **'Msg & data rates may apply.'**
   String get smsConsentLine;
 
   /// Shown on proof screens; moved out of code.

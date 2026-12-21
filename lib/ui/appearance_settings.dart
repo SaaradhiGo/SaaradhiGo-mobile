@@ -85,8 +85,8 @@ Future<void> showLanguagePicker(
     context,
     title: l.language,
     options: [
-      // Telugu first: the pilot's riders read it first.
-      for (final code in const ['te', 'hi', 'en'])
+      // Telugu, Hindi, English: the order of supportedLanguages.
+      for (final code in SgAppearance.supportedLanguages)
         (code, languageLabel(l, code), null),
     ],
     selected: a.language,

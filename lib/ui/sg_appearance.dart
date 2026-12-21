@@ -39,7 +39,7 @@ class SgAppearance extends ChangeNotifier {
 
   static const themeKey = 'sg_theme_choice';
   static const localeKey = 'sg_locale';
-  static const supportedLanguages = ['en', 'te', 'hi'];
+  static const supportedLanguages = ['te', 'hi', 'en'];
 
   SgThemeChoice _theme = SgThemeChoice.light;
   bool _themeSaved = false;
