@@ -523,7 +523,15 @@ void main() {
         ..proofLogin['sign_up'] = session(created: true)
         ..saveDetailsResponse = {
           'status': 'error',
-          'error': {'code': 'AUTH_EMAIL_IN_USE'},
+          // The shape PATCH /auth/update/ really returns for a taken email.
+          'error': {
+            'code': 'AUTH_VALIDATION_ERROR',
+            'message': 'Invalid update data',
+            'details': {
+              'field': 'user_data',
+              'issue': "{'email': ['user with this email already exists.']}",
+            },
+          },
           '_status': 400,
         };
       final auth = AuthProvider(apiService: api);

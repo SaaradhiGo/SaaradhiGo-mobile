@@ -941,7 +941,12 @@ class AuthProvider extends ChangeNotifier {
       final savedOk = _ok(saved);
       if (!savedOk) {
         if (mail.isNotEmpty &&
-            (savedCode == 'AUTH_EMAIL_IN_USE' || savedField == 'email')) {
+            (savedCode == 'AUTH_EMAIL_IN_USE' ||
+                savedField == 'email' ||
+                // What the server sends today (PATCH /auth/update/): the generic
+                // validation error, with the serializer's email message in `issue`.
+                (savedCode == 'AUTH_VALIDATION_ERROR' &&
+                    (_issueOf(saved) ?? '').toLowerCase().contains('email')))) {
           _setError(sgStringsNow().signUpEmailInUse);
           return SignUpResult.emailInUse;
         }
@@ -983,6 +988,12 @@ class AuthProvider extends ChangeNotifier {
     final error = r?['error'];
     final details = error is Map ? error['details'] : null;
     return details is Map ? details['field']?.toString() : null;
+  }
+
+  static String? _issueOf(Map<String, dynamic>? r) {
+    final error = r?['error'];
+    final details = error is Map ? error['details'] : null;
+    return details is Map ? details['issue']?.toString() : null;
   }
 
   SignUpResult _signUpFailed(Map<String, dynamic>? response) {
