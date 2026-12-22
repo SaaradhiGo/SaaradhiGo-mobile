@@ -72,9 +72,17 @@ class ChatService {
     });
   }
 
-  void send(String body) {
-    if (_channel == null) return;
-    _channel!.sink.add(jsonEncode({'action': 'send', 'body': body}));
+  /// Sends [body]; false when there is no open connection to send on.
+  bool send(String body, {String? clientId}) {
+    if (_channel == null) return false;
+    _channel!.sink.add(
+      jsonEncode({
+        'action': 'send',
+        'body': body,
+        'client_id': ?clientId,
+      }),
+    );
+    return true;
   }
 
   void markRead() {
@@ -92,11 +100,41 @@ class ChatService {
         .timeout(const Duration(seconds: 6));
     if (resp.statusCode != 200) return const [];
     final body = jsonDecode(resp.body) as Map<String, dynamic>;
-    final raw = body['results'] ?? body['data'] ?? [];
+    return parseHistory(body);
+  }
+
+  /// The history envelope is `{data: {results: [...]}}` (paginated, oldest
+  /// first); older shapes (`results` or `data` as a list) are still read.
+  static List<Map<String, dynamic>> parseHistory(Object? body) {
+    Object? raw = body;
+    if (raw is Map) raw = raw['data'] ?? raw['results'];
+    if (raw is Map) raw = raw['results'];
     if (raw is List) {
-      return raw.cast<Map<String, dynamic>>();
+      return raw
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
     }
     return const [];
+  }
+
+  /// The other side's unread count; 0 when it cannot be read.
+  Future<int> fetchUnread({required int tripId, required String token}) async {
+    try {
+      final uri = Uri.parse(
+        '${AppConfig.baseUrl}/ride/trip/$tripId/chat/unread/',
+      );
+      final resp = await http
+          .get(uri, headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 6));
+      if (resp.statusCode != 200) return 0;
+      final body = jsonDecode(resp.body);
+      final data = body is Map ? body['data'] : null;
+      final n = data is Map ? data['unread'] : null;
+      return n is num ? n.toInt() : int.tryParse('$n') ?? 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   void disconnect() {

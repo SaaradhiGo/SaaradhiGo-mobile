@@ -1275,5 +1275,13 @@
   "roleMismatchDriver": "यह नंबर ड्राइवर खाते के लिए रजिस्टर है।",
   "@roleMismatchDriver": {"description": "needs native review"},
   "passwordSetSignIn": "आपका पासवर्ड सेट हो गया है। अपने ईमेल और नए पासवर्ड से साइन इन करें।",
-  "@passwordSetSignIn": {"description": "needs native review"}
+  "@passwordSetSignIn": {"description": "needs native review"},
+  "chatClosedNote": "चैट बंद हो गई है। यह संदेश नहीं भेजा गया।",
+  "@chatClosedNote": {"description": "needs native review"},
+  "chatNotSentNote": "भेजा नहीं गया। अपना कनेक्शन जाँचें।",
+  "@chatNotSentNote": {"description": "needs native review"},
+  "chatSending": "भेजा जा रहा है...",
+  "@chatSending": {"description": "needs native review"},
+  "errSomethingWrong": "कुछ गलत हो गया। कृपया फिर से कोशिश करें।",
+  "@errSomethingWrong": {"description": "needs native review"}
 }

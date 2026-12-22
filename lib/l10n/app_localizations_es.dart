@@ -2216,4 +2216,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get passwordSetSignIn =>
       'Tu contraseña está lista. Inicia sesión con tu correo y tu nueva contraseña.';
+
+  @override
+  String get chatClosedNote => 'El chat se cerró. Este mensaje no se envió.';
+
+  @override
+  String get chatNotSentNote => 'No enviado. Revisa tu conexión.';
+
+  @override
+  String get chatSending => 'Enviando...';
+
+  @override
+  String get errSomethingWrong => 'Algo salió mal. Inténtalo de nuevo.';
 }

@@ -2194,4 +2194,17 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get passwordSetSignIn =>
       'మీ పాస్‌వర్డ్ సెట్ అయింది. మీ ఇమెయిల్ మరియు కొత్త పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.';
+
+  @override
+  String get chatClosedNote => 'చాట్ మూసివేయబడింది. ఈ సందేశం పంపబడలేదు.';
+
+  @override
+  String get chatNotSentNote => 'పంపబడలేదు. మీ కనెక్షన్‌ను తనిఖీ చేయండి.';
+
+  @override
+  String get chatSending => 'పంపుతోంది...';
+
+  @override
+  String get errSomethingWrong =>
+      'ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.';
 }

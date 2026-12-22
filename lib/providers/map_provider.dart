@@ -2,11 +2,15 @@ import 'dart:async';
 
 import '../services/card_hold_service.dart';
 import '../core/vehicle_classes.dart';
+
 import 'package:flutter/material.dart';
+
 import '../utils/recent_places.dart';
+
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+
 import '../services/location_service.dart';
 import '../services/fare_service.dart';
 import '../services/driver_service.dart';
@@ -16,8 +20,10 @@ import '../services/session_events.dart';
 import '../services/service_area_service.dart';
 import '../services/models/location_model.dart';
 import '../services/models/trip_model.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../state/ride_notifier.dart';
 import '../state/ride_state.dart';
 import '../services/websocket_service.dart';
@@ -147,6 +153,43 @@ class MapProvider extends ChangeNotifier {
   String? _pickupAddress;
   String? _dropAddress;
   List<LatLng> _polylineCoordinates = [];
+
+  /// Bumped every time the drawn route is replaced or cleared, so a screen
+  /// knows to redraw and refit the camera (closer drop or farther drop).
+  int _routeRevision = 0;
+  int get routeRevision => _routeRevision;
+
+  /// The route request currently allowed to write. A slower, older request
+  /// (the previous drop) must never overwrite the answer for the new one.
+  int _routeToken = 0;
+
+  /// Starts a route calculation for a changed drop: drops the old line and
+  /// figures at once (a stale line to the previous drop must not stay on the
+  /// map if the new directions fail or are slow) and returns the token.
+  int _beginRoute() {
+    _polylineCoordinates = [];
+    _distance = null;
+    _duration = null;
+    _bounds = null;
+    _routeRevision++;
+    return ++_routeToken;
+  }
+
+  /// Stores directions for [token]; false when a newer request took over.
+  bool _applyDirections(int token, Map<String, dynamic>? directions) {
+    if (token != _routeToken) return false;
+    if (directions != null) {
+      _distance = directions['distance'];
+      _duration = directions['duration'];
+      _bounds = directions['bounds'];
+      _polylineCoordinates = List<LatLng>.from(
+        directions['polylineCoordinates'],
+      );
+    }
+    _routeRevision++;
+    return true;
+  }
+
   String? _distance;
   String? _duration;
   Map<String, dynamic>? _bounds;
@@ -615,19 +658,15 @@ class MapProvider extends ChangeNotifier {
         resetSessionToken();
         clearSuggestions();
 
+        final token = _beginRoute();
+        notifyListeners();
         final directions = await _locationService.getDirections(
           origin: _precisePickupLocation ?? _pickupLocation!.latLng,
           destination: _dropLocation!.latLng,
         );
 
+        if (!_applyDirections(token, directions)) return;
         if (directions != null) {
-          _distance = directions['distance'];
-          _duration = directions['duration'];
-          _bounds = directions['bounds'];
-          _polylineCoordinates = List<LatLng>.from(
-            directions['polylineCoordinates'],
-          );
-
           final kmMatch = RegExp(r'(\d+\.?\d*)').firstMatch(_distance ?? '');
           final minMatch = RegExp(r'(\d+)').firstMatch(_duration ?? '');
 
@@ -655,6 +694,8 @@ class MapProvider extends ChangeNotifier {
     _distance = null;
     _duration = null;
     _bounds = null;
+    _routeToken++;
+    _routeRevision++;
     notifyListeners();
   }
 
@@ -674,19 +715,14 @@ class MapProvider extends ChangeNotifier {
     _isLoadingRoute = true;
     notifyListeners();
 
+    final token = _beginRoute();
     final directions = await _locationService.getDirections(
       origin: _precisePickupLocation ?? _pickupLocation!.latLng,
       destination: _dropLocation!.latLng,
     );
 
+    if (!_applyDirections(token, directions)) return;
     if (directions != null) {
-      _distance = directions['distance'];
-      _duration = directions['duration'];
-      _bounds = directions['bounds'];
-      _polylineCoordinates = List<LatLng>.from(
-        directions['polylineCoordinates'],
-      );
-
       final kmMatch = RegExp(r'(\d+\.?\d*)').firstMatch(_distance ?? '');
       final minMatch = RegExp(r'(\d+)').firstMatch(_duration ?? '');
 

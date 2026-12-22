@@ -237,6 +237,63 @@ void main() {
       container.read(rideNotifierProvider.notifier);
 
   group('Ride State Recovery Tests', () {
+    test(
+      'reopen while searching: a search the server ended says so, not a silent Home',
+      () async {
+        await prefs.setString('access_token', 'test_token');
+        await prefs.setString('active_trip_id', 'search_trip');
+        await prefs.setString('searching_trip_id', 'search_trip');
+        fakeRideService.fetchActiveTripResponse = null;
+        fakeRideService.getTripStatusResponse = {
+          'status': 'success',
+          'data': {'status': 'cancelled'},
+        };
+
+        final notifier = notifierUnderTest();
+        await notifier.loadInitialState();
+
+        expect(notifier.state.status, RideStatus.searchingDriver);
+        expect(notifier.state.searchFailure, kNoDriverMessage);
+        expect(prefs.getString('searching_trip_id'), isNull);
+      },
+    );
+
+    test('restored trip carries pickup and drop for the map', () async {
+      await prefs.setString('access_token', 'test_token');
+      fakeRideService.fetchActiveTripResponse = {
+        'status': 'success',
+        'data': {
+          'id': 77,
+          'status': 'in_progress',
+          'pickup_address': 'Banjara Hills',
+          'destination_address': 'Hitech City',
+          'pickup_lat': '17.4450000',
+          'pickup_long': '78.3800000',
+          'destination_lat': '17.4650000',
+          'destination_long': '78.4200000',
+          'driver_info': {'name': 'Ravi', 'rating': 4.8},
+        },
+      };
+
+      final notifier = notifierUnderTest();
+      await notifier.loadInitialState();
+
+      expect(notifier.state.status, RideStatus.rideStarted);
+      expect(notifier.state.pickupLocation?.latitude, closeTo(17.445, 1e-6));
+      expect(notifier.state.dropLocation?.longitude, closeTo(78.42, 1e-6));
+      expect(notifier.state.rawResponse?['driver_info']['rating'], 4.8);
+    });
+
+    test('tripPlacesFrom reads either spelling and tolerates gaps', () {
+      final r = tripPlacesFrom([
+        {'pickup_lat': 1.5, 'pickup_lng': 2.5},
+        {'destination_lat': '3', 'destination_long': '4'},
+      ]);
+      expect(r.pickup?.latitude, 1.5);
+      expect(r.drop?.longitude, 4.0);
+      expect(tripPlacesFrom([null, const {}]).pickup, isNull);
+    });
+
     test('loadInitialState - no auth token clears state', () async {
       // Arrange
       final notifier = notifierUnderTest();

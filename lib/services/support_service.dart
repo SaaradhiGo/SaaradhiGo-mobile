@@ -18,6 +18,10 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+
+import '../core/user_message.dart';
+import '../l10n/current_strings.dart';
+
 import 'package:http/http.dart' as http;
 
 import '../core/app_config.dart';
@@ -172,18 +176,15 @@ class SupportService {
 
   /// The server's own words, never a generic substitute.
   static String _messageFrom(http.Response response) {
+    Object? decoded;
     try {
-      final decoded = jsonDecode(response.body);
-      if (decoded is Map<String, dynamic>) {
-        final error = decoded['error'];
-        if (error is Map && error['message'] is String) {
-          return error['message'] as String;
-        }
-        if (decoded['message'] is String) return decoded['message'] as String;
-      }
+      decoded = jsonDecode(response.body);
     } catch (_) {
-      // Fall through to the status-based message.
+      // Not JSON: the plain message below.
     }
-    return 'Could not submit your request (error ${response.statusCode}).';
+    return UserMessage.fromBody(
+      decoded,
+      fallback: sgStringsNow().errSomethingWrong,
+    ).text;
   }
 }

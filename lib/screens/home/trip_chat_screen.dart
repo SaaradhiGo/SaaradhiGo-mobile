@@ -1,10 +1,12 @@
 import '../../ui/appearance_settings.dart' show sgStrings;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/chat_log.dart';
 import '../../services/chat_service.dart';
 
 import '../../ui/sg_tokens.dart';
@@ -30,7 +32,8 @@ class _TripChatScreenState extends State<TripChatScreen> {
   final ChatService _svc = ChatService();
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
-  final List<Map<String, dynamic>> _messages = [];
+  final ChatLog _log = ChatLog();
+  List<Map<String, dynamic>> get _messages => _log.messages;
   StreamSubscription? _sub;
   String? _token;
   bool _loading = true;
@@ -54,7 +57,7 @@ class _TripChatScreenState extends State<TripChatScreen> {
     );
     if (!mounted) return;
     setState(() {
-      _messages.addAll(history);
+      _log.loadHistory(history);
       _loading = false;
     });
     _sub = _svc.events.listen(_onEvent);
@@ -64,13 +67,9 @@ class _TripChatScreenState extends State<TripChatScreen> {
   }
 
   void _onEvent(Map<String, dynamic> event) {
-    final t = event['type'];
-    if (t == 'message') {
-      setState(() {
-        _messages.add(event);
-      });
-      _scrollToBottom();
-    }
+    var changed = false;
+    setState(() => changed = _log.applyEvent(event));
+    if (changed) _scrollToBottom();
   }
 
   void _scrollToBottom() {
@@ -88,20 +87,30 @@ class _TripChatScreenState extends State<TripChatScreen> {
   void _send() {
     final body = _ctrl.text.trim();
     if (body.isEmpty) return;
-    _svc.send(body);
-    _ctrl.clear();
-    // Optimistic local echo so the message appears immediately;
-    // server will broadcast the canonical version back to all peers.
+    final clientId = _log.newClientId();
+    // Shown at once as pending; the server's broadcast carries the same
+    // client_id and replaces this bubble (never adds a second one).
     setState(() {
-      _messages.add({
-        'id': DateTime.now().millisecondsSinceEpoch,
-        'sender_role': widget.myRole,
-        'body': body,
-        'is_system': false,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-      });
+      _log.addPending(clientId: clientId, body: body, role: widget.myRole);
     });
+    _ctrl.clear();
+    if (!_svc.send(body, clientId: clientId)) {
+      setState(() => _log.markFailed(clientId));
+    }
     _scrollToBottom();
+  }
+
+  String? _noteFor(BuildContext context, Map<String, dynamic> m) {
+    final l = sgStrings(context);
+    switch (m['_state']) {
+      case 'pending':
+        return l.chatSending;
+      case 'failed':
+        return m['_reason'] == 'CHAT_CLOSED'
+            ? l.chatClosedNote
+            : l.chatNotSentNote;
+    }
+    return null;
   }
 
   @override
@@ -150,6 +159,7 @@ class _TripChatScreenState extends State<TripChatScreen> {
                         isMine: isMine,
                         isSystem: isSystem,
                         createdAt: m['created_at']?.toString(),
+                        note: _noteFor(context, m),
                       );
                     },
                   ),
@@ -204,7 +214,9 @@ class _Bubble extends StatelessWidget {
     required this.isMine,
     required this.isSystem,
     this.createdAt,
+    this.note,
   });
+  final String? note;
   final String body;
   final bool isMine;
   final bool isSystem;
@@ -249,7 +261,17 @@ class _Bubble extends StatelessWidget {
               body,
               style: TextStyle(color: fg, fontSize: SgText.sizeSmall),
             ),
-            if (createdAt != null) ...[
+            if (note != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                note!,
+                style: TextStyle(
+                  color: fg.withValues(alpha: 0.7),
+                  fontSize: SgText.sizeSmall,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ] else if (createdAt != null) ...[
               const SizedBox(height: 4),
               Text(
                 _formatTime(createdAt!),

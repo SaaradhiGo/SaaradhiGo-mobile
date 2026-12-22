@@ -1,0 +1,85 @@
+/// The chat bubbles of one trip, and the rule that keeps one message as one
+/// bubble.
+///
+/// A sent message is shown at once as a pending bubble carrying a
+/// `client_id`. The server echoes that id on the broadcast, and the bubble is
+/// replaced by the server's copy rather than a second one being added. A
+/// broadcast is also ignored when its server id is already in the list (a
+/// reconnect can replay history).
+class ChatLog {
+  final List<Map<String, dynamic>> messages = [];
+  int _seq = 0;
+
+  /// A fresh id for a message about to be sent (<= 64 chars, unique per send).
+  String newClientId() =>
+      'r${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-${_seq++}';
+
+  /// Replaces the list with the server's history, keeping bubbles that are
+  /// still pending or failed on this device.
+  void loadHistory(List<Map<String, dynamic>> history) {
+    final local = messages.where((m) => m['_state'] != null).toList();
+    messages
+      ..clear()
+      ..addAll(history);
+    for (final m in local) {
+      final cid = m['client_id'];
+      final echoed =
+          cid != null && history.any((h) => h['client_id']?.toString() == cid);
+      if (!echoed) messages.add(m);
+    }
+  }
+
+  void addPending({
+    required String clientId,
+    required String body,
+    required String role,
+  }) {
+    messages.add({
+      'id': 'pending-$clientId',
+      'client_id': clientId,
+      'sender_role': role,
+      'body': body,
+      'is_system': false,
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+      '_state': 'pending',
+    });
+  }
+
+  /// Applies a socket frame. Returns true when the list changed.
+  bool applyEvent(Map<String, dynamic> event) {
+    final type = event['type'];
+    if (type == 'message') {
+      final id = event['id'];
+      if (id != null &&
+          messages.any((m) => m['_state'] == null && m['id'] == id)) {
+        return false;
+      }
+      final cid = event['client_id']?.toString();
+      if (cid != null && cid.isNotEmpty) {
+        final i = messages.indexWhere((m) => m['client_id']?.toString() == cid);
+        if (i >= 0) {
+          messages[i] = Map<String, dynamic>.from(event)..remove('_state');
+          return true;
+        }
+      }
+      messages.add(Map<String, dynamic>.from(event));
+      return true;
+    }
+    if (type == 'error') {
+      final cid = event['client_id']?.toString();
+      if (cid == null) return false;
+      final i = messages.indexWhere((m) => m['client_id']?.toString() == cid);
+      if (i < 0) return false;
+      messages[i] = {
+        ...messages[i],
+        '_state': 'failed',
+        '_reason': event['reason']?.toString(),
+      };
+      return true;
+    }
+    return false;
+  }
+
+  void markFailed(String clientId, {String? reason}) =>
+      applyEvent({'type': 'error', 'client_id': clientId, 'reason': reason});
+}

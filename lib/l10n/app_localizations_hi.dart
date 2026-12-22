@@ -2184,4 +2184,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get passwordSetSignIn =>
       'आपका पासवर्ड सेट हो गया है। अपने ईमेल और नए पासवर्ड से साइन इन करें।';
+
+  @override
+  String get chatClosedNote => 'चैट बंद हो गई है। यह संदेश नहीं भेजा गया।';
+
+  @override
+  String get chatNotSentNote => 'भेजा नहीं गया। अपना कनेक्शन जाँचें।';
+
+  @override
+  String get chatSending => 'भेजा जा रहा है...';
+
+  @override
+  String get errSomethingWrong => 'कुछ गलत हो गया। कृपया फिर से कोशिश करें।';
 }

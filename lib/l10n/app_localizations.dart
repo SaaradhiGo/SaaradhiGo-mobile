@@ -3929,6 +3929,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your password is set. Sign in with your email and new password.'**
   String get passwordSetSignIn;
+
+  /// Round 5
+  ///
+  /// In en, this message translates to:
+  /// **'Chat has closed. This message was not sent.'**
+  String get chatClosedNote;
+
+  /// Round 5
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Check your connection.'**
+  String get chatNotSentNote;
+
+  /// Round 5
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get chatSending;
+
+  /// Round 5
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errSomethingWrong;
 }
 
 class _AppLocalizationsDelegate
