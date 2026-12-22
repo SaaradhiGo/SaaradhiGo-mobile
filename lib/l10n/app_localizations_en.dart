@@ -2222,4 +2222,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pmNoSavedCards =>
       'No saved cards yet. You add a card when you book.';
+
+  @override
+  String get cardSetupNotCharged =>
+      'You won\'t be charged now. We charge the accepted fare to this card when your ride ends.';
+
+  @override
+  String get cardSetupButton => 'Save card';
+
+  @override
+  String get pmAddCard => 'Add card';
+
+  @override
+  String get pmSetDefault => 'Set as default';
+
+  @override
+  String get pmDefaultTag => 'Default';
+
+  @override
+  String pmCardName(String brand, String last4) {
+    return '$brand ·· $last4';
+  }
+
+  @override
+  String pmCardExpiry(String month, String year) {
+    return 'Expires $month/$year';
+  }
+
+  @override
+  String get pmRemoveTitle => 'Remove this card?';
+
+  @override
+  String pmRemoveBody(String card) {
+    return '$card will be removed from your account.';
+  }
+
+  @override
+  String get pmCardAdded => 'Card added';
+
+  @override
+  String get pmCardRemoved => 'Card removed';
+
+  @override
+  String get pmUpdateHint =>
+      'To update a card, add the new one, then remove the old one.';
 }

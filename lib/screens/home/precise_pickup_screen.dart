@@ -210,7 +210,9 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       buttonLabel: l.confirmAndBook,
       notice: notice,
       // USA: Stripe's sheet saves the card next (18 Dec, owner).
-      footnote: mapProvider.needsCardHold ? l.savedCardMayBeCharged : null,
+      footnote: mapProvider.needsCardHold
+          ? '${l.cardSetupNotCharged} ${l.savedCardMayBeCharged}'
+          : null,
       ticket: FareTicket(
         eyebrow: l.fareTicket,
         vehicleType: mapProvider.selectedVehicleType,

@@ -180,11 +180,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     String currentRoute = '';
     try {
       // Use the router's state safely. If this fails, we are likely detached.
-      currentRoute = GoRouter.of(context)
-          .routerDelegate
-          .currentConfiguration
-          .last
-          .matchedLocation;
+      currentRoute = GoRouter.of(
+        context,
+      ).routerDelegate.currentConfiguration.last.matchedLocation;
     } catch (e) {
       debugPrint('Guard: Failed to get current route, likely detached: $e');
       return;
@@ -290,11 +288,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Passive guard: only trigger if we are on the Home screen
     String currentRoute = '';
     try {
-      currentRoute = GoRouter.of(context)
-          .routerDelegate
-          .currentConfiguration
-          .last
-          .matchedLocation;
+      currentRoute = GoRouter.of(
+        context,
+      ).routerDelegate.currentConfiguration.last.matchedLocation;
     } catch (_) {
       return;
     }
@@ -632,12 +628,14 @@ class _MenuDrawerState extends State<_MenuDrawer> {
               () => onTab(1),
               key: const Key('menu_rides'),
             ),
-            row(
-              SgIcons.wallet,
-              sgStringsNow().pfWallet,
-              () => onTab(2),
-              key: const Key('menu_wallet'),
-            ),
+            // 22 Dec (owner): no wallet where the market has none (USA).
+            if (marketOf(context).hasWallet)
+              row(
+                SgIcons.wallet,
+                sgStringsNow().pfWallet,
+                () => onTab(2),
+                key: const Key('menu_wallet'),
+              ),
             row(
               kCardIcon,
               sgStrings(context).paymentMethods,
@@ -1182,8 +1180,9 @@ class _ProfileTab extends StatelessWidget {
     final ok = await ApiService().deleteMyAccount();
     if (!context.mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.deleteAccountFailed)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.deleteAccountFailed)));
       return;
     }
     await context.read<AuthProvider>().logout();

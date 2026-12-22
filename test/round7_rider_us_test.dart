@@ -18,6 +18,7 @@ import 'package:saaradhigo_rider/screens/home/home_screen.dart'
     show homeStatusBarStyle;
 import 'package:saaradhigo_rider/screens/profile/manage_payment_methods_screen.dart';
 import 'package:saaradhigo_rider/screens/profile/profile_setup_screen.dart';
+import 'package:saaradhigo_rider/services/card_methods_service.dart';
 import 'package:saaradhigo_rider/services/models/notification_model.dart';
 import 'package:saaradhigo_rider/state/ride_notifier.dart';
 import 'package:saaradhigo_rider/ui/sg_banner.dart';
@@ -28,6 +29,11 @@ import 'support/screen_test_harness.dart' show stubStartupPluginChannels;
 MarketConfig _market(String code) => MarketConfig.fromData({
   'country': {'code': code, 'name': code},
 });
+
+class _NoCards extends CardMethodsService {
+  @override
+  Future<CardCall<List<SavedCard>>> list() async => const CardCall.ok([]);
+}
 
 class _GivenAuth extends AuthProvider {
   @override
@@ -76,10 +82,10 @@ void main() {
             ),
             ChangeNotifierProvider<MarketConfigStore>.value(value: store),
           ],
-          child: const MaterialApp(
+          child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: ManagePaymentMethodsScreen(),
+            home: ManagePaymentMethodsScreen(cards: _NoCards()),
           ),
         ),
       );
@@ -88,6 +94,7 @@ void main() {
 
     testWidgets('US: no wallet, a plain note, sentence case', (t) async {
       await pump(t, 'US');
+      await t.pump();
       expect(find.text('SaaradhiGo Wallet'), findsNothing);
       expect(find.byKey(const Key('pm_no_saved_cards')), findsOneWidget);
       expect(find.text('Saved methods'), findsOneWidget);

@@ -3959,6 +3959,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No saved cards yet. You add a card when you book.'**
   String get pmNoSavedCards;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be charged now. We charge the accepted fare to this card when your ride ends.'**
+  String get cardSetupNotCharged;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Save card'**
+  String get cardSetupButton;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Add card'**
+  String get pmAddCard;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get pmSetDefault;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get pmDefaultTag;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} ·· {last4}'**
+  String pmCardName(String brand, String last4);
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {month}/{year}'**
+  String pmCardExpiry(String month, String year);
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this card?'**
+  String get pmRemoveTitle;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'{card} will be removed from your account.'**
+  String pmRemoveBody(String card);
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Card added'**
+  String get pmCardAdded;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Card removed'**
+  String get pmCardRemoved;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'To update a card, add the new one, then remove the old one.'**
+  String get pmUpdateHint;
 }
 
 class _AppLocalizationsDelegate

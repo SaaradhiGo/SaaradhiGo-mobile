@@ -2232,4 +2232,48 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pmNoSavedCards =>
       'Aún no hay tarjetas guardadas. Agregas una tarjeta al reservar.';
+
+  @override
+  String get cardSetupNotCharged =>
+      'No se te cobra ahora. Cobramos la tarifa aceptada a esta tarjeta cuando termine tu viaje.';
+
+  @override
+  String get cardSetupButton => 'Guardar tarjeta';
+
+  @override
+  String get pmAddCard => 'Agregar tarjeta';
+
+  @override
+  String get pmSetDefault => 'Establecer como predeterminada';
+
+  @override
+  String get pmDefaultTag => 'Predeterminada';
+
+  @override
+  String pmCardName(String brand, String last4) {
+    return '$brand ·· $last4';
+  }
+
+  @override
+  String pmCardExpiry(String month, String year) {
+    return 'Vence $month/$year';
+  }
+
+  @override
+  String get pmRemoveTitle => '¿Quitar esta tarjeta?';
+
+  @override
+  String pmRemoveBody(String card) {
+    return '$card se quitará de tu cuenta.';
+  }
+
+  @override
+  String get pmCardAdded => 'Tarjeta agregada';
+
+  @override
+  String get pmCardRemoved => 'Tarjeta quitada';
+
+  @override
+  String get pmUpdateHint =>
+      'Para actualizar una tarjeta, agrega la nueva y luego quita la anterior.';
 }

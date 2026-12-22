@@ -2211,4 +2211,48 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get pmNoSavedCards =>
       'ఇంకా కార్డులు సేవ్ చేయలేదు. బుక్ చేసేటప్పుడు మీరు కార్డు జోడిస్తారు.';
+
+  @override
+  String get cardSetupNotCharged =>
+      'ఇప్పుడు మీకు ఛార్జ్ చేయము. మీ రైడ్ ముగిసినప్పుడు అంగీకరించిన ఛార్జీని ఈ కార్డుకు ఛార్జ్ చేస్తాము.';
+
+  @override
+  String get cardSetupButton => 'కార్డు సేవ్ చేయి';
+
+  @override
+  String get pmAddCard => 'కార్డు జోడించు';
+
+  @override
+  String get pmSetDefault => 'డిఫాల్ట్‌గా సెట్ చేయి';
+
+  @override
+  String get pmDefaultTag => 'డిఫాల్ట్';
+
+  @override
+  String pmCardName(String brand, String last4) {
+    return '$brand ·· $last4';
+  }
+
+  @override
+  String pmCardExpiry(String month, String year) {
+    return 'గడువు $month/$year';
+  }
+
+  @override
+  String get pmRemoveTitle => 'ఈ కార్డును తీసివేయాలా?';
+
+  @override
+  String pmRemoveBody(String card) {
+    return '$card మీ ఖాతా నుండి తీసివేయబడుతుంది.';
+  }
+
+  @override
+  String get pmCardAdded => 'కార్డు జోడించబడింది';
+
+  @override
+  String get pmCardRemoved => 'కార్డు తీసివేయబడింది';
+
+  @override
+  String get pmUpdateHint =>
+      'కార్డును అప్డేట్ చేయడానికి, కొత్తది జోడించి, పాతదాన్ని తీసివేయండి.';
 }

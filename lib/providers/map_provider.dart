@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../services/card_hold_service.dart';
+import '../services/card_methods_service.dart';
 import '../core/vehicle_classes.dart';
 
 import 'package:flutter/material.dart';
@@ -118,12 +119,31 @@ class MapProvider extends ChangeNotifier {
 
   int? _cardHoldId;
 
-  /// Holds the card for the chosen quote when the market needs it. Returns null
-  /// when the booking may go ahead, or the message to show (empty: the rider
-  /// closed the sheet; nothing to say).
-  Future<String?> holdCardIfNeeded({CardHoldService? service}) async {
+  /// US card booking (22 Dec, owner: nothing is charged or held before a
+  /// driver accepts). Makes sure the rider has a saved card: with one the
+  /// booking goes straight on; without, Stripe's sheet saves one (SetupIntent)
+  /// and the backend confirms it. An older backend without the saved-card
+  /// endpoints falls back to the card hold. Returns null when the booking may
+  /// go ahead, or the message to show (empty: the rider closed the sheet).
+  Future<String?> holdCardIfNeeded({
+    CardHoldService? service,
+    CardMethodsService? cards,
+  }) async {
     _cardHoldId = null;
     if (!needsCardHold) return null;
+    final methods = cards ?? CardMethodsService();
+    final saved = await methods.list();
+    if (saved.ok && saved.value!.isNotEmpty) return null;
+    if (!saved.missing) {
+      if (!saved.ok) return saved.message ?? '';
+      final added = await methods.addCard();
+      if (added.ok) return null;
+      if (!added.missing) return added.message ?? '';
+    }
+    return _legacyHold(service);
+  }
+
+  Future<String?> _legacyHold(CardHoldService? service) async {
     final quoteId = selectedQuoteId;
     if (quoteId == null) return 'This fare has expired. Get a new one.';
     final outcome = await (service ?? CardHoldService()).hold(quoteId);

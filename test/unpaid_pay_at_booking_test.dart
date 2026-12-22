@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:saaradhigo_rider/core/market/booking_refusal.dart';
 import 'package:saaradhigo_rider/providers/map_provider.dart';
 import 'package:saaradhigo_rider/screens/components/market_overlays.dart';
+import 'package:saaradhigo_rider/services/card_methods_service.dart';
 import 'package:saaradhigo_rider/services/card_hold_service.dart';
 import 'package:saaradhigo_rider/services/online_payment.dart';
 import 'package:saaradhigo_rider/services/unpaid_trip_service.dart';
@@ -45,7 +46,10 @@ class _Draft extends MapProvider {
   bool get canRebook => ready;
 
   @override
-  Future<String?> holdCardIfNeeded({CardHoldService? service}) async {
+  Future<String?> holdCardIfNeeded({
+    CardHoldService? service,
+    CardMethodsService? cards,
+  }) async {
     holds++;
     return holdProblem;
   }
