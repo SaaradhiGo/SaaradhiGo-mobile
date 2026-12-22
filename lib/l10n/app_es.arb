@@ -1278,7 +1278,7 @@
   "@passwordSetSignIn": {"description": "needs native review"},
   "chatClosedNote": "El chat se cerró. Este mensaje no se envió.",
   "@chatClosedNote": {"description": "needs native review"},
-  "chatNotSentNote": "No enviado. Revisa tu conexión.",
+  "chatNotSentNote": "No enviado. Toca para reintentar.",
   "@chatNotSentNote": {"description": "needs native review"},
   "chatSending": "Enviando...",
   "@chatSending": {"description": "needs native review"},

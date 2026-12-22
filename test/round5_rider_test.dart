@@ -97,21 +97,24 @@ void main() {
       },
     );
 
-    test('a driver message with a colliding client_id is added, not swallowed', () {
-      final log = ChatLog(myRole: 'rider');
-      final cid = log.newClientId();
-      log.addPending(clientId: cid, body: 'mine', role: 'rider');
-      log.applyEvent({
-        'type': 'message',
-        'id': 9,
-        'sender_role': 'driver',
-        'body': 'theirs',
-        'client_id': cid,
-      });
-      expect(log.messages, hasLength(2));
-      expect(log.messages.first['_state'], 'pending');
-      expect(log.messages.last['body'], 'theirs');
-    });
+    test(
+      'a driver message with a colliding client_id is added, not swallowed',
+      () {
+        final log = ChatLog(myRole: 'rider');
+        final cid = log.newClientId();
+        log.addPending(clientId: cid, body: 'mine', role: 'rider');
+        log.applyEvent({
+          'type': 'message',
+          'id': 9,
+          'sender_role': 'driver',
+          'body': 'theirs',
+          'client_id': cid,
+        });
+        expect(log.messages, hasLength(2));
+        expect(log.messages.first['_state'], 'pending');
+        expect(log.messages.last['body'], 'theirs');
+      },
+    );
 
     test('client ids do not repeat across logs', () {
       final ids = {for (var i = 0; i < 50; i++) ChatLog().newClientId()};
@@ -145,6 +148,37 @@ void main() {
         {'id': 1, 'body': 'old'},
       ]);
       expect(log.messages, hasLength(2));
+    });
+  });
+
+  group('pending bubbles and paging', () {
+    test('a pending bubble with no echo times out to failed', () {
+      final log = ChatLog();
+      log.addPending(clientId: 'c', body: 'x', role: 'rider');
+      expect(log.expirePending(const Duration(seconds: 10)), isFalse);
+      final later = DateTime.now().add(const Duration(seconds: 11));
+      expect(
+        log.expirePending(const Duration(seconds: 10), now: later),
+        isTrue,
+      );
+      expect(log.messages.single['_state'], 'failed');
+      expect(log.remove('c'), 'x');
+      expect(log.messages, isEmpty);
+    });
+
+    test('next page address is read from the envelope', () {
+      expect(
+        ChatService.nextPageOf({
+          'data': {'next': 'https://x/api/v1/ride/trip/1/chat/?page=2'},
+        })?.queryParameters['page'],
+        '2',
+      );
+      expect(
+        ChatService.nextPageOf({
+          'data': {'next': null},
+        }),
+        isNull,
+      );
     });
   });
 

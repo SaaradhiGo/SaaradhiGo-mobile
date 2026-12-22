@@ -3939,7 +3939,7 @@ abstract class AppLocalizations {
   /// Round 5
   ///
   /// In en, this message translates to:
-  /// **'Not sent. Check your connection.'**
+  /// **'Not sent. Tap to try again.'**
   String get chatNotSentNote;
 
   /// Round 5

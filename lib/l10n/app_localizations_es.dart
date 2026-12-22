@@ -2221,7 +2221,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatClosedNote => 'El chat se cerró. Este mensaje no se envió.';
 
   @override
-  String get chatNotSentNote => 'No enviado. Revisa tu conexión.';
+  String get chatNotSentNote => 'No enviado. Toca para reintentar.';
 
   @override
   String get chatSending => 'Enviando...';

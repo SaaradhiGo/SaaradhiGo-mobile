@@ -1277,7 +1277,7 @@
   "@passwordSetSignIn": {"description": "Sign-up: the password was set but the automatic sign-in failed."},
   "chatClosedNote": "Chat has closed. This message was not sent.",
   "@chatClosedNote": {"description": "Round 5"},
-  "chatNotSentNote": "Not sent. Check your connection.",
+  "chatNotSentNote": "Not sent. Tap to try again.",
   "@chatNotSentNote": {"description": "Round 5"},
   "chatSending": "Sending...",
   "@chatSending": {"description": "Round 5"},

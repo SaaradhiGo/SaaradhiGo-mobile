@@ -610,6 +610,7 @@ class MapProvider extends ChangeNotifier {
     _isLoadingRoute = true;
     notifyListeners();
 
+    int? token;
     try {
       if (_sessionToken.isEmpty) resetSessionToken();
 
@@ -658,7 +659,7 @@ class MapProvider extends ChangeNotifier {
         resetSessionToken();
         clearSuggestions();
 
-        final token = _beginRoute();
+        token = _beginRoute();
         notifyListeners();
         final directions = await _locationService.getDirections(
           origin: _precisePickupLocation ?? _pickupLocation!.latLng,
@@ -666,22 +667,17 @@ class MapProvider extends ChangeNotifier {
         );
 
         if (!_applyDirections(token, directions)) return;
-        if (directions != null) {
-          final kmMatch = RegExp(r'(\d+\.?\d*)').firstMatch(_distance ?? '');
-          final minMatch = RegExp(r'(\d+)').firstMatch(_duration ?? '');
-
-          if (kmMatch != null && minMatch != null) {
-            final km = double.parse(kmMatch.group(1)!);
-            final mins = int.parse(minMatch.group(1)!);
-            await _estimateAllFares(km, mins);
-          }
-        }
+        await _faresForRoute(token, directions);
       }
     } catch (e) {
       debugPrint('Route preparation error: \$e');
     } finally {
-      _isLoadingRoute = false;
-      notifyListeners();
+      // Only the latest request ends the spinner; an older one that was
+      // overtaken leaves it to the newer.
+      if (token == null || token == _routeToken) {
+        _isLoadingRoute = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -696,6 +692,7 @@ class MapProvider extends ChangeNotifier {
     _bounds = null;
     _routeToken++;
     _routeRevision++;
+    _isLoadingRoute = false;
     notifyListeners();
   }
 
@@ -716,29 +713,50 @@ class MapProvider extends ChangeNotifier {
     notifyListeners();
 
     final token = _beginRoute();
-    final directions = await _locationService.getDirections(
-      origin: _precisePickupLocation ?? _pickupLocation!.latLng,
-      destination: _dropLocation!.latLng,
-    );
+    try {
+      final directions = await _locationService.getDirections(
+        origin: _precisePickupLocation ?? _pickupLocation!.latLng,
+        destination: _dropLocation!.latLng,
+      );
 
-    if (!_applyDirections(token, directions)) return;
-    if (directions != null) {
-      final kmMatch = RegExp(r'(\d+\.?\d*)').firstMatch(_distance ?? '');
-      final minMatch = RegExp(r'(\d+)').firstMatch(_duration ?? '');
-
-      if (kmMatch != null && minMatch != null) {
-        final km = double.parse(kmMatch.group(1)!);
-        final mins = int.parse(minMatch.group(1)!);
-        await _estimateAllFares(km, mins);
+      if (!_applyDirections(token, directions)) return;
+      await _faresForRoute(token, directions);
+    } finally {
+      if (token == _routeToken) {
+        _isLoadingRoute = false;
+        notifyListeners();
       }
     }
-
-    _isLoadingRoute = false;
-    notifyListeners();
   }
 
-  Future<void> _estimateAllFares(double km, int mins) async {
+  /// Fares for the route just stored, or none when the route for the current
+  /// drop could not be had (the previous drop's fares must not stay up).
+  Future<void> _faresForRoute(
+    int token,
+    Map<String, dynamic>? directions,
+  ) async {
+    if (directions == null) {
+      _fareEstimates = {};
+      _selectedVehicleType = null;
+      _isLoadingFares = false;
+      notifyListeners();
+      return;
+    }
+    final kmMatch = RegExp(r'(\d+\.?\d*)').firstMatch(_distance ?? '');
+    final minMatch = RegExp(r'(\d+)').firstMatch(_duration ?? '');
+    if (kmMatch != null && minMatch != null) {
+      await _estimateAllFares(
+        double.parse(kmMatch.group(1)!),
+        int.parse(minMatch.group(1)!),
+        token,
+      );
+    }
+  }
+
+  Future<void> _estimateAllFares(double km, int mins, int token) async {
     if (_pickupLocation == null || _dropLocation == null) return;
+    // The drop this km/min belong to; a later drop change must not mix in.
+    final drop = _dropLocation!;
 
     _isLoadingFares = true;
     _fareEstimates = {};
@@ -757,19 +775,21 @@ class MapProvider extends ChangeNotifier {
           effectivePickup.longitude,
         ) ??
         kFallbackVehicleTypes;
+    if (token != _routeToken) return;
 
     final results = await Future.wait([
       for (final type in types)
         _fareService.estimateFare(
           pickupLat: effectivePickup.latitude,
           pickupLng: effectivePickup.longitude,
-          destinationLat: _dropLocation!.latitude,
-          destinationLng: _dropLocation!.longitude,
+          destinationLat: drop.latitude,
+          destinationLng: drop.longitude,
           distanceKm: km,
           durationMin: mins,
           vehicleType: type,
         ),
     ]);
+    if (token != _routeToken) return;
     for (var i = 0; i < types.length; i++) {
       final estimate = results[i];
       if (estimate == null || estimate['estimated_fare'] == null) continue;
@@ -1031,6 +1051,6 @@ class MapProvider extends ChangeNotifier {
     final km = double.parse(kmMatch.group(1)!);
     final mins = int.parse(minMatch.group(1)!);
 
-    await _estimateAllFares(km, mins);
+    await _estimateAllFares(km, mins, _routeToken);
   }
 }

@@ -52,6 +52,7 @@ class ChatLog {
       'is_system': false,
       'created_at': DateTime.now().toUtc().toIso8601String(),
       '_state': 'pending',
+      '_sentAt': DateTime.now().millisecondsSinceEpoch,
     });
   }
 
@@ -98,6 +99,33 @@ class ChatLog {
       return true;
     }
     return false;
+  }
+
+  /// Marks pending bubbles older than [after] failed (no echo came back).
+  /// Returns true when any changed.
+  bool expirePending(Duration after, {DateTime? now}) {
+    final t = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    var changed = false;
+    for (var i = 0; i < messages.length; i++) {
+      final m = messages[i];
+      final sent = m['_sentAt'];
+      if (m['_state'] == 'pending' &&
+          sent is int &&
+          t - sent >= after.inMilliseconds) {
+        messages[i] = {...m, '_state': 'failed', '_reason': 'TIMEOUT'};
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  /// Takes a bubble out (a failed one being retried); returns its body.
+  String? remove(String clientId) {
+    final i = messages.indexWhere(
+      (m) => m['client_id']?.toString() == clientId,
+    );
+    if (i < 0) return null;
+    return messages.removeAt(i)['body']?.toString();
   }
 
   void markFailed(String clientId, {String? reason}) =>

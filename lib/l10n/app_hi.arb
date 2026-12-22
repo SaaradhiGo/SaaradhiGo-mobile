@@ -1278,7 +1278,7 @@
   "@passwordSetSignIn": {"description": "needs native review"},
   "chatClosedNote": "चैट बंद हो गई है। यह संदेश नहीं भेजा गया।",
   "@chatClosedNote": {"description": "needs native review"},
-  "chatNotSentNote": "भेजा नहीं गया। अपना कनेक्शन जाँचें।",
+  "chatNotSentNote": "भेजा नहीं गया। फिर से कोशिश करने के लिए टैप करें।",
   "@chatNotSentNote": {"description": "needs native review"},
   "chatSending": "भेजा जा रहा है...",
   "@chatSending": {"description": "needs native review"},

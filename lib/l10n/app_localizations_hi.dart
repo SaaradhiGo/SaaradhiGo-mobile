@@ -2189,7 +2189,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatClosedNote => 'चैट बंद हो गई है। यह संदेश नहीं भेजा गया।';
 
   @override
-  String get chatNotSentNote => 'भेजा नहीं गया। अपना कनेक्शन जाँचें।';
+  String get chatNotSentNote =>
+      'भेजा नहीं गया। फिर से कोशिश करने के लिए टैप करें।';
 
   @override
   String get chatSending => 'भेजा जा रहा है...';

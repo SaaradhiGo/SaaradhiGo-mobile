@@ -2199,7 +2199,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get chatClosedNote => 'చాట్ మూసివేయబడింది. ఈ సందేశం పంపబడలేదు.';
 
   @override
-  String get chatNotSentNote => 'పంపబడలేదు. మీ కనెక్షన్‌ను తనిఖీ చేయండి.';
+  String get chatNotSentNote => 'పంపబడలేదు. మళ్లీ ప్రయత్నించడానికి తాకండి.';
 
   @override
   String get chatSending => 'పంపుతోంది...';

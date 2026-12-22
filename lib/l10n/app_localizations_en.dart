@@ -2211,7 +2211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatClosedNote => 'Chat has closed. This message was not sent.';
 
   @override
-  String get chatNotSentNote => 'Not sent. Check your connection.';
+  String get chatNotSentNote => 'Not sent. Tap to try again.';
 
   @override
   String get chatSending => 'Sending...';

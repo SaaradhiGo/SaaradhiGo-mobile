@@ -54,7 +54,7 @@ final rideNotifierProvider = NotifierProvider<RideNotifier, RideState>(
       final a = (p['pickup_address'] ?? '').toString();
       pickup = PlaceDetails(
         placeId: 'restored_pickup',
-        name: a.isEmpty ? 'Pickup' : a,
+        name: a.isEmpty ? sgStringsNow().pickupLabel : a,
         formattedAddress: a,
         latitude: plat,
         longitude: plng,
@@ -68,7 +68,7 @@ final rideNotifierProvider = NotifierProvider<RideNotifier, RideState>(
       final a = (p['destination_address'] ?? '').toString();
       drop = PlaceDetails(
         placeId: 'restored_drop',
-        name: a.isEmpty ? 'Destination' : a,
+        name: a.isEmpty ? sgStringsNow().dropLabel : a,
         formattedAddress: a,
         latitude: dlat,
         longitude: dlng,
