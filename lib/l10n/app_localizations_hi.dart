@@ -2197,4 +2197,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errSomethingWrong => 'कुछ गलत हो गया। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get pmNoSavedCards =>
+      'अभी कोई कार्ड सहेजा नहीं गया है। बुक करते समय आप कार्ड जोड़ते हैं।';
 }

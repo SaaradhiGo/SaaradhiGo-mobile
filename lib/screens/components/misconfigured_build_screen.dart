@@ -93,6 +93,10 @@ class EnvironmentBadge extends StatelessWidget {
     if (!AppConfig.showEnvironmentBadge || AppConfig.hideEnvironmentBadge) {
       return child;
     }
+    final media = MediaQuery.of(context);
+    final barTop = media.padding.top > media.viewPadding.top
+        ? media.padding.top
+        : media.viewPadding.top;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
@@ -101,7 +105,7 @@ class EnvironmentBadge extends StatelessWidget {
           // Just under the status bar, never over its clock, battery and
           // signal icons.
           Positioned(
-            top: MediaQuery.paddingOf(context).top,
+            top: barTop,
             right: 0,
             child: IgnorePointer(
               child: Material(

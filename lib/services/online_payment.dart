@@ -450,7 +450,7 @@ class OnlinePaymentFlow {
     if (!confirmed) {
       return const OnlinePaymentResult(
         OnlinePaymentOutcome.cancelled,
-        'Payment cancelled.',
+        'Payment canceled.',
       );
     }
     final verify = await rides.verifyTripPayment(token, order.orderId, '', '');
@@ -473,7 +473,7 @@ class OnlinePaymentFlow {
       case CheckoutCancelled():
         return const OnlinePaymentResult(
           OnlinePaymentOutcome.cancelled,
-          'Payment cancelled.',
+          'Payment canceled.',
         );
       case CheckoutFailed():
         return OnlinePaymentResult(OnlinePaymentOutcome.failed, result.message);

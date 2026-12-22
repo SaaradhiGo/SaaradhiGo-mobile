@@ -165,7 +165,7 @@ void main() {
       );
       await t.tap(find.byKey(const Key('unpaid_pay_button')));
       await t.pump();
-      expect(find.text('Payment cancelled.'), findsOneWidget);
+      expect(find.text('Payment canceled.'), findsOneWidget);
       expect(find.byKey(const Key('unpaid_pay_button')), findsOneWidget);
       expect(find.byKey(const Key('unpaid_rebook_button')), findsNothing);
     });

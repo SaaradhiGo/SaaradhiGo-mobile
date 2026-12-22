@@ -13,6 +13,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
+
 import '../../l10n/current_strings.dart';
 
 class CurrencyConfig {
@@ -225,6 +226,8 @@ class MarketConfig {
   /// length. Null when the length is not known, so the caller shows a neutral
   /// hint instead.
   String? get phoneHint {
+    // US: the Idaho example the testers use, written the way Americans write it.
+    if (countryCode.toUpperCase() == 'US') return '+1 (208) 555-0123';
     if (nationalNumberLengths.isEmpty || callingCode.isEmpty) return null;
     final n = nationalNumberLengths.first;
     if (n < 4 || n > 15) return null;
@@ -245,9 +248,38 @@ class MarketConfig {
   /// A sample postal code: a 6-digit PIN in India, a 5-digit ZIP in the US.
   String get postalCodeHint => switch (countryCode.toUpperCase()) {
     'IN' => '500034',
-    'US' => '78701',
+    'US' => '83642',
     _ => 'Postal code',
   };
+
+  /// How a date of birth reads in a field: month first in the US
+  /// (MM/DD/YYYY), the app's existing ISO form elsewhere.
+  /// The SaaradhiGo wallet is an India feature; US riders pay with a card.
+  bool get hasWallet => countryCode.toUpperCase() != 'US';
+
+  bool get usDates => countryCode.toUpperCase() == 'US';
+
+  String get dateFieldHint => usDates ? 'MM/DD/YYYY' : 'YYYY-MM-DD';
+
+  /// [d] as the field shows it.
+  String formatFieldDate(DateTime d) {
+    final y = d.year.toString().padLeft(4, '0');
+    final m = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return usDates ? '$m/$day/$y' : '$y-$m-$day';
+  }
+
+  /// A field's text back to the ISO date the server takes, or null when it is
+  /// not a date in this market's form.
+  String? isoFromFieldDate(String text) {
+    final t = text.trim();
+    final re = usDates
+        ? RegExp(r'^(\d{2})/(\d{2})/(\d{4})$')
+        : RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+    final m = re.firstMatch(t);
+    if (m == null) return null;
+    return usDates ? '${m[3]}-${m[1]}-${m[2]}' : '${m[1]}-${m[2]}-${m[3]}';
+  }
 
   /// The postal-code field's label: "PIN code" / "ZIP code" / "Postal code".
   String get postalCodeLabel => switch (countryCode.toUpperCase()) {

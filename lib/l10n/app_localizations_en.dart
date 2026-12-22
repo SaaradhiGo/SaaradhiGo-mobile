@@ -133,7 +133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get higherDemand => 'Higher demand right now';
 
   @override
-  String get cancelWhyTitle => 'Why are you cancelling?';
+  String get cancelWhyTitle => 'Why are you canceling?';
 
   @override
   String get keepMyRide => 'Keep my ride';
@@ -590,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumingRide => 'Resuming your active ride...';
 
   @override
-  String get activeRideTitle => 'Active Ride';
+  String get activeRideTitle => 'Active ride';
 
   @override
   String get activeRideBody =>
@@ -628,7 +628,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelAnyway => 'Cancel anyway';
 
   @override
-  String get ongoingRideTitle => 'Ongoing Ride';
+  String get ongoingRideTitle => 'Ongoing ride';
 
   @override
   String get cancelActiveRequestBody =>
@@ -639,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to cancel your ongoing ride?';
 
   @override
-  String get continueRide => 'Continue Ride';
+  String get continueRide => 'Continue ride';
 
   @override
   String get driverPhoneUnavailable =>
@@ -817,7 +817,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHistory => 'History';
 
   @override
-  String get helpRideIssues => 'Ride Issues';
+  String get helpRideIssues => 'Ride issues';
 
   @override
   String get helpPaymentWallet => 'Payment & Wallet';
@@ -1341,13 +1341,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfSafetyFirst => 'Safety First';
 
   @override
-  String get pfViewRide => 'View Ride';
+  String get pfViewRide => 'View ride';
 
   @override
   String get pfWallet => 'Wallet';
 
   @override
-  String get pfOngoingRide => 'Ongoing Ride';
+  String get pfOngoingRide => 'Ongoing ride';
 
   @override
   String get pfLive => 'Live';
@@ -1494,7 +1494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTopUp => 'Wallet Top-up';
 
   @override
-  String get ridePayment => 'Ride Payment';
+  String get ridePayment => 'Ride payment';
 
   @override
   String distanceKm(String n) {
@@ -1518,10 +1518,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payCardName => 'Card';
 
   @override
-  String get msgRideCancelledByDriver => 'Ride was cancelled by driver.';
+  String get msgRideCancelledByDriver => 'Ride was canceled by driver.';
 
   @override
-  String get msgRideCancelled => 'Ride was cancelled.';
+  String get msgRideCancelled => 'Ride was canceled.';
 
   @override
   String get msgNotChargedTrip => 'You were not charged for this trip.';
@@ -1904,7 +1904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltOtpVerified => 'OTP verified successfully';
 
   @override
-  String get ltRideCancelledTitle => 'Ride Cancelled';
+  String get ltRideCancelledTitle => 'Ride canceled';
 
   @override
   String get ltReturningHome => 'Returning to home...';
@@ -1980,10 +1980,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltPaymentSuccessful => 'Payment Successful';
 
   @override
-  String get ltCancelRideQ => 'Cancel Ride?';
+  String get ltCancelRideQ => 'Cancel ride?';
 
   @override
-  String get ltCancelRideBtn => 'Cancel Ride';
+  String get ltCancelRideBtn => 'Cancel ride';
 
   @override
   String ltWalletShort(String balance, String fare) {
@@ -1994,7 +1994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltViewReceipt => 'View receipt';
 
   @override
-  String get ltCancelTripQ => 'Cancel Trip?';
+  String get ltCancelTripQ => 'Cancel trip?';
 
   @override
   String get ltKeepGoing => 'Keep Going';
@@ -2017,7 +2017,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltHelpSupport => 'Help & Support';
 
   @override
-  String get ltPaymentMethods => 'Payment Methods';
+  String get ltPaymentMethods => 'Payment methods';
 
   @override
   String get ltSavedMethods => 'Saved methods';
@@ -2218,4 +2218,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errSomethingWrong => 'Something went wrong. Please try again.';
+
+  @override
+  String get pmNoSavedCards =>
+      'No saved cards yet. You add a card when you book.';
 }

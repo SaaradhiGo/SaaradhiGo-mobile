@@ -51,7 +51,7 @@ Widget homeFrame({
   required List<SavedChipData> chips,
   required List<RecentPlaceData> recents,
   String greeting = 'Good evening',
-  String searchText = 'Search destination',
+  String searchText = 'Where to?',
 }) {
   return Stack(
     children: [

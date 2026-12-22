@@ -1,13 +1,17 @@
 import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../core/market/market_config_store.dart';
+
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
 import 'dart:io';
+
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../providers/auth_provider.dart';
 
 import '../../ui/sg_tokens.dart';
@@ -70,6 +74,15 @@ class _EditPersonalInformationScreenState
     });
   }
 
+  /// The stored ISO date as this market's field shows it.
+  static String _dobForField(String? iso) {
+    if (iso == null) return '';
+    final d = DateTime.tryParse(iso);
+    return d == null
+        ? iso
+        : MarketConfigStore.instance.current.formatFieldDate(d);
+  }
+
   void _loadInitialData(AuthProvider auth) {
     _fullNameController.text = _normalized(auth.fullName) ?? _fallbackFullName;
     _emailController.text = _normalized(auth.email) ?? _fallbackEmail;
@@ -77,7 +90,7 @@ class _EditPersonalInformationScreenState
     _countryCode = _normalized(auth.countryCode) ?? _fallbackCountryCode;
     _phoneNumber = _normalized(auth.phoneNumber) ?? _fallbackPhoneNumber;
     _localAvatarPath = _normalized(auth.localAvatarPath);
-    _dobController.text = _normalized(auth.dob) ?? '';
+    _dobController.text = _dobForField(_normalized(auth.dob));
     _emergencyContactController.text = _normalized(auth.emergencyContact) ?? '';
     _houseNoController.text = _normalized(auth.houseNo) ?? '';
     _streetController.text = _normalized(auth.street) ?? '';
@@ -264,7 +277,9 @@ class _EditPersonalInformationScreenState
     final fullName = _fullNameController.text.trim();
     final email = _emailController.text.trim();
     final gender = _selectedGender.trim();
-    final dob = _dobController.text.trim();
+    final dobText = _dobController.text.trim();
+    final dob =
+        MarketConfigStore.instance.current.isoFromFieldDate(dobText) ?? dobText;
     final emergencyContact = _emergencyContactController.text.trim();
     final houseNo = _houseNoController.text.trim();
     final street = _streetController.text.trim();
@@ -598,8 +613,10 @@ class _EditPersonalInformationScreenState
                             lastDate: DateTime.now(),
                           );
                           if (date != null) {
-                            _dobController.text =
-                                "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+                            _dobController.text = MarketConfigStore
+                                .instance
+                                .current
+                                .formatFieldDate(date);
                           }
                         },
                         readOnly: true,
@@ -614,7 +631,8 @@ class _EditPersonalInformationScreenState
                             horizontal: 16,
                             vertical: 16,
                           ),
-                          hintText: sgStringsNow().pfDateHint,
+                          hintText:
+                              MarketConfigStore.instance.current.dateFieldHint,
                           hintStyle: TextStyle(
                             color: SgColors.inkSubtle,
                             fontSize: SgText.sizeTitle,

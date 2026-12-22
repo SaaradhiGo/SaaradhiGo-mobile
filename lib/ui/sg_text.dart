@@ -224,6 +224,8 @@ ThemeData sgTheme(SgPalette p) {
         surface: p.bg100,
         onSurface: p.ink,
         onSurfaceVariant: p.inkMuted,
+        // No Material 3 tint: raised surfaces stay the palette colour, never purple.
+        surfaceTint: Colors.transparent,
         outline: p.lineStrong,
         outlineVariant: p.line,
         error: p.danger,

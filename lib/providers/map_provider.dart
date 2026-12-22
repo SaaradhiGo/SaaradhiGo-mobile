@@ -69,6 +69,16 @@ class MapProvider extends ChangeNotifier {
           updateRidingPolyline();
         }
       }
+      // A ride that ended (canceled by the rider, the driver or for want of a
+      // driver, or cleared after the receipt) leaves no old destination behind.
+      if (prev != null &&
+          prev.status != next.status &&
+          (next.status == RideStatus.cancelled ||
+              next.status == RideStatus.none) &&
+          _wasLive(prev.status)) {
+        resetBooking();
+        return;
+      }
       notifyListeners();
     });
     _quoteLock.addListener(_applyFreshQuote);
@@ -681,6 +691,33 @@ class MapProvider extends ChangeNotifier {
     }
   }
 
+  /// A ride that was past the search (a driver had it) ended: cancelled by the
+  /// driver, or cleared. A search that ends is reset where the rider leaves it
+  /// ([cancelRideRequest], the no-driver sheet): returning to the booking after
+  /// a refused quote must keep its fares.
+  static bool _wasLive(RideStatus s) =>
+      s != RideStatus.none &&
+      s != RideStatus.searchingDriver &&
+      s != RideStatus.cancelled;
+
+  int _bookingResetRevision = 0;
+
+  /// Counts booking resets; Home clears its "Where to?" text and takes the
+  /// pickup from the phone again when this changes.
+  int get bookingResetRevision => _bookingResetRevision;
+
+  /// Forgets the last pickup, destination and fares so the next booking starts
+  /// empty.
+  void resetBooking() {
+    _dropAddress = null;
+    _pickupAddress = null;
+    _fareEstimates = {};
+    _selectedVehicleType = null;
+    _isLoadingFares = false;
+    _bookingResetRevision++;
+    resetRoute();
+  }
+
   void resetRoute() {
     _pickupLocation = null;
     _dropLocation = null;
@@ -999,6 +1036,7 @@ class MapProvider extends ChangeNotifier {
     // Confirmed by the server, or there was nothing booked to confirm.
     // Awaited: the persisted active-trip pointer must be gone before the UI
     // reports the ride over.
+    resetBooking();
     await container?.read(rideNotifierProvider.notifier).clearState();
     container?.read(webSocketServiceProvider).disconnectAll();
     notifyListeners();

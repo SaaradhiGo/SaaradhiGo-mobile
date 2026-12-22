@@ -1283,5 +1283,7 @@
   "chatSending": "भेजा जा रहा है...",
   "@chatSending": {"description": "needs native review"},
   "errSomethingWrong": "कुछ गलत हो गया। कृपया फिर से कोशिश करें।",
-  "@errSomethingWrong": {"description": "needs native review"}
+  "@errSomethingWrong": {"description": "needs native review"},
+  "pmNoSavedCards": "अभी कोई कार्ड सहेजा नहीं गया है। बुक करते समय आप कार्ड जोड़ते हैं।",
+  "@pmNoSavedCards": {"description": "needs native review"}
 }

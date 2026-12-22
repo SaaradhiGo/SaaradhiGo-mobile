@@ -26,8 +26,7 @@ void main() {
         sgApp(homeFrame(chips: const [], recents: const [])),
       );
       await tester.pump();
-      expect(find.text('Where to?'), findsOneWidget);
-      expect(find.text('Search destination'), findsOneWidget);
+      expect(find.text('Where to?'), findsOneWidget); // the empty field's own hint
       // The design has no "Now" chip and no greeting.
       expect(find.text('Now'), findsNothing);
       expect(find.text('Good evening'), findsNothing);

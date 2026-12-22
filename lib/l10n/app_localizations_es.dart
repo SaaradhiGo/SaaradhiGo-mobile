@@ -2228,4 +2228,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errSomethingWrong => 'Algo salió mal. Inténtalo de nuevo.';
+
+  @override
+  String get pmNoSavedCards =>
+      'Aún no hay tarjetas guardadas. Agregas una tarjeta al reservar.';
 }

@@ -1,11 +1,15 @@
 import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../components/market_overlays.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../utils/money.dart' show minusStyle;
+
 import 'package:intl/intl.dart';
+
 import '../../providers/wallet_provider.dart';
 
 import '../../ui/sg_tokens.dart';
@@ -56,7 +60,7 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             children: [
               Text(
-                sgStringsNow().ltSavedMethods.toUpperCase(),
+                sgStringsNow().ltSavedMethods,
                 style: TextStyle(
                   color: SgColors.inkMuted,
                   fontSize: SgText.sizeSmall,
@@ -64,17 +68,27 @@ class ManagePaymentMethodsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              _PaymentTile(
-                title: sgStrings(context).saaradhiWallet,
-                subtitle: sgStringsNow().ltBalance(
-                  minusStyle(formatter.format(provider.balance)),
+              if (marketOf(context).hasWallet)
+                _PaymentTile(
+                  title: sgStrings(context).saaradhiWallet,
+                  subtitle: sgStringsNow().ltBalance(
+                    minusStyle(formatter.format(provider.balance)),
+                  ),
+                  icon: Icons.account_balance_wallet,
+                  isWallet: true,
+                  onTap: () {
+                    goHomeTab(context, 2);
+                  },
                 ),
-                icon: Icons.account_balance_wallet,
-                isWallet: true,
-                onTap: () {
-                  goHomeTab(context, 2);
-                },
-              ),
+              if (!marketOf(context).hasWallet)
+                Text(
+                  key: const Key('pm_no_saved_cards'),
+                  sgStrings(context).pmNoSavedCards,
+                  style: TextStyle(
+                    color: SgColors.inkMuted,
+                    fontSize: SgText.sizeBody,
+                  ),
+                ),
               // 18 Nov (owner): no "Add New Payment Method" button. Riders add a card when they
               // book (it is held for the locked fare); there is nothing saved to add to here.
             ],

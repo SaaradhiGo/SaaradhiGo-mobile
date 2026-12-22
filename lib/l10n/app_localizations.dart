@@ -351,7 +351,7 @@ abstract class AppLocalizations {
   /// Shown on proof screens; moved out of code.
   ///
   /// In en, this message translates to:
-  /// **'Why are you cancelling?'**
+  /// **'Why are you canceling?'**
   String get cancelWhyTitle;
 
   /// Shown on proof screens; moved out of code.
@@ -1113,7 +1113,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Active Ride
   ///
   /// In en, this message translates to:
-  /// **'Active Ride'**
+  /// **'Active ride'**
   String get activeRideTitle;
 
   /// Rider screen text, moved from code: You already have an active ride request or trip. Would you like to view it?
@@ -1185,7 +1185,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Ongoing Ride
   ///
   /// In en, this message translates to:
-  /// **'Ongoing Ride'**
+  /// **'Ongoing ride'**
   String get ongoingRideTitle;
 
   /// Rider screen text, moved from code: You have an active ride request. Are you sure you want to cancel?
@@ -1203,7 +1203,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Continue Ride
   ///
   /// In en, this message translates to:
-  /// **'Continue Ride'**
+  /// **'Continue ride'**
   String get continueRide;
 
   /// Rider screen text, moved from code: Driver phone unavailable. Use in-app chat instead.
@@ -1551,7 +1551,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Ride Issues
   ///
   /// In en, this message translates to:
-  /// **'Ride Issues'**
+  /// **'Ride issues'**
   String get helpRideIssues;
 
   /// Rider screen text, moved from code: Payment & Wallet
@@ -2517,7 +2517,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'View Ride'**
+  /// **'View ride'**
   String get pfViewRide;
 
   /// Moved out of code (adaptive sweep)
@@ -2529,7 +2529,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ongoing Ride'**
+  /// **'Ongoing ride'**
   String get pfOngoingRide;
 
   /// Moved out of code (adaptive sweep)
@@ -2757,7 +2757,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride Payment'**
+  /// **'Ride payment'**
   String get ridePayment;
 
   /// Moved out of code (adaptive sweep)
@@ -2793,13 +2793,13 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride was cancelled by driver.'**
+  /// **'Ride was canceled by driver.'**
   String get msgRideCancelledByDriver;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride was cancelled.'**
+  /// **'Ride was canceled.'**
   String get msgRideCancelled;
 
   /// Moved out of code (adaptive sweep)
@@ -3417,7 +3417,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride Cancelled'**
+  /// **'Ride canceled'**
   String get ltRideCancelledTitle;
 
   /// Moved out of code (adaptive sweep)
@@ -3549,13 +3549,13 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Cancel Ride?'**
+  /// **'Cancel ride?'**
   String get ltCancelRideQ;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Cancel Ride'**
+  /// **'Cancel ride'**
   String get ltCancelRideBtn;
 
   /// Moved out of code (adaptive sweep)
@@ -3573,7 +3573,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Cancel Trip?'**
+  /// **'Cancel trip?'**
   String get ltCancelTripQ;
 
   /// Moved out of code (adaptive sweep)
@@ -3615,7 +3615,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Payment Methods'**
+  /// **'Payment methods'**
   String get ltPaymentMethods;
 
   /// Moved out of code (adaptive sweep)
@@ -3953,6 +3953,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errSomethingWrong;
+
+  /// Round 7: Payment methods, US riders have no wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved cards yet. You add a card when you book.'**
+  String get pmNoSavedCards;
 }
 
 class _AppLocalizationsDelegate

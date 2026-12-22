@@ -2207,4 +2207,8 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get errSomethingWrong =>
       'ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get pmNoSavedCards =>
+      'ఇంకా కార్డులు సేవ్ చేయలేదు. బుక్ చేసేటప్పుడు మీరు కార్డు జోడిస్తారు.';
 }

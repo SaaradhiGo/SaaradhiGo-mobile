@@ -1283,5 +1283,7 @@
   "chatSending": "Enviando...",
   "@chatSending": {"description": "needs native review"},
   "errSomethingWrong": "Algo salió mal. Inténtalo de nuevo.",
-  "@errSomethingWrong": {"description": "needs native review"}
+  "@errSomethingWrong": {"description": "needs native review"},
+  "pmNoSavedCards": "Aún no hay tarjetas guardadas. Agregas una tarjeta al reservar.",
+  "@pmNoSavedCards": {"description": "needs native review"}
 }

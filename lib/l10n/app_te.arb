@@ -1283,5 +1283,7 @@
   "chatSending": "పంపుతోంది...",
   "@chatSending": {"description": "needs native review"},
   "errSomethingWrong": "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
-  "@errSomethingWrong": {"description": "needs native review"}
+  "@errSomethingWrong": {"description": "needs native review"},
+  "pmNoSavedCards": "ఇంకా కార్డులు సేవ్ చేయలేదు. బుక్ చేసేటప్పుడు మీరు కార్డు జోడిస్తారు.",
+  "@pmNoSavedCards": {"description": "needs native review"}
 }

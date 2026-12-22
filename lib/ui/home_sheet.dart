@@ -101,14 +101,6 @@ class HomeSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!expanded) ...[
-              Text(
-                sgStrings(context).whereTo,
-                key: const Key('home_where_to'),
-                style: SgText.title,
-              ),
-              SizedBox(height: SgSpace.s4),
-            ],
             // Keyed: opening the search removes the lines above it, and an
             // unkeyed field would be rebuilt there, losing focus and the keyboard.
             KeyedSubtree(key: const ValueKey('home-search'), child: search),

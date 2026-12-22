@@ -406,7 +406,7 @@ Future<void> _exploreToFares(WidgetTester tester, _World w) async {
   expect(pickup?.placeId, 'current');
   expect(pickup?.name, 'Current Location');
 
-  final to = find.widgetWithText(TextField, 'Search a destination');
+  final to = find.widgetWithText(TextField, 'Where to?');
   await tester.tap(to, warnIfMissed: false);
   await tester.pump();
   await tester.enterText(to, 'Charminar');

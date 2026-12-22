@@ -64,7 +64,9 @@ void main() {
     expect(find.byKey(const Key('home_menu')), findsOneWidget);
     expect(find.byKey(const Key('home-nav-home')), findsNothing);
     expect(find.text(headline), findsOneWidget);
-    expect(find.text('Search a destination'), findsOneWidget);
+    // "Where to?" is the empty field's own hint, with the pickup on its own line.
+    expect(find.widgetWithText(TextField, headline), findsOneWidget);
+    expect(find.byKey(const Key('home_pickup_summary')), findsOneWidget);
     expect(find.text('Current Location'), findsNothing);
     // Never a mic: voice search does not exist.
     expect(find.byIcon(Icons.mic), findsNothing);
@@ -128,15 +130,15 @@ void main() {
     expect(find.text(headline), findsOneWidget);
   });
 
-  testWidgets('tapping the destination field hides the headline and back '
-      'brings it back', (tester) async {
+  testWidgets('tapping the destination field opens the pickup row and back '
+      'closes it', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.byType(TextField).last);
     await _settle(tester);
-    expect(find.text(headline), findsNothing);
+    expect(find.byKey(const Key('home_pickup_summary')), findsNothing);
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.text(headline), findsOneWidget);
+    expect(find.byKey(const Key('home_pickup_summary')), findsOneWidget);
   });
 }
 

@@ -961,6 +961,10 @@ class RideNotifier extends Notifier<RideState> {
   /// the search screen, not the global navigator, owns what happens next.
   void failSearch(String message) {
     if (state.status != RideStatus.searchingDriver) return;
+    // One notice per search: a second socket frame, the REST check and the
+    // deadline can all say "no driver"; only the first is kept (setSearching
+    // clears it for the next search).
+    if (state.searchFailure != null) return;
     state = state.copyWith(
       searchFailure: message,
       searchFailureKind: _searchFailureKindOf(message),
