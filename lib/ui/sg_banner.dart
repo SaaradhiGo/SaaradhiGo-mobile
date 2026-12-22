@@ -8,7 +8,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import 'sg_text.dart';
 import 'sg_tokens.dart';
 
 /// How long a banner stays.
