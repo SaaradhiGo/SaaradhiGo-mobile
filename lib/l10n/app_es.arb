@@ -1275,5 +1275,13 @@
   "roleMismatchDriver": "Este número está registrado para una cuenta de conductor.",
   "@roleMismatchDriver": {"description": "needs native review"},
   "passwordSetSignIn": "Tu contraseña está lista. Inicia sesión con tu correo y tu nueva contraseña.",
-  "@passwordSetSignIn": {"description": "needs native review"}
+  "@passwordSetSignIn": {"description": "needs native review"},
+  "chatClosedNote": "El chat se cerró. Este mensaje no se envió.",
+  "@chatClosedNote": {"description": "needs native review"},
+  "chatNotSentNote": "No enviado. Toca para reintentar.",
+  "@chatNotSentNote": {"description": "needs native review"},
+  "chatSending": "Enviando...",
+  "@chatSending": {"description": "needs native review"},
+  "errSomethingWrong": "Algo salió mal. Inténtalo de nuevo.",
+  "@errSomethingWrong": {"description": "needs native review"}
 }

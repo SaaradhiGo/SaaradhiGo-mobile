@@ -67,6 +67,7 @@ import '../../services/models/trip_invoice.dart';
 import '../../widgets/invoice_card.dart';
 import '../../ui/ride_rating_panel.dart';
 import '../../ui/sg_text.dart';
+import '../../ui/chat_message_button.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
@@ -173,7 +174,9 @@ class _DriverView {
 
   DriverCardData get card => DriverCardData(
     name: name.isEmpty ? 'Your driver' : name,
-    rating: ratingText(info['stars'] ?? info['rating']),
+    rating: ratingText(
+      info['stars'] ?? info['rating'] ?? ride['driver_rating'],
+    ),
     vehicleLine: vehicleLine,
     plate: plate.isEmpty ? null : plate,
   );
@@ -236,10 +239,10 @@ SgLockedFareCard _lockedFare(MapProvider mp) {
   );
 }
 
-void _openChat(BuildContext context, _DriverView d) {
+Future<void> _openChat(BuildContext context, _DriverView d) async {
   final tripId = int.tryParse(d.tripId ?? '') ?? 0;
   if (tripId <= 0) return;
-  Navigator.of(context).push(
+  await Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) => TripChatScreen(tripId: tripId, myRole: 'rider'),
     ),
@@ -412,9 +415,11 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
           if (mounted && context.mounted) {
             String currentRoute = '';
             try {
-              currentRoute = GoRouter.of(
-                context,
-              ).routerDelegate.currentConfiguration.last.matchedLocation;
+              currentRoute = GoRouter.of(context)
+                  .routerDelegate
+                  .currentConfiguration
+                  .last
+                  .matchedLocation;
             } catch (e) {
               debugPrint('Guard route check failed: $e');
             }
@@ -861,11 +866,11 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
                   label: l.call,
                   onTap: () => callDriverMasked(context, d.tripId),
                 ),
-                SgIconButtonWide(
+                ChatMessageButton(
                   key: const Key('arriving_message'),
-                  icon: SgIcons.message,
+                  tripId: int.tryParse(d.tripId ?? '') ?? 0,
                   label: l.message,
-                  onTap: () => _openChat(context, d),
+                  onOpen: () => _openChat(context, d),
                 ),
                 if (RiderFlags.shareTrip)
                   SgIconButtonWide(
@@ -1251,6 +1256,12 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
                   icon: SgIcons.call,
                   label: l.call,
                   onTap: () => callDriverMasked(context, d.tripId),
+                ),
+                ChatMessageButton(
+                  key: const ValueKey('tracking_message_button'),
+                  tripId: int.tryParse(d.tripId ?? '') ?? 0,
+                  label: l.message,
+                  onOpen: () => _openChat(context, d),
                 ),
                 SgIconButtonWide(
                   key: const ValueKey('tracking_sos_button'),
@@ -1970,9 +1981,8 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         // Paid by an earlier checkout: the server says what happens to this
         // one ("will be refunded"); it outlives the route change.
         if (result.message != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(result.message!)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(result.message!)));
         }
         // The label is what the rider actually paid with, from the server.
         final trip = await _readTrip();
@@ -2746,6 +2756,8 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
       _fitDriverAndTarget(); // Re-fit as driver moves
     }
 
+    if (mapProvider.driverLocation == null) _fitTrip();
+
     // Also re-fit if the ride status changes (e.g., from accept to start)
     final currentStatus = mapProvider.rideRequestResponse?['status'];
     if (currentStatus != _lastStatus) {
@@ -2759,9 +2771,45 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
     }
   }
 
+  /// What the camera was last fitted to while the driver's position was
+  /// unknown (a trip restored after the app was closed).
+  String? _fittedTripKey;
+
+  /// Without a driver position (right after a restart, before the first
+  /// location frame) the map still centres on the trip: pickup, drop and the
+  /// route, never the default city centre.
+  void _fitTrip({bool force = false}) {
+    final mapProvider = _mapProvider;
+    if (mapProvider == null || widget.searching) return;
+    final pickup =
+        mapProvider.precisePickupLocation ?? mapProvider.pickupLocation?.latLng;
+    final drop = mapProvider.dropLocation?.latLng;
+    final line = widget.plannedRoute ?? mapProvider.polylineCoordinates;
+    final points = <LatLng>[
+      if (pickup != null) pickup,
+      if (drop != null) drop,
+      if (line.length >= 2) ...line,
+    ];
+    if (points.isEmpty) return;
+    final key = '$pickup|$drop|${line.length}';
+    if (!force && key == _fittedTripKey) return;
+    _fittedTripKey = key;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _mapController?.fitPoints(
+        points,
+        padding: const EdgeInsets.symmetric(horizontal: 70, vertical: 180),
+      );
+    });
+  }
+
   void _fitDriverAndTarget() {
     final mapProvider = _mapProvider;
-    if (mapProvider == null || mapProvider.driverLocation == null) return;
+    if (mapProvider == null) return;
+    if (mapProvider.driverLocation == null) {
+      _fitTrip();
+      return;
+    }
 
     final bool isInProgress =
         widget.forceInProgress ||
@@ -2940,6 +2988,7 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
                 padding: EdgeInsets.only(bottom: mapBottom, top: 96),
                 onMapCreated: (c) {
                   _mapController = c;
+                  _fittedTripKey = null;
                   _fitDriverAndTarget();
                 },
               ),

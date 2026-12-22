@@ -1275,5 +1275,13 @@
   "roleMismatchDriver": "ఈ నంబర్ డ్రైవర్ ఖాతాకు నమోదైంది.",
   "@roleMismatchDriver": {"description": "needs native review"},
   "passwordSetSignIn": "మీ పాస్‌వర్డ్ సెట్ అయింది. మీ ఇమెయిల్ మరియు కొత్త పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.",
-  "@passwordSetSignIn": {"description": "needs native review"}
+  "@passwordSetSignIn": {"description": "needs native review"},
+  "chatClosedNote": "చాట్ మూసివేయబడింది. ఈ సందేశం పంపబడలేదు.",
+  "@chatClosedNote": {"description": "needs native review"},
+  "chatNotSentNote": "పంపబడలేదు. మళ్లీ ప్రయత్నించడానికి తాకండి.",
+  "@chatNotSentNote": {"description": "needs native review"},
+  "chatSending": "పంపుతోంది...",
+  "@chatSending": {"description": "needs native review"},
+  "errSomethingWrong": "ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  "@errSomethingWrong": {"description": "needs native review"}
 }

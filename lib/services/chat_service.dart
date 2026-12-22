@@ -20,6 +20,10 @@ class ChatService {
   StreamSubscription? _sub;
   final _controller = StreamController<Map<String, dynamic>>.broadcast();
   bool _intentionalDisconnect = false;
+
+  /// True only while the socket is open; a send is refused otherwise.
+  bool _connected = false;
+  bool get isConnected => _connected;
   Timer? _reconnectTimer;
   int _attempts = 0;
 
@@ -33,7 +37,16 @@ class ChatService {
     );
     if (_intentionalDisconnect) return;
     try {
-      _channel = WebSocketChannel.connect(uri);
+      final channel = WebSocketChannel.connect(uri);
+      _channel = channel;
+      channel.ready
+          .then((_) {
+            if (_channel != channel || _intentionalDisconnect) return;
+            _connected = true;
+            // The screen marks the history read once there is a socket to say it on.
+            _controller.add({'type': 'connected'});
+          })
+          .catchError((Object _) {});
       _sub = _channel!.stream.listen(
         (event) {
           try {
@@ -45,9 +58,11 @@ class ChatService {
         },
         onError: (err) {
           debugPrint('chat ws error: $err');
+          _connected = false;
           _scheduleReconnect(tripId: tripId, token: token);
         },
         onDone: () {
+          _connected = false;
           if (!_intentionalDisconnect) {
             _scheduleReconnect(tripId: tripId, token: token);
           }
@@ -72,35 +87,87 @@ class ChatService {
     });
   }
 
-  void send(String body) {
-    if (_channel == null) return;
-    _channel!.sink.add(jsonEncode({'action': 'send', 'body': body}));
+  /// Sends [body]; false when there is no open connection to send on.
+  bool send(String body, {String? clientId}) {
+    if (_channel == null || !_connected) return false;
+    _channel!.sink.add(
+      jsonEncode({'action': 'send', 'body': body, 'client_id': ?clientId}),
+    );
+    return true;
   }
 
   void markRead() {
-    if (_channel == null) return;
+    if (_channel == null || !_connected) return;
     _channel!.sink.add(jsonEncode({'action': 'read_all'}));
   }
 
+  /// All pages of history, oldest first (50 a page): follows `next` so the
+  /// newest messages are included. At most [maxPages] pages are read.
   Future<List<Map<String, dynamic>>> fetchHistory({
     required int tripId,
     required String token,
+    int maxPages = 10,
   }) async {
-    final uri = Uri.parse('${AppConfig.baseUrl}/ride/trip/$tripId/chat/');
-    final resp = await http
-        .get(uri, headers: {'Authorization': 'Bearer $token'})
-        .timeout(const Duration(seconds: 6));
-    if (resp.statusCode != 200) return const [];
-    final body = jsonDecode(resp.body) as Map<String, dynamic>;
-    final raw = body['results'] ?? body['data'] ?? [];
+    final out = <Map<String, dynamic>>[];
+    Uri? uri = Uri.parse('${AppConfig.baseUrl}/ride/trip/$tripId/chat/');
+    for (var page = 0; uri != null && page < maxPages; page++) {
+      final resp = await http
+          .get(uri, headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 6));
+      if (resp.statusCode != 200) break;
+      final body = jsonDecode(resp.body);
+      out.addAll(parseHistory(body));
+      uri = nextPageOf(body);
+    }
+    return out;
+  }
+
+  /// The `next` page address of a paginated history answer, if any.
+  static Uri? nextPageOf(Object? body) {
+    final data = body is Map ? body['data'] : null;
+    final next = data is Map
+        ? data['next']
+        : (body is Map ? body['next'] : null);
+    return next is String && next.isNotEmpty ? Uri.tryParse(next) : null;
+  }
+
+  /// The history envelope is `{data: {results: [...]}}` (paginated, oldest
+  /// first); older shapes (`results` or `data` as a list) are still read.
+  static List<Map<String, dynamic>> parseHistory(Object? body) {
+    Object? raw = body;
+    if (raw is Map) raw = raw['data'] ?? raw['results'];
+    if (raw is Map) raw = raw['results'];
     if (raw is List) {
-      return raw.cast<Map<String, dynamic>>();
+      return raw
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
     }
     return const [];
   }
 
+  /// The other side's unread count; 0 when it cannot be read.
+  Future<int> fetchUnread({required int tripId, required String token}) async {
+    try {
+      final uri = Uri.parse(
+        '${AppConfig.baseUrl}/ride/trip/$tripId/chat/unread/',
+      );
+      final resp = await http
+          .get(uri, headers: {'Authorization': 'Bearer $token'})
+          .timeout(const Duration(seconds: 6));
+      if (resp.statusCode != 200) return 0;
+      final body = jsonDecode(resp.body);
+      final data = body is Map ? body['data'] : null;
+      final n = data is Map ? data['unread'] : null;
+      return n is num ? n.toInt() : int.tryParse('$n') ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   void disconnect() {
     _intentionalDisconnect = true;
+    _connected = false;
     _reconnectTimer?.cancel();
     _sub?.cancel();
     _channel?.sink.close(ws_status.normalClosure);

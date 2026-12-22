@@ -36,6 +36,48 @@ final rideNotifierProvider = NotifierProvider<RideNotifier, RideState>(
 );
 
 /// The server's "nobody accepted" sentence, used when the frame has none.
+/// The pickup and drop of a trip payload (`pickup_lat`/`pickup_long`,
+/// `destination_lat`/`destination_long` and the addresses), so a restored
+/// trip centres its map on the trip and can draw the route. Either may be
+/// null when the payload lacks it. The first map that has coordinates wins.
+({PlaceDetails? pickup, PlaceDetails? drop}) tripPlacesFrom(
+  Iterable<dynamic> payloads,
+) {
+  double? num_(dynamic v) => double.tryParse('${v ?? ''}');
+  PlaceDetails? pickup;
+  PlaceDetails? drop;
+  for (final p in payloads) {
+    if (p is! Map) continue;
+    final plat = num_(p['pickup_lat']);
+    final plng = num_(p['pickup_long'] ?? p['pickup_lng']);
+    if (pickup == null && plat != null && plng != null) {
+      final a = (p['pickup_address'] ?? '').toString();
+      pickup = PlaceDetails(
+        placeId: 'restored_pickup',
+        name: a.isEmpty ? sgStringsNow().pickupLabel : a,
+        formattedAddress: a,
+        latitude: plat,
+        longitude: plng,
+      );
+    }
+    final dlat = num_(p['destination_lat'] ?? p['drop_lat']);
+    final dlng = num_(
+      p['destination_long'] ?? p['destination_lng'] ?? p['drop_lng'],
+    );
+    if (drop == null && dlat != null && dlng != null) {
+      final a = (p['destination_address'] ?? '').toString();
+      drop = PlaceDetails(
+        placeId: 'restored_drop',
+        name: a.isEmpty ? sgStringsNow().dropLabel : a,
+        formattedAddress: a,
+        latitude: dlat,
+        longitude: dlng,
+      );
+    }
+  }
+  return (pickup: pickup, drop: drop);
+}
+
 String get kNoDriverMessage => sgStringsNow().msgNoDriver;
 
 /// Said when the server never acknowledged the booking.
@@ -425,9 +467,24 @@ class RideNotifier extends Notifier<RideState> {
         if (_isStale(gen, 'Saved-trip answer')) return;
 
         final saved = tripStatus?['data'];
-        if (state.status == RideStatus.searchingDriver &&
-            saved is Map &&
-            saved['status'] == 'cancelled') {
+        // The app was closed while it searched (this process starts with no
+        // state, so the marker written with the trip id says so) and the
+        // search is over on the server: say so, never a silent Home.
+        final wasSearching =
+            state.status == RideStatus.searchingDriver ||
+            prefs.getString(_searchingTripKey) == savedTripId;
+        final savedCode = saved is Map ? saved['status']?.toString() : null;
+        final searchEnded =
+            savedCode != null &&
+            (savedCode == 'cancelled' ||
+                rideStatusFromBackendCode(savedCode) == null);
+        if (wasSearching && searchEnded) {
+          if (state.status != RideStatus.searchingDriver) {
+            state = state.copyWith(
+              status: RideStatus.searchingDriver,
+              tripId: savedTripId,
+            );
+          }
           // 16 Nov ruling: the search ended while the app was away. Say so
           // ("No drivers nearby right now", Try again), never a silent Home.
           await _clearActiveTripId();
@@ -547,10 +604,18 @@ class RideNotifier extends Notifier<RideState> {
       if (dData['otp'] != null) mergedResponse['otp'] = dData['otp'];
       if (dData['driver_rating'] != null)
         mergedResponse['driver_rating'] = dData['driver_rating'];
+      if (dData['driver_info'] is Map) {
+        mergedResponse['driver_info'] = dData['driver_info'];
+      }
     }
     _mergeMoney(mergedResponse, statusData['data']);
+    final places = tripPlacesFrom([statusData['data'], detailsData?['data']]);
 
     state = state.copyWith(
+      pickupLocation: places.pickup,
+      dropLocation: places.drop,
+      pickupAddress: places.pickup?.formattedAddress,
+      destinationAddress: places.drop?.formattedAddress,
       // The trip id arrives as this method's parameter and used to be dropped
       // here. _saveActiveTripId() only keeps 'active_trip_id' when
       // state.tripId is set, so recovering a ride deleted the very pointer it
@@ -636,9 +701,17 @@ class RideNotifier extends Notifier<RideState> {
     if (tripData['otp'] != null) mergedResponse['otp'] = tripData['otp'];
     if (tripData['driver_rating'] != null)
       mergedResponse['driver_rating'] = tripData['driver_rating'];
+    if (tripData['driver_info'] is Map) {
+      mergedResponse['driver_info'] = tripData['driver_info'];
+    }
     _mergeMoney(mergedResponse, tripData);
+    final places = tripPlacesFrom([tripData]);
 
     state = state.copyWith(
+      pickupLocation: places.pickup,
+      dropLocation: places.drop,
+      pickupAddress: places.pickup?.formattedAddress,
+      destinationAddress: places.drop?.formattedAddress,
       // Same defect as syncStateFromBackend: tripId was parsed into a local,
       // put into rawResponse['id'], and never placed in the state the rest of
       // the app reads. RideNavigationHandler and LifecycleObserver both read
@@ -683,22 +756,35 @@ class RideNotifier extends Notifier<RideState> {
   }
 
   Future<void> _saveActiveTripId() async {
+    // Read the state before the first await: the container can be gone by the
+    // time the preferences answer.
+    final tripId = state.tripId;
+    final hasTrip = tripId != null && tripId.isNotEmpty;
+    final keepActive = state.isActiveRide && hasTrip;
+    final searching = state.status == RideStatus.searchingDriver && hasTrip;
     final prefs = await SharedPreferences.getInstance();
 
     // Save trip ID only if we have an active ride
-    if (state.isActiveRide &&
-        state.tripId != null &&
-        state.tripId!.isNotEmpty) {
-      await prefs.setString('active_trip_id', state.tripId!);
+    if (keepActive) {
+      await prefs.setString('active_trip_id', tripId);
     } else {
       // Clear the saved trip ID if no active ride
       await prefs.remove('active_trip_id');
     }
+    if (searching) {
+      await prefs.setString(_searchingTripKey, tripId);
+    } else {
+      await prefs.remove(_searchingTripKey);
+    }
   }
+
+  /// The trip id the rider was searching for; set only while searching.
+  static const _searchingTripKey = 'searching_trip_id';
 
   Future<void> _clearActiveTripId() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('active_trip_id');
+    await prefs.remove(_searchingTripKey);
   }
 
   void setSearching({

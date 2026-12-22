@@ -1274,5 +1274,13 @@
   "roleMismatchDriver": "This number is registered for a driver account.",
   "@roleMismatchDriver": {"description": "Sign-in: the number belongs to a driver account (HTTP 409 AUTH_ROLE_MISMATCH)."},
   "passwordSetSignIn": "Your password is set. Sign in with your email and new password.",
-  "@passwordSetSignIn": {"description": "Sign-up: the password was set but the automatic sign-in failed."}
+  "@passwordSetSignIn": {"description": "Sign-up: the password was set but the automatic sign-in failed."},
+  "chatClosedNote": "Chat has closed. This message was not sent.",
+  "@chatClosedNote": {"description": "Round 5"},
+  "chatNotSentNote": "Not sent. Tap to try again.",
+  "@chatNotSentNote": {"description": "Round 5"},
+  "chatSending": "Sending...",
+  "@chatSending": {"description": "Round 5"},
+  "errSomethingWrong": "Something went wrong. Please try again.",
+  "@errSomethingWrong": {"description": "Round 5"}
 }

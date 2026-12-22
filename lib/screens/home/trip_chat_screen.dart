@@ -1,10 +1,12 @@
 import '../../ui/appearance_settings.dart' show sgStrings;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/chat_log.dart';
 import '../../services/chat_service.dart';
 
 import '../../ui/sg_tokens.dart';
@@ -30,8 +32,10 @@ class _TripChatScreenState extends State<TripChatScreen> {
   final ChatService _svc = ChatService();
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
-  final List<Map<String, dynamic>> _messages = [];
+  late final ChatLog _log = ChatLog(myRole: widget.myRole);
+  List<Map<String, dynamic>> get _messages => _log.messages;
   StreamSubscription? _sub;
+  Timer? _expiry;
   String? _token;
   bool _loading = true;
 
@@ -54,22 +58,35 @@ class _TripChatScreenState extends State<TripChatScreen> {
     );
     if (!mounted) return;
     setState(() {
-      _messages.addAll(history);
+      _log.loadHistory(history);
       _loading = false;
     });
     _sub = _svc.events.listen(_onEvent);
     _svc.connect(tripId: widget.tripId, token: _token!);
-    _svc.markRead();
     _scrollToBottom();
+    _expiry = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted && _log.expirePending(const Duration(seconds: 10))) {
+        setState(() {});
+      }
+    });
   }
 
   void _onEvent(Map<String, dynamic> event) {
-    final t = event['type'];
-    if (t == 'message') {
-      setState(() {
-        _messages.add(event);
-      });
+    // The socket is up: say the history we showed is read.
+    if (event['type'] == 'connected') {
+      _svc.markRead();
+      return;
+    }
+    var changed = false;
+    setState(() => changed = _log.applyEvent(event));
+    if (changed) {
       _scrollToBottom();
+      // A peer message that arrives while the chat is open is read at once.
+      if (event['type'] == 'message' &&
+          event['sender_role'] != widget.myRole &&
+          event['is_system'] != true) {
+        _svc.markRead();
+      }
     }
   }
 
@@ -85,27 +102,38 @@ class _TripChatScreenState extends State<TripChatScreen> {
     });
   }
 
-  void _send() {
-    final body = _ctrl.text.trim();
+  void _send([String? retryBody]) {
+    final body = retryBody ?? _ctrl.text.trim();
     if (body.isEmpty) return;
-    _svc.send(body);
-    _ctrl.clear();
-    // Optimistic local echo so the message appears immediately;
-    // server will broadcast the canonical version back to all peers.
+    final clientId = _log.newClientId();
+    // Shown at once as pending; the server's broadcast carries the same
+    // client_id and replaces this bubble (never adds a second one).
     setState(() {
-      _messages.add({
-        'id': DateTime.now().millisecondsSinceEpoch,
-        'sender_role': widget.myRole,
-        'body': body,
-        'is_system': false,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-      });
+      _log.addPending(clientId: clientId, body: body, role: widget.myRole);
     });
+    if (retryBody == null) _ctrl.clear();
+    if (!_svc.send(body, clientId: clientId)) {
+      setState(() => _log.markFailed(clientId));
+    }
     _scrollToBottom();
+  }
+
+  String? _noteFor(BuildContext context, Map<String, dynamic> m) {
+    final l = sgStrings(context);
+    switch (m['_state']) {
+      case 'pending':
+        return l.chatSending;
+      case 'failed':
+        return m['_reason'] == 'CHAT_CLOSED'
+            ? l.chatClosedNote
+            : l.chatNotSentNote;
+    }
+    return null;
   }
 
   @override
   void dispose() {
+    _expiry?.cancel();
     _sub?.cancel();
     _svc.dispose();
     _ctrl.dispose();
@@ -150,6 +178,17 @@ class _TripChatScreenState extends State<TripChatScreen> {
                         isMine: isMine,
                         isSystem: isSystem,
                         createdAt: m['created_at']?.toString(),
+                        note: _noteFor(context, m),
+                        onRetry:
+                            m['_state'] == 'failed' &&
+                                m['_reason'] != 'CHAT_CLOSED'
+                            ? () {
+                                final body = _log.remove(
+                                  m['client_id'].toString(),
+                                );
+                                if (body != null) _send(body);
+                              }
+                            : null,
                       );
                     },
                   ),
@@ -204,7 +243,11 @@ class _Bubble extends StatelessWidget {
     required this.isMine,
     required this.isSystem,
     this.createdAt,
+    this.note,
+    this.onRetry,
   });
+  final String? note;
+  final VoidCallback? onRetry;
   final String body;
   final bool isMine;
   final bool isSystem;
@@ -232,34 +275,48 @@ class _Bubble extends StatelessWidget {
     final fg = isMine ? SgColors.onGold : SgColors.ink;
     return Align(
       alignment: align,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              body,
-              style: TextStyle(color: fg, fontSize: SgText.sizeSmall),
-            ),
-            if (createdAt != null) ...[
-              const SizedBox(height: 4),
+      child: GestureDetector(
+        key: onRetry == null ? null : const ValueKey('chat_retry'),
+        onTap: onRetry,
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.75,
+          ),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                _formatTime(createdAt!),
-                style: TextStyle(
-                  color: fg.withValues(alpha: 0.6),
-                  fontSize: SgText.sizeSmall,
-                ),
+                body,
+                style: TextStyle(color: fg, fontSize: SgText.sizeSmall),
               ),
+              if (note != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  note!,
+                  style: TextStyle(
+                    color: fg.withValues(alpha: 0.7),
+                    fontSize: SgText.sizeSmall,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ] else if (createdAt != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  _formatTime(createdAt!),
+                  style: TextStyle(
+                    color: fg.withValues(alpha: 0.6),
+                    fontSize: SgText.sizeSmall,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -304,11 +304,15 @@ class SgIconButtonWide extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.danger = false,
+    this.badge = 0,
   });
   final String icon;
   final String label;
   final VoidCallback onTap;
   final bool danger;
+
+  /// A count shown on the icon (unread messages); nothing when 0.
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +341,36 @@ class SgIconButtonWide extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SgIcon(icon, size: 20, color: c),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  SgIcon(icon, size: 20, color: c),
+                  if (badge > 0)
+                    Positioned(
+                      right: -10,
+                      top: -6,
+                      child: Container(
+                        key: const ValueKey('unread_badge'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: SgColors.danger,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          badge > 9 ? '9+' : '$badge',
+                          style: SgText.small.copyWith(
+                            color: SgColors.white,
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               SizedBox(height: SgSpace.s1),
               Text(
                 label,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../core/guest_session.dart';
 import '../../navigation/auth_gate.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../ui/sg_layout.dart';
@@ -155,8 +156,12 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
     }
   }
 
+  /// The route revision the camera was last fitted to.
+  int _fittedRevision = -1;
+
   void _fitBoundsIfNeeded(MapProvider mapProvider) {
     if (!mounted) return;
+    _fittedRevision = mapProvider.routeRevision;
 
     try {
       LatLng? pickup;
@@ -328,6 +333,16 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
               body: Center(
                 child: CircularProgressIndicator(color: SgColors.gold500),
               ),
+            );
+          }
+
+          // Every drop change (closer or farther) replaces the route; the line
+          // is redrawn by the rebuild and the camera refitted to it here. It
+          // used to be fitted once, when the map was first created.
+          if (_mapController != null &&
+              _fittedRevision != mapProvider.routeRevision) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => _fitBoundsIfNeeded(mapProvider),
             );
           }
 
