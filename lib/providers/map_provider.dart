@@ -815,37 +815,38 @@ class MapProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Gets a booking that was restored after a restart ready to be sent again
-  /// ("Try again" on a search the server ended): the class, pickup and drop
-  /// come back from the restored trip, and the route and fares are asked for
-  /// again when they are gone or the quote has expired. False when the trip
-  /// cannot be rebuilt (then nothing is sent).
-  Future<bool> prepareRetry() async {
+  /// After a restart the booking screens know nothing: takes the pickup,
+  /// drop and class back from the restored trip. True when pickup and drop
+  /// are known.
+  bool adoptRestoredTrip() {
     final ride = container?.read(rideNotifierProvider);
+    var changed = false;
     if (ride != null) {
-      _selectedVehicleType ??= ride.vehicleType;
-      _pickupLocation ??= ride.pickupLocation;
-      _dropLocation ??= ride.dropLocation;
+      if (_pickupLocation == null && ride.pickupLocation != null) {
+        _pickupLocation = ride.pickupLocation;
+        changed = true;
+      }
+      if (_dropLocation == null && ride.dropLocation != null) {
+        _dropLocation = ride.dropLocation;
+        changed = true;
+      }
+      if (_selectedVehicleType == null && ride.vehicleType != null) {
+        _selectedVehicleType = ride.vehicleType;
+        changed = true;
+      }
     }
-    if (_selectedVehicleType == null ||
-        _pickupLocation == null ||
-        _dropLocation == null) {
-      return false;
-    }
-    final estimate = _fareEstimates[_selectedVehicleType];
-    final expires = DateTime.tryParse(
-      estimate?['quote_expires_at']?.toString() ?? '',
-    );
-    final quoteGone =
-        estimate == null ||
-        (expires != null && !expires.isAfter(DateTime.now().toUtc()));
-    if (quoteGone || _distance == null || _duration == null) {
-      final keep = _selectedVehicleType;
-      await _calculateRoute();
-      _selectedVehicleType ??= keep;
-      if (_distance == null || _duration == null) return false;
-    }
-    return true;
+    if (changed) notifyListeners();
+    return _pickupLocation != null && _dropLocation != null;
+  }
+
+  /// Asks for the route and fares of the adopted trip again (the old quote is
+  /// gone), for the choose-ride screen to show.
+  Future<void> requoteAdoptedTrip() async {
+    final keep = _selectedVehicleType;
+    _fareEstimates = {};
+    await _calculateRoute();
+    _selectedVehicleType ??= keep;
+    notifyListeners();
   }
 
   Future<void> requestRide({BuildContext? context}) async {

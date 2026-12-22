@@ -153,7 +153,7 @@ void main() {
     late _Ws ws;
     late MapProvider mp;
 
-    Future<void> pump(WidgetTester tester) async {
+    Future<void> pump(WidgetTester tester, {bool places = true}) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
@@ -175,13 +175,15 @@ void main() {
       // What a restart leaves: the restored trip, an ended search, and a
       // booking provider that knows nothing.
       n.setSearching(
-        pickup: PlaceDetails(
-          placeId: 'p',
-          name: 'Pickup',
-          formattedAddress: 'Pickup',
-          latitude: 17.44,
-          longitude: 78.38,
-        ),
+        pickup: !places
+            ? null
+            : PlaceDetails(
+                placeId: 'p',
+                name: 'Pickup',
+                formattedAddress: 'Pickup',
+                latitude: 17.44,
+                longitude: 78.38,
+              ),
         drop: PlaceDetails(
           placeId: 'd',
           name: 'Drop',
@@ -196,6 +198,11 @@ void main() {
         initialLocation: '/searching-driver',
         routes: [
           GoRoute(path: '/home', builder: (_, _) => const Text('home page')),
+          GoRoute(path: '/route-map', builder: (_, _) => const Text('fares')),
+          GoRoute(
+            path: '/set-destination',
+            builder: (_, _) => const Text('destination search'),
+          ),
           GoRoute(
             path: '/searching-driver',
             builder: (_, _) => const SearchingDriverScreen(),
@@ -225,18 +232,39 @@ void main() {
       expect(find.text('home page'), findsOneWidget);
     });
 
-    testWidgets('Try again starts a new search of the same class', (
-      tester,
-    ) async {
-      await pump(tester);
+    Future<void> tryAgain(WidgetTester tester) async {
       await tester.ensureVisible(
         find.byKey(const Key('no_driver_keep_looking')),
       );
       await tester.tap(find.byKey(const Key('no_driver_keep_looking')));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(ws.booked, 1);
-      expect(ws.bookedType, 'sedan');
-    });
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets(
+      'Try again opens the fares for the same trip, booking nothing',
+      (tester) async {
+        await pump(tester);
+        await tryAgain(tester);
+        expect(find.text('fares'), findsOneWidget);
+        expect(ws.booked, 0, reason: 'no blind re-book from the notice');
+        expect(mp.pickupLocation?.latitude, 17.44);
+        expect(mp.dropLocation?.latitude, 17.5);
+        expect(mp.selectedVehicleType, 'sedan');
+        // The fares are asked for again.
+        expect(mp.fareEstimates['sedan']?['quote_id'], 'q-fresh');
+      },
+    );
+
+    testWidgets(
+      'with no pickup restored it falls back to the destination search',
+      (tester) async {
+        await pump(tester, places: false);
+        await tryAgain(tester);
+        expect(find.text('destination search'), findsOneWidget);
+        expect(ws.booked, 0);
+      },
+    );
   });
 }

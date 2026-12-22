@@ -339,7 +339,11 @@ class RideNotifier extends Notifier<RideState> {
   /// system) learned after the fact -- by a refetch on resume, a push, or a
   /// restart. The rider is told on the search screen, with "Try again", never
   /// dropped silently on Home. False when this trip was not being searched.
-  Future<bool> _endSearchedByServer(String tripId, {String? message}) async {
+  Future<bool> _endSearchedByServer(
+    String tripId, {
+    String? message,
+    Map? trip,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final wasSearching =
         state.status == RideStatus.searchingDriver ||
@@ -351,10 +355,27 @@ class RideNotifier extends Notifier<RideState> {
         tripId: tripId,
       );
     }
+    _restoreSearchedTrip(trip);
     await _clearActiveTripId();
     final text = (message ?? '').trim();
     failSearch(text.isEmpty ? kNoDriverMessage : text);
     return true;
+  }
+
+  /// Puts the searched trip's pickup, drop and class back on the state, so
+  /// the restored "no drivers" notice can centre its map on the pickup and
+  /// "Try again" can open the fares for the same trip.
+  void _restoreSearchedTrip(Map? trip) {
+    if (trip == null) return;
+    final places = tripPlacesFrom([trip]);
+    final cls = _requestedClassOf([trip]);
+    state = state.copyWith(
+      pickupLocation: places.pickup,
+      dropLocation: places.drop,
+      pickupAddress: places.pickup?.formattedAddress,
+      destinationAddress: places.drop?.formattedAddress,
+      vehicleType: cls,
+    );
   }
 
   /// The trip ended by cancellation, learned from somewhere other than the
@@ -534,6 +555,7 @@ class RideNotifier extends Notifier<RideState> {
           }
           // 16 Nov ruling: the search ended while the app was away. Say so
           // ("No drivers nearby right now", Try again), never a silent Home.
+          _restoreSearchedTrip(saved is Map ? saved : null);
           await _clearActiveTripId();
           failSearch(kNoDriverMessage);
         } else if (tripStatus != null &&
@@ -611,6 +633,7 @@ class RideNotifier extends Notifier<RideState> {
       if (await _endSearchedByServer(
         tripId,
         message: statusData['data']['cancellation_message']?.toString(),
+        trip: statusData['data'] as Map?,
       )) {
         state = state.copyWith(isSyncing: false);
         return;
@@ -717,6 +740,7 @@ class RideNotifier extends Notifier<RideState> {
       if (await _endSearchedByServer(
         tripId,
         message: tripData['cancellation_message']?.toString(),
+        trip: tripData as Map?,
       )) {
         state = state.copyWith(isSyncing: false);
         return;
