@@ -885,12 +885,12 @@ class RideNotifier extends Notifier<RideState> {
     return _writes = _writes.then((_) async {
       final prefs = await SharedPreferences.getInstance();
       if (keepActive) {
-        await prefs.setString('active_trip_id', tripId!);
+        await prefs.setString('active_trip_id', tripId);
       } else {
         await prefs.remove('active_trip_id');
       }
       if (searching) {
-        await prefs.setString(_searchingTripKey, tripId!);
+        await prefs.setString(_searchingTripKey, tripId);
       } else {
         await prefs.remove(_searchingTripKey);
       }
