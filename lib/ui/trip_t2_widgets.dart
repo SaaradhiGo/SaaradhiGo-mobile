@@ -372,14 +372,19 @@ class SgIconButtonWide extends StatelessWidget {
                 ],
               ),
               SizedBox(height: SgSpace.s1),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: SgText.body.copyWith(
-                  color: c,
-                  fontWeight: FontWeight.w600,
+              // One line that shrinks to fit: a word is never broken
+              // mid-word ("Messag/e" at 360dp, 11 Dec), in any language.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
+                  style: SgText.body.copyWith(
+                    color: c,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

@@ -13,6 +13,19 @@ final webSocketServiceProvider = Provider<WebSocketService>((ref) {
 });
 
 class WebSocketService {
+  WebSocketService({
+    @visibleForTesting Future<Uri> Function(String url)? uriResolver,
+    @visibleForTesting WebSocketChannel Function(Uri uri)? channelFactory,
+  }) : _uriResolver = uriResolver ?? ticketedWsUri,
+       _channelFactory = channelFactory ?? WebSocketChannel.connect;
+
+  final Future<Uri> Function(String url) _uriResolver;
+  final WebSocketChannel Function(Uri uri) _channelFactory;
+
+  /// Bumped by every ride-socket connect; a connect that was overtaken while
+  /// it awaited its ticket drops out instead of opening a second socket.
+  int _rideConnectGen = 0;
+
   WebSocketChannel? _rideChannel;
   WebSocketChannel? _tripChannel;
   StreamSubscription? _rideSubscription;
@@ -177,8 +190,9 @@ class WebSocketService {
   Future<void> _connectRideChannel(String wsUrl) async {
     debugPrint("WebSocketService: _connectRideChannel executing...");
     // The token never goes in the address: a 30 s single-use ticket does.
-    final uri = await ticketedWsUri(wsUrl);
-    if (_isIntentionalDisconnect) return;
+    final gen = ++_rideConnectGen;
+    final uri = await _uriResolver(wsUrl);
+    if (_isIntentionalDisconnect || gen != _rideConnectGen) return;
     try {
       // Drop the old channel's listener first, so its onDone cannot schedule
       // a reconnect that races this one.
@@ -186,7 +200,8 @@ class WebSocketService {
       _rideSubscription?.cancel();
       _rideSubscription = null;
       _rideChannel?.sink.close();
-      _rideChannel = WebSocketChannel.connect(uri);
+      final channel = _channelFactory(uri);
+      _rideChannel = channel;
       debugPrint("WebSocketService: WebSocketChannel initialized.");
 
       _rideSubscription = _rideChannel!.stream.listen(
@@ -211,11 +226,16 @@ class WebSocketService {
         },
       );
 
-      _rideChannel!.ready
+      channel.ready
           .then((_) {
+            // Only the socket that is current sends, and once: a ready from a
+            // superseded socket used to send the booking on the new one too,
+            // so the payload went out twice per booking.
+            if (_rideChannel != channel || _isIntentionalDisconnect) return;
             debugPrint("Ride WS Ready, sending payload");
-            if (_lastRideRequestPayload != null) {
-              _rideChannel!.sink.add(jsonEncode(_lastRideRequestPayload));
+            final payload = _lastRideRequestPayload;
+            if (payload != null) {
+              channel.sink.add(jsonEncode(payload));
             }
           })
           .catchError((error) {
