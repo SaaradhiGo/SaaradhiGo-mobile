@@ -468,7 +468,21 @@ class RideNotifier extends Notifier<RideState> {
       final activeTripResponse = await rideService.fetchActiveTrip(token);
       if (_isStale(gen, 'Active-trip answer')) return;
 
-      if (activeTripResponse != null &&
+      // The trip the rider was searching for when the app closed. /ride/active/
+      // also answers with the trip COMPLETED in the last hour, so a rider who
+      // had just finished (and rated) the previous ride got that old trip back,
+      // synced it away as "closed", and never looked at the search: straight to
+      // Home with nothing said (trip 1461). The searched trip is asked about
+      // first, below.
+      final searchedId = prefs.getString(_searchingTripKey);
+      final activeId = activeTripResponse?['data'] is Map
+          ? (activeTripResponse!['data'] as Map)['id']?.toString()
+          : null;
+      final otherTripAnswered =
+          searchedId != null && searchedId.isNotEmpty && activeId != searchedId;
+
+      if (!otherTripAnswered &&
+          activeTripResponse != null &&
           activeTripResponse['status'] == 'success' &&
           activeTripResponse['data'] != null) {
         // Active trip exists on backend
@@ -490,7 +504,9 @@ class RideNotifier extends Notifier<RideState> {
       }
 
       // No active trip on backend - check local storage for stale trip ID
-      final savedTripId = prefs.getString('active_trip_id');
+      final savedTripId = (searchedId != null && searchedId.isNotEmpty)
+          ? searchedId
+          : prefs.getString('active_trip_id');
       if (savedTripId != null && savedTripId.isNotEmpty) {
         // We have a locally saved trip ID but backend says no active trip
         // This could be stale data - try to fetch the trip details
@@ -854,36 +870,42 @@ class RideNotifier extends Notifier<RideState> {
     _saveActiveTripId();
   }
 
-  Future<void> _saveActiveTripId() async {
+  /// Preference writes run one after another. They were fired un-awaited
+  /// and could interleave, so the "searching" marker of a new booking could be
+  /// removed by an older write that finished later.
+  Future<void> _writes = Future<void>.value();
+
+  Future<void> _saveActiveTripId() {
     // Read the state before the first await: the container can be gone by the
     // time the preferences answer.
     final tripId = state.tripId;
     final hasTrip = tripId != null && tripId.isNotEmpty;
     final keepActive = state.isActiveRide && hasTrip;
     final searching = state.status == RideStatus.searchingDriver && hasTrip;
-    final prefs = await SharedPreferences.getInstance();
-
-    // Save trip ID only if we have an active ride
-    if (keepActive) {
-      await prefs.setString('active_trip_id', tripId);
-    } else {
-      // Clear the saved trip ID if no active ride
-      await prefs.remove('active_trip_id');
-    }
-    if (searching) {
-      await prefs.setString(_searchingTripKey, tripId);
-    } else {
-      await prefs.remove(_searchingTripKey);
-    }
+    return _writes = _writes.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      if (keepActive) {
+        await prefs.setString('active_trip_id', tripId!);
+      } else {
+        await prefs.remove('active_trip_id');
+      }
+      if (searching) {
+        await prefs.setString(_searchingTripKey, tripId!);
+      } else {
+        await prefs.remove(_searchingTripKey);
+      }
+    });
   }
 
   /// The trip id the rider was searching for; set only while searching.
   static const _searchingTripKey = 'searching_trip_id';
 
-  Future<void> _clearActiveTripId() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('active_trip_id');
-    await prefs.remove(_searchingTripKey);
+  Future<void> _clearActiveTripId() {
+    return _writes = _writes.then((_) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('active_trip_id');
+      await prefs.remove(_searchingTripKey);
+    });
   }
 
   void setSearching({

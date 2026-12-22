@@ -343,6 +343,17 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
   Future<void> _retrySearch() async {
     final mp = _mapProvider;
     if (mp == null) return;
+    // After a restart the booking screens' state is gone: rebuild it from the
+    // restored trip (and re-quote) before booking again.
+    if (!await mp.prepareRetry()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(sgStrings(context).errSomethingWrong)),
+        );
+      return;
+    }
     final problem = await mp.holdCardIfNeeded();
     if (!mounted) return;
     if (problem == null) {
@@ -439,6 +450,11 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
         .clearState();
     if (!mounted) return;
     final router = GoRouter.of(context);
+    if (!router.canPop()) {
+      // Nothing under this screen (the app was restarted into it): Home.
+      context.go('/home');
+      return;
+    }
     setState(() => _canPop = true);
     await Navigator.of(context).maybePop();
     // Choose-ride sits under the pickup step, which has nothing left to confirm.
@@ -485,6 +501,11 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                 ? sgStrings(context).findingSaaradhi
                 : sgStrings(context).noSaaradhiNearby,
             close: true,
+            // On a search that already ended, Close leaves for Home. It used
+            // to pop a route that, after a restart, has nothing under it.
+            onBack: failure != null
+                ? _leaveFailedSearch
+                : () => Navigator.of(context).maybePop(),
             searching: true,
             pulse: failure == null,
             mapBottom: 400,
