@@ -815,6 +815,39 @@ class MapProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Gets a booking that was restored after a restart ready to be sent again
+  /// ("Try again" on a search the server ended): the class, pickup and drop
+  /// come back from the restored trip, and the route and fares are asked for
+  /// again when they are gone or the quote has expired. False when the trip
+  /// cannot be rebuilt (then nothing is sent).
+  Future<bool> prepareRetry() async {
+    final ride = container?.read(rideNotifierProvider);
+    if (ride != null) {
+      _selectedVehicleType ??= ride.vehicleType;
+      _pickupLocation ??= ride.pickupLocation;
+      _dropLocation ??= ride.dropLocation;
+    }
+    if (_selectedVehicleType == null ||
+        _pickupLocation == null ||
+        _dropLocation == null) {
+      return false;
+    }
+    final estimate = _fareEstimates[_selectedVehicleType];
+    final expires = DateTime.tryParse(
+      estimate?['quote_expires_at']?.toString() ?? '',
+    );
+    final quoteGone =
+        estimate == null ||
+        (expires != null && !expires.isAfter(DateTime.now().toUtc()));
+    if (quoteGone || _distance == null || _duration == null) {
+      final keep = _selectedVehicleType;
+      await _calculateRoute();
+      _selectedVehicleType ??= keep;
+      if (_distance == null || _duration == null) return false;
+    }
+    return true;
+  }
+
   Future<void> requestRide({BuildContext? context}) async {
     debugPrint(
       "MapProvider: requestRide called. Vehicle: $_selectedVehicleType, Pickup: ${_pickupLocation?.name}, Drop: ${_dropLocation?.name}",
