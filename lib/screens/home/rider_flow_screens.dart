@@ -415,11 +415,9 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
           if (mounted && context.mounted) {
             String currentRoute = '';
             try {
-              currentRoute = GoRouter.of(context)
-                  .routerDelegate
-                  .currentConfiguration
-                  .last
-                  .matchedLocation;
+              currentRoute = GoRouter.of(
+                context,
+              ).routerDelegate.currentConfiguration.last.matchedLocation;
             } catch (e) {
               debugPrint('Guard route check failed: $e');
             }
@@ -504,7 +502,11 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
     final fare = _lockedFare(mp);
     final market = MarketConfigStore.instance.current;
     return FindingChecklistSheet(
-      heading: l.findingClass(vehicleClassName(mp.selectedVehicleType)),
+      heading: l.findingClass(
+        // After a restart the chosen class is gone from the booking screens;
+        // the restored trip still knows what was asked for.
+        vehicleClassName(mp.selectedVehicleType ?? _ride?.vehicleType),
+      ),
       items: [
         if (fare.fareText.isNotEmpty)
           ChecklistItem(
@@ -1981,8 +1983,9 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         // Paid by an earlier checkout: the server says what happens to this
         // one ("will be refunded"); it outlives the route change.
         if (result.message != null) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(result.message!)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(result.message!)));
         }
         // The label is what the rider actually paid with, from the server.
         final trip = await _readTrip();

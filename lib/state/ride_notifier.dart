@@ -648,8 +648,15 @@ class RideNotifier extends Notifier<RideState> {
     }
     _mergeMoney(mergedResponse, statusData['data']);
     final places = tripPlacesFrom([statusData['data'], detailsData?['data']]);
+    final requestedClass = _requestedClassOf([
+      statusData['data'],
+      detailsData?['data'],
+    ]);
 
     state = state.copyWith(
+      // The class the rider asked for, so a restored search still reads
+      // "Finding a Sedan driver".
+      vehicleType: requestedClass,
       pickupLocation: places.pickup,
       dropLocation: places.drop,
       pickupAddress: places.pickup?.formattedAddress,
@@ -768,8 +775,12 @@ class RideNotifier extends Notifier<RideState> {
       if (rating != null) mergedResponse['driver_rating'] = rating;
     }
     final places = tripPlacesFrom([tripData]);
+    final requestedClass = _requestedClassOf([tripData]);
 
     state = state.copyWith(
+      // The class the rider asked for, so a restored search still reads
+      // "Finding a Sedan driver".
+      vehicleType: requestedClass,
       pickupLocation: places.pickup,
       dropLocation: places.drop,
       pickupAddress: places.pickup?.formattedAddress,
@@ -784,6 +795,15 @@ class RideNotifier extends Notifier<RideState> {
       isSyncing: false,
     );
     _saveState();
+  }
+
+  /// `requested_vehicle_type` of the first payload that has one.
+  static String? _requestedClassOf(Iterable<dynamic> payloads) {
+    for (final p in payloads) {
+      final v = p is Map ? p['requested_vehicle_type']?.toString() : null;
+      if (v != null && v.isNotEmpty) return v;
+    }
+    return null;
   }
 
   /// The driver's rating from the trip details; null when it cannot be read.

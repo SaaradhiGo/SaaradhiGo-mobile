@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:saaradhigo_rider/core/pricing/quote_lock.dart';
+import 'package:saaradhigo_rider/navigation/ride_navigation_handler.dart';
 import 'package:saaradhigo_rider/services/ride_service.dart';
 import 'package:saaradhigo_rider/services/websocket_service.dart';
 import 'package:saaradhigo_rider/state/ride_notifier.dart';
@@ -205,6 +208,75 @@ void main() {
       };
       await n.loadInitialState();
       expect(c.read(rideNotifierProvider).searchFailure, kNoDriverMessage);
+    });
+  });
+
+  group('a restored search and an expired quote', () {
+    test('the restored search knows its vehicle class', () async {
+      SharedPreferences.setMockInitialValues({'access_token': 't'});
+      final svc = _Ride()
+        ..active = {
+          'status': 'success',
+          'data': {
+            'id': 9,
+            'status': 'requested',
+            'requested_vehicle_type': 'sedan',
+          },
+        };
+      final c = ProviderContainer(
+        overrides: [rideServiceProvider.overrideWithValue(svc)],
+      );
+      addTearDown(c.dispose);
+      await c.read(rideNotifierProvider.notifier).loadInitialState();
+      final s = c.read(rideNotifierProvider);
+      expect(s.status, RideStatus.searchingDriver);
+      expect(s.vehicleType, 'sedan');
+    });
+
+    testWidgets('QUOTE_EXPIRED keeps the rider off Home', (tester) async {
+      SharedPreferences.setMockInitialValues({'access_token': 't'});
+      final router = GoRouter(
+        initialLocation: '/searching-driver',
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const Text('home')),
+          GoRoute(
+            path: '/searching-driver',
+            builder: (_, _) => const Text('search'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      final c = ProviderContainer(
+        overrides: [rideServiceProvider.overrideWithValue(_Ride())],
+      );
+      addTearDown(c.dispose);
+      addTearDown(QuoteLockState.instance.clear);
+      final n = c.read(rideNotifierProvider.notifier);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: RideNavigationHandler(
+            router: router,
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        ),
+      );
+      n.setSearching(vehicleType: 'sedan');
+      await tester.pumpAndSettle();
+      router.go('/searching-driver');
+      await tester.pumpAndSettle();
+      expect(find.text('search'), findsOneWidget);
+      n.updateFromWebSocket({
+        'type': 'error',
+        'code': 'QUOTE_EXPIRED',
+        'reason': 'expired',
+        'message': 'The fare changed because time passed.',
+        'fresh_quote': {'estimated_fare': '260.00', 'vehicle_type': 'sedan'},
+      });
+      await tester.pumpAndSettle();
+      expect(QuoteLockState.instance.pending, isNotNull);
+      expect(c.read(rideNotifierProvider).status, RideStatus.none);
+      expect(find.text('home'), findsNothing);
     });
   });
 

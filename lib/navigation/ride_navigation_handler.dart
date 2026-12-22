@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/pricing/quote_lock.dart';
 import '../state/ride_notifier.dart';
 import '../state/ride_state.dart';
 import '../services/state_recovery_decision_service.dart';
@@ -26,6 +27,16 @@ class RideNavigationHandler extends ConsumerWidget {
     // Listen to changes in the ride state globally
     ref.listen<RideState>(rideNotifierProvider, (previous, next) {
       if (previous?.status == next.status) return;
+
+      // The server refused the ticket's old quote (QUOTE_EXPIRED) and the
+      // search was cleared with nothing booked. The rider stays on the
+      // ticket, which shows the fresh fare and why; sending them Home here
+      // dropped them on the destination search with no word (Moto G, 22 Dec).
+      if (previous?.status == RideStatus.searchingDriver &&
+          next.status == RideStatus.none &&
+          QuoteLockState.instance.pending != null) {
+        return;
+      }
 
       // Use the decision service to determine the appropriate screen
       _handleNavigation(context, ref, next);
