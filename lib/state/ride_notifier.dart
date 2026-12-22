@@ -335,6 +335,28 @@ class RideNotifier extends Notifier<RideState> {
     return true;
   }
 
+  /// A search the server ended (nobody accepted: status cancelled by the
+  /// system) learned after the fact -- by a refetch on resume, a push, or a
+  /// restart. The rider is told on the search screen, with "Try again", never
+  /// dropped silently on Home. False when this trip was not being searched.
+  Future<bool> _endSearchedByServer(String tripId, {String? message}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final wasSearching =
+        state.status == RideStatus.searchingDriver ||
+        (tripId.isNotEmpty && prefs.getString(_searchingTripKey) == tripId);
+    if (!wasSearching) return false;
+    if (state.status != RideStatus.searchingDriver) {
+      state = state.copyWith(
+        status: RideStatus.searchingDriver,
+        tripId: tripId,
+      );
+    }
+    await _clearActiveTripId();
+    final text = (message ?? '').trim();
+    failSearch(text.isEmpty ? kNoDriverMessage : text);
+    return true;
+  }
+
   /// The trip ended by cancellation, learned from somewhere other than the
   /// live cancel frame (the trip socket's greeting, the FCM push).
   void _endByCancel(String tripId) {
@@ -425,6 +447,15 @@ class RideNotifier extends Notifier<RideState> {
     if (token == null || token.isEmpty) {
       // No auth token, clear any saved state
       await _clearActiveTripId();
+      return;
+    }
+
+    // A search that already ended is showing its "no driver, try again"
+    // notice. The refetch on resume finds no trip (the server cancelled it)
+    // and used to clear that notice, dropping the rider on Home with nothing
+    // said. Leave it for the rider to act on.
+    if (state.status == RideStatus.searchingDriver &&
+        state.searchFailure != null) {
       return;
     }
 
@@ -561,6 +592,13 @@ class RideNotifier extends Notifier<RideState> {
     final String tripStatus = statusData['data']['status'] ?? '';
 
     if (tripStatus == 'cancelled') {
+      if (await _endSearchedByServer(
+        tripId,
+        message: statusData['data']['cancellation_message']?.toString(),
+      )) {
+        state = state.copyWith(isSyncing: false);
+        return;
+      }
       await clearState();
       _showCancelledOverlayBriefly();
       return;
@@ -610,8 +648,15 @@ class RideNotifier extends Notifier<RideState> {
     }
     _mergeMoney(mergedResponse, statusData['data']);
     final places = tripPlacesFrom([statusData['data'], detailsData?['data']]);
+    final requestedClass = _requestedClassOf([
+      statusData['data'],
+      detailsData?['data'],
+    ]);
 
     state = state.copyWith(
+      // The class the rider asked for, so a restored search still reads
+      // "Finding a Sedan driver".
+      vehicleType: requestedClass,
       pickupLocation: places.pickup,
       dropLocation: places.drop,
       pickupAddress: places.pickup?.formattedAddress,
@@ -653,6 +698,13 @@ class RideNotifier extends Notifier<RideState> {
     final String tripStatus = tripData['status'] ?? '';
 
     if (tripStatus == 'cancelled') {
+      if (await _endSearchedByServer(
+        tripId,
+        message: tripData['cancellation_message']?.toString(),
+      )) {
+        state = state.copyWith(isSyncing: false);
+        return;
+      }
       await clearState();
       _showCancelledOverlayBriefly();
       return;
@@ -705,9 +757,30 @@ class RideNotifier extends Notifier<RideState> {
       mergedResponse['driver_info'] = tripData['driver_info'];
     }
     _mergeMoney(mergedResponse, tripData);
+    // /ride/active/ carries no driver rating (the trip details endpoint
+    // does), so a restored trip lost it from the driver card. Ask for it.
+    final hasDriver =
+        newStatus == RideStatus.driverAccepted ||
+        newStatus == RideStatus.driverArrived ||
+        newStatus == RideStatus.rideStarted;
+    if (hasDriver &&
+        mergedResponse['driver_rating'] == null &&
+        mergedResponse['driver_info'] == null &&
+        tripId.isNotEmpty) {
+      final rating = await _driverRatingFor(tripId);
+      if (generation != null && _isStale(generation, 'Driver rating')) {
+        state = state.copyWith(isSyncing: false);
+        return;
+      }
+      if (rating != null) mergedResponse['driver_rating'] = rating;
+    }
     final places = tripPlacesFrom([tripData]);
+    final requestedClass = _requestedClassOf([tripData]);
 
     state = state.copyWith(
+      // The class the rider asked for, so a restored search still reads
+      // "Finding a Sedan driver".
+      vehicleType: requestedClass,
       pickupLocation: places.pickup,
       dropLocation: places.drop,
       pickupAddress: places.pickup?.formattedAddress,
@@ -722,6 +795,32 @@ class RideNotifier extends Notifier<RideState> {
       isSyncing: false,
     );
     _saveState();
+  }
+
+  /// `requested_vehicle_type` of the first payload that has one.
+  static String? _requestedClassOf(Iterable<dynamic> payloads) {
+    for (final p in payloads) {
+      final v = p is Map ? p['requested_vehicle_type']?.toString() : null;
+      if (v != null && v.isNotEmpty) return v;
+    }
+    return null;
+  }
+
+  /// The driver's rating from the trip details; null when it cannot be read.
+  Future<dynamic> _driverRatingFor(String tripId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      if (token == null || token.isEmpty) return null;
+      final details = await ref
+          .read(rideServiceProvider)
+          .getTripDetails(token, tripId);
+      final data = details?['data'];
+      return data is Map ? data['driver_rating'] : null;
+    } catch (e) {
+      debugPrint('Driver rating lookup failed: $e');
+      return null;
+    }
   }
 
   /// The trip's money fields, from a recovery answer. Recovery kept only the
@@ -1035,6 +1134,13 @@ class RideNotifier extends Notifier<RideState> {
           t == state.tripId &&
           _postAccept.contains(state.status)) {
         _endByCancel(t);
+      } else if (t != null &&
+          t == state.tripId &&
+          state.status == RideStatus.searchingDriver &&
+          state.searchFailure == null) {
+        // The booking socket was asleep (app in the background, phone
+        // locked) when the server ended the search: the push says so.
+        unawaited(_endSearchedByServer(t));
       }
       return;
     }
