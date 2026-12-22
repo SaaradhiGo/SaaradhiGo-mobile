@@ -338,31 +338,20 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
     });
   }
 
-  /// Try again after no driver: the server released the card hold, so a US
-  /// card booking holds the card again first (16 Nov).
+  /// Try again after no driver: back to the fares for the same trip (pickup
+  /// and drop filled in, a fresh quote), where the rider taps Book. Nothing is
+  /// booked blind from the notice. If the pickup or drop cannot be restored,
+  /// Home with the destination search open.
   Future<void> _retrySearch() async {
     final mp = _mapProvider;
     if (mp == null) return;
-    // After a restart the booking screens' state is gone: rebuild it from the
-    // restored trip (and re-quote) before booking again.
-    if (!await mp.prepareRetry()) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(sgStrings(context).errSomethingWrong)),
-        );
-      return;
-    }
-    final problem = await mp.holdCardIfNeeded();
+    final ready = mp.adoptRestoredTrip();
+    if (ready) unawaited(mp.requoteAdoptedTrip());
+    await mp.container?.read(rideNotifierProvider.notifier).clearState();
     if (!mounted) return;
-    if (problem == null) {
-      _startSearch();
-    } else if (problem.isNotEmpty) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(problem)));
-    }
+    final router = GoRouter.of(context);
+    router.go('/home');
+    unawaited(router.push(ready ? '/route-map' : '/set-destination'));
   }
 
   void _startSearch() {
@@ -2766,10 +2755,29 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
     });
   }
 
+  /// The searching map shows the pickup. After a restart the pickup arrives
+  /// after the map was made on the default city (Koti); move to it once.
+  LatLng? _centredOn;
+
+  /// The booking screens' pickup, else the restored trip's.
+  LatLng? _pickupForMap(MapProvider mp) =>
+      mp.precisePickupLocation ??
+      mp.pickupLocation?.latLng ??
+      mp.container?.read(rideNotifierProvider).pickupLocation?.latLng;
+  void _centreOnPickup() {
+    final mp = _mapProvider;
+    if (mp == null || !widget.searching) return;
+    final at = _pickupForMap(mp);
+    if (at == null || at == _centredOn) return;
+    _centredOn = at;
+    _mapController?.moveTo(at, zoom: 15);
+  }
+
   void _handleMapUpdate() {
     if (!mounted) return;
     final mapProvider = _mapProvider;
     if (mapProvider == null) return;
+    _centreOnPickup();
 
     if (mapProvider.driverLocation != null && _animatedDriverLocation == null) {
       setState(() => _animatedDriverLocation = mapProvider.driverLocation);
@@ -2989,9 +2997,7 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
               ),
           ];
 
-          final pickupPoint =
-              mapProvider.precisePickupLocation ??
-              mapProvider.pickupLocation?.latLng;
+          final pickupPoint = _pickupForMap(mapProvider);
           final initialCenter = widget.searching
               ? (pickupPoint ?? const LatLng(17.385044, 78.4867))
               : (mapProvider.dropLocation?.latLng ??
@@ -3012,6 +3018,8 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
                 padding: EdgeInsets.only(bottom: mapBottom, top: 96),
                 onMapCreated: (c) {
                   _mapController = c;
+                  _centredOn = null;
+                  _centreOnPickup();
                   _fittedTripKey = null;
                   _fitDriverAndTarget();
                 },
