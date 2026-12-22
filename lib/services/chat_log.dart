@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// The chat bubbles of one trip, and the rule that keeps one message as one
 /// bubble.
 ///
@@ -7,12 +9,20 @@
 /// broadcast is also ignored when its server id is already in the list (a
 /// reconnect can replay history).
 class ChatLog {
+  ChatLog({this.myRole = 'rider'});
+
+  /// The role of this device's user; only its own messages can be echoes.
+  final String myRole;
+
   final List<Map<String, dynamic>> messages = [];
   int _seq = 0;
 
   /// A fresh id for a message about to be sent (<= 64 chars, unique per send).
   String newClientId() =>
-      'r${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-${_seq++}';
+      'r-${DateTime.now().millisecondsSinceEpoch}-'
+      '${_rng.nextInt(1 << 32).toRadixString(36)}-${_seq++}';
+
+  static final _rng = math.Random.secure();
 
   /// Replaces the list with the server's history, keeping bubbles that are
   /// still pending or failed on this device.
@@ -55,8 +65,18 @@ class ChatLog {
         return false;
       }
       final cid = event['client_id']?.toString();
-      if (cid != null && cid.isNotEmpty) {
-        final i = messages.indexWhere((m) => m['client_id']?.toString() == cid);
+      // The server sends client_id to both sides: only our own message with
+      // the same id is the echo. A peer's message that happens to carry the
+      // same id is a new message.
+      if (cid != null &&
+          cid.isNotEmpty &&
+          event['sender_role']?.toString() == myRole) {
+        final i = messages.indexWhere(
+          (m) =>
+              m['_state'] != null &&
+              m['sender_role']?.toString() == myRole &&
+              m['client_id']?.toString() == cid,
+        );
         if (i >= 0) {
           messages[i] = Map<String, dynamic>.from(event)..remove('_state');
           return true;

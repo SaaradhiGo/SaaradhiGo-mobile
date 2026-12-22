@@ -32,7 +32,7 @@ class _TripChatScreenState extends State<TripChatScreen> {
   final ChatService _svc = ChatService();
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
-  final ChatLog _log = ChatLog();
+  late final ChatLog _log = ChatLog(myRole: widget.myRole);
   List<Map<String, dynamic>> get _messages => _log.messages;
   StreamSubscription? _sub;
   String? _token;

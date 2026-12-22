@@ -97,6 +97,27 @@ void main() {
       },
     );
 
+    test('a driver message with a colliding client_id is added, not swallowed', () {
+      final log = ChatLog(myRole: 'rider');
+      final cid = log.newClientId();
+      log.addPending(clientId: cid, body: 'mine', role: 'rider');
+      log.applyEvent({
+        'type': 'message',
+        'id': 9,
+        'sender_role': 'driver',
+        'body': 'theirs',
+        'client_id': cid,
+      });
+      expect(log.messages, hasLength(2));
+      expect(log.messages.first['_state'], 'pending');
+      expect(log.messages.last['body'], 'theirs');
+    });
+
+    test('client ids do not repeat across logs', () {
+      final ids = {for (var i = 0; i < 50; i++) ChatLog().newClientId()};
+      expect(ids, hasLength(50));
+    });
+
     test('CHAT_CLOSED marks that bubble failed', () {
       final log = ChatLog();
       final cid = log.newClientId();
