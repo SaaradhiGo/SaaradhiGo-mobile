@@ -124,6 +124,9 @@ class SgPrimaryButton extends StatelessWidget {
     // A labelled button for screen readers (round 5: "Done" was read with no
     // role). The label is the visible text, so the two never disagree.
     return Semantics(
+      // Its own node: without `container` the label and tap merged up into
+      // the enclosing card with every other text on it (seen on the Moto G).
+      container: true,
       button: true,
       enabled: on,
       focusable: on,
@@ -174,6 +177,7 @@ class SgOutlineButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     enabled: onPressed != null,
     focusable: onPressed != null,

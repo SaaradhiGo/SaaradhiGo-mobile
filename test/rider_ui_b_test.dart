@@ -1,5 +1,7 @@
 // Rider UI group B: fare-quote ETA, confirm pickup, finding, arriving,
 // trip complete and no-driver, on the design system.
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -523,6 +525,40 @@ void main() {
           isFocusable: true,
         ),
       );
+      handle.dispose();
+    });
+
+    testWidgets('on the trip-complete card, Done is a node of its own', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        sgApp(
+          ListView(
+            children: [
+              TripCompleteView(
+                detailLine: 'Inorbit Mall',
+                paidLabel: 'PAID BY CASH',
+                fareText: '52',
+                paid: true,
+                below: RideRatingPanel(
+                  tripId: '9',
+                  driverName: 'Ravi Kumar',
+                  service: _FakeRating(),
+                  onDone: (_) {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final done = tester.getSemantics(find.byType(SgPrimaryButton));
+      expect(done.label, 'Done');
+      expect(done.getSemanticsData().flagsCollection.isButton, isTrue);
+      // The card around it no longer swallows the button's label or tap.
+      final card = done.parent!;
+      expect(card.label, isNot(contains('Done')));
+      expect(card.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       handle.dispose();
     });
 
