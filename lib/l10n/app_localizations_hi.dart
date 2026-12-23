@@ -2259,4 +2259,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get opsCancelledNotice =>
       'SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।';
+
+  @override
+  String get notifToday => 'आज';
+
+  @override
+  String get notifYesterday => 'कल';
+
+  @override
+  String get notifEmptyHint =>
+      'यात्रा अपडेट, रसीदें और सुरक्षा अलर्ट यहाँ दिखेंगे।';
 }

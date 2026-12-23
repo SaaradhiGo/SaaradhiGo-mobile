@@ -4056,6 +4056,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SaaradhiGo support cancelled this ride. You have not been charged.'**
   String get opsCancelledNotice;
+
+  /// Day header in the notifications list
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notifToday;
+
+  /// Day header in the notifications list
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get notifYesterday;
+
+  /// Under No notifications yet
+  ///
+  /// In en, this message translates to:
+  /// **'Trip updates, receipts and safety alerts will show up here.'**
+  String get notifEmptyHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1316,5 +1316,11 @@
   "paymentCanceled": "Payment cancelled.",
   "@paymentCanceled": {"description": "Round 7: Indian English; en_US overrides with Canceled."},
   "opsCancelledNotice": "SaaradhiGo support cancelled this ride. You have not been charged.",
-  "@opsCancelledNotice": {"description": "Round 7: shown when support cancels a ride; en_US spells Canceled."}
+  "@opsCancelledNotice": {"description": "Round 7: shown when support cancels a ride; en_US spells Canceled."},
+  "notifToday": "Today",
+  "@notifToday": {"description": "Day header in the notifications list"},
+  "notifYesterday": "Yesterday",
+  "@notifYesterday": {"description": "Day header in the notifications list"},
+  "notifEmptyHint": "Trip updates, receipts and safety alerts will show up here.",
+  "@notifEmptyHint": {"description": "Under No notifications yet"}
 }
