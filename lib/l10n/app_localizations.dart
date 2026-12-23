@@ -682,7 +682,7 @@ abstract class AppLocalizations {
   /// Finding: heading.
   ///
   /// In en, this message translates to:
-  /// **'Finding a {name} driver'**
+  /// **'Finding your {name}'**
   String findingClass(String name);
 
   /// Finding: checklist line.
@@ -4086,6 +4086,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will need to sign in again to carry on.'**
   String get signOutConfirmBody;
+
+  /// Cancel confirm: no fee applies. US spelling in app_en_US.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling now is free.'**
+  String get cancelFreeNow;
+
+  /// Cancel confirm: the fee, already formatted with currency.
+  ///
+  /// In en, this message translates to:
+  /// **'A cancellation fee of {amount} applies.'**
+  String cancelFeeApplies(String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -321,7 +322,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String findingClass(String name) {
-    return 'Finding a $name driver';
+    return 'Finding your $name';
   }
 
   @override
@@ -2297,6 +2298,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOutConfirmBody =>
       'You will need to sign in again to carry on.';
+
+  @override
+  String get cancelFreeNow => 'Cancelling now is free.';
+
+  @override
+  String cancelFeeApplies(String amount) {
+    return 'A cancellation fee of $amount applies.';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -2321,4 +2330,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   @override
   String get opsCancelledNotice =>
       'SaaradhiGo support canceled this ride. You have not been charged.';
+
+  @override
+  String get cancelFreeNow => 'Canceling now is free.';
 }

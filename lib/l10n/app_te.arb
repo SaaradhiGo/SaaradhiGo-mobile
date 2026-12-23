@@ -1327,5 +1327,9 @@
   "signOutConfirmTitle": "సైన్ అవుట్ చేయాలా?",
   "signOutConfirmBody": "కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.",
   "@signOutConfirmTitle": {"description": "needs native review"},
-  "@signOutConfirmBody": {"description": "needs native review"}
+  "@signOutConfirmBody": {"description": "needs native review"},
+  "cancelFreeNow": "ఇప్పుడు రద్దు చేయడం ఉచితం.",
+  "@cancelFreeNow": {"description": "needs native review"},
+  "cancelFeeApplies": "{amount} రద్దు రుసుము వర్తిస్తుంది.",
+  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
 }

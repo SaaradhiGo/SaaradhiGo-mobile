@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2285,4 +2286,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get signOutConfirmBody => 'కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.';
+
+  @override
+  String get cancelFreeNow => 'ఇప్పుడు రద్దు చేయడం ఉచితం.';
+
+  @override
+  String cancelFeeApplies(String amount) {
+    return '$amount రద్దు రుసుము వర్తిస్తుంది.';
+  }
 }

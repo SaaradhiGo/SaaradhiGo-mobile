@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:saaradhigo_rider/l10n/app_localizations.dart';
 import 'package:saaradhigo_rider/ui/cancel_confirm.dart';
 
 void main() {
@@ -31,7 +32,26 @@ void main() {
       }),
     );
     expect(fee!.line(), 'A cancellation fee of ₹50 applies.');
-    expect(const CancelCost(free: true).line(), 'Canceling now is free.');
+    expect(const CancelCost(free: true).line(), 'Cancelling now is free.');
+  });
+
+  test('free line follows the market spelling and language', () {
+    const free = CancelCost(free: true);
+    String? with_(Locale l) => free.line(lookupAppLocalizations(l));
+    expect(with_(const Locale('en')), 'Cancelling now is free.');
+    expect(with_(const Locale('en', 'US')), 'Canceling now is free.');
+    expect(with_(const Locale('te')), 'ఇప్పుడు రద్దు చేయడం ఉచితం.');
+    const fee = CancelCost(free: false, fee: '50.00', currency: 'INR');
+    expect(
+      fee.line(lookupAppLocalizations(const Locale('hi'))),
+      '₹50 का रद्दीकरण शुल्क लगेगा।',
+    );
+  });
+
+  test('finding heading reads for every class', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(l.findingClass('Auto'), 'Finding your Auto');
+    expect(l.findingClass('SUV'), 'Finding your SUV');
   });
 
   Future<bool?> open(WidgetTester tester, CancelCost? cost) async {

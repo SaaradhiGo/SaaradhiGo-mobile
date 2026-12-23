@@ -1327,5 +1327,9 @@
   "signOutConfirmTitle": "साइन आउट करें?",
   "signOutConfirmBody": "जारी रखने के लिए आपको फिर से साइन इन करना होगा।",
   "@signOutConfirmTitle": {"description": "needs native review"},
-  "@signOutConfirmBody": {"description": "needs native review"}
+  "@signOutConfirmBody": {"description": "needs native review"},
+  "cancelFreeNow": "अभी रद्द करना मुफ़्त है।",
+  "@cancelFreeNow": {"description": "needs native review"},
+  "cancelFeeApplies": "{amount} का रद्दीकरण शुल्क लगेगा।",
+  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
 }
