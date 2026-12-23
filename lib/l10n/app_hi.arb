@@ -178,7 +178,7 @@
   "@payOnline": {"description": "needs native review"},
   "fareTicket": "आपका किराया टिकट",
   "@fareTicket": {"description": "needs native review"},
-  "fareLocked": "बुक करते ही तय। यह नहीं बढ़ेगा।",
+  "fareLocked": "बुक करते ही तय। यह तभी बदलेगा जब आपकी ट्रिप बदलेगी।",
   "@fareLocked": {"description": "needs native review"},
   "pickupLabel": "पिकअप",
   "@pickupLabel": {"description": "needs native review"},
