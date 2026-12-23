@@ -263,7 +263,7 @@ class _NotificationTile extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          DateFormat('hh:mm a').format(notification.createdAt),
+                          DateFormat('h:mm a').format(notification.createdAt),
                           style: TextStyle(
                             color: SgColors.inkSubtle,
                             fontSize: SgText.sizeSmall,
