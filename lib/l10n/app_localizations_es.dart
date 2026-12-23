@@ -1316,11 +1316,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pfSelectCity => 'Elige tu ciudad';
 
   @override
+  String get pfSelectGender => 'Elige tu género';
+
+  @override
   String get pfSaveChanges => 'Guardar cambios';
 
   @override
   String get pfRequiredFields =>
       'Nombre completo, correo y género son obligatorios.';
+
+  @override
+  String get pfRequiredNameEmail =>
+      'Se requieren el nombre completo y el correo.';
 
   @override
   String get pfUpdated => '¡Perfil actualizado!';

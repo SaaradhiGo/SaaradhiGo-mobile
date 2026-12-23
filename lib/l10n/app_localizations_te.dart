@@ -1311,10 +1311,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String get pfSelectCity => 'మీ నగరాన్ని ఎంచుకోండి';
 
   @override
+  String get pfSelectGender => 'లింగాన్ని ఎంచుకోండి';
+
+  @override
   String get pfSaveChanges => 'మార్పులను సేవ్ చేయండి';
 
   @override
   String get pfRequiredFields => 'పూర్తి పేరు, ఈమెయిల్, లింగం అవసరం.';
+
+  @override
+  String get pfRequiredNameEmail => 'పూర్తి పేరు మరియు ఇమెయిల్ అవసరం.';
 
   @override
   String get pfUpdated => 'ప్రొఫైల్ విజయవంతంగా నవీకరించబడింది!';

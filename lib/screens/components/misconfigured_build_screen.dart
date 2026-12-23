@@ -94,29 +94,30 @@ class EnvironmentBadge extends StatelessWidget {
       return child;
     }
     final media = MediaQuery.of(context);
-    final barTop = media.padding.top > media.viewPadding.top
-        ? media.padding.top
-        : media.viewPadding.top;
+    final bottomBar = media.padding.bottom > media.viewPadding.bottom
+        ? media.padding.bottom
+        : media.viewPadding.bottom;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
         children: [
           child,
-          // Just under the status bar, never over its clock, battery and
-          // signal icons.
+          // Bottom-left, in the system gesture strip when there is one (else
+          // just above the bar): never over the status icons, an app bar's
+          // actions or the page content.
           Positioned(
-            top: barTop,
-            right: 0,
+            bottom: bottomBar >= 16 ? 0 : bottomBar,
+            left: 0,
             child: IgnorePointer(
               child: Material(
                 color: SgColors.danger,
                 borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(SgRadius.sm),
+                  topRight: Radius.circular(SgRadius.sm),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 2,
+                    vertical: 0,
                   ),
                   // Excluded from semantics: a screen-reader user on a QA build
                   // does not need this read out before every screen.

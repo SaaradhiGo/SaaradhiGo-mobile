@@ -1244,22 +1244,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleRide => 'Ride';
 
   @override
-  String get pfPersonalInfo => 'Personal Information';
+  String get pfPersonalInfo => 'Personal information';
 
   @override
   String get pfSetPhoto => 'Set profile photo';
 
   @override
-  String get pfFullName => 'Full Name';
+  String get pfFullName => 'Full name';
 
   @override
   String get pfEnterFullName => 'Enter your full name';
 
   @override
-  String get pfEmail => 'Email Address';
+  String get pfEmail => 'Email address';
 
   @override
-  String get pfPhone => 'Phone Number';
+  String get pfPhone => 'Phone number';
 
   @override
   String get pfPhoneHint => 'Phone number';
@@ -1280,26 +1280,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfGenderNoSay => 'Prefer not to say';
 
   @override
-  String get pfDob => 'Date of Birth';
+  String get pfDob => 'Date of birth';
 
   @override
   String get pfDateHint => 'YYYY-MM-DD';
 
   @override
-  String get pfEmergencyContact => 'Emergency Contact';
+  String get pfEmergencyContact => 'Emergency contact';
 
   @override
   String get pfEmergencyNote =>
       'Used only in case of emergencies during your ride.';
 
   @override
-  String get pfResidential => 'Residential Address';
+  String get pfResidential => 'Residential address';
 
   @override
-  String get pfHouseApt => 'House / Apt';
+  String get pfHouseApt => 'House / apt';
 
   @override
-  String get pfStreet => 'Street Name';
+  String get pfStreet => 'Street name';
 
   @override
   String get pfCity => 'City';
@@ -1311,10 +1311,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfSelectCity => 'Select your city';
 
   @override
-  String get pfSaveChanges => 'Save Changes';
+  String get pfSelectGender => 'Select gender';
+
+  @override
+  String get pfSaveChanges => 'Save changes';
 
   @override
   String get pfRequiredFields => 'Full name, email, and gender are required.';
+
+  @override
+  String get pfRequiredNameEmail => 'Full name and email are required.';
 
   @override
   String get pfUpdated => 'Profile updated successfully!';

@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_config.dart';
 import '../l10n/current_strings.dart';
 import 'card_hold_service.dart'
-    show holdSheetApplePay, kStripeMerchantIdentifier;
+    show holdSheetApplePay, kStripeMerchantIdentifier, sgPaymentSheetAppearance;
 
 /// A card the rider saved with Stripe (USA). Only brand, last four and expiry
 /// ever reach the app.
@@ -44,6 +44,32 @@ class SavedCard {
       isDefault: data['is_default'] == true,
     );
   }
+}
+
+/// A card brand as Stripe sends it ("visa", "amex") in the words riders know:
+/// "Visa", "American Express".
+String cardBrandLabel(String raw) {
+  final key = raw.trim().toLowerCase().replaceAll(RegExp(r'[\s_-]+'), '');
+  const known = {
+    'visa': 'Visa',
+    'mastercard': 'Mastercard',
+    'amex': 'American Express',
+    'americanexpress': 'American Express',
+    'discover': 'Discover',
+    'diners': 'Diners Club',
+    'dinersclub': 'Diners Club',
+    'jcb': 'JCB',
+    'unionpay': 'UnionPay',
+  };
+  final name = known[key];
+  if (name != null) return name;
+  final words = raw
+      .trim()
+      .split(RegExp(r'[\s_-]+'))
+      .where((w) => w.isNotEmpty)
+      .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase());
+  final text = words.join(' ');
+  return text.isEmpty ? 'Card' : text;
 }
 
 /// A started card save: the SetupIntent Stripe's sheet confirms.
@@ -97,6 +123,7 @@ Future<bool> presentStripeSetupSheet(CardSetup setup) async {
       primaryButtonLabel: sgStringsNow().cardSetupButton,
       googlePay: const PaymentSheetGooglePay(merchantCountryCode: 'US'),
       applePay: applePay,
+      appearance: sgPaymentSheetAppearance(),
     ),
   );
   try {

@@ -2,7 +2,6 @@ import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../core/market/market_config_store.dart';
 
-import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
@@ -18,6 +17,7 @@ import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
 import '../../ui/sg_banner.dart';
+import '../../ui/account_widgets.dart' show SgAvatar;
 
 class EditPersonalInformationScreen extends StatefulWidget {
   const EditPersonalInformationScreen({super.key});
@@ -31,15 +31,13 @@ class _EditPersonalInformationScreenState
     extends State<EditPersonalInformationScreen> {
   static Color get _screenBackground => SgColors.bg000;
   static Color get _fieldBackground => SgColors.bg300;
-  static Color get _borderColor => SgColors.goldLine;
-  static Color get _primaryColor => SgColors.goldText;
-  static const String _fallbackFullName = 'John Doe';
-  static const String _fallbackEmail = 'johndoe@example.com';
+  // Neutral edges and ink icons: the only gold on this screen is the Save
+  // button and the camera badge.
+  static Color get _borderColor => SgColors.lineStrong;
+  static Color get _primaryColor => SgColors.ink;
+  static const String _emailHint = 'name@example.com';
   String get _fallbackCountryCode =>
       MarketConfigStore.instance.current.dialPrefix;
-  static const String _fallbackPhoneNumber = '9876543210';
-  static const String _fallbackGender = 'Male';
-  static const String _fallbackAvatarUrl = 'https://via.placeholder.com/150';
   static const List<String> _genderOptions = [
     'Male',
     'Female',
@@ -58,9 +56,10 @@ class _EditPersonalInformationScreenState
   final TextEditingController _zipCodeController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
 
-  String _selectedGender = _fallbackGender;
+  /// Empty until the rider picks one.
+  String? _selectedGender;
   late String _countryCode = _fallbackCountryCode;
-  String _phoneNumber = _fallbackPhoneNumber;
+  String _phoneNumber = '';
   String? _localAvatarPath;
   bool _isSubmitting = false;
 
@@ -85,11 +84,11 @@ class _EditPersonalInformationScreenState
   }
 
   void _loadInitialData(AuthProvider auth) {
-    _fullNameController.text = _normalized(auth.fullName) ?? _fallbackFullName;
-    _emailController.text = _normalized(auth.email) ?? _fallbackEmail;
+    _fullNameController.text = _normalized(auth.fullName) ?? '';
+    _emailController.text = _normalized(auth.email) ?? '';
     _selectedGender = _resolvedGender(auth.gender);
     _countryCode = _normalized(auth.countryCode) ?? _fallbackCountryCode;
-    _phoneNumber = _normalized(auth.phoneNumber) ?? _fallbackPhoneNumber;
+    _phoneNumber = _normalized(auth.phoneNumber) ?? '';
     _localAvatarPath = _normalized(auth.localAvatarPath);
     _dobController.text = _dobForField(_normalized(auth.dob));
     _emergencyContactController.text = _normalized(auth.emergencyContact) ?? '';
@@ -118,25 +117,35 @@ class _EditPersonalInformationScreenState
     return (text == null || text.isEmpty) ? null : text;
   }
 
-  String _resolvedGender(String? value) {
+  /// The stored gender as one of the options, or null (nothing chosen yet).
+  String? _resolvedGender(String? value) {
     final normalized = _normalized(value)?.toLowerCase();
-    if (normalized == null) return _fallbackGender;
-    final matched = _genderOptions.firstWhere(
-      (option) => option.toLowerCase() == normalized,
-      orElse: () => _fallbackGender,
-    );
-    return matched;
+    if (normalized == null) return null;
+    for (final option in _genderOptions) {
+      if (option.toLowerCase() == normalized) return option;
+    }
+    return null;
   }
 
-  ImageProvider _profileImage(String remoteAvatarUrl) {
-    if (_localAvatarPath != null && _localAvatarPath!.isNotEmpty) {
-      if (kIsWeb) {
-        return NetworkImage(_localAvatarPath!);
-      } else {
-        return FileImage(File(_localAvatarPath!));
-      }
+  /// The photo the rider picked here, else their server photo, else initials.
+  Widget _avatar(String? name, String? remoteUrl) {
+    const size = 114.0;
+    final local = _localAvatarPath;
+    if (local != null && local.isNotEmpty) {
+      return ClipOval(
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Image(
+            image: kIsWeb ? NetworkImage(local) : FileImage(File(local)),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) =>
+                SgAvatar(name: name, url: remoteUrl, size: size),
+          ),
+        ),
+      );
     }
-    return CachedNetworkImageProvider(remoteAvatarUrl);
+    return SgAvatar(name: name, url: remoteUrl, size: size);
   }
 
   void _showMessage(String text) {
@@ -166,7 +175,7 @@ class _EditPersonalInformationScreenState
             ),
             const SizedBox(height: 20),
             Text(
-              sgStringsNow().pfSetPhoto.toUpperCase(),
+              sgStringsNow().pfSetPhoto,
               style: TextStyle(
                 color: SgColors.inkMuted,
                 fontSize: SgText.sizeSmall,
@@ -273,7 +282,7 @@ class _EditPersonalInformationScreenState
   Future<void> _saveChanges() async {
     final fullName = _fullNameController.text.trim();
     final email = _emailController.text.trim();
-    final gender = _selectedGender.trim();
+    final gender = (_selectedGender ?? '').trim();
     final dobText = _dobController.text.trim();
     final dob =
         MarketConfigStore.instance.current.isoFromFieldDate(dobText) ?? dobText;
@@ -283,8 +292,8 @@ class _EditPersonalInformationScreenState
     final city = _cityController.text.trim();
     final zipCode = _zipCodeController.text.trim();
 
-    if (fullName.isEmpty || email.isEmpty || gender.isEmpty) {
-      _showMessage(sgStringsNow().pfRequiredFields);
+    if (fullName.isEmpty || email.isEmpty) {
+      _showMessage(sgStringsNow().pfRequiredNameEmail);
       return;
     }
 
@@ -293,7 +302,8 @@ class _EditPersonalInformationScreenState
     final success = await auth.updateProfile({
       'full_name': fullName,
       'email': email,
-      'gender': gender.toLowerCase(),
+      // Only when the rider chose one.
+      if (gender.isNotEmpty) 'gender': gender.toLowerCase(),
       'dob': dob,
       'emergency_contact': emergencyContact,
       'house_no': houseNo,
@@ -331,10 +341,7 @@ class _EditPersonalInformationScreenState
   Widget _label(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 2, bottom: 8),
-      child: Text(
-        text.toUpperCase(),
-        style: SgText.eyebrow.copyWith(color: SgColors.inkMuted),
-      ),
+      child: Text(text, style: SgText.label.copyWith(color: SgColors.inkMuted)),
     );
   }
 
@@ -353,7 +360,7 @@ class _EditPersonalInformationScreenState
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final remoteAvatarUrl = _normalized(auth.avatarUrl) ?? _fallbackAvatarUrl;
+    final remoteAvatarUrl = _normalized(auth.avatarUrl);
     final displayCountryCode = _normalized(auth.countryCode) ?? _countryCode;
     final displayPhoneNumber = _normalized(auth.phoneNumber) ?? _phoneNumber;
 
@@ -409,33 +416,11 @@ class _EditPersonalInformationScreenState
                     Center(
                       child: Stack(
                         children: [
-                          Container(
-                            width: 114,
-                            height: 114,
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _primaryColor.withValues(alpha: 0.5),
-                              ),
-                            ),
-                            child: ClipOval(
-                              child: Image(
-                                image: _profileImage(remoteAvatarUrl),
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) {
-                                  return Container(
-                                    color: _fieldBackground,
-                                    alignment: Alignment.center,
-                                    child: Icon(
-                                      Icons.person,
-                                      color: SgColors.inkMuted,
-                                      size: 52,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
+                          _avatar(
+                            _fullNameController.text.trim().isEmpty
+                                ? auth.fullName
+                                : _fullNameController.text,
+                            remoteAvatarUrl,
                           ),
                           Positioned(
                             right: 0,
@@ -447,13 +432,12 @@ class _EditPersonalInformationScreenState
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: _fieldBackground,
+                                  color: SgColors.gold500,
                                   borderRadius: BorderRadius.circular(17),
-                                  border: Border.all(color: _borderColor),
                                 ),
                                 child: Icon(
                                   Icons.photo_camera_rounded,
-                                  color: _primaryColor,
+                                  color: SgColors.onGold,
                                   size: 17,
                                 ),
                               ),
@@ -478,7 +462,7 @@ class _EditPersonalInformationScreenState
                             horizontal: 16,
                             vertical: 16,
                           ),
-                          hintText: _fallbackFullName,
+                          hintText: sgStringsNow().pfEnterFullName,
                           hintStyle: TextStyle(
                             color: SgColors.inkSubtle,
                             fontSize: SgText.sizeTitle,
@@ -503,7 +487,7 @@ class _EditPersonalInformationScreenState
                             horizontal: 16,
                             vertical: 16,
                           ),
-                          hintText: _fallbackEmail,
+                          hintText: _emailHint,
                           hintStyle: TextStyle(
                             color: SgColors.inkSubtle,
                             fontSize: SgText.sizeTitle,
@@ -547,9 +531,7 @@ class _EditPersonalInformationScreenState
                                 displayPhoneNumber,
                                 key: const Key('personal-phone-display'),
                                 style: TextStyle(
-                                  color: const Color(
-                                    0xFFF8FAFC,
-                                  ).withValues(alpha: 0.5),
+                                  color: SgColors.ink,
                                   fontSize: SgText.sizeTitle,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -564,7 +546,15 @@ class _EditPersonalInformationScreenState
                     _fieldContainer(
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
+                          key: const Key('personal-gender'),
                           value: _selectedGender,
+                          hint: Text(
+                            sgStringsNow().pfSelectGender,
+                            style: TextStyle(
+                              color: SgColors.inkSubtle,
+                              fontSize: SgText.sizeTitle,
+                            ),
+                          ),
                           dropdownColor: _fieldBackground,
                           borderRadius: BorderRadius.circular(16),
                           icon: Padding(
@@ -659,7 +649,9 @@ class _EditPersonalInformationScreenState
                             horizontal: 16,
                             vertical: 16,
                           ),
-                          hintText: sgStrings(context).emergencyPhoneHint,
+                          hintText:
+                              MarketConfigStore.instance.current.phoneHint ??
+                              sgStringsNow().pfPhoneHint,
                           hintStyle: TextStyle(
                             color: SgColors.inkSubtle,
                             fontSize: SgText.sizeTitle,
@@ -672,12 +664,14 @@ class _EditPersonalInformationScreenState
                       children: [
                         Icon(Icons.home, color: _primaryColor, size: 24),
                         const SizedBox(width: 8),
-                        Text(
-                          sgStringsNow().pfResidential.toUpperCase(),
-                          style: TextStyle(
-                            color: SgColors.ink,
-                            fontSize: SgText.sizeTitle,
-                            fontWeight: FontWeight.w600,
+                        Expanded(
+                          child: Text(
+                            sgStringsNow().pfResidential,
+                            style: TextStyle(
+                              color: SgColors.ink,
+                              fontSize: SgText.sizeTitle,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],

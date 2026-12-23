@@ -11,6 +11,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import 'sg_tokens.dart';
 
@@ -219,18 +220,38 @@ ThemeData sgTheme(SgPalette p) {
         brightness: p.brightness,
       ).copyWith(
         primary: dark ? SgColors.gold500 : p.goldText,
-        onPrimary: dark ? SgColors.onGold : p.bg100,
+        onPrimary: dark ? p.onPrimary : p.bg100,
         secondary: p.goldText,
         surface: p.bg100,
         onSurface: p.ink,
         onSurfaceVariant: p.inkMuted,
         // No Material 3 tint: raised surfaces stay the palette colour, never purple.
         surfaceTint: Colors.transparent,
+        // The seed would tint these pink-beige and brown; every role a Material
+        // dialog, picker, menu or chip can read is set to a palette colour.
+        primaryContainer: p.goldSoft,
+        onPrimaryContainer: p.ink,
+        secondaryContainer: p.goldSoft,
+        onSecondaryContainer: p.ink,
+        tertiary: p.goldText,
+        tertiaryContainer: p.goldSoft,
+        onTertiaryContainer: p.ink,
+        surfaceDim: p.bg000,
+        surfaceBright: p.bg100,
+        surfaceContainerLowest: p.bg000,
+        surfaceContainerLow: p.bg100,
+        surfaceContainer: p.bg100,
+        surfaceContainerHigh: p.bg200,
+        surfaceContainerHighest: p.bg300,
+        inverseSurface: p.ink,
+        onInverseSurface: p.bg000,
         outline: p.lineStrong,
         outlineVariant: p.line,
         error: p.danger,
         onError: p.onDanger,
       );
+  final overlay = sgOverlayStyle(dark);
+  final gold = p.primary;
   return base.copyWith(
     scaffoldBackgroundColor: p.bg000,
     canvasColor: p.bg100,
@@ -243,15 +264,91 @@ ThemeData sgTheme(SgPalette p) {
       contentTextStyle: SgText.body.copyWith(color: p.ink),
       actionTextColor: p.goldText,
     ),
-    dialogTheme: DialogThemeData(backgroundColor: p.bg100),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.bg100),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.bg100,
+      surfaceTintColor: Colors.transparent,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.bg100,
+      modalBackgroundColor: p.bg100,
+      surfaceTintColor: Colors.transparent,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.bg100,
+      surfaceTintColor: Colors.transparent,
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: p.bg100,
+      surfaceTintColor: Colors.transparent,
+      headerBackgroundColor: gold,
+      headerForegroundColor: p.onPrimary,
+      dayForegroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? p.onPrimary
+            : s.contains(WidgetState.disabled)
+            ? p.inkSubtle
+            : p.ink,
+      ),
+      dayBackgroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? gold : Colors.transparent,
+      ),
+      todayForegroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.ink,
+      ),
+      todayBackgroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? gold : Colors.transparent,
+      ),
+      todayBorder: BorderSide(color: gold),
+      yearForegroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.ink,
+      ),
+      yearBackgroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? gold : Colors.transparent,
+      ),
+      cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.goldText),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.goldText),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: p.bg100,
+      dialBackgroundColor: p.bg200,
+      dialHandColor: gold,
+      hourMinuteColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? gold : p.bg200,
+      ),
+      hourMinuteTextColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.ink,
+      ),
+      dayPeriodColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? gold : p.bg200,
+      ),
+      dayPeriodTextColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.ink,
+      ),
+      dialTextColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.ink,
+      ),
+      entryModeIconColor: p.goldText,
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: p.bg000,
       foregroundColor: p.ink,
       surfaceTintColor: Colors.transparent,
+      systemOverlayStyle: overlay,
     ),
   );
 }
+
+/// Status-bar icons for a theme: dark icons on a light page, light icons on a
+/// dark one. The bar itself is transparent so the page colour shows through.
+SystemUiOverlayStyle sgOverlayStyle(bool darkTheme) => SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: darkTheme ? Brightness.light : Brightness.dark,
+  statusBarBrightness: darkTheme ? Brightness.dark : Brightness.light,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarIconBrightness: darkTheme
+      ? Brightness.light
+      : Brightness.dark,
+);
 
 /// The dark theme. Kept for the tests that build a bare MaterialApp.
 ThemeData sgDarkTheme() => sgTheme(SgPalette.dark);

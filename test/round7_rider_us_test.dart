@@ -280,7 +280,7 @@ void main() {
       );
     });
 
-    testWidgets('the QA badge starts below the status bar icons', (t) async {
+    testWidgets('the QA badge never covers the status bar icons', (t) async {
       await t.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(

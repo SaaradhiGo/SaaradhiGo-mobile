@@ -1300,10 +1300,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pfSelectCity => 'अपना शहर चुनें';
 
   @override
+  String get pfSelectGender => 'लिंग चुनें';
+
+  @override
   String get pfSaveChanges => 'बदलाव सहेजें';
 
   @override
   String get pfRequiredFields => 'पूरा नाम, ईमेल और लिंग ज़रूरी हैं।';
+
+  @override
+  String get pfRequiredNameEmail => 'पूरा नाम और ईमेल ज़रूरी हैं।';
 
   @override
   String get pfUpdated => 'प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई!';

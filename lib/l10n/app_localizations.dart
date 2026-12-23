@@ -2326,7 +2326,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Personal Information'**
+  /// **'Personal information'**
   String get pfPersonalInfo;
 
   /// Moved out of code (adaptive sweep)
@@ -2338,7 +2338,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Full Name'**
+  /// **'Full name'**
   String get pfFullName;
 
   /// Moved out of code (adaptive sweep)
@@ -2350,13 +2350,13 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Email Address'**
+  /// **'Email address'**
   String get pfEmail;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Phone Number'**
+  /// **'Phone number'**
   String get pfPhone;
 
   /// Moved out of code (adaptive sweep)
@@ -2398,7 +2398,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Date of Birth'**
+  /// **'Date of birth'**
   String get pfDob;
 
   /// Moved out of code (adaptive sweep)
@@ -2410,7 +2410,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Emergency Contact'**
+  /// **'Emergency contact'**
   String get pfEmergencyContact;
 
   /// Moved out of code (adaptive sweep)
@@ -2422,19 +2422,19 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Residential Address'**
+  /// **'Residential address'**
   String get pfResidential;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'House / Apt'**
+  /// **'House / apt'**
   String get pfHouseApt;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Street Name'**
+  /// **'Street name'**
   String get pfStreet;
 
   /// Moved out of code (adaptive sweep)
@@ -2455,10 +2455,16 @@ abstract class AppLocalizations {
   /// **'Select your city'**
   String get pfSelectCity;
 
+  /// Round 7: gender dropdown placeholder until the rider picks
+  ///
+  /// In en, this message translates to:
+  /// **'Select gender'**
+  String get pfSelectGender;
+
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Save Changes'**
+  /// **'Save changes'**
   String get pfSaveChanges;
 
   /// Moved out of code (adaptive sweep)
@@ -2466,6 +2472,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full name, email, and gender are required.'**
   String get pfRequiredFields;
+
+  /// Round 7: gender is optional on Personal information
+  ///
+  /// In en, this message translates to:
+  /// **'Full name and email are required.'**
+  String get pfRequiredNameEmail;
 
   /// Moved out of code (adaptive sweep)
   ///

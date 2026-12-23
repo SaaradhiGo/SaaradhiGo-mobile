@@ -48,12 +48,21 @@ class _ManagePaymentMethodsScreenState
     });
   }
 
-  Future<void> _load() async {
+  /// Reads the saved cards. [added] is a card the server just confirmed: it
+  /// stays on the list even if the list call comes back a beat before it.
+  Future<void> _load({SavedCard? added}) async {
     final r = await _service.list();
     if (!mounted) return;
     setState(() {
       _loaded = true;
-      if (r.ok) _cards = r.value!;
+      if (r.ok) {
+        _cards = [
+          ...r.value!,
+          if (added != null && !r.value!.any((c) => c.id == added.id)) added,
+        ];
+      } else if (added != null && !_cards.any((c) => c.id == added.id)) {
+        _cards = [..._cards, added];
+      }
       _message = r.ok || r.missing ? null : r.message;
     });
   }
@@ -66,17 +75,25 @@ class _ManagePaymentMethodsScreenState
     });
     final r = await call();
     if (!mounted) return;
+    final value = r.value;
     setState(() {
       _busy = false;
       // A closed sheet has an empty message: nothing to say.
       _message = r.ok || (r.message ?? '').isEmpty ? null : r.message;
+      // The new card shows at once; the list call below confirms it.
+      if (value is SavedCard && !_cards.any((c) => c.id == value.id)) {
+        _cards = [..._cards, value];
+      }
     });
-    if (r.ok || r.missing) await _load();
+    // After every change (add, default, remove) the list is read again.
+    if (r.ok || r.missing) {
+      await _load(added: value is SavedCard ? value : null);
+    }
   }
 
   Future<void> _confirmRemove(SavedCard card) async {
     final l = sgStrings(context);
-    final name = l.pmCardName(card.brand, card.last4);
+    final name = l.pmCardName(cardBrandLabel(card.brand), card.last4);
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -222,7 +239,7 @@ class _ManagePaymentMethodsScreenState
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  l.pmCardName(c.brand, c.last4),
+                  l.pmCardName(cardBrandLabel(c.brand), c.last4),
                   style: TextStyle(
                     color: SgColors.ink,
                     fontSize: SgText.sizeBody,

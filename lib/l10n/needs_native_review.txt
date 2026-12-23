@@ -58,3 +58,4 @@ cardSetupNotCharged, cardSetupButton, pmAddCard, pmSetDefault, pmDefaultTag, pmC
 
 Round 7 (2026-12-22):
 paymentCanceled, opsCancelledNotice
+pfSelectGender, pfRequiredNameEmail
