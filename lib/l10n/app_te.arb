@@ -1317,5 +1317,9 @@
   "paymentCanceled": "చెల్లింపు రద్దు చేయబడింది.",
   "@paymentCanceled": {"description": "needs native review"},
   "opsCancelledNotice": "SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.",
-  "@opsCancelledNotice": {"description": "needs native review"}
+  "@opsCancelledNotice": {"description": "needs native review"},
+  "signOutConfirmTitle": "సైన్ అవుట్ చేయాలా?",
+  "signOutConfirmBody": "కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }

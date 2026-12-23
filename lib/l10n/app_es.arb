@@ -1317,5 +1317,9 @@
   "paymentCanceled": "Pago cancelado.",
   "@paymentCanceled": {"description": "Round 7"},
   "opsCancelledNotice": "El soporte de SaaradhiGo canceló este viaje. No se te ha cobrado.",
-  "@opsCancelledNotice": {"description": "Round 7"}
+  "@opsCancelledNotice": {"description": "Round 7"},
+  "signOutConfirmTitle": "¿Cerrar sesión?",
+  "signOutConfirmBody": "Tendrás que iniciar sesión de nuevo para continuar.",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }

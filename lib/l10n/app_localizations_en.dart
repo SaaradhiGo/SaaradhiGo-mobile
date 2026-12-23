@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2279,6 +2280,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get opsCancelledNotice =>
       'SaaradhiGo support cancelled this ride. You have not been charged.';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody =>
+      'You will need to sign in again to carry on.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

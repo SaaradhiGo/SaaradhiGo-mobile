@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2258,4 +2259,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get opsCancelledNotice =>
       'SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।';
+
+  @override
+  String get signOutConfirmTitle => 'साइन आउट करें?';
+
+  @override
+  String get signOutConfirmBody =>
+      'जारी रखने के लिए आपको फिर से साइन इन करना होगा।';
 }

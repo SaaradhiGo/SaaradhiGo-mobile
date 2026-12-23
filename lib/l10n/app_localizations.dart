@@ -4056,6 +4056,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SaaradhiGo support cancelled this ride. You have not been charged.'**
   String get opsCancelledNotice;
+
+  /// Sign-out confirmation (profile setup)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// Sign-out confirmation (profile setup)
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to carry on.'**
+  String get signOutConfirmBody;
 }
 
 class _AppLocalizationsDelegate

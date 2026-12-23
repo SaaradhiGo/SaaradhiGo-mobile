@@ -1316,5 +1316,9 @@
   "paymentCanceled": "Payment cancelled.",
   "@paymentCanceled": {"description": "Round 7: Indian English; en_US overrides with Canceled."},
   "opsCancelledNotice": "SaaradhiGo support cancelled this ride. You have not been charged.",
-  "@opsCancelledNotice": {"description": "Round 7: shown when support cancels a ride; en_US spells Canceled."}
+  "@opsCancelledNotice": {"description": "Round 7: shown when support cancels a ride; en_US spells Canceled."},
+  "signOutConfirmTitle": "Sign out?",
+  "signOutConfirmBody": "You will need to sign in again to carry on.",
+  "@signOutConfirmTitle": {"description": "Sign-out confirmation (profile setup)"},
+  "@signOutConfirmBody": {"description": "Sign-out confirmation (profile setup)"}
 }
