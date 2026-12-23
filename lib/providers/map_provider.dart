@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../services/card_hold_service.dart';
+import '../services/card_methods_service.dart';
 import '../core/vehicle_classes.dart';
 
 import 'package:flutter/material.dart';
@@ -69,6 +70,16 @@ class MapProvider extends ChangeNotifier {
           updateRidingPolyline();
         }
       }
+      // A ride that ended (canceled by the rider, the driver or for want of a
+      // driver, or cleared after the receipt) leaves no old destination behind.
+      if (prev != null &&
+          prev.status != next.status &&
+          (next.status == RideStatus.cancelled ||
+              next.status == RideStatus.none) &&
+          _wasLive(prev.status)) {
+        resetBooking();
+        return;
+      }
       notifyListeners();
     });
     _quoteLock.addListener(_applyFreshQuote);
@@ -108,12 +119,31 @@ class MapProvider extends ChangeNotifier {
 
   int? _cardHoldId;
 
-  /// Holds the card for the chosen quote when the market needs it. Returns null
-  /// when the booking may go ahead, or the message to show (empty: the rider
-  /// closed the sheet; nothing to say).
-  Future<String?> holdCardIfNeeded({CardHoldService? service}) async {
+  /// US card booking (22 Dec, owner: nothing is charged or held before a
+  /// driver accepts). Makes sure the rider has a saved card: with one the
+  /// booking goes straight on; without, Stripe's sheet saves one (SetupIntent)
+  /// and the backend confirms it. An older backend without the saved-card
+  /// endpoints falls back to the card hold. Returns null when the booking may
+  /// go ahead, or the message to show (empty: the rider closed the sheet).
+  Future<String?> holdCardIfNeeded({
+    CardHoldService? service,
+    CardMethodsService? cards,
+  }) async {
     _cardHoldId = null;
     if (!needsCardHold) return null;
+    final methods = cards ?? CardMethodsService();
+    final saved = await methods.list();
+    if (saved.ok && saved.value!.isNotEmpty) return null;
+    if (!saved.missing) {
+      if (!saved.ok) return saved.message ?? '';
+      final added = await methods.addCard();
+      if (added.ok) return null;
+      if (!added.missing) return added.message ?? '';
+    }
+    return _legacyHold(service);
+  }
+
+  Future<String?> _legacyHold(CardHoldService? service) async {
     final quoteId = selectedQuoteId;
     if (quoteId == null) return 'This fare has expired. Get a new one.';
     final outcome = await (service ?? CardHoldService()).hold(quoteId);
@@ -681,6 +711,33 @@ class MapProvider extends ChangeNotifier {
     }
   }
 
+  /// A ride that was past the search (a driver had it) ended: cancelled by the
+  /// driver, or cleared. A search that ends is reset where the rider leaves it
+  /// ([cancelRideRequest], the no-driver sheet): returning to the booking after
+  /// a refused quote must keep its fares.
+  static bool _wasLive(RideStatus s) =>
+      s != RideStatus.none &&
+      s != RideStatus.searchingDriver &&
+      s != RideStatus.cancelled;
+
+  int _bookingResetRevision = 0;
+
+  /// Counts booking resets; Home clears its "Where to?" text and takes the
+  /// pickup from the phone again when this changes.
+  int get bookingResetRevision => _bookingResetRevision;
+
+  /// Forgets the last pickup, destination and fares so the next booking starts
+  /// empty.
+  void resetBooking() {
+    _dropAddress = null;
+    _pickupAddress = null;
+    _fareEstimates = {};
+    _selectedVehicleType = null;
+    _isLoadingFares = false;
+    _bookingResetRevision++;
+    resetRoute();
+  }
+
   void resetRoute() {
     _pickupLocation = null;
     _dropLocation = null;
@@ -999,6 +1056,7 @@ class MapProvider extends ChangeNotifier {
     // Confirmed by the server, or there was nothing booked to confirm.
     // Awaited: the persisted active-trip pointer must be gone before the UI
     // reports the ride over.
+    resetBooking();
     await container?.read(rideNotifierProvider.notifier).clearState();
     container?.read(webSocketServiceProvider).disconnectAll();
     notifyListeners();

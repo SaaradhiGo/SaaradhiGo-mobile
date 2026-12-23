@@ -10,6 +10,7 @@ import '../core/app_config.dart';
 import '../core/market/booking_refusal.dart';
 import 'online_payment.dart' show StripeOrder;
 import '../l10n/current_strings.dart';
+import '../ui/sg_tokens.dart';
 
 /// A card held at booking for the locked fare (USA; backend
 /// servers/payments/card_hold.py). The card never reaches SaaradhiGo:
@@ -73,6 +74,22 @@ PaymentSheetApplePay? holdSheetApplePay({
 /// Shows Stripe's payment sheet for a hold; replaced in tests.
 typedef PresentHoldSheet = Future<bool> Function(CardHold hold);
 
+/// Stripe's sheet in the app's colours: brand gold for the main button with
+/// dark text on it, corners matching the app's buttons and cards.
+PaymentSheetAppearance sgPaymentSheetAppearance() {
+  const button = PaymentSheetPrimaryButtonThemeColors(
+    background: SgColors.wordmarkGold,
+    text: SgColors.wordmarkInk,
+  );
+  return const PaymentSheetAppearance(
+    colors: PaymentSheetAppearanceColors(primary: SgColors.wordmarkGold),
+    shapes: PaymentSheetShape(borderRadius: SgRadius.md),
+    primaryButton: PaymentSheetPrimaryButtonAppearance(
+      colors: PaymentSheetPrimaryButtonTheme(light: button, dark: button),
+    ),
+  );
+}
+
 Future<bool> presentStripeHoldSheet(CardHold hold) async {
   Stripe.publishableKey = hold.publishableKey;
   final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
@@ -87,6 +104,7 @@ Future<bool> presentStripeHoldSheet(CardHold hold) async {
       merchantDisplayName: 'SaaradhiGo',
       googlePay: const PaymentSheetGooglePay(merchantCountryCode: 'US'),
       applePay: applePay,
+      appearance: sgPaymentSheetAppearance(),
     ),
   );
   try {
@@ -116,6 +134,7 @@ Future<bool> presentStripePaySheet(StripeOrder order) async {
       merchantDisplayName: 'SaaradhiGo',
       googlePay: const PaymentSheetGooglePay(merchantCountryCode: 'US'),
       applePay: applePay,
+      appearance: sgPaymentSheetAppearance(),
     ),
   );
   try {

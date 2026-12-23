@@ -89,7 +89,19 @@ class SgAppearance extends ChangeNotifier {
 
   SgThemeChoice get theme => _theme;
   String get language => _language;
-  Locale get locale => Locale(_language);
+
+  /// The locale the app renders in. English comes in two spellings by the
+  /// account's country: US English in the US, Indian English elsewhere.
+  Locale get locale => localeFor(_language, _market);
+
+  /// [language] spelled for [country]: English is en_US for the US and the
+  /// base en (Indian English) otherwise; other languages have no regional form.
+  static Locale localeFor(String language, String? country) {
+    if (language != 'en') return Locale(language);
+    return (country ?? '').toUpperCase() == 'US'
+        ? const Locale('en', 'US')
+        : const Locale('en');
+  }
 
   ThemeMode get themeMode => switch (_theme) {
     SgThemeChoice.dark => ThemeMode.dark,
@@ -161,9 +173,10 @@ class SgAppearance extends ChangeNotifier {
     if (next == _market) return;
     _market = next;
     final before = _language;
+    final beforeLocale = locale;
     _resolveLanguage();
     apply();
-    if (before != _language) notifyListeners();
+    if (before != _language || beforeLocale != locale) notifyListeners();
   }
 
   /// Pushes the choice into [SgColors] and [SgText]. Safe to call any time.
@@ -229,9 +242,10 @@ class SgAppearance extends ChangeNotifier {
     if (_savedLanguage != null || !supportedLanguages.contains(code)) return;
     _savedLanguage = code;
     final before = _language;
+    final beforeLocale = locale;
     _resolveLanguage();
     apply();
-    if (before != _language) notifyListeners();
+    if (before != _language || beforeLocale != locale) notifyListeners();
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(localeKey, code!);

@@ -16,6 +16,7 @@ import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
 import '../../utils/geometry_utils.dart';
+import '../../ui/sg_banner.dart';
 
 class PrecisePickupScreen extends StatefulWidget {
   const PrecisePickupScreen({super.key});
@@ -210,7 +211,9 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       buttonLabel: l.confirmAndBook,
       notice: notice,
       // USA: Stripe's sheet saves the card next (18 Dec, owner).
-      footnote: mapProvider.needsCardHold ? l.savedCardMayBeCharged : null,
+      footnote: mapProvider.needsCardHold
+          ? '${l.cardSetupNotCharged} ${l.savedCardMayBeCharged}'
+          : null,
       ticket: FareTicket(
         eyebrow: l.fareTicket,
         vehicleType: mapProvider.selectedVehicleType,
@@ -223,9 +226,7 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
         drop: mapProvider.destinationAddress,
         editLabel: l.edit,
         // The pin is already draggable: Edit says so.
-        onEditPickup: () => ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l.dragToMove))),
+        onEditPickup: () => showSgBanner(context, l.dragToMove),
         breakdownLabel: (chosen == null || estimate == null)
             ? null
             : l.seeHowWorkedOut(chosen.fareText),
@@ -244,9 +245,7 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
               if (problem == null) {
                 context.push('/searching-driver');
               } else if (problem.isNotEmpty) {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(problem)));
+                showSgBanner(context, problem);
               }
             },
     );

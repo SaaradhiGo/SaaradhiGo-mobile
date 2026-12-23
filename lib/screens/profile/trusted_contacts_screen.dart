@@ -15,6 +15,7 @@ import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
+import '../../ui/sg_banner.dart';
 
 /// Picks a name and number from the phone's contacts; null when cancelled.
 typedef ContactPicker = Future<({String name, String phone})?> Function();
@@ -102,7 +103,6 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
 
   Future<void> _remove(TrustedContact c) async {
     final l = sgStrings(context);
-    final messenger = ScaffoldMessenger.of(context);
     final yes = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
@@ -132,7 +132,7 @@ class _TrustedContactsScreenState extends State<TrustedContactsScreen> {
     try {
       await _service.deleteContact(c.id).timeout(kLoadTimeout);
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.contactRemoveFailed)));
+      if (mounted) showSgBanner(context, l.contactRemoveFailed, error: true);
       return;
     }
     if (mounted) await _load();

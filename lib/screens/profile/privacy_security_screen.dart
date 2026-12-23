@@ -10,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 class PrivacySecurityScreen extends StatefulWidget {
   const PrivacySecurityScreen({super.key});
@@ -35,14 +36,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
 
   void _showComingSoon(String label) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(sgStringsNow().ltSoonAvailable(label)),
-          backgroundColor: SgColors.bg300,
-        ),
-      );
+    showSgBanner(context, sgStringsNow().ltSoonAvailable(label));
   }
 
   @override

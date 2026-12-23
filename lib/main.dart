@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -483,89 +484,96 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               // The type scale's size class, from the window (Tier 1).
-              return SgSizeScope(
-                child: MarketOverlays(
-                  // Paid the trip that refused the booking: send it again.
-                  onRebook: () async {
-                    final problem = await rebookAfterPaying(
-                      context.read<MapProvider>(),
-                      (location) => router.push(location),
-                    );
-                    if (problem != null) {
-                      BookingRefusalState.instance.reportMessage(
-                        kUnpaidLastTrip,
-                        problem,
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                // Status-bar icons follow the theme app-wide (dark on light
+                // pages, light on dark); the home map sets its own inside.
+                value: sgOverlayStyle(
+                  Theme.of(context).brightness == Brightness.dark,
+                ),
+                child: SgSizeScope(
+                  child: MarketOverlays(
+                    // Paid the trip that refused the booking: send it again.
+                    onRebook: () async {
+                      final problem = await rebookAfterPaying(
+                        context.read<MapProvider>(),
+                        (location) => router.push(location),
                       );
-                    }
-                  },
-                  child: riverpod.Consumer(
-                    builder: (context, ref, _) {
-                      // Wire the foreground-service notification into ride
-                      // lifecycle. Listener is attached once per Consumer
-                      // build and persists for the app's lifetime — without
-                      // it the rider's app gets killed mid-trip on Xiaomi /
-                      // Vivo / Oppo / Realme.
-                      wireRideForegroundService(ref);
-
-                      final rideState = ref.watch(rideNotifierProvider);
-                      final pending =
-                          rideState.status == RideStatus.paymentPending;
-                      // A past trip still to pay, at any age (17 Dec), never
-                      // over the live trip's own banner.
-                      final unpaid = context.watch<UnpaidTripsProvider>();
-                      final owed = owedBannerTrip(rideState.status, unpaid);
-                      return Stack(
-                        children: [
-                          if (child != null)
-                            // The payment banner takes its own room above the
-                            // screen instead of covering its header (it hid
-                            // the home header's theme and language buttons).
-                            // Not on the receipt itself, which says the same.
-                            ListenableBuilder(
-                              listenable: router.routerDelegate,
-                              // One shape always (a Column), so the router's
-                              // navigator never moves in the tree.
-                              builder: (context, _) {
-                                final show = pending && !_onReceipt(router);
-                                final showOwed = !show && owed != null;
-                                return Column(
-                                  children: [
-                                    if (show)
-                                      PaymentPendingBanner(
-                                        onOpen: () =>
-                                            router.go('/ride-summary'),
-                                      ),
-                                    if (showOwed)
-                                      PaymentPendingBanner(
-                                        key: const Key('unpaid_trip_banner'),
-                                        message:
-                                            sgStringsNow().ltPastRideWaiting,
-                                        actionLabel: owed.payLabel,
-                                        onOpen: unpaid.payingTripId != null
-                                            ? null
-                                            : () => payUnpaidTrip(
-                                                context,
-                                                unpaid,
-                                                owed.tripId,
-                                              ),
-                                      ),
-                                    Expanded(
-                                      child: MediaQuery.removePadding(
-                                        context: context,
-                                        removeTop: show || showOwed,
-                                        child: child,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          if (rideState.isSyncing) const SyncOverlay(),
-                          if (rideState.showCancelledOverlay)
-                            const CancelledOverlay(),
-                        ],
-                      );
+                      if (problem != null) {
+                        BookingRefusalState.instance.reportMessage(
+                          kUnpaidLastTrip,
+                          problem,
+                        );
+                      }
                     },
+                    child: riverpod.Consumer(
+                      builder: (context, ref, _) {
+                        // Wire the foreground-service notification into ride
+                        // lifecycle. Listener is attached once per Consumer
+                        // build and persists for the app's lifetime — without
+                        // it the rider's app gets killed mid-trip on Xiaomi /
+                        // Vivo / Oppo / Realme.
+                        wireRideForegroundService(ref);
+
+                        final rideState = ref.watch(rideNotifierProvider);
+                        final pending =
+                            rideState.status == RideStatus.paymentPending;
+                        // A past trip still to pay, at any age (17 Dec), never
+                        // over the live trip's own banner.
+                        final unpaid = context.watch<UnpaidTripsProvider>();
+                        final owed = owedBannerTrip(rideState.status, unpaid);
+                        return Stack(
+                          children: [
+                            if (child != null)
+                              // The payment banner takes its own room above the
+                              // screen instead of covering its header (it hid
+                              // the home header's theme and language buttons).
+                              // Not on the receipt itself, which says the same.
+                              ListenableBuilder(
+                                listenable: router.routerDelegate,
+                                // One shape always (a Column), so the router's
+                                // navigator never moves in the tree.
+                                builder: (context, _) {
+                                  final show = pending && !_onReceipt(router);
+                                  final showOwed = !show && owed != null;
+                                  return Column(
+                                    children: [
+                                      if (show)
+                                        PaymentPendingBanner(
+                                          onOpen: () =>
+                                              router.go('/ride-summary'),
+                                        ),
+                                      if (showOwed)
+                                        PaymentPendingBanner(
+                                          key: const Key('unpaid_trip_banner'),
+                                          message:
+                                              sgStringsNow().ltPastRideWaiting,
+                                          actionLabel: owed.payLabel,
+                                          onOpen: unpaid.payingTripId != null
+                                              ? null
+                                              : () => payUnpaidTrip(
+                                                  context,
+                                                  unpaid,
+                                                  owed.tripId,
+                                                ),
+                                        ),
+                                      Expanded(
+                                        child: MediaQuery.removePadding(
+                                          context: context,
+                                          removeTop: show || showOwed,
+                                          child: child,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            if (rideState.isSyncing) const SyncOverlay(),
+                            if (rideState.showCancelledOverlay)
+                              const CancelledOverlay(),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               );

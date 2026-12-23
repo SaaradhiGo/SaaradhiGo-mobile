@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 
 import '../ui/sg_appearance.dart';
 import 'app_localizations.dart';
@@ -7,7 +6,7 @@ import 'app_localizations.dart';
 /// BuildContext (service messages, notification text, static labels). Screens
 /// that have a context should prefer `sgStrings(context)`.
 AppLocalizations sgStringsNow() =>
-    lookupAppLocalizations(Locale(SgAppearance.instance.language));
+    lookupAppLocalizations(SgAppearance.instance.locale);
 
 /// A stored gender value ("Male", "Female", "Other", "Prefer not to say") in the
 /// rider's language. The stored value itself never changes.

@@ -590,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumingRide => 'Resuming your active ride...';
 
   @override
-  String get activeRideTitle => 'Active Ride';
+  String get activeRideTitle => 'Active ride';
 
   @override
   String get activeRideBody =>
@@ -628,7 +628,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelAnyway => 'Cancel anyway';
 
   @override
-  String get ongoingRideTitle => 'Ongoing Ride';
+  String get ongoingRideTitle => 'Ongoing ride';
 
   @override
   String get cancelActiveRequestBody =>
@@ -639,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to cancel your ongoing ride?';
 
   @override
-  String get continueRide => 'Continue Ride';
+  String get continueRide => 'Continue ride';
 
   @override
   String get driverPhoneUnavailable =>
@@ -817,7 +817,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHistory => 'History';
 
   @override
-  String get helpRideIssues => 'Ride Issues';
+  String get helpRideIssues => 'Ride issues';
 
   @override
   String get helpPaymentWallet => 'Payment & Wallet';
@@ -1244,22 +1244,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleRide => 'Ride';
 
   @override
-  String get pfPersonalInfo => 'Personal Information';
+  String get pfPersonalInfo => 'Personal information';
 
   @override
   String get pfSetPhoto => 'Set profile photo';
 
   @override
-  String get pfFullName => 'Full Name';
+  String get pfFullName => 'Full name';
 
   @override
   String get pfEnterFullName => 'Enter your full name';
 
   @override
-  String get pfEmail => 'Email Address';
+  String get pfEmail => 'Email address';
 
   @override
-  String get pfPhone => 'Phone Number';
+  String get pfPhone => 'Phone number';
 
   @override
   String get pfPhoneHint => 'Phone number';
@@ -1280,26 +1280,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfGenderNoSay => 'Prefer not to say';
 
   @override
-  String get pfDob => 'Date of Birth';
+  String get pfDob => 'Date of birth';
 
   @override
   String get pfDateHint => 'YYYY-MM-DD';
 
   @override
-  String get pfEmergencyContact => 'Emergency Contact';
+  String get pfEmergencyContact => 'Emergency contact';
 
   @override
   String get pfEmergencyNote =>
       'Used only in case of emergencies during your ride.';
 
   @override
-  String get pfResidential => 'Residential Address';
+  String get pfResidential => 'Residential address';
 
   @override
-  String get pfHouseApt => 'House / Apt';
+  String get pfHouseApt => 'House / apt';
 
   @override
-  String get pfStreet => 'Street Name';
+  String get pfStreet => 'Street name';
 
   @override
   String get pfCity => 'City';
@@ -1311,10 +1311,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfSelectCity => 'Select your city';
 
   @override
-  String get pfSaveChanges => 'Save Changes';
+  String get pfSelectGender => 'Select gender';
+
+  @override
+  String get pfSaveChanges => 'Save changes';
 
   @override
   String get pfRequiredFields => 'Full name, email, and gender are required.';
+
+  @override
+  String get pfRequiredNameEmail => 'Full name and email are required.';
 
   @override
   String get pfUpdated => 'Profile updated successfully!';
@@ -1341,13 +1347,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfSafetyFirst => 'Safety First';
 
   @override
-  String get pfViewRide => 'View Ride';
+  String get pfViewRide => 'View ride';
 
   @override
   String get pfWallet => 'Wallet';
 
   @override
-  String get pfOngoingRide => 'Ongoing Ride';
+  String get pfOngoingRide => 'Ongoing ride';
 
   @override
   String get pfLive => 'Live';
@@ -1494,7 +1500,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTopUp => 'Wallet Top-up';
 
   @override
-  String get ridePayment => 'Ride Payment';
+  String get ridePayment => 'Ride payment';
 
   @override
   String distanceKm(String n) {
@@ -1904,7 +1910,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltOtpVerified => 'OTP verified successfully';
 
   @override
-  String get ltRideCancelledTitle => 'Ride Cancelled';
+  String get ltRideCancelledTitle => 'Ride cancelled';
 
   @override
   String get ltReturningHome => 'Returning to home...';
@@ -1980,10 +1986,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltPaymentSuccessful => 'Payment Successful';
 
   @override
-  String get ltCancelRideQ => 'Cancel Ride?';
+  String get ltCancelRideQ => 'Cancel ride?';
 
   @override
-  String get ltCancelRideBtn => 'Cancel Ride';
+  String get ltCancelRideBtn => 'Cancel ride';
 
   @override
   String ltWalletShort(String balance, String fare) {
@@ -1994,7 +2000,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltViewReceipt => 'View receipt';
 
   @override
-  String get ltCancelTripQ => 'Cancel Trip?';
+  String get ltCancelTripQ => 'Cancel trip?';
 
   @override
   String get ltKeepGoing => 'Keep Going';
@@ -2017,7 +2023,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltHelpSupport => 'Help & Support';
 
   @override
-  String get ltPaymentMethods => 'Payment Methods';
+  String get ltPaymentMethods => 'Payment methods';
 
   @override
   String get ltSavedMethods => 'Saved methods';
@@ -2218,4 +2224,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errSomethingWrong => 'Something went wrong. Please try again.';
+
+  @override
+  String get pmNoSavedCards =>
+      'No saved cards yet. You add a card when you book.';
+
+  @override
+  String get cardSetupNotCharged =>
+      'You won\'t be charged now. We charge the accepted fare to this card when your ride ends.';
+
+  @override
+  String get cardSetupButton => 'Save card';
+
+  @override
+  String get pmAddCard => 'Add card';
+
+  @override
+  String get pmSetDefault => 'Set as default';
+
+  @override
+  String get pmDefaultTag => 'Default';
+
+  @override
+  String pmCardName(String brand, String last4) {
+    return '$brand ·· $last4';
+  }
+
+  @override
+  String pmCardExpiry(String month, String year) {
+    return 'Expires $month/$year';
+  }
+
+  @override
+  String get pmRemoveTitle => 'Remove this card?';
+
+  @override
+  String pmRemoveBody(String card) {
+    return '$card will be removed from your account.';
+  }
+
+  @override
+  String get pmCardAdded => 'Card added';
+
+  @override
+  String get pmCardRemoved => 'Card removed';
+
+  @override
+  String get pmUpdateHint =>
+      'To update a card, add the new one, then remove the old one.';
+
+  @override
+  String get paymentCanceled => 'Payment cancelled.';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo support cancelled this ride. You have not been charged.';
+}
+
+/// The translations for English, as used in the United States (`en_US`).
+class AppLocalizationsEnUs extends AppLocalizationsEn {
+  AppLocalizationsEnUs() : super('en_US');
+
+  @override
+  String get cancelWhyTitle => 'Why are you canceling?';
+
+  @override
+  String get msgRideCancelledByDriver => 'Ride was canceled by driver.';
+
+  @override
+  String get msgRideCancelled => 'Ride was canceled.';
+
+  @override
+  String get ltRideCancelledTitle => 'Ride canceled';
+
+  @override
+  String get paymentCanceled => 'Payment canceled.';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo support canceled this ride. You have not been charged.';
 }

@@ -1,0 +1,9 @@
+{
+  "@@locale": "en_US",
+  "cancelWhyTitle": "Why are you canceling?",
+  "msgRideCancelledByDriver": "Ride was canceled by driver.",
+  "msgRideCancelled": "Ride was canceled.",
+  "ltRideCancelledTitle": "Ride canceled",
+  "paymentCanceled": "Payment canceled.",
+  "opsCancelledNotice": "SaaradhiGo support canceled this ride. You have not been charged."
+}

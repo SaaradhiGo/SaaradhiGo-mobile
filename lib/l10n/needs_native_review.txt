@@ -51,3 +51,11 @@ Spanish (app_es.arb, 2026-12-20): every key is a draft for US riders and is
 marked "needs native review". Where the website (SaaradhiGo-web
 apps/web/src/i18n/area/es.json and website/es.json) has the same English
 text, its Spanish wording is reused.
+
+Round 7 rider (US tester round, 2026-12-22):
+pmNoSavedCards
+cardSetupNotCharged, cardSetupButton, pmAddCard, pmSetDefault, pmDefaultTag, pmCardName, pmCardExpiry, pmRemoveTitle, pmRemoveBody, pmCardAdded, pmCardRemoved, pmUpdateHint
+
+Round 7 (2026-12-22):
+paymentCanceled, opsCancelledNotice
+pfSelectGender, pfRequiredNameEmail

@@ -1311,10 +1311,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String get pfSelectCity => 'మీ నగరాన్ని ఎంచుకోండి';
 
   @override
+  String get pfSelectGender => 'లింగాన్ని ఎంచుకోండి';
+
+  @override
   String get pfSaveChanges => 'మార్పులను సేవ్ చేయండి';
 
   @override
   String get pfRequiredFields => 'పూర్తి పేరు, ఈమెయిల్, లింగం అవసరం.';
+
+  @override
+  String get pfRequiredNameEmail => 'పూర్తి పేరు మరియు ఇమెయిల్ అవసరం.';
 
   @override
   String get pfUpdated => 'ప్రొఫైల్ విజయవంతంగా నవీకరించబడింది!';
@@ -2207,4 +2213,59 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get errSomethingWrong =>
       'ఏదో తప్పు జరిగింది. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get pmNoSavedCards =>
+      'ఇంకా కార్డులు సేవ్ చేయలేదు. బుక్ చేసేటప్పుడు మీరు కార్డు జోడిస్తారు.';
+
+  @override
+  String get cardSetupNotCharged =>
+      'ఇప్పుడు మీకు ఛార్జ్ చేయము. మీ రైడ్ ముగిసినప్పుడు అంగీకరించిన ఛార్జీని ఈ కార్డుకు ఛార్జ్ చేస్తాము.';
+
+  @override
+  String get cardSetupButton => 'కార్డు సేవ్ చేయి';
+
+  @override
+  String get pmAddCard => 'కార్డు జోడించు';
+
+  @override
+  String get pmSetDefault => 'డిఫాల్ట్‌గా సెట్ చేయి';
+
+  @override
+  String get pmDefaultTag => 'డిఫాల్ట్';
+
+  @override
+  String pmCardName(String brand, String last4) {
+    return '$brand ·· $last4';
+  }
+
+  @override
+  String pmCardExpiry(String month, String year) {
+    return 'గడువు $month/$year';
+  }
+
+  @override
+  String get pmRemoveTitle => 'ఈ కార్డును తీసివేయాలా?';
+
+  @override
+  String pmRemoveBody(String card) {
+    return '$card మీ ఖాతా నుండి తీసివేయబడుతుంది.';
+  }
+
+  @override
+  String get pmCardAdded => 'కార్డు జోడించబడింది';
+
+  @override
+  String get pmCardRemoved => 'కార్డు తీసివేయబడింది';
+
+  @override
+  String get pmUpdateHint =>
+      'కార్డును అప్డేట్ చేయడానికి, కొత్తది జోడించి, పాతదాన్ని తీసివేయండి.';
+
+  @override
+  String get paymentCanceled => 'చెల్లింపు రద్దు చేయబడింది.';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.';
 }

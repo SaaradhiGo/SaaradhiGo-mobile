@@ -448,9 +448,9 @@ class OnlinePaymentFlow {
       );
     }
     if (!confirmed) {
-      return const OnlinePaymentResult(
+      return OnlinePaymentResult(
         OnlinePaymentOutcome.cancelled,
-        'Payment cancelled.',
+        sgStringsNow().paymentCanceled,
       );
     }
     final verify = await rides.verifyTripPayment(token, order.orderId, '', '');
@@ -471,9 +471,9 @@ class OnlinePaymentFlow {
     final result = await razorpay.open(order);
     switch (result) {
       case CheckoutCancelled():
-        return const OnlinePaymentResult(
+        return OnlinePaymentResult(
           OnlinePaymentOutcome.cancelled,
-          'Payment cancelled.',
+          sgStringsNow().paymentCanceled,
         );
       case CheckoutFailed():
         return OnlinePaymentResult(OnlinePaymentOutcome.failed, result.message);

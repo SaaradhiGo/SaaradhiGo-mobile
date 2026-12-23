@@ -69,6 +69,7 @@ import '../../ui/ride_rating_panel.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/chat_message_button.dart';
 import '../../ui/sg_tokens.dart';
+import '../../ui/sg_banner.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
 import '../../l10n/current_strings.dart';
@@ -100,16 +101,10 @@ Future<bool> _cancelRideAndReport(BuildContext context) async {
   }
   final confirmed = await provider.cancelRideRequest(reason: reason);
   if (!confirmed && context.mounted) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        duration: Duration(seconds: 6),
-        backgroundColor: SgColors.danger,
-        content: Text(
-          style: TextStyle(color: SgColors.onDanger),
-          'We could not cancel your ride. It is still active — please try '
-          'again.',
-        ),
-      ),
+    showSgBanner(
+      context,
+      'We could not cancel your ride. It is still active — please try again.',
+      error: true,
     );
   }
   return confirmed;
@@ -437,6 +432,9 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
     await _mapProvider?.container
         ?.read(rideNotifierProvider.notifier)
         .clearState();
+    // Leaving for Home: the failed search leaves no destination behind. Trying
+    // another class keeps the route.
+    if (!toChooseRide) _mapProvider?.resetBooking();
     if (!mounted) return;
     final router = GoRouter.of(context);
     if (!router.canPop()) {
@@ -772,14 +770,11 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
         _isNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  isOpsCancelled(response)
-                      ? kOpsCancelledNotice
-                      : sgStringsNow().msgRideCancelledByDriver,
-                ),
-              ),
+            showSgBanner(
+              context,
+              isOpsCancelled(response)
+                  ? sgStringsNow().opsCancelledNotice
+                  : sgStringsNow().msgRideCancelledByDriver,
             );
             context.go('/home');
           }
@@ -1093,14 +1088,11 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
         _isNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  isOpsCancelled(response)
-                      ? kOpsCancelledNotice
-                      : sgStringsNow().msgRideCancelled,
-                ),
-              ),
+            showSgBanner(
+              context,
+              isOpsCancelled(response)
+                  ? sgStringsNow().opsCancelledNotice
+                  : sgStringsNow().msgRideCancelled,
             );
             context.go('/home');
           }
@@ -1751,19 +1743,12 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     await mapProvider.clearRideStateLocally();
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 5)),
-    );
+    showSgBanner(context, message);
     _goRate(method: 'cash', paid: paid);
   }
 
   void _showCashError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(style: TextStyle(color: SgColors.onDanger), message),
-        backgroundColor: SgColors.danger,
-      ),
-    );
+    showSgBanner(context, message, error: true);
   }
 
   void _showInsufficientBalanceDialog(
@@ -1837,18 +1822,14 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
           if (tripIdStr == null) {
             setState(() => _isProcessing = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(sgStrings(context).noActiveTripId)),
-            );
+            showSgBanner(context, sgStrings(context).noActiveTripId);
             return;
           }
 
           final tripId = int.tryParse(tripIdStr);
           if (tripId == null) {
             setState(() => _isProcessing = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(sgStrings(context).invalidTripId)),
-            );
+            showSgBanner(context, sgStrings(context).invalidTripId);
             return;
           }
 
@@ -1873,11 +1854,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
               },
             );
           } else if (result.alreadyPaid) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(WalletPayOutcome.alreadyPaidMessage),
-              ),
-            );
+            showSgBanner(context, WalletPayOutcome.alreadyPaidMessage);
           } else if (result.insufficientBalance) {
             _showInsufficientBalanceDialog(fare, walletProvider);
           } else {
@@ -1921,18 +1898,14 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
 
         if (tripIdStr == null) {
           setState(() => _isProcessing = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sgStrings(context).noActiveTripId)),
-          );
+          showSgBanner(context, sgStrings(context).noActiveTripId);
           return;
         }
 
         final tripId = int.tryParse(tripIdStr);
         if (tripId == null) {
           setState(() => _isProcessing = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sgStrings(context).invalidTripId)),
-          );
+          showSgBanner(context, sgStrings(context).invalidTripId);
           return;
         }
 
@@ -1970,9 +1943,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       } catch (e) {
         debugPrint(e.toString());
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sgStringsNow().paymentStartFailed)),
-          );
+          showSgBanner(context, sgStringsNow().paymentStartFailed);
         }
       } finally {
         if (mounted) setState(() => _isProcessing = false);
@@ -1993,9 +1964,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         // Paid by an earlier checkout: the server says what happens to this
         // one ("will be refunded"); it outlives the route change.
         if (result.message != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(result.message!)));
+          showSgBanner(context, result.message!);
         }
         // The label is what the rider actually paid with, from the server.
         final trip = await _readTrip();
@@ -2010,16 +1979,11 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           _notChargedMessage = result.message ?? _notChargedMessage;
         });
       case OnlinePaymentOutcome.cancelled:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result.message ?? 'Payment cancelled.')),
-        );
+        showSgBanner(context, result.message ?? sgStringsNow().paymentCanceled);
       case OnlinePaymentOutcome.failed:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              result.message ?? sgStringsNow().msgPaymentVerifyFailed,
-            ),
-          ),
+        showSgBanner(
+          context,
+          result.message ?? sgStringsNow().msgPaymentVerifyFailed,
         );
       case OnlinePaymentOutcome.confirming:
         // Paid at the gateway, not yet settled on the server. The line stays
@@ -2044,14 +2008,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       case OnlinePaymentOutcome.unavailable:
         // Online payment is not available (no gateway, unknown gateway, or the
         // backend refused): the message the backend gave, as before.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              style: TextStyle(color: SgColors.onDanger),
-              result.message ?? kPaymentUnavailableMessage,
-            ),
-            backgroundColor: SgColors.danger,
-          ),
+        showSgBanner(
+          context,
+          result.message ?? kPaymentUnavailableMessage,
+          error: true,
         );
     }
   }
@@ -2554,11 +2514,7 @@ class RateReviewDriverScreen extends StatelessWidget {
                   driverName: driverName,
                   onDone: (rated) {
                     if (rated) {
-                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                        SnackBar(
-                          content: Text(sgStrings(context).thanksForRating),
-                        ),
-                      );
+                      showSgBanner(context, sgStrings(context).thanksForRating);
                     }
                     context.go('/home');
                   },
@@ -2601,7 +2557,6 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
   Future<void> _viewReceipt() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.maybeOf(context);
     var opened = false;
     try {
       final token = widget.accessToken != null
@@ -2622,10 +2577,8 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
     } catch (_) {
       opened = false;
     }
-    if (!opened) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(sgStrings(context).receiptNotReady)),
-      );
+    if (!opened && mounted) {
+      showSgBanner(context, sgStrings(context).receiptNotReady);
     }
     if (mounted) setState(() => _busy = false);
   }

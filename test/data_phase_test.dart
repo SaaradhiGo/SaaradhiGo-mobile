@@ -87,7 +87,7 @@ void main() {
       final us = MarketConfig.fromData(
         (usBody()['data'] as Map).cast<String, dynamic>(),
       );
-      expect(us.phoneHint, '+1 98765 43210');
+      expect(us.phoneHint, '+1 (208) 555-0123');
     });
 
     test('another length changes the example', () {

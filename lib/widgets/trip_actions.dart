@@ -20,10 +20,11 @@ import '../ui/appearance_settings.dart' show sgStrings;
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
 import '../ui/sg_widgets.dart';
+import '../ui/sg_banner.dart';
 
 void _say(BuildContext context, String m) {
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  showSgBanner(context, m);
 }
 
 /// Test seams: what opens the share sheet and what dials.

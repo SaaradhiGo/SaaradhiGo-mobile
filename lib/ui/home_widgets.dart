@@ -4,6 +4,7 @@
 library;
 
 import 'appearance_settings.dart' show sgStrings;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -122,6 +123,7 @@ class HomeFromToCard extends StatelessWidget {
     this.youAreHere,
     this.results,
     this.compact = false,
+    this.pickupSummary,
   });
 
   final Widget from;
@@ -136,6 +138,10 @@ class HomeFromToCard extends StatelessWidget {
   /// The closed home sheet: only the destination field (design
   /// rider-app-home). The pickup row shows while searching.
   final bool compact;
+
+  /// The pickup, on its own line above the empty destination field while the
+  /// card is closed. Tapping it opens the pickup field.
+  final Widget? pickupSummary;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -152,6 +158,25 @@ class HomeFromToCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (compact && pickupSummary != null) ...[
+          Padding(
+            padding: EdgeInsets.only(bottom: SgSpace.s2, left: SgSpace.s1),
+            child: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: SgColors.pickup,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(width: SgSpace.s3),
+                Expanded(child: pickupSummary!),
+              ],
+            ),
+          ),
+        ],
         if (!compact) ...[
           ConstrainedBox(
             constraints: BoxConstraints(

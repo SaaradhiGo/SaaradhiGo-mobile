@@ -1,15 +1,20 @@
 import 'dart:async';
+
 import '../../utils/position.dart';
 import '../../ui/sg_layout.dart';
 
 import '../../navigation/tap_guard.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:latlong2/latlong.dart';
+
 import '../../core/notifications/notification_permission.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/unpaid_trips_provider.dart';
+
 import 'package:geolocator/geolocator.dart';
 
 import '../../core/market/market_config_store.dart';
@@ -21,6 +26,7 @@ import '../../ui/sg_appearance.dart';
 import '../../services/home_fares.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
+import '../../ui/sg_banner.dart';
 import '../../ui/sg_widgets.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/map_provider.dart';
@@ -77,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   // Context safety: store references to providers
   MapProvider? _mapProvider;
   bool _isRedirecting = false;
+  int _seenBookingReset = 0;
 
   /// A guest who signed in while another screen was on top (the booking):
   /// the notification prompt waits until home shows again.
@@ -233,25 +240,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (!isAutomatic) {
         try {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: SgColors.gold500,
-                    ),
-                  ),
-                  SizedBox(width: 16),
-                  Text(sgStrings(context).resumingRide),
-                ],
-              ),
-              duration: Duration(seconds: 1),
-            ),
-          );
+          showSgBanner(context, sgStrings(context).resumingRide);
         } catch (_) {}
       }
 
@@ -266,6 +255,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _onMapProviderChanged() {
     if (!mounted || _isRedirecting) return;
+
+    // An ended ride (canceled by anyone) leaves Where to? empty and the pickup
+    // back on the phone's location.
+    final resetRev =
+        (_mapProvider ?? context.read<MapProvider>()).bookingResetRevision;
+    if (resetRev != _seenBookingReset) {
+      _seenBookingReset = resetRev;
+      _dropController.clear();
+      _pickupController.clear();
+      unawaited(_getCurrentLocation());
+    }
 
     // Passive guard: only trigger if we are on the Home screen
     String currentRoute = '';
@@ -363,9 +363,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sgStrings(context).locationServicesOff)),
-          );
+          showSgBanner(context, sgStrings(context).locationServicesOff);
         }
         return;
       }
@@ -375,9 +373,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(sgStrings(context).locationDenied)),
-            );
+            showSgBanner(context, sgStrings(context).locationDenied);
           }
           return;
         }
@@ -385,9 +381,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (permission == LocationPermission.deniedForever) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sgStrings(context).locationDeniedForever)),
-          );
+          showSgBanner(context, sgStrings(context).locationDeniedForever);
         }
         return;
       }
@@ -397,9 +391,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final position = await currentOrLastKnownPosition();
       if (position == null) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sgStrings(context).locationNotFound)),
-          );
+          showSgBanner(context, sgStrings(context).locationNotFound);
         }
         return;
       }
@@ -438,9 +430,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(sgStringsNow().locationError)));
+        showSgBanner(context, sgStringsNow().locationError, error: true);
       }
     } finally {
       if (permissionSettled?.isCompleted == false)
@@ -618,12 +608,14 @@ class _MenuDrawerState extends State<_MenuDrawer> {
               () => onTab(1),
               key: const Key('menu_rides'),
             ),
-            row(
-              SgIcons.wallet,
-              sgStringsNow().pfWallet,
-              () => onTab(2),
-              key: const Key('menu_wallet'),
-            ),
+            // 22 Dec (owner): no wallet where the market has none (USA).
+            if (marketOf(context).hasWallet)
+              row(
+                SgIcons.wallet,
+                sgStringsNow().pfWallet,
+                () => onTab(2),
+                key: const Key('menu_wallet'),
+              ),
             row(
               kCardIcon,
               sgStrings(context).paymentMethods,
@@ -664,6 +656,16 @@ class _MenuDrawerState extends State<_MenuDrawer> {
   }
 }
 
+/// The system bar style over the home map: transparent bar, icons that contrast
+/// with the map (dark icons on the light Daylight map, light on the dark one).
+@visibleForTesting
+SystemUiOverlayStyle homeStatusBarStyle({required bool dark}) =>
+    SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    );
+
 class _HomeTab extends StatelessWidget {
   const _HomeTab({
     required this.pickupController,
@@ -703,13 +705,7 @@ class _HomeTab extends StatelessWidget {
     }
     // Check if pickup is loaded before navigating
     if (provider.pickupLocation == null && currentPosition == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(sgStrings(context).selectPickupFirst),
-          backgroundColor: SgColors.gold500,
-          duration: Duration(seconds: 2),
-        ),
-      );
+      showSgBanner(context, sgStrings(context).selectPickupFirst);
       return;
     }
 
@@ -864,7 +860,12 @@ class _HomeTab extends StatelessWidget {
             return Stack(
               children: [
                 Positioned.fill(
-                  child: _HomeMap(here: here, bottomInset: sheetMax - 24),
+                  // Status-bar icons stay readable over the map: dark icons on the
+                  // Daylight map, light icons on the dark one.
+                  child: AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: homeStatusBarStyle(dark: SgColors.isDark),
+                    child: _HomeMap(here: here, bottomInset: sheetMax - 24),
+                  ),
                 ),
                 Positioned(
                   top: top + SgSpace.s4,
@@ -1153,9 +1154,7 @@ class _ProfileTab extends StatelessWidget {
     final ok = await ApiService().deleteMyAccount();
     if (!context.mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.deleteAccountFailed)));
+      showSgBanner(context, l.deleteAccountFailed, error: true);
       return;
     }
     await context.read<AuthProvider>().logout();
@@ -1330,13 +1329,7 @@ class _LocationCardState extends State<_LocationCard> {
 
           if (provider.pickupLocation == null &&
               widget.currentPosition == null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(sgStrings(context).selectPickupFirst),
-                backgroundColor: SgColors.gold500,
-                duration: Duration(seconds: 2),
-              ),
-            );
+            showSgBanner(context, sgStrings(context).selectPickupFirst);
             return;
           }
 
@@ -1472,6 +1465,20 @@ class _LocationCardState extends State<_LocationCard> {
           ],
         ),
         compact: !_open,
+        pickupSummary: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: widget.pickupController,
+          builder: (context, value, _) => GestureDetector(
+            key: const Key('home_pickup_summary'),
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.pickupFocusNode.requestFocus,
+            child: Text(
+              value.text.isEmpty ? l.pickupHint : value.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: SgText.caption,
+            ),
+          ),
+        ),
         to: TextField(
           controller: widget.dropController,
           focusNode: widget.dropFocusNode,
@@ -1479,7 +1486,7 @@ class _LocationCardState extends State<_LocationCard> {
           decoration: InputDecoration(
             isDense: true,
             border: InputBorder.none,
-            hintText: l.searchADestination,
+            hintText: l.whereTo,
             hintStyle: SgText.body.copyWith(color: SgColors.inkMuted),
             contentPadding: EdgeInsets.zero,
           ),

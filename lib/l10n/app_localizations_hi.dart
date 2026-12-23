@@ -1300,10 +1300,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pfSelectCity => 'अपना शहर चुनें';
 
   @override
+  String get pfSelectGender => 'लिंग चुनें';
+
+  @override
   String get pfSaveChanges => 'बदलाव सहेजें';
 
   @override
   String get pfRequiredFields => 'पूरा नाम, ईमेल और लिंग ज़रूरी हैं।';
+
+  @override
+  String get pfRequiredNameEmail => 'पूरा नाम और ईमेल ज़रूरी हैं।';
 
   @override
   String get pfUpdated => 'प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई!';
@@ -2197,4 +2203,59 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errSomethingWrong => 'कुछ गलत हो गया। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get pmNoSavedCards =>
+      'अभी कोई कार्ड सहेजा नहीं गया है। बुक करते समय आप कार्ड जोड़ते हैं।';
+
+  @override
+  String get cardSetupNotCharged =>
+      'अभी आपसे शुल्क नहीं लिया जाएगा। आपकी राइड खत्म होने पर स्वीकार किया गया किराया इस कार्ड से लिया जाएगा।';
+
+  @override
+  String get cardSetupButton => 'कार्ड सहेजें';
+
+  @override
+  String get pmAddCard => 'कार्ड जोड़ें';
+
+  @override
+  String get pmSetDefault => 'डिफ़ॉल्ट बनाएं';
+
+  @override
+  String get pmDefaultTag => 'डिफ़ॉल्ट';
+
+  @override
+  String pmCardName(String brand, String last4) {
+    return '$brand ·· $last4';
+  }
+
+  @override
+  String pmCardExpiry(String month, String year) {
+    return 'समाप्ति $month/$year';
+  }
+
+  @override
+  String get pmRemoveTitle => 'यह कार्ड हटाएं?';
+
+  @override
+  String pmRemoveBody(String card) {
+    return '$card आपके खाते से हटा दिया जाएगा।';
+  }
+
+  @override
+  String get pmCardAdded => 'कार्ड जोड़ा गया';
+
+  @override
+  String get pmCardRemoved => 'कार्ड हटाया गया';
+
+  @override
+  String get pmUpdateHint =>
+      'कार्ड अपडेट करने के लिए नया कार्ड जोड़ें, फिर पुराना हटाएं।';
+
+  @override
+  String get paymentCanceled => 'भुगतान रद्द किया गया।';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।';
 }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:saaradhigo_rider/core/market/market_config.dart';
+import 'package:saaradhigo_rider/core/market/market_config_store.dart';
 import 'package:saaradhigo_rider/providers/auth_provider.dart';
 import 'package:saaradhigo_rider/providers/history_provider.dart';
 import 'package:saaradhigo_rider/providers/wallet_provider.dart';
@@ -64,11 +66,34 @@ void main() {
     expect(find.byKey(const Key('home_menu')), findsOneWidget);
     expect(find.byKey(const Key('home-nav-home')), findsNothing);
     expect(find.text(headline), findsOneWidget);
-    expect(find.text('Search a destination'), findsOneWidget);
+    // "Where to?" is the empty field's own hint, with the pickup on its own line.
+    expect(find.widgetWithText(TextField, headline), findsOneWidget);
+    expect(find.byKey(const Key('home_pickup_summary')), findsOneWidget);
     expect(find.text('Current Location'), findsNothing);
     // Never a mic: voice search does not exist.
     expect(find.byIcon(Icons.mic), findsNothing);
   });
+
+  for (final c in ['US', 'IN']) {
+    testWidgets('drawer: the wallet row is ${c == 'US' ? 'hidden' : 'shown'} '
+        'in $c', (tester) async {
+      final before = MarketConfigStore.instance.current;
+      MarketConfigStore.instance.debugSet(
+        MarketConfig.fromData({
+          'country': {'code': c, 'name': c},
+        }),
+      );
+      addTearDown(() => MarketConfigStore.instance.debugSet(before));
+      await _pumpHome(tester);
+      await tester.tap(find.byKey(const Key('home_menu')));
+      await _settle(tester);
+      expect(
+        find.byKey(const Key('menu_wallet')),
+        c == 'US' ? findsNothing : findsOneWidget,
+      );
+      expect(find.text('Notifications'), findsOneWidget);
+    });
+  }
 
   testWidgets('a double tap on the notifications row navigates once and '
       'leaves home under it', (tester) async {
@@ -128,15 +153,15 @@ void main() {
     expect(find.text(headline), findsOneWidget);
   });
 
-  testWidgets('tapping the destination field hides the headline and back '
-      'brings it back', (tester) async {
+  testWidgets('tapping the destination field opens the pickup row and back '
+      'closes it', (tester) async {
     await _pumpHome(tester);
     await tester.tap(find.byType(TextField).last);
     await _settle(tester);
-    expect(find.text(headline), findsNothing);
+    expect(find.byKey(const Key('home_pickup_summary')), findsNothing);
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.text(headline), findsOneWidget);
+    expect(find.byKey(const Key('home_pickup_summary')), findsOneWidget);
   });
 }
 

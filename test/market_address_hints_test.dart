@@ -24,7 +24,7 @@ void main() {
   test('United States: 5-digit ZIP code', () {
     final c = _market('US');
     expect(c.streetAddressHint, '123 Main Street');
-    expect(c.postalCodeHint, '78701');
+    expect(c.postalCodeHint, '83642');
     expect(c.postalCodeLabel, 'ZIP code');
   });
 

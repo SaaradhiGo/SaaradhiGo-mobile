@@ -97,6 +97,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('en', 'US'),
     Locale('es'),
     Locale('hi'),
     Locale('te'),
@@ -1113,7 +1114,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Active Ride
   ///
   /// In en, this message translates to:
-  /// **'Active Ride'**
+  /// **'Active ride'**
   String get activeRideTitle;
 
   /// Rider screen text, moved from code: You already have an active ride request or trip. Would you like to view it?
@@ -1185,7 +1186,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Ongoing Ride
   ///
   /// In en, this message translates to:
-  /// **'Ongoing Ride'**
+  /// **'Ongoing ride'**
   String get ongoingRideTitle;
 
   /// Rider screen text, moved from code: You have an active ride request. Are you sure you want to cancel?
@@ -1203,7 +1204,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Continue Ride
   ///
   /// In en, this message translates to:
-  /// **'Continue Ride'**
+  /// **'Continue ride'**
   String get continueRide;
 
   /// Rider screen text, moved from code: Driver phone unavailable. Use in-app chat instead.
@@ -1551,7 +1552,7 @@ abstract class AppLocalizations {
   /// Rider screen text, moved from code: Ride Issues
   ///
   /// In en, this message translates to:
-  /// **'Ride Issues'**
+  /// **'Ride issues'**
   String get helpRideIssues;
 
   /// Rider screen text, moved from code: Payment & Wallet
@@ -2325,7 +2326,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Personal Information'**
+  /// **'Personal information'**
   String get pfPersonalInfo;
 
   /// Moved out of code (adaptive sweep)
@@ -2337,7 +2338,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Full Name'**
+  /// **'Full name'**
   String get pfFullName;
 
   /// Moved out of code (adaptive sweep)
@@ -2349,13 +2350,13 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Email Address'**
+  /// **'Email address'**
   String get pfEmail;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Phone Number'**
+  /// **'Phone number'**
   String get pfPhone;
 
   /// Moved out of code (adaptive sweep)
@@ -2397,7 +2398,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Date of Birth'**
+  /// **'Date of birth'**
   String get pfDob;
 
   /// Moved out of code (adaptive sweep)
@@ -2409,7 +2410,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Emergency Contact'**
+  /// **'Emergency contact'**
   String get pfEmergencyContact;
 
   /// Moved out of code (adaptive sweep)
@@ -2421,19 +2422,19 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Residential Address'**
+  /// **'Residential address'**
   String get pfResidential;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'House / Apt'**
+  /// **'House / apt'**
   String get pfHouseApt;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Street Name'**
+  /// **'Street name'**
   String get pfStreet;
 
   /// Moved out of code (adaptive sweep)
@@ -2454,10 +2455,16 @@ abstract class AppLocalizations {
   /// **'Select your city'**
   String get pfSelectCity;
 
+  /// Round 7: gender dropdown placeholder until the rider picks
+  ///
+  /// In en, this message translates to:
+  /// **'Select gender'**
+  String get pfSelectGender;
+
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Save Changes'**
+  /// **'Save changes'**
   String get pfSaveChanges;
 
   /// Moved out of code (adaptive sweep)
@@ -2465,6 +2472,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full name, email, and gender are required.'**
   String get pfRequiredFields;
+
+  /// Round 7: gender is optional on Personal information
+  ///
+  /// In en, this message translates to:
+  /// **'Full name and email are required.'**
+  String get pfRequiredNameEmail;
 
   /// Moved out of code (adaptive sweep)
   ///
@@ -2517,7 +2530,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'View Ride'**
+  /// **'View ride'**
   String get pfViewRide;
 
   /// Moved out of code (adaptive sweep)
@@ -2529,7 +2542,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ongoing Ride'**
+  /// **'Ongoing ride'**
   String get pfOngoingRide;
 
   /// Moved out of code (adaptive sweep)
@@ -2757,7 +2770,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride Payment'**
+  /// **'Ride payment'**
   String get ridePayment;
 
   /// Moved out of code (adaptive sweep)
@@ -3417,7 +3430,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride Cancelled'**
+  /// **'Ride cancelled'**
   String get ltRideCancelledTitle;
 
   /// Moved out of code (adaptive sweep)
@@ -3549,13 +3562,13 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Cancel Ride?'**
+  /// **'Cancel ride?'**
   String get ltCancelRideQ;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Cancel Ride'**
+  /// **'Cancel ride'**
   String get ltCancelRideBtn;
 
   /// Moved out of code (adaptive sweep)
@@ -3573,7 +3586,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Cancel Trip?'**
+  /// **'Cancel trip?'**
   String get ltCancelTripQ;
 
   /// Moved out of code (adaptive sweep)
@@ -3615,7 +3628,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Payment Methods'**
+  /// **'Payment methods'**
   String get ltPaymentMethods;
 
   /// Moved out of code (adaptive sweep)
@@ -3953,6 +3966,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get errSomethingWrong;
+
+  /// Round 7: Payment methods, US riders have no wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved cards yet. You add a card when you book.'**
+  String get pmNoSavedCards;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be charged now. We charge the accepted fare to this card when your ride ends.'**
+  String get cardSetupNotCharged;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Save card'**
+  String get cardSetupButton;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Add card'**
+  String get pmAddCard;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get pmSetDefault;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get pmDefaultTag;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} ·· {last4}'**
+  String pmCardName(String brand, String last4);
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {month}/{year}'**
+  String pmCardExpiry(String month, String year);
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this card?'**
+  String get pmRemoveTitle;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'{card} will be removed from your account.'**
+  String pmRemoveBody(String card);
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Card added'**
+  String get pmCardAdded;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'Card removed'**
+  String get pmCardRemoved;
+
+  /// Round 7 US card setup
+  ///
+  /// In en, this message translates to:
+  /// **'To update a card, add the new one, then remove the old one.'**
+  String get pmUpdateHint;
+
+  /// Round 7: Indian English; en_US overrides with Canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled.'**
+  String get paymentCanceled;
+
+  /// Round 7: shown when support cancels a ride; en_US spells Canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'SaaradhiGo support cancelled this ride. You have not been charged.'**
+  String get opsCancelledNotice;
 }
 
 class _AppLocalizationsDelegate
@@ -3973,6 +4076,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'US':
+            return AppLocalizationsEnUs();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

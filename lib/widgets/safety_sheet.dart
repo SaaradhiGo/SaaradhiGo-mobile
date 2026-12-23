@@ -36,6 +36,7 @@ import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
 import '../ui/sg_widgets.dart';
 import '../l10n/current_strings.dart';
+import '../ui/sg_banner.dart';
 
 /// India's single emergency number. One constant, named, because a literal
 /// '112' three screens deep is how a market launch ships the wrong number.
@@ -114,9 +115,7 @@ Future<void> shareTripDetails(
   } catch (_) {
     await Clipboard.setData(ClipboardData(text: message));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(sgStrings(context).tripDetailsCopied)),
-    );
+    showSgBanner(context, sgStrings(context).tripDetailsCopied);
   }
 }
 

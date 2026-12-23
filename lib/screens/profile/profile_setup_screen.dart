@@ -21,6 +21,7 @@ import '../../services/token_store.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 /// The profile update body: only what the rider filled in.
 ///
@@ -56,7 +57,12 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
-  String _selectedGender = 'Male';
+  /// Null until the rider chooses: nothing is preselected.
+  String? _selectedGender;
+
+  /// Name and email given at sign-up are not asked again.
+  bool _askName = true;
+  bool _askEmail = true;
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _dobController = TextEditingController();
@@ -85,11 +91,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   @override
   void initState() {
     super.initState();
+    final given = Provider.of<AuthProvider>(context, listen: false);
+    _askName = (given.fullName ?? '').trim().isEmpty;
+    _askEmail = (given.email ?? '').trim().isEmpty;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       if (auth.fullName != null) _nameController.text = auth.fullName!;
       if (auth.email != null) _emailController.text = auth.email!;
-      if (auth.dob != null) _dobController.text = auth.dob!;
+      if (auth.dob != null) {
+        final d = DateTime.tryParse(auth.dob!);
+        _dobController.text = d == null
+            ? auth.dob!
+            : _market.current.formatFieldDate(d);
+      }
       if (auth.emergencyContact != null) {
         _emergencyContactController.text = auth.emergencyContact!;
       }
@@ -183,8 +197,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     );
     if (picked != null) {
       setState(() {
-        _dobController.text =
-            "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
+        _dobController.text = _market.current.formatFieldDate(picked);
       });
     }
   }
@@ -275,9 +288,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     } catch (e) {
       debugPrint('Error picking image: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(sgStrings(context).pickImageFailed)),
-        );
+        showSgBanner(context, sgStrings(context).pickImageFailed, error: true);
       }
     }
   }
@@ -286,8 +297,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final Map<String, dynamic> profileData = profileUpdatePayload({
       'full_name': _nameController.text.trim(),
       'email': _emailController.text.trim(),
-      'gender': _selectedGender.toLowerCase(),
-      'dob': _dobController.text.trim(),
+      'gender': _selectedGender?.toLowerCase(),
+      'dob':
+          _market.current.isoFromFieldDate(_dobController.text) ??
+          _dobController.text.trim(),
       'emergency_contact': _emergencyContactController.text.trim(),
       'house_no': _houseNoController.text.trim(),
       'street': _streetNameController.text.trim(),
@@ -305,22 +318,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       final referralNote = await _attachReferral();
       if (mounted) {
         if (referralNote != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(referralNote)));
+          showSgBanner(context, referralNote);
         }
         finishSignIn(context);
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              authProvider.error ?? sgStringsNow().pfUpdateFailed,
-              style: TextStyle(color: SgColors.onDanger),
-            ),
-            backgroundColor: SgColors.danger,
-          ),
+        showSgBanner(
+          context,
+          authProvider.error ?? sgStringsNow().pfUpdateFailed,
+          error: true,
         );
       }
     }
@@ -396,13 +403,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 vertical: 16,
               ),
               prefixIcon: leadingIcon != null
-                  ? Icon(leadingIcon, color: colorScheme.primary)
+                  ? Icon(leadingIcon, color: SgColors.gold500)
                   : null,
               suffixIcon: suffixIcon != null
-                  ? Icon(suffixIcon, color: colorScheme.primary, size: 20)
+                  ? Icon(suffixIcon, color: SgColors.gold500, size: 20)
                   : null,
               hintStyle: TextStyle(
-                color: colorScheme.onSurface.withValues(alpha: 0.4),
+                color: SgColors.inkSubtle,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -493,19 +500,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       ),
       body: Stack(
         children: [
-          // Background Glow Effect
-          Positioned(
-            top: -100,
-            left: MediaQuery.of(context).size.width / 2 - 200,
-            child: Container(
-              width: 400,
-              height: 400,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colorScheme.primary.withValues(alpha: 0.05),
-              ),
-            ),
-          ),
           SingleChildScrollView(
             padding: const EdgeInsets.only(
               left: 20,
@@ -526,7 +520,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           shape: BoxShape.circle,
                           color: colorScheme.surfaceContainerHighest,
                           border: Border.all(
-                            color: colorScheme.primary.withValues(alpha: 0.5),
+                            color: SgColors.gold500.withValues(alpha: 0.5),
                             width: 2,
                           ),
                           image: _selectedImage != null
@@ -564,7 +558,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: colorScheme.primary,
+                              color: SgColors.gold500,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: colorScheme.surface,
@@ -573,7 +567,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             ),
                             child: Icon(
                               Icons.edit,
-                              color: colorScheme.onPrimary,
+                              color: SgColors.onGold,
                               size: 16,
                             ),
                           ),
@@ -583,19 +577,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                _buildTextField(
-                  sgStringsNow().pfFullName,
-                  sgStringsNow().pfEnterFullName,
-                  controller: _nameController,
-                ),
-                const SizedBox(height: 16),
-                _buildTextField(
-                  sgStringsNow().pfEmail,
-                  'alex@example.com',
-                  keyboardType: TextInputType.emailAddress,
-                  controller: _emailController,
-                ),
-                const SizedBox(height: 16),
+                if (_askName) ...[
+                  _buildTextField(
+                    sgStringsNow().pfFullName,
+                    sgStringsNow().pfEnterFullName,
+                    controller: _nameController,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_askEmail) ...[
+                  _buildTextField(
+                    sgStringsNow().pfEmail,
+                    'alex@example.com',
+                    keyboardType: TextInputType.emailAddress,
+                    controller: _emailController,
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
                 // Gender Segmented Control
                 Text(
@@ -633,7 +631,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? colorScheme.primary
+                                  ? SgColors.gold500
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -642,7 +640,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: isSelected
-                                    ? colorScheme.onPrimary
+                                    ? SgColors.onGold
                                     : colorScheme.onSurface.withValues(
                                         alpha: 0.6,
                                       ),
@@ -658,7 +656,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 const SizedBox(height: 16),
                 _buildTextField(
                   sgStringsNow().pfDob,
-                  sgStringsNow().pfDateHint,
+                  _market.current.dateFieldHint,
                   controller: _dobController,
                   readOnly: true,
                   onTap: () => _selectDate(context),
@@ -686,14 +684,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 const SizedBox(height: 32),
                 Row(
                   children: [
-                    Icon(Icons.shield, color: colorScheme.primary),
+                    Icon(Icons.shield, color: SgColors.gold500),
                     const SizedBox(width: 8),
                     Text(
                       sgStringsNow().pfSafetyFirst,
                       style: TextStyle(
                         fontSize: SgText.sizeTitle,
                         fontWeight: FontWeight.w600,
-                        color: colorScheme.primary,
+                        color: SgColors.gold500,
                       ),
                     ),
                   ],
@@ -817,8 +815,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     return ElevatedButton(
                       onPressed: auth.isLoading ? null : _saveAndContinue,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
+                        backgroundColor: SgColors.gold500,
+                        foregroundColor: SgColors.onGold,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

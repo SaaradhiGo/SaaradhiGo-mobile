@@ -19,6 +19,7 @@ import '../../ui/appearance_settings.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
+import '../../ui/sg_banner.dart';
 
 class SignUpDetailsScreen extends StatefulWidget {
   const SignUpDetailsScreen({
@@ -65,8 +66,7 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     super.dispose();
   }
 
-  void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showSgBanner(context, text);
 
   Future<void> _create() async {
     final l = sgStrings(context);
@@ -93,7 +93,6 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
 
     final auth = context.read<AuthProvider>();
-    final messenger = ScaffoldMessenger.of(context);
     String? token;
     try {
       token = await widget.deviceToken();
@@ -110,7 +109,7 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     switch (result) {
       case SignUpResult.signedIn:
         if (auth.signUpVerificationSent) {
-          messenger.showSnackBar(SnackBar(content: Text(l.signUpVerifySent)));
+          showSgBanner(context, l.signUpVerifySent);
         }
         finishSignIn(context);
       case SignUpResult.emailInUse:

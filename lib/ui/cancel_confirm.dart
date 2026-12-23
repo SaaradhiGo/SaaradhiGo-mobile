@@ -17,9 +17,9 @@ class CancelCost {
   final String? fee;
   final String? currency;
 
-  /// "Cancelling now is free." or "A cancellation fee of ₹50 applies."; null when unknown.
+  /// "Canceling now is free." or "A cancellation fee of ₹50 applies."; null when unknown.
   String? line() {
-    if (free) return 'Cancelling now is free.';
+    if (free) return 'Canceling now is free.';
     final n = double.tryParse(fee ?? '');
     if (n == null || n <= 0) return null;
     return 'A cancellation fee of ${exactMoney(n, currency)} applies.';
@@ -67,7 +67,7 @@ Future<bool> confirmCancelTrip(BuildContext context, CancelCost? cost) async {
             style: TextStyle(color: SgColors.ink, fontWeight: FontWeight.w600),
           ),
           content: Text(
-            line ?? 'Your driver will be told the trip is cancelled.',
+            line ?? 'Your driver will be told the trip is canceled.',
             key: const Key('cancel_confirm_cost'),
             style: SgText.body.copyWith(color: SgColors.inkMuted),
           ),

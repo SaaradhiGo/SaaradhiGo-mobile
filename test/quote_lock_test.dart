@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
+import 'package:saaradhigo_rider/services/card_methods_service.dart';
 import 'package:saaradhigo_rider/services/card_hold_service.dart';
 import 'package:saaradhigo_rider/core/pricing/quote_lock.dart';
 import 'package:saaradhigo_rider/providers/map_provider.dart';
@@ -104,6 +105,11 @@ class _Socket extends WebSocketService {
 }
 
 /// Stripe's sheet confirmed: hold 42.
+class _OldBackend extends CardMethodsService {
+  @override
+  Future<CardCall<List<SavedCard>>> list() async => const CardCall.missing();
+}
+
 class _Held extends CardHoldService {
   @override
   Future<CardHoldOutcome> hold(String quoteId) async =>
@@ -186,7 +192,10 @@ void main() {
       map.selectVehicleType('sedan');
       map.selectPaymentMethod('card');
       expect(map.needsCardHold, isTrue);
-      expect(await map.holdCardIfNeeded(service: _Held()), isNull);
+      expect(
+        await map.holdCardIfNeeded(service: _Held(), cards: _OldBackend()),
+        isNull,
+      );
       await Future.wait([map.requestRide(), map.requestRide()]);
       expect(socket.cardHoldIds, [42, 42]);
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -370,6 +379,8 @@ void main() {
       await tester.pump();
       expect(
         find.text(
+          "You won't be charged now. We charge the accepted fare to this "
+          'card when your ride ends. '
           'Your saved card may be charged for completed trips, including if '
           "a payment at trip end doesn't go through.",
         ),

@@ -30,6 +30,7 @@ ThemeData sgStandardTheme([SgStandardPalette p = SgStandardPalette.light]) {
       onError: p.onInk,
       surface: p.surface,
       onSurface: p.text,
+      surfaceTint: Colors.transparent,
       outline: p.lineStrong,
       outlineVariant: p.line,
     ),

@@ -31,7 +31,7 @@ void main() {
       }),
     );
     expect(fee!.line(), 'A cancellation fee of ₹50 applies.');
-    expect(const CancelCost(free: true).line(), 'Cancelling now is free.');
+    expect(const CancelCost(free: true).line(), 'Canceling now is free.');
   });
 
   Future<bool?> open(WidgetTester tester, CancelCost? cost) async {
