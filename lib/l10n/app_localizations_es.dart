@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2298,4 +2297,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get signOutConfirmBody =>
       'Tendrás que iniciar sesión de nuevo para continuar.';
+
+  @override
+  String get notifToday => 'Hoy';
+
+  @override
+  String get notifYesterday => 'Ayer';
+
+  @override
+  String get notifEmptyHint =>
+      'Aquí verás novedades de tus viajes, recibos y alertas de seguridad.';
 }

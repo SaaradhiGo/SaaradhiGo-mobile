@@ -208,7 +208,9 @@ void main() {
       expect(find.text('YOUR FARE TICKET'), findsOneWidget);
       expect(find.text('₹248'), findsOneWidget);
       expect(
-        find.text('Locked when you book. It will not go up.'),
+        find.text(
+          'Locked when you book. It changes only if your trip changes.',
+        ),
         findsOneWidget,
       );
       expect(find.text('See how ₹248 is worked out'), findsOneWidget);

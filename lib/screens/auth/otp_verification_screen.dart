@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/phone_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
@@ -265,7 +266,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     // The number the code went to; never a sample number.
                     if (widget.phoneNumber.isNotEmpty)
                       Text(
-                        l.verifySentTo(widget.phoneNumber),
+                        l.verifySentTo(
+                          formatPhoneForDisplay(widget.phoneNumber),
+                        ),
                         style: SgText.body.copyWith(color: SgColors.inkMuted),
                       ),
                     Align(

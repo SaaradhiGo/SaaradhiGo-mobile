@@ -1320,5 +1320,11 @@
   "signOutConfirmTitle": "Sign out?",
   "signOutConfirmBody": "You will need to sign in again to carry on.",
   "@signOutConfirmTitle": {"description": "Sign-out confirmation (profile setup)"},
-  "@signOutConfirmBody": {"description": "Sign-out confirmation (profile setup)"}
+  "@signOutConfirmBody": {"description": "Sign-out confirmation (profile setup)"},
+  "notifToday": "Today",
+  "@notifToday": {"description": "Day header in the notifications list"},
+  "notifYesterday": "Yesterday",
+  "@notifYesterday": {"description": "Day header in the notifications list"},
+  "notifEmptyHint": "Trip updates, receipts and safety alerts will show up here.",
+  "@notifEmptyHint": {"description": "Under No notifications yet"}
 }

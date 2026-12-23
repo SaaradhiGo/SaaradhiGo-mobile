@@ -78,6 +78,9 @@ class MisconfiguredBuildScreen extends StatelessWidget {
   }
 }
 
+/// Height of the badge pill, and of the strip it reserves.
+const double kBadgeHeight = 16;
+
 /// A small, always-visible marker on any build that is not production.
 ///
 /// Exists because "which environment is this phone on?" was previously
@@ -97,16 +100,27 @@ class EnvironmentBadge extends StatelessWidget {
     final bottomBar = media.padding.bottom > media.viewPadding.bottom
         ? media.padding.bottom
         : media.viewPadding.bottom;
+    // The badge owns a strip at the bottom. Where the system bar is thinner
+    // than the badge, the strip is added to the bottom safe area so SafeArea
+    // content (Account's "Sign out", bottom nav, sheets) sits above it
+    // instead of underneath.
+    final reserve = bottomBar >= kBadgeHeight ? 0.0 : kBadgeHeight;
+    final adjusted = media.copyWith(
+      padding: media.padding.copyWith(bottom: media.padding.bottom + reserve),
+      viewPadding: media.viewPadding.copyWith(
+        bottom: media.viewPadding.bottom + reserve,
+      ),
+    );
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
         children: [
-          child,
+          MediaQuery(data: adjusted, child: child),
           // Bottom-left, in the system gesture strip when there is one (else
-          // just above the bar): never over the status icons, an app bar's
-          // actions or the page content.
+          // in the reserved strip above the bar): never over the status
+          // icons, an app bar's actions or the page content.
           Positioned(
-            bottom: bottomBar >= 16 ? 0 : bottomBar,
+            bottom: bottomBar >= kBadgeHeight ? 0 : bottomBar,
             left: 0,
             child: IgnorePointer(
               child: Material(
@@ -114,11 +128,10 @@ class EnvironmentBadge extends StatelessWidget {
                 borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(SgRadius.sm),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 0,
-                  ),
+                child: Container(
+                  height: kBadgeHeight,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   // Excluded from semantics: a screen-reader user on a QA build
                   // does not need this read out before every screen.
                   child: ExcludeSemantics(

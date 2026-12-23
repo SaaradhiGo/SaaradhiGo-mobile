@@ -636,6 +636,9 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
   }
 
   Future<bool> _showCancelConfirmation(BuildContext context) async {
+    // A booked trip skips this dialog: the reason sheet and the cost confirm in
+    // _cancelRideAndReport are the two steps. Only a local search asks here.
+    if (context.read<MapProvider>().tripId != null) return true;
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
@@ -898,6 +901,9 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
   }
 
   Future<bool> _showCancelConfirmation(BuildContext context) async {
+    // A booked trip skips this dialog: the reason sheet and the cost confirm in
+    // _cancelRideAndReport are the two steps. Only a local search asks here.
+    if (context.read<MapProvider>().tripId != null) return true;
     if (!mounted) return false;
     final result = await showDialog<bool>(
       context: context,
@@ -1102,6 +1108,9 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
   }
 
   Future<bool> _showCancelConfirmation(BuildContext context) async {
+    // A booked trip skips this dialog: the reason sheet and the cost confirm in
+    // _cancelRideAndReport are the two steps. Only a local search asks here.
+    if (context.read<MapProvider>().tripId != null) return true;
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
