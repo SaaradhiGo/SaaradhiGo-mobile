@@ -178,7 +178,7 @@
   "@payOnline": {"description": "needs native review"},
   "fareTicket": "Tu boleto de tarifa",
   "@fareTicket": {"description": "needs native review"},
-  "fareLocked": "Se fija al reservar. No subirá.",
+  "fareLocked": "Se fija al reservar. Solo cambia si cambia tu viaje.",
   "@fareLocked": {"description": "needs native review"},
   "pickupLabel": "Recogida",
   "@pickupLabel": {"description": "needs native review"},
@@ -1318,14 +1318,14 @@
   "@paymentCanceled": {"description": "Round 7"},
   "opsCancelledNotice": "El soporte de SaaradhiGo canceló este viaje. No se te ha cobrado.",
   "@opsCancelledNotice": {"description": "Round 7"},
-  "signOutConfirmTitle": "¿Cerrar sesión?",
-  "signOutConfirmBody": "Tendrás que iniciar sesión de nuevo para continuar.",
-  "@signOutConfirmTitle": {"description": "needs native review"},
-  "@signOutConfirmBody": {"description": "needs native review"},
   "notifToday": "Hoy",
   "@notifToday": {"description": "needs native review"},
   "notifYesterday": "Ayer",
   "@notifYesterday": {"description": "needs native review"},
   "notifEmptyHint": "Aquí verás novedades de tus viajes, recibos y alertas de seguridad.",
-  "@notifEmptyHint": {"description": "needs native review"}
+  "@notifEmptyHint": {"description": "needs native review"},
+  "signOutConfirmTitle": "¿Cerrar sesión?",
+  "signOutConfirmBody": "Tendrás que iniciar sesión de nuevo para continuar.",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }

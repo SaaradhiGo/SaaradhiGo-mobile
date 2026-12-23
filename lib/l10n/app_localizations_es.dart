@@ -297,7 +297,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fareTicket => 'Tu boleto de tarifa';
 
   @override
-  String get fareLocked => 'Se fija al reservar. No subirá.';
+  String get fareLocked =>
+      'Se fija al reservar. Solo cambia si cambia tu viaje.';
 
   @override
   String get pickupLabel => 'Recogida';
@@ -2292,13 +2293,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El soporte de SaaradhiGo canceló este viaje. No se te ha cobrado.';
 
   @override
-  String get signOutConfirmTitle => '¿Cerrar sesión?';
-
-  @override
-  String get signOutConfirmBody =>
-      'Tendrás que iniciar sesión de nuevo para continuar.';
-
-  @override
   String get notifToday => 'Hoy';
 
   @override
@@ -2307,4 +2301,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'Aquí verás novedades de tus viajes, recibos y alertas de seguridad.';
+
+  @override
+  String get signOutConfirmTitle => '¿Cerrar sesión?';
+
+  @override
+  String get signOutConfirmBody =>
+      'Tendrás que iniciar sesión de nuevo para continuar.';
 }

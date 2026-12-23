@@ -296,7 +296,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fareTicket => 'Your fare ticket';
 
   @override
-  String get fareLocked => 'Locked when you book. It will not go up.';
+  String get fareLocked =>
+      'Locked when you book. It changes only if your trip changes.';
 
   @override
   String get pickupLabel => 'Pickup';
@@ -2281,13 +2282,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'SaaradhiGo support cancelled this ride. You have not been charged.';
 
   @override
-  String get signOutConfirmTitle => 'Sign out?';
-
-  @override
-  String get signOutConfirmBody =>
-      'You will need to sign in again to carry on.';
-
-  @override
   String get notifToday => 'Today';
 
   @override
@@ -2296,6 +2290,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'Trip updates, receipts and safety alerts will show up here.';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody =>
+      'You will need to sign in again to carry on.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

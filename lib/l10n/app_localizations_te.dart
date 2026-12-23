@@ -296,7 +296,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fareTicket => 'మీ ఛార్జీ టికెట్';
 
   @override
-  String get fareLocked => 'బుక్ చేసినప్పుడు లాక్ అవుతుంది. పెరగదు.';
+  String get fareLocked =>
+      'బుక్ చేసినప్పుడు లాక్ అవుతుంది. మీ ట్రిప్ మారితేనే ఇది మారుతుంది.';
 
   @override
   String get pickupLabel => 'పికప్';
@@ -2270,12 +2271,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.';
 
   @override
-  String get signOutConfirmTitle => 'సైన్ అవుట్ చేయాలా?';
-
-  @override
-  String get signOutConfirmBody => 'కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.';
-
-  @override
   String get notifToday => 'ఈరోజు';
 
   @override
@@ -2284,4 +2279,10 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'ట్రిప్ అప్‌డేట్‌లు, రసీదులు, భద్రతా హెచ్చరికలు ఇక్కడ కనిపిస్తాయి.';
+
+  @override
+  String get signOutConfirmTitle => 'సైన్ అవుట్ చేయాలా?';
+
+  @override
+  String get signOutConfirmBody => 'కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.';
 }

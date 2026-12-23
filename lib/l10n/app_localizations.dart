@@ -640,7 +640,7 @@ abstract class AppLocalizations {
   /// Fare ticket: the lock promise.
   ///
   /// In en, this message translates to:
-  /// **'Locked when you book. It will not go up.'**
+  /// **'Locked when you book. It changes only if your trip changes.'**
   String get fareLocked;
 
   /// Fare ticket: pickup row label.
@@ -4057,18 +4057,6 @@ abstract class AppLocalizations {
   /// **'SaaradhiGo support cancelled this ride. You have not been charged.'**
   String get opsCancelledNotice;
 
-  /// Sign-out confirmation (profile setup)
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out?'**
-  String get signOutConfirmTitle;
-
-  /// Sign-out confirmation (profile setup)
-  ///
-  /// In en, this message translates to:
-  /// **'You will need to sign in again to carry on.'**
-  String get signOutConfirmBody;
-
   /// Day header in the notifications list
   ///
   /// In en, this message translates to:
@@ -4086,6 +4074,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trip updates, receipts and safety alerts will show up here.'**
   String get notifEmptyHint;
+
+  /// Sign-out confirmation (profile setup)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// Sign-out confirmation (profile setup)
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to carry on.'**
+  String get signOutConfirmBody;
 }
 
 class _AppLocalizationsDelegate

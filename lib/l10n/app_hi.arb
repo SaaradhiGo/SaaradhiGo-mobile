@@ -178,7 +178,7 @@
   "@payOnline": {"description": "needs native review"},
   "fareTicket": "आपका किराया टिकट",
   "@fareTicket": {"description": "needs native review"},
-  "fareLocked": "बुक करते ही तय। यह नहीं बढ़ेगा।",
+  "fareLocked": "बुक करते ही तय। यह तभी बदलेगा जब आपकी ट्रिप बदलेगी।",
   "@fareLocked": {"description": "needs native review"},
   "pickupLabel": "पिकअप",
   "@pickupLabel": {"description": "needs native review"},
@@ -1318,14 +1318,14 @@
   "@paymentCanceled": {"description": "needs native review"},
   "opsCancelledNotice": "SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।",
   "@opsCancelledNotice": {"description": "needs native review"},
-  "signOutConfirmTitle": "साइन आउट करें?",
-  "signOutConfirmBody": "जारी रखने के लिए आपको फिर से साइन इन करना होगा।",
-  "@signOutConfirmTitle": {"description": "needs native review"},
-  "@signOutConfirmBody": {"description": "needs native review"},
   "notifToday": "आज",
   "@notifToday": {"description": "needs native review"},
   "notifYesterday": "कल",
   "@notifYesterday": {"description": "needs native review"},
   "notifEmptyHint": "यात्रा अपडेट, रसीदें और सुरक्षा अलर्ट यहाँ दिखेंगे।",
-  "@notifEmptyHint": {"description": "needs native review"}
+  "@notifEmptyHint": {"description": "needs native review"},
+  "signOutConfirmTitle": "साइन आउट करें?",
+  "signOutConfirmBody": "जारी रखने के लिए आपको फिर से साइन इन करना होगा।",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }
