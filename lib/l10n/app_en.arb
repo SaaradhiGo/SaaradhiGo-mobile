@@ -192,7 +192,7 @@
   "@seeHowWorkedOut": {"description": "Fare ticket: opens the breakdown.", "placeholders": {"fare": {"type": "String"}}},
   "confirmAndBook": "Confirm pickup and book",
   "@confirmAndBook": {"description": "Fare ticket: primary button."},
-  "findingClass": "Finding a {name} driver",
+  "findingClass": "Finding your {name}",
   "@findingClass": {"description": "Finding: heading.", "placeholders": {"name": {"type": "String"}}},
   "fareLockedAt": "Fare locked at {fare}",
   "@fareLockedAt": {"description": "Finding: checklist line.", "placeholders": {"fare": {"type": "String"}}},
@@ -1326,5 +1326,9 @@
   "signOutConfirmTitle": "Sign out?",
   "signOutConfirmBody": "You will need to sign in again to carry on.",
   "@signOutConfirmTitle": {"description": "Sign-out confirmation (profile setup)"},
-  "@signOutConfirmBody": {"description": "Sign-out confirmation (profile setup)"}
+  "@signOutConfirmBody": {"description": "Sign-out confirmation (profile setup)"},
+  "cancelFreeNow": "Cancelling now is free.",
+  "@cancelFreeNow": {"description": "Cancel confirm: no fee applies. US spelling in app_en_US."},
+  "cancelFeeApplies": "A cancellation fee of {amount} applies.",
+  "@cancelFeeApplies": {"description": "Cancel confirm: the fee, already formatted with currency.", "placeholders": {"amount": {"type": "String"}}}
 }

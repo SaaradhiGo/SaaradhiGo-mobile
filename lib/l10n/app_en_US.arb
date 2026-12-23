@@ -5,5 +5,6 @@
   "msgRideCancelled": "Ride was canceled.",
   "ltRideCancelledTitle": "Ride canceled",
   "paymentCanceled": "Payment canceled.",
-  "opsCancelledNotice": "SaaradhiGo support canceled this ride. You have not been charged."
+  "opsCancelledNotice": "SaaradhiGo support canceled this ride. You have not been charged.",
+  "cancelFreeNow": "Canceling now is free."
 }

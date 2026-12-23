@@ -8,6 +8,7 @@ import '../core/app_config.dart';
 import 'sg_text.dart';
 import 'sg_tokens.dart';
 import 'trip_widgets.dart' show exactMoney;
+import '../l10n/app_localizations.dart';
 import '../l10n/current_strings.dart';
 
 /// What cancelling now costs (`GET /ride/trip/<id>/cancel-preview/`): free, or the fee.
@@ -17,12 +18,14 @@ class CancelCost {
   final String? fee;
   final String? currency;
 
-  /// "Canceling now is free." or "A cancellation fee of ₹50 applies."; null when unknown.
-  String? line() {
-    if (free) return 'Canceling now is free.';
+  /// "Cancelling now is free." (India; "Canceling" in the US) or
+  /// "A cancellation fee of ₹50 applies."; null when unknown.
+  String? line([AppLocalizations? strings]) {
+    final l = strings ?? sgStringsNow();
+    if (free) return l.cancelFreeNow;
     final n = double.tryParse(fee ?? '');
     if (n == null || n <= 0) return null;
-    return 'A cancellation fee of ${exactMoney(n, currency)} applies.';
+    return l.cancelFeeApplies(exactMoney(n, currency));
   }
 }
 

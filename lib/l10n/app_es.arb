@@ -1327,5 +1327,9 @@
   "signOutConfirmTitle": "¿Cerrar sesión?",
   "signOutConfirmBody": "Tendrás que iniciar sesión de nuevo para continuar.",
   "@signOutConfirmTitle": {"description": "needs native review"},
-  "@signOutConfirmBody": {"description": "needs native review"}
+  "@signOutConfirmBody": {"description": "needs native review"},
+  "cancelFreeNow": "Cancelar ahora es gratis.",
+  "@cancelFreeNow": {"description": "needs native review"},
+  "cancelFeeApplies": "Se aplica una tarifa de cancelación de {amount}.",
+  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
 }
