@@ -2290,6 +2290,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'Trip updates, receipts and safety alerts will show up here.';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody =>
+      'You will need to sign in again to carry on.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

@@ -1,8 +1,12 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
 import '../../ui/appearance_settings.dart' show sgStrings;
+
 import 'package:go_router/go_router.dart';
+
 import '../../navigation/auth_gate.dart';
+
 import 'package:provider/provider.dart';
 
 import 'dart:io';
@@ -186,10 +190,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-              surface: SgColors.bg200,
-              onSurface: SgColors.ink,
-            ),
+            colorScheme: Theme.of(context).colorScheme
+                .copyWith(surface: SgColors.bg200, onSurface: SgColors.ink),
           ),
           child: child!,
         );
@@ -477,6 +479,35 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     );
   }
 
+  /// A way out of profile setup: ask, then sign out and go to sign-in.
+  Future<void> _confirmSignOut() async {
+    final l = sgStringsNow();
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        key: const Key('signout_dialog'),
+        title: Text(l.signOutConfirmTitle),
+        content: Text(l.signOutConfirmBody),
+        actions: [
+          TextButton(
+            key: const Key('signout_cancel'),
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            key: const Key('signout_confirm'),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l.accountSignOut),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    await Provider.of<AuthProvider>(context, listen: false).logout();
+    if (!mounted) return;
+    context.go('/login');
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -497,6 +528,21 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
+        actions: [
+          PopupMenuButton<String>(
+            key: const Key('signout_menu'),
+            onSelected: (v) {
+              if (v == 'signout') _confirmSignOut();
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'signout',
+                key: const Key('signout_menu_item'),
+                child: Text(sgStringsNow().accountSignOut),
+              ),
+            ],
+          ),
+        ],
       ),
       body: Stack(
         children: [

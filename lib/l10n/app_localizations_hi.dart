@@ -2269,4 +2269,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'यात्रा अपडेट, रसीदें और सुरक्षा अलर्ट यहाँ दिखेंगे।';
+
+  @override
+  String get signOutConfirmTitle => 'साइन आउट करें?';
+
+  @override
+  String get signOutConfirmBody =>
+      'जारी रखने के लिए आपको फिर से साइन इन करना होगा।';
 }

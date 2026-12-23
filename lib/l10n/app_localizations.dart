@@ -4074,6 +4074,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trip updates, receipts and safety alerts will show up here.'**
   String get notifEmptyHint;
+
+  /// Sign-out confirmation (profile setup)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// Sign-out confirmation (profile setup)
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to carry on.'**
+  String get signOutConfirmBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1323,5 +1323,9 @@
   "notifYesterday": "నిన్న",
   "@notifYesterday": {"description": "needs native review"},
   "notifEmptyHint": "ట్రిప్ అప్‌డేట్‌లు, రసీదులు, భద్రతా హెచ్చరికలు ఇక్కడ కనిపిస్తాయి.",
-  "@notifEmptyHint": {"description": "needs native review"}
+  "@notifEmptyHint": {"description": "needs native review"},
+  "signOutConfirmTitle": "సైన్ అవుట్ చేయాలా?",
+  "signOutConfirmBody": "కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }

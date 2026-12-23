@@ -1323,5 +1323,9 @@
   "notifYesterday": "कल",
   "@notifYesterday": {"description": "needs native review"},
   "notifEmptyHint": "यात्रा अपडेट, रसीदें और सुरक्षा अलर्ट यहाँ दिखेंगे।",
-  "@notifEmptyHint": {"description": "needs native review"}
+  "@notifEmptyHint": {"description": "needs native review"},
+  "signOutConfirmTitle": "साइन आउट करें?",
+  "signOutConfirmBody": "जारी रखने के लिए आपको फिर से साइन इन करना होगा।",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }

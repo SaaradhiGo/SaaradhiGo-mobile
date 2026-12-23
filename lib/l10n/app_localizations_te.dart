@@ -2279,4 +2279,10 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'ట్రిప్ అప్‌డేట్‌లు, రసీదులు, భద్రతా హెచ్చరికలు ఇక్కడ కనిపిస్తాయి.';
+
+  @override
+  String get signOutConfirmTitle => 'సైన్ అవుట్ చేయాలా?';
+
+  @override
+  String get signOutConfirmBody => 'కొనసాగడానికి మీరు మళ్లీ సైన్ ఇన్ చేయాలి.';
 }

@@ -2301,4 +2301,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notifEmptyHint =>
       'Aquí verás novedades de tus viajes, recibos y alertas de seguridad.';
+
+  @override
+  String get signOutConfirmTitle => '¿Cerrar sesión?';
+
+  @override
+  String get signOutConfirmBody =>
+      'Tendrás que iniciar sesión de nuevo para continuar.';
 }

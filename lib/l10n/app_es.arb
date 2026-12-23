@@ -1323,5 +1323,9 @@
   "notifYesterday": "Ayer",
   "@notifYesterday": {"description": "needs native review"},
   "notifEmptyHint": "Aquí verás novedades de tus viajes, recibos y alertas de seguridad.",
-  "@notifEmptyHint": {"description": "needs native review"}
+  "@notifEmptyHint": {"description": "needs native review"},
+  "signOutConfirmTitle": "¿Cerrar sesión?",
+  "signOutConfirmBody": "Tendrás que iniciar sesión de nuevo para continuar.",
+  "@signOutConfirmTitle": {"description": "needs native review"},
+  "@signOutConfirmBody": {"description": "needs native review"}
 }
