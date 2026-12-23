@@ -17,6 +17,7 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import 'place_sheet.dart';
+import '../../ui/sg_banner.dart';
 
 /// The server's notice, in the rider's language when it is the known line.
 String placeNotice(AppLocalizations l, FavoriteLocation p) {
@@ -106,7 +107,6 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
 
   Future<void> _delete(FavoriteLocation p) async {
     final l = sgStrings(context);
-    final messenger = ScaffoldMessenger.of(context);
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -136,7 +136,7 @@ class _SavedPlacesScreenState extends State<SavedPlacesScreen> {
     try {
       await _service.deletePlace(p.id).timeout(kLoadTimeout);
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l.placeDeleteFailed)));
+      if (mounted) showSgBanner(context, l.placeDeleteFailed, error: true);
       return;
     }
     if (mounted) await _load();

@@ -2245,4 +2245,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get pmUpdateHint =>
       'कार्ड अपडेट करने के लिए नया कार्ड जोड़ें, फिर पुराना हटाएं।';
+
+  @override
+  String get paymentCanceled => 'भुगतान रद्द किया गया।';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।';
 }

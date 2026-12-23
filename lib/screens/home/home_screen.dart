@@ -240,25 +240,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (!isAutomatic) {
         try {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: SgColors.gold500,
-                    ),
-                  ),
-                  SizedBox(width: 16),
-                  Text(sgStrings(context).resumingRide),
-                ],
-              ),
-              duration: Duration(seconds: 1),
-            ),
-          );
+          showSgBanner(context, sgStrings(context).resumingRide);
         } catch (_) {}
       }
 
@@ -448,9 +430,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(sgStringsNow().locationError)));
+        showSgBanner(context, sgStringsNow().locationError, error: true);
       }
     } finally {
       if (permissionSettled?.isCompleted == false)
@@ -725,13 +705,7 @@ class _HomeTab extends StatelessWidget {
     }
     // Check if pickup is loaded before navigating
     if (provider.pickupLocation == null && currentPosition == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(sgStrings(context).selectPickupFirst),
-          backgroundColor: SgColors.gold500,
-          duration: Duration(seconds: 2),
-        ),
-      );
+      showSgBanner(context, sgStrings(context).selectPickupFirst);
       return;
     }
 
@@ -1180,9 +1154,7 @@ class _ProfileTab extends StatelessWidget {
     final ok = await ApiService().deleteMyAccount();
     if (!context.mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.deleteAccountFailed)));
+      showSgBanner(context, l.deleteAccountFailed, error: true);
       return;
     }
     await context.read<AuthProvider>().logout();
@@ -1357,13 +1329,7 @@ class _LocationCardState extends State<_LocationCard> {
 
           if (provider.pickupLocation == null &&
               widget.currentPosition == null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(sgStrings(context).selectPickupFirst),
-                backgroundColor: SgColors.gold500,
-                duration: Duration(seconds: 2),
-              ),
-            );
+            showSgBanner(context, sgStrings(context).selectPickupFirst);
             return;
           }
 

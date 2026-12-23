@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../providers/unpaid_trips_provider.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
+import '../../ui/sg_banner.dart';
 
 /// Shown after a trip completes while its payment is still outstanding.
 ///
@@ -79,9 +80,8 @@ Future<void> payUnpaidTrip(
   UnpaidTripsProvider unpaid,
   int tripId,
 ) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
   final message = await unpaid.pay(tripId);
-  if (message != null) {
-    messenger?.showSnackBar(SnackBar(content: Text(message)));
+  if (message != null && context.mounted) {
+    showSgBanner(context, message);
   }
 }

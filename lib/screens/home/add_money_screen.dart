@@ -9,6 +9,7 @@ import '../../providers/wallet_provider.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 class AddMoneyScreen extends StatefulWidget {
   const AddMoneyScreen({super.key});
@@ -42,25 +43,19 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     if (amount == null) return;
 
     if (amount < 100) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            sgStringsNow().ltMinAmount(
-              '${marketOf(context, listen: false).currencySymbol}100',
-            ),
-          ),
+      showSgBanner(
+        context,
+        sgStringsNow().ltMinAmount(
+          '${marketOf(context, listen: false).currencySymbol}100',
         ),
       );
       return;
     }
     if (amount > 2000) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            sgStringsNow().ltMaxAmount(
-              '${marketOf(context, listen: false).currencySymbol}2000',
-            ),
-          ),
+      showSgBanner(
+        context,
+        sgStringsNow().ltMaxAmount(
+          '${marketOf(context, listen: false).currencySymbol}2000',
         ),
       );
       return;
@@ -77,14 +72,10 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         final returnRoute = routerExtra?['returnRoute'] as String?;
         context.push('/payment-success', extra: {'returnRoute': returnRoute});
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              style: TextStyle(color: SgColors.onDanger),
-              provider.errorMessage ?? 'Payment failed. Please try again.',
-            ),
-            backgroundColor: SgColors.danger,
-          ),
+        showSgBanner(
+          context,
+          provider.errorMessage ?? 'Payment failed. Please try again.',
+          error: true,
         );
       }
     } finally {

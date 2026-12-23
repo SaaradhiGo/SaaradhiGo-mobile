@@ -25,7 +25,12 @@ double sgBannerBottomMargin(double screenHeight, double topInset) {
 }
 
 /// Shows [text] as the one banner on screen, replacing any other.
-void showSgBanner(BuildContext context, String text, {bool error = false}) {
+void showSgBanner(
+  BuildContext context,
+  String text, {
+  bool error = false,
+  bool success = false,
+}) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
   final media = MediaQuery.of(context);
@@ -37,7 +42,9 @@ void showSgBanner(BuildContext context, String text, {bool error = false}) {
         duration: kSgBannerDuration,
         behavior: SnackBarBehavior.floating,
         dismissDirection: DismissDirection.up,
-        backgroundColor: error ? SgColors.danger : null,
+        backgroundColor: error
+            ? SgColors.danger
+            : (success ? SgColors.success : null),
         margin: EdgeInsets.fromLTRB(
           16,
           0,
@@ -48,7 +55,9 @@ void showSgBanner(BuildContext context, String text, {bool error = false}) {
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: error ? TextStyle(color: SgColors.onDanger) : null,
+          style: (error || success)
+              ? TextStyle(color: SgColors.onDanger)
+              : null,
         ),
       ),
     );

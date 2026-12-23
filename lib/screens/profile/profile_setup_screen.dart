@@ -21,6 +21,7 @@ import '../../services/token_store.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 /// The profile update body: only what the rider filled in.
 ///
@@ -287,9 +288,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     } catch (e) {
       debugPrint('Error picking image: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(sgStrings(context).pickImageFailed)),
-        );
+        showSgBanner(context, sgStrings(context).pickImageFailed, error: true);
       }
     }
   }
@@ -319,22 +318,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       final referralNote = await _attachReferral();
       if (mounted) {
         if (referralNote != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(referralNote)));
+          showSgBanner(context, referralNote);
         }
         finishSignIn(context);
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              authProvider.error ?? sgStringsNow().pfUpdateFailed,
-              style: TextStyle(color: SgColors.onDanger),
-            ),
-            backgroundColor: SgColors.danger,
-          ),
+        showSgBanner(
+          context,
+          authProvider.error ?? sgStringsNow().pfUpdateFailed,
+          error: true,
         );
       }
     }

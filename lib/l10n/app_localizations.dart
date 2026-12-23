@@ -97,6 +97,7 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('en', 'US'),
     Locale('es'),
     Locale('hi'),
     Locale('te'),
@@ -351,7 +352,7 @@ abstract class AppLocalizations {
   /// Shown on proof screens; moved out of code.
   ///
   /// In en, this message translates to:
-  /// **'Why are you canceling?'**
+  /// **'Why are you cancelling?'**
   String get cancelWhyTitle;
 
   /// Shown on proof screens; moved out of code.
@@ -2793,13 +2794,13 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride was canceled by driver.'**
+  /// **'Ride was cancelled by driver.'**
   String get msgRideCancelledByDriver;
 
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride was canceled.'**
+  /// **'Ride was cancelled.'**
   String get msgRideCancelled;
 
   /// Moved out of code (adaptive sweep)
@@ -3417,7 +3418,7 @@ abstract class AppLocalizations {
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:
-  /// **'Ride canceled'**
+  /// **'Ride cancelled'**
   String get ltRideCancelledTitle;
 
   /// Moved out of code (adaptive sweep)
@@ -4031,6 +4032,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To update a card, add the new one, then remove the old one.'**
   String get pmUpdateHint;
+
+  /// Round 7: Indian English; en_US overrides with Canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled.'**
+  String get paymentCanceled;
+
+  /// Round 7: shown when support cancels a ride; en_US spells Canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'SaaradhiGo support cancelled this ride. You have not been charged.'**
+  String get opsCancelledNotice;
 }
 
 class _AppLocalizationsDelegate
@@ -4051,6 +4064,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'US':
+            return AppLocalizationsEnUs();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

@@ -133,7 +133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get higherDemand => 'Higher demand right now';
 
   @override
-  String get cancelWhyTitle => 'Why are you canceling?';
+  String get cancelWhyTitle => 'Why are you cancelling?';
 
   @override
   String get keepMyRide => 'Keep my ride';
@@ -1518,10 +1518,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payCardName => 'Card';
 
   @override
-  String get msgRideCancelledByDriver => 'Ride was canceled by driver.';
+  String get msgRideCancelledByDriver => 'Ride was cancelled by driver.';
 
   @override
-  String get msgRideCancelled => 'Ride was canceled.';
+  String get msgRideCancelled => 'Ride was cancelled.';
 
   @override
   String get msgNotChargedTrip => 'You were not charged for this trip.';
@@ -1904,7 +1904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ltOtpVerified => 'OTP verified successfully';
 
   @override
-  String get ltRideCancelledTitle => 'Ride canceled';
+  String get ltRideCancelledTitle => 'Ride cancelled';
 
   @override
   String get ltReturningHome => 'Returning to home...';
@@ -2266,4 +2266,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pmUpdateHint =>
       'To update a card, add the new one, then remove the old one.';
+
+  @override
+  String get paymentCanceled => 'Payment cancelled.';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo support cancelled this ride. You have not been charged.';
+}
+
+/// The translations for English, as used in the United States (`en_US`).
+class AppLocalizationsEnUs extends AppLocalizationsEn {
+  AppLocalizationsEnUs() : super('en_US');
+
+  @override
+  String get cancelWhyTitle => 'Why are you canceling?';
+
+  @override
+  String get msgRideCancelledByDriver => 'Ride was canceled by driver.';
+
+  @override
+  String get msgRideCancelled => 'Ride was canceled.';
+
+  @override
+  String get ltRideCancelledTitle => 'Ride canceled';
+
+  @override
+  String get paymentCanceled => 'Payment canceled.';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo support canceled this ride. You have not been charged.';
 }

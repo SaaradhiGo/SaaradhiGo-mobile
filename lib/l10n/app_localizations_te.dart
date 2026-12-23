@@ -2255,4 +2255,11 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get pmUpdateHint =>
       'కార్డును అప్డేట్ చేయడానికి, కొత్తది జోడించి, పాతదాన్ని తీసివేయండి.';
+
+  @override
+  String get paymentCanceled => 'చెల్లింపు రద్దు చేయబడింది.';
+
+  @override
+  String get opsCancelledNotice =>
+      'SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.';
 }

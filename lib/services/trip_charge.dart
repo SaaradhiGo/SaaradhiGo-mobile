@@ -93,6 +93,3 @@ bool isOpsCancelled(Map<dynamic, dynamic>? raw) {
   final m = (raw['message'] ?? '').toString().toLowerCase();
   return m.contains('cancelled by support');
 }
-
-const String kOpsCancelledNotice =
-    'SaaradhiGo support cancelled this ride. You have not been charged.';

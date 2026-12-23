@@ -22,6 +22,7 @@ import '../../ui/sg_brand.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
+import '../../ui/sg_banner.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -195,15 +196,11 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || !email.contains('@')) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(sgStrings(context).enterEmail)));
+      showSgBanner(context, sgStrings(context).enterEmail);
       return;
     }
     if (password.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(sgStrings(context).enterPassword)));
+      showSgBanner(context, sgStrings(context).enterPassword);
       return;
     }
 
@@ -226,17 +223,17 @@ class _LoginScreenState extends State<LoginScreen> {
     if (code == 'AUTH_MFA_REQUIRED' || code == 'AUTH_MFA_INVALID') {
       setState(() => _needsMfa = true);
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(auth.error ?? sgStrings(context).signInFailed)),
+    showSgBanner(
+      context,
+      auth.error ?? sgStrings(context).signInFailed,
+      error: true,
     );
   }
 
   Future<void> _forgotPassword() async {
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(sgStrings(context).enterEmailFirst)),
-      );
+      showSgBanner(context, sgStrings(context).enterEmailFirst);
       return;
     }
 
@@ -247,17 +244,13 @@ class _LoginScreenState extends State<LoginScreen> {
     // The same message whatever the server found. It deliberately does not
     // confirm whether an account exists -- see the backend's
     // password_views.FORGOT_MESSAGE.
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(sgStrings(context).resetLinkSent)));
+    showSgBanner(context, sgStrings(context).resetLinkSent);
   }
 
   Future<void> _requestOtp() async {
     final phone = _phoneController.text.trim();
     if (phone.length < 10) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(sgStrings(context).validPhone)));
+      showSgBanner(context, sgStrings(context).validPhone);
       return;
     }
 
@@ -271,19 +264,15 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (response != null && response['status'] == 'success') {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(sgStrings(context).otpSent)));
+      showSgBanner(context, sgStrings(context).otpSent);
       await _safePushToOtp(formattedPhone);
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          response?['message'] ?? sgStrings(context).otpRequestFailed,
-        ),
-      ),
+    showSgBanner(
+      context,
+      (response?['message'] ?? sgStrings(context).otpRequestFailed).toString(),
+      error: true,
     );
   }
 

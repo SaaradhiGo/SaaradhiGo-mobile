@@ -13,6 +13,7 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 /// What the code screen is opened with: the number, and whether the rider
 /// chose "Create account" (no "no account yet" note then).
@@ -117,26 +118,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     if (response != null && response['status'] == 'success') {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              sgStringsNow().ltOtpResent,
-              style: TextStyle(color: SgColors.onDanger),
-            ),
-            backgroundColor: SgColors.success,
-          ),
-        );
+        showSgBanner(context, sgStringsNow().ltOtpResent, success: true);
       }
       _startTimer();
     } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            authProvider.error ?? 'Failed to resend OTP',
-            style: TextStyle(color: SgColors.onDanger),
-          ),
-          backgroundColor: SgColors.danger,
-        ),
+      showSgBanner(
+        context,
+        authProvider.error ?? 'Failed to resend OTP',
+        error: true,
       );
     }
   }
@@ -144,14 +133,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   void _verifyOtp() async {
     final otp = _code.text;
     if (otp.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            sgStringsNow().ltOtpIncomplete,
-            style: TextStyle(color: SgColors.ink),
-          ),
-        ),
-      );
+      showSgBanner(context, sgStringsNow().ltOtpIncomplete);
       return;
     }
 
@@ -180,7 +162,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       // No account for this number: the name step creates one with the
       // proof the server gave, no second code. Under Sign in, say so.
       if (!mounted) return;
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).clearSnackBars();
       FocusManager.instance.primaryFocus?.unfocus();
       await SchedulerBinding.instance.endOfFrame;
       if (!mounted) return;
@@ -198,26 +180,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (result == SignInResult.roleMismatch) {
       // A driver's number: say so and stay on sign-in.
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(sgStrings(context).roleMismatchDriver)),
-        );
+      showSgBanner(context, sgStrings(context).roleMismatchDriver);
       if (context.canPop()) context.pop();
       return;
     }
 
     if (result == SignInResult.signedIn) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              sgStringsNow().ltOtpVerified,
-              style: TextStyle(color: SgColors.onDanger),
-            ),
-            backgroundColor: SgColors.success,
-          ),
-        );
+        showSgBanner(context, sgStringsNow().ltOtpVerified, success: true);
         // `created`: this sign-in made the account (an older server that
         // ignores the intent), so profile setup first.
         if (authProvider.isUpdated && authProvider.accountCreated != true) {
@@ -230,14 +200,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       }
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              authProvider.error ?? 'Verification failed',
-              style: TextStyle(color: SgColors.onDanger),
-            ),
-            backgroundColor: SgColors.danger,
-          ),
+        showSgBanner(
+          context,
+          authProvider.error ?? 'Verification failed',
+          error: true,
         );
       }
     }

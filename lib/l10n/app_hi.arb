@@ -1309,5 +1309,9 @@
   "pmCardRemoved": "कार्ड हटाया गया",
   "@pmCardRemoved": {"description": "needs native review"},
   "pmUpdateHint": "कार्ड अपडेट करने के लिए नया कार्ड जोड़ें, फिर पुराना हटाएं।",
-  "@pmUpdateHint": {"description": "needs native review"}
+  "@pmUpdateHint": {"description": "needs native review"},
+  "paymentCanceled": "भुगतान रद्द किया गया।",
+  "@paymentCanceled": {"description": "needs native review"},
+  "opsCancelledNotice": "SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।",
+  "@opsCancelledNotice": {"description": "needs native review"}
 }

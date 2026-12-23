@@ -15,6 +15,7 @@ import '../../providers/notification_provider.dart';
 import '../../providers/unpaid_trips_provider.dart';
 import '../components/payment_pending_banner.dart' show payUnpaidTrip;
 import '../../services/models/trip_model.dart';
+import '../../ui/sg_banner.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -219,9 +220,7 @@ class _HistoryRideCard extends StatelessWidget {
   Future<void> _rebook(BuildContext context) async {
     final provider = context.read<MapProvider>();
     if (provider.pickupLocation == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(sgStrings(context).setPickupFirst)),
-      );
+      showSgBanner(context, sgStrings(context).setPickupFirst);
       return;
     }
     context.push('/route-map');

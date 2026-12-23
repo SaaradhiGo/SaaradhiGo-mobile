@@ -10,6 +10,7 @@ import '../../services/token_store.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 /// The text a rider shares. The API supplies the code and the offer (never a
 /// ready-made message), so this is a neutral line built from them.
@@ -85,18 +86,14 @@ class _ReferralScreenState extends State<ReferralScreen> {
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(sgStrings(context).copiedPasteChat)),
-      );
+      showSgBanner(context, sgStrings(context).copiedPasteChat);
     }
   }
 
   Future<void> _copy(ReferralMine mine) async {
     await Clipboard.setData(ClipboardData(text: mine.code));
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(sgStrings(context).referralCopied)));
+    showSgBanner(context, sgStrings(context).referralCopied);
   }
 
   @override

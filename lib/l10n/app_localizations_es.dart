@@ -2276,4 +2276,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pmUpdateHint =>
       'Para actualizar una tarjeta, agrega la nueva y luego quita la anterior.';
+
+  @override
+  String get paymentCanceled => 'Pago cancelado.';
+
+  @override
+  String get opsCancelledNotice =>
+      'El soporte de SaaradhiGo canceló este viaje. No se te ha cobrado.';
 }

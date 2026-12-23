@@ -209,7 +209,7 @@ void main() {
     await tester.tap(find.byKey(const Key('pay_trip_1426')));
     await tester.pumpAndSettle();
     expect(opened, [1426]);
-    expect(find.text('Payment canceled.'), findsOneWidget);
+    expect(find.text('Payment cancelled.'), findsOneWidget);
     // Still owed: the action stays.
     expect(find.byKey(const Key('pay_trip_1426')), findsOneWidget);
   });
@@ -229,7 +229,7 @@ void main() {
     expect(unpaid.payingTripId, 1426);
     expect(await unpaid.pay(1426), isNull);
     gate.complete(const OnlinePaymentResult(OnlinePaymentOutcome.cancelled));
-    expect(await first, 'Payment canceled.');
+    expect(await first, 'Payment cancelled.');
     expect(calls, 1);
     expect(unpaid.payingTripId, isNull);
   });

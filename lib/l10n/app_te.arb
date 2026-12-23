@@ -1309,5 +1309,9 @@
   "pmCardRemoved": "కార్డు తీసివేయబడింది",
   "@pmCardRemoved": {"description": "needs native review"},
   "pmUpdateHint": "కార్డును అప్డేట్ చేయడానికి, కొత్తది జోడించి, పాతదాన్ని తీసివేయండి.",
-  "@pmUpdateHint": {"description": "needs native review"}
+  "@pmUpdateHint": {"description": "needs native review"},
+  "paymentCanceled": "చెల్లింపు రద్దు చేయబడింది.",
+  "@paymentCanceled": {"description": "needs native review"},
+  "opsCancelledNotice": "SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.",
+  "@opsCancelledNotice": {"description": "needs native review"}
 }

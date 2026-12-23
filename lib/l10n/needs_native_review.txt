@@ -55,3 +55,6 @@ text, its Spanish wording is reused.
 Round 7 rider (US tester round, 2026-12-22):
 pmNoSavedCards
 cardSetupNotCharged, cardSetupButton, pmAddCard, pmSetDefault, pmDefaultTag, pmCardName, pmCardExpiry, pmRemoveTitle, pmRemoveBody, pmCardAdded, pmCardRemoved, pmUpdateHint
+
+Round 7 (2026-12-22):
+paymentCanceled, opsCancelledNotice

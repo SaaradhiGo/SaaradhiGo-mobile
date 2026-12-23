@@ -1309,5 +1309,9 @@
   "pmCardRemoved": "Tarjeta quitada",
   "@pmCardRemoved": {"description": "needs native review"},
   "pmUpdateHint": "Para actualizar una tarjeta, agrega la nueva y luego quita la anterior.",
-  "@pmUpdateHint": {"description": "needs native review"}
+  "@pmUpdateHint": {"description": "needs native review"},
+  "paymentCanceled": "Pago cancelado.",
+  "@paymentCanceled": {"description": "Round 7"},
+  "opsCancelledNotice": "El soporte de SaaradhiGo canceló este viaje. No se te ha cobrado.",
+  "@opsCancelledNotice": {"description": "Round 7"}
 }

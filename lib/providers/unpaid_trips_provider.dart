@@ -59,7 +59,7 @@ List<UnpaidTrip> parseUnpaidTrips(Object? body) {
 String unpaidPayMessage(OnlinePaymentResult r) => switch (r.outcome) {
   OnlinePaymentOutcome.paid => r.message ?? sgStringsNow().msgPaidThanks,
   OnlinePaymentOutcome.notCharged => r.message ?? kNotChargedMessage,
-  OnlinePaymentOutcome.cancelled => r.message ?? 'Payment canceled.',
+  OnlinePaymentOutcome.cancelled => r.message ?? sgStringsNow().paymentCanceled,
   OnlinePaymentOutcome.failed =>
     r.message ?? sgStringsNow().msgPaymentVerifyFailed,
   OnlinePaymentOutcome.confirming =>

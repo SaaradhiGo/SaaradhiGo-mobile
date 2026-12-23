@@ -310,6 +310,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Invalid email or password.'), findsOneWidget);
+    // Round 7: the error is the one-line banner, not a stock SnackBar.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('sg_banner')),
+        matching: find.text('Invalid email or password.'),
+      ),
+      findsOneWidget,
+    );
     // The screen must not help an attacker by saying which part was wrong.
     expect(find.textContaining('No account'), findsNothing);
     expect(find.textContaining('not found'), findsNothing);

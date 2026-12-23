@@ -17,6 +17,7 @@ import '../../providers/auth_provider.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
+import '../../ui/sg_banner.dart';
 
 class EditPersonalInformationScreen extends StatefulWidget {
   const EditPersonalInformationScreen({super.key});
@@ -140,11 +141,7 @@ class _EditPersonalInformationScreenState
 
   void _showMessage(String text) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(text), backgroundColor: SgColors.bg300),
-      );
+    showSgBanner(context, text);
   }
 
   Future<void> _showImageSourceModal() async {
