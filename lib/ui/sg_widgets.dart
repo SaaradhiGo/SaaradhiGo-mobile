@@ -121,6 +121,20 @@ class SgPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = onPressed != null;
+    // A labelled button for screen readers (round 5: "Done" was read with no
+    // role). The label is the visible text, so the two never disagree.
+    return Semantics(
+      button: true,
+      enabled: on,
+      focusable: on,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: _primary(on),
+    );
+  }
+
+  Widget _primary(bool on) {
     return Material(
       color: on ? SgColors.gold500 : SgColors.bg300,
       borderRadius: BorderRadius.circular(SgStandard.radius),
@@ -159,7 +173,17 @@ class SgOutlineButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onPressed != null,
+    focusable: onPressed != null,
+    label: label,
+    excludeSemantics: true,
+    onTap: onPressed,
+    child: _outline(),
+  );
+
+  Widget _outline() => Material(
     color: Colors.transparent,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(SgStandard.radius),
