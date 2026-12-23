@@ -1317,5 +1317,11 @@
   "paymentCanceled": "भुगतान रद्द किया गया।",
   "@paymentCanceled": {"description": "needs native review"},
   "opsCancelledNotice": "SaaradhiGo सपोर्ट ने यह राइड रद्द कर दी। आपसे शुल्क नहीं लिया गया।",
-  "@opsCancelledNotice": {"description": "needs native review"}
+  "@opsCancelledNotice": {"description": "needs native review"},
+  "notifToday": "आज",
+  "@notifToday": {"description": "needs native review"},
+  "notifYesterday": "कल",
+  "@notifYesterday": {"description": "needs native review"},
+  "notifEmptyHint": "यात्रा अपडेट, रसीदें और सुरक्षा अलर्ट यहाँ दिखेंगे।",
+  "@notifEmptyHint": {"description": "needs native review"}
 }

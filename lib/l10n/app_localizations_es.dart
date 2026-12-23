@@ -2291,4 +2291,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get opsCancelledNotice =>
       'El soporte de SaaradhiGo canceló este viaje. No se te ha cobrado.';
+
+  @override
+  String get notifToday => 'Hoy';
+
+  @override
+  String get notifYesterday => 'Ayer';
+
+  @override
+  String get notifEmptyHint =>
+      'Aquí verás novedades de tus viajes, recibos y alertas de seguridad.';
 }

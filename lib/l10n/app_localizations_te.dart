@@ -2269,4 +2269,14 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get opsCancelledNotice =>
       'SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.';
+
+  @override
+  String get notifToday => 'ఈరోజు';
+
+  @override
+  String get notifYesterday => 'నిన్న';
+
+  @override
+  String get notifEmptyHint =>
+      'ట్రిప్ అప్‌డేట్‌లు, రసీదులు, భద్రతా హెచ్చరికలు ఇక్కడ కనిపిస్తాయి.';
 }

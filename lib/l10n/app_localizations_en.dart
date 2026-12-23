@@ -2280,6 +2280,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get opsCancelledNotice =>
       'SaaradhiGo support cancelled this ride. You have not been charged.';
+
+  @override
+  String get notifToday => 'Today';
+
+  @override
+  String get notifYesterday => 'Yesterday';
+
+  @override
+  String get notifEmptyHint =>
+      'Trip updates, receipts and safety alerts will show up here.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

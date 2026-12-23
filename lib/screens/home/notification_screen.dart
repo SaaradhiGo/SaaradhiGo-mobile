@@ -9,6 +9,9 @@ import '../../ui/sg_tokens.dart';
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
 
+/// The rider's inbox (23 Dec redesign): grouped by day, one flat row per
+/// message with an icon for what it is about, the time on the right and a
+/// gold dot while unread. No boxed cards, no repeated date on every row.
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
 
@@ -47,86 +50,86 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<NotificationProvider>();
+    final hasUnread = provider.notifications.any((n) => !n.isRead);
     return Scaffold(
       backgroundColor: SgColors.bg000,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: SgColors.bg000,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        titleSpacing: 0,
         title: Text(
           sgStringsNow().ltNotifications,
-          style: TextStyle(color: SgColors.ink, fontWeight: FontWeight.w600),
+          style: SgText.title.copyWith(color: SgColors.ink),
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: SgColors.ink),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          TextButton(
-            onPressed: () {
-              context.read<NotificationProvider>().markAllAsRead();
-            },
-            child: Text(
-              sgStringsNow().ltMarkAllRead,
-              style: TextStyle(color: SgColors.goldText),
+          if (hasUnread)
+            TextButton(
+              onPressed: provider.markAllAsRead,
+              child: Text(
+                sgStringsNow().ltMarkAllRead,
+                style: SgText.label.copyWith(color: SgColors.goldText),
+              ),
             ),
-          ),
+          const SizedBox(width: 4),
         ],
       ),
-      body: Consumer<NotificationProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading && provider.notifications.isEmpty) {
-            return Center(
-              child: CircularProgressIndicator(color: SgColors.gold500),
+      body: _body(provider),
+    );
+  }
+
+  Widget _body(NotificationProvider provider) {
+    if (provider.isLoading && provider.notifications.isEmpty) {
+      return Center(child: CircularProgressIndicator(color: SgColors.gold500));
+    }
+    // A failure and an empty inbox are different things, and used to look
+    // identical: the provider returned an empty list for an expired token, a
+    // network error or a parse problem, and this screen said "No
+    // notifications yet".
+    if (provider.error != null && provider.notifications.isEmpty) {
+      return _buildErrorState(provider);
+    }
+    if (provider.notifications.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    final rows = notificationRows(provider.notifications, DateTime.now());
+    return RefreshIndicator(
+      onRefresh: provider.fetchNotifications,
+      color: SgColors.gold500,
+      child: ListView.builder(
+        controller: _scrollController,
+        padding: const EdgeInsets.only(bottom: 24),
+        itemCount: rows.length + (provider.hasNextPage ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == rows.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: SgColors.gold500,
+                  strokeWidth: 2,
+                ),
+              ),
             );
           }
-
-          // A failure and an empty inbox are different things, and used to
-          // look identical: the provider returned an empty list for an
-          // expired token, a network error or a parse problem, and this
-          // screen said "No notifications yet".
-          if (provider.error != null && provider.notifications.isEmpty) {
-            return _buildErrorState(provider);
-          }
-
-          if (provider.notifications.isEmpty) {
-            return _buildEmptyState();
-          }
-
-          return RefreshIndicator(
-            onRefresh: provider.fetchNotifications,
-            color: SgColors.gold500,
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.all(16),
-              itemCount:
-                  provider.notifications.length +
-                  (provider.hasNextPage ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index == provider.notifications.length) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: SgColors.gold500,
-                        strokeWidth: 2,
-                      ),
-                    ),
-                  );
-                }
-
-                final notification = provider.notifications[index];
-                return _NotificationTile(
-                  // The provider keeps one row per id, so the id is a safe key.
-                  key: ValueKey<int>(notification.id),
-                  notification: notification,
-                  onTap: () {
-                    if (!notification.isRead) {
-                      provider.markAsRead(notification.id);
-                    }
-                  },
-                );
-              },
-            ),
+          final row = rows[index];
+          if (row.day != null) return _DayHeader(row.day!);
+          final notification = row.notification!;
+          return NotificationRow(
+            // The provider keeps one row per id, so the id is a safe key.
+            key: ValueKey<int>(notification.id),
+            notification: notification,
+            showDivider: row.dividerBelow,
+            onTap: () {
+              if (!notification.isRead) provider.markAsRead(notification.id);
+            },
           );
         },
       ),
@@ -140,21 +143,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.cloud_off, size: 56, color: SgColors.inkSubtle),
+            Icon(Icons.cloud_off, size: 48, color: SgColors.inkSubtle),
             const SizedBox(height: 16),
             Text(
               sgStringsNow().ltNotifLoadFail,
-              style: TextStyle(
-                color: SgColors.ink,
-                fontSize: SgText.sizeTitle,
-                fontWeight: FontWeight.w600,
-              ),
+              style: SgText.title.copyWith(color: SgColors.ink),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               provider.error!,
-              style: TextStyle(color: SgColors.inkMuted),
+              style: SgText.small.copyWith(color: SgColors.inkMuted),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
@@ -175,120 +174,242 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.notifications_none, size: 80, color: SgColors.inkSubtle),
-          const SizedBox(height: 16),
-          Text(
-            sgStringsNow().ltNoNotifications,
-            style: TextStyle(
-              color: SgColors.inkMuted,
-              fontSize: SgText.sizeBody,
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: SgColors.bg200,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.notifications_none,
+                size: 28,
+                color: SgColors.inkMuted,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Text(
+              sgStringsNow().ltNoNotifications,
+              style: SgText.title.copyWith(color: SgColors.ink),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              sgStringsNow().notifEmptyHint,
+              style: SgText.small.copyWith(color: SgColors.inkMuted),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _NotificationTile extends StatelessWidget {
-  final NotificationModel notification;
-  final VoidCallback onTap;
+/// One entry of the inbox list: a day header or a notification.
+class NotificationListRow {
+  const NotificationListRow.day(this.day)
+    : notification = null,
+      dividerBelow = false;
+  const NotificationListRow.item(this.notification, {this.dividerBelow = true})
+    : day = null;
 
-  const _NotificationTile({
-    super.key,
-    required this.notification,
-    required this.onTap,
-  });
+  final String? day;
+  final NotificationModel? notification;
+  final bool dividerBelow;
+}
+
+/// Groups [items] (newest first) under "Today", "Yesterday" or a date, in
+/// the device's local time. The last row of a day has no divider under it.
+List<NotificationListRow> notificationRows(
+  List<NotificationModel> items,
+  DateTime now,
+) {
+  final rows = <NotificationListRow>[];
+  DateTime? current;
+  for (var i = 0; i < items.length; i++) {
+    final local = items[i].createdAt.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
+    if (day != current) {
+      current = day;
+      rows.add(NotificationListRow.day(dayLabel(day, now)));
+    }
+    final next = i + 1 < items.length ? items[i + 1].createdAt.toLocal() : null;
+    final sameDayNext =
+        next != null &&
+        next.year == day.year &&
+        next.month == day.month &&
+        next.day == day.day;
+    rows.add(NotificationListRow.item(items[i], dividerBelow: sameDayNext));
+  }
+  return rows;
+}
+
+/// "Today", "Yesterday", "Mon, Dec 22" this year, "Dec 22, 2025" before.
+String dayLabel(DateTime day, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) return sgStringsNow().notifToday;
+  if (diff == 1) return sgStringsNow().notifYesterday;
+  return day.year == now.year
+      ? DateFormat('EEE, MMM d').format(day)
+      : DateFormat('MMM d, yyyy').format(day);
+}
+
+/// Sentence case for titles the server stored in Title Case before 22 Dec
+/// ("Ride Cancelled" -> "Ride cancelled"). Words in capitals (QA, OTP) stay.
+String sentenceCaseTitle(String title) {
+  final words = title.trim().split(RegExp(r'\s+'));
+  if (words.isEmpty || words.first.isEmpty) return title;
+  return [
+    words.first,
+    for (final w in words.skip(1))
+      w.length > 1 && w == w.toUpperCase() ? w : w.toLowerCase(),
+  ].join(' ');
+}
+
+/// The icon for what a notification is about, read from its title and text.
+IconData notificationIcon(NotificationModel n) {
+  final text = '${n.title} ${n.message}'.toLowerCase();
+  if (text.contains('cancel')) return Icons.close_rounded;
+  if (text.contains('receipt') ||
+      text.contains('charged') ||
+      text.contains('payment') ||
+      text.contains('refund') ||
+      text.contains('card')) {
+    return Icons.receipt_long_outlined;
+  }
+  if (text.contains('driver') ||
+      text.contains('ride') ||
+      text.contains('trip') ||
+      text.contains('arriv')) {
+    return Icons.directions_car_outlined;
+  }
+  if (text.contains('safety') || text.contains('sos')) {
+    return Icons.shield_outlined;
+  }
+  return Icons.notifications_none;
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader(this.label);
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        // 18 Nov: white card, hairline; an unread one has an ink edge (no cream, no pastel disc).
-        color: SgColors.bg100,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: notification.isRead
-              ? SgColors.line
-              : SgColors.lineStrong, // a quiet edge, not a black outline
-          width: 1,
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+        child: Text(
+          label,
+          style: SgText.label.copyWith(color: SgColors.inkMuted),
         ),
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+    );
+  }
+}
+
+class NotificationRow extends StatelessWidget {
+  const NotificationRow({
+    super.key,
+    required this.notification,
+    required this.onTap,
+    this.showDivider = true,
+  });
+
+  final NotificationModel notification;
+  final VoidCallback onTap;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = !notification.isRead;
+    final time = DateFormat('h:mm a').format(notification.createdAt.toLocal());
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            border: showDivider
+                ? Border(bottom: BorderSide(color: SgColors.divider))
+                : null,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: SgColors.bg200,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  notification.isRead
-                      ? Icons.notifications_none
-                      : Icons.notifications_active,
-                  color: notification.isRead
-                      ? SgColors.inkSubtle
-                      : SgColors.ink,
+                  notificationIcon(notification),
                   size: 20,
+                  color: SgColors.ink,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: Text(
-                            notification.title,
-                            style: TextStyle(
+                            sentenceCaseTitle(notification.title),
+                            style: SgText.body.copyWith(
                               color: SgColors.ink,
-                              fontWeight: notification.isRead
-                                  ? FontWeight.w400
-                                  : FontWeight.w600,
-                              fontSize: SgText.sizeBody,
+                              fontWeight: unread
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
                             ),
                           ),
                         ),
-                        Text(
-                          DateFormat('h:mm a').format(notification.createdAt),
-                          style: TextStyle(
-                            color: SgColors.inkSubtle,
-                            fontSize: SgText.sizeSmall,
+                        const SizedBox(width: 12),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            time,
+                            style: SgText.small.copyWith(
+                              color: SgColors.inkSubtle,
+                            ),
                           ),
                         ),
+                        if (unread) ...[
+                          const SizedBox(width: 8),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 9),
+                            child: Container(
+                              key: const Key('notification_unread_dot'),
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: SgColors.gold500,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       notification.message,
-                      style: TextStyle(
-                        color: notification.isRead
-                            ? SgColors.inkSubtle
-                            : SgColors.inkMuted,
-                        fontSize: SgText.sizeSmall,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      DateFormat('MMM dd, yyyy').format(notification.createdAt),
-                      style: TextStyle(
-                        color: SgColors.inkSubtle,
-                        fontSize: SgText.sizeSmall,
-                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: SgText.small.copyWith(color: SgColors.inkMuted),
                     ),
                   ],
                 ),
