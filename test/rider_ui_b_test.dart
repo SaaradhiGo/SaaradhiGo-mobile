@@ -497,6 +497,67 @@ void main() {
     });
   });
 
+  group('screen readers (round 5 open item)', () {
+    testWidgets('Done on the rating panel is a labelled, tappable button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        sgApp(
+          RideRatingPanel(
+            tripId: '9',
+            driverName: 'Ravi Kumar',
+            service: _FakeRating(),
+            onDone: (_) {},
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byType(SgPrimaryButton)),
+        matchesSemantics(
+          label: 'Done',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+          isFocusable: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a disabled gold button says so', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        sgApp(const SgPrimaryButton(label: 'Done', onPressed: null)),
+      );
+      expect(
+        tester.getSemantics(find.byType(SgPrimaryButton)),
+        matchesSemantics(label: 'Done', isButton: true, hasEnabledState: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('the outline button is labelled too', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        sgApp(SgOutlineButton(label: 'Not now', onPressed: () {})),
+      );
+      expect(
+        tester.getSemantics(find.byType(SgOutlineButton)),
+        matchesSemantics(
+          label: 'Not now',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+          isFocusable: true,
+        ),
+      );
+      handle.dispose();
+    });
+  });
+
   group('no driver found', () {
     testWidgets('Try again is the one gold button; Change ride is secondary', (
       tester,

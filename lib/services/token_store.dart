@@ -176,13 +176,20 @@ class TokenStore {
     } catch (_) {
       secure = null;
     }
-    if (secure != null && secure.isNotEmpty) {
-      return secure;
-    }
-    // First-read migration from prefs → secure. Keeps the prefs copy so
-    // legacy call sites continue to work during the transitional period.
+    // The prefs copy is written LAST on every save, and always succeeds, so
+    // when the two disagree it is the newer one. Secure first used to win:
+    // a refresh whose secure write failed left the OLD pair in secure storage
+    // and the new pair in prefs, and the next launch presented the old,
+    // already-rotated refresh token -- refused, signed out (round 9).
     final prefs = await SharedPreferences.getInstance();
     final legacy = prefs.getString(key);
+    if (secure != null &&
+        secure.isNotEmpty &&
+        (legacy == null || legacy.isEmpty || legacy == secure)) {
+      return secure;
+    }
+    // First-read migration from prefs → secure, or a stale secure copy put
+    // right. Keeps the prefs copy so legacy call sites continue to work.
     if (legacy != null && legacy.isNotEmpty) {
       try {
         await _secure.write(key: key, value: legacy);
