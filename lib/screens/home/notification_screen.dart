@@ -373,7 +373,7 @@ class NotificationRow extends StatelessWidget {
                               color: SgColors.ink,
                               fontWeight: unread
                                   ? FontWeight.w600
-                                  : FontWeight.w500,
+                                  : FontWeight.w400,
                             ),
                           ),
                         ),

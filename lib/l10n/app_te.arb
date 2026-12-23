@@ -1319,9 +1319,9 @@
   "opsCancelledNotice": "SaaradhiGo సపోర్ట్ ఈ రైడ్‌ను రద్దు చేసింది. మీకు ఛార్జ్ చేయలేదు.",
   "@opsCancelledNotice": {"description": "needs native review"},
   "notifToday": "ఈరోజు",
-  "@notifToday": {"description": "Day header in the notifications list"},
+  "@notifToday": {"description": "needs native review"},
   "notifYesterday": "నిన్న",
-  "@notifYesterday": {"description": "Day header in the notifications list"},
+  "@notifYesterday": {"description": "needs native review"},
   "notifEmptyHint": "ట్రిప్ అప్‌డేట్‌లు, రసీదులు, భద్రతా హెచ్చరికలు ఇక్కడ కనిపిస్తాయి.",
-  "@notifEmptyHint": {"description": "Under No notifications yet"}
+  "@notifEmptyHint": {"description": "needs native review"}
 }
