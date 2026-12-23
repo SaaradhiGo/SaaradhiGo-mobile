@@ -178,7 +178,7 @@
   "@payOnline": {"description": "Payment method: online."},
   "fareTicket": "Your fare ticket",
   "@fareTicket": {"description": "Fare ticket: eyebrow."},
-  "fareLocked": "Locked when you book. It will not go up.",
+  "fareLocked": "Locked when you book. It changes only if your trip changes.",
   "@fareLocked": {"description": "Fare ticket: the lock promise."},
   "pickupLabel": "Pickup",
   "@pickupLabel": {"description": "Fare ticket: pickup row label."},

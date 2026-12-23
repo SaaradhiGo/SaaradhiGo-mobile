@@ -296,7 +296,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fareTicket => 'మీ ఛార్జీ టికెట్';
 
   @override
-  String get fareLocked => 'బుక్ చేసినప్పుడు లాక్ అవుతుంది. పెరగదు.';
+  String get fareLocked =>
+      'బుక్ చేసినప్పుడు లాక్ అవుతుంది. మీ ట్రిప్ మారితేనే ఇది మారుతుంది.';
 
   @override
   String get pickupLabel => 'పికప్';

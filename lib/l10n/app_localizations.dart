@@ -640,7 +640,7 @@ abstract class AppLocalizations {
   /// Fare ticket: the lock promise.
   ///
   /// In en, this message translates to:
-  /// **'Locked when you book. It will not go up.'**
+  /// **'Locked when you book. It changes only if your trip changes.'**
   String get fareLocked;
 
   /// Fare ticket: pickup row label.

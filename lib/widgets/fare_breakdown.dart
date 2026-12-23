@@ -257,7 +257,9 @@ class FareBreakdown extends StatelessWidget {
               label,
               amount,
               note: code == 'rounding'
-                  ? 'Rounded to the nearest paisa'
+                  ? (currencyCode?.toUpperCase() == 'USD'
+                        ? 'Rounded to the nearest cent'
+                        : 'Rounded to the nearest paisa')
                   : (code == 'minimum_fare'
                         ? 'Short trips are charged a minimum'
                         : (code == 'tax' || code == 'per_trip_fee'

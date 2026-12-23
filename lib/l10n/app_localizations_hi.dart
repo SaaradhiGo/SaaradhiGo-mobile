@@ -296,7 +296,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fareTicket => 'आपका किराया टिकट';
 
   @override
-  String get fareLocked => 'बुक करते ही तय। यह नहीं बढ़ेगा।';
+  String get fareLocked =>
+      'बुक करते ही तय। यह तभी बदलेगा जब आपकी ट्रिप बदलेगी।';
 
   @override
   String get pickupLabel => 'पिकअप';

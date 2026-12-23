@@ -1065,7 +1065,11 @@ class _ProfileTab extends StatelessWidget {
           icon: kCardIcon,
           label: l.accountPayment,
           // The method the booking flow will use (Cash, Wallet, Online).
-          subtitle: paymentMethodLabel(l, map.selectedPaymentMethod),
+          // USA riders pay by card only, so the row never says Cash there.
+          subtitle: paymentMethodLabel(
+            l,
+            a.market == 'US' ? 'card' : map.selectedPaymentMethod,
+          ),
           onTap: () => context.push('/payment-methods'),
         ),
         // Safety ("2 trusted contacts") waits for a trusted-contacts API.

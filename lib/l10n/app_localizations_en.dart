@@ -296,7 +296,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fareTicket => 'Your fare ticket';
 
   @override
-  String get fareLocked => 'Locked when you book. It will not go up.';
+  String get fareLocked =>
+      'Locked when you book. It changes only if your trip changes.';
 
   @override
   String get pickupLabel => 'Pickup';

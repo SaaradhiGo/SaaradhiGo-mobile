@@ -254,6 +254,25 @@ void main() {
       expect(find.textContaining('nearest paisa'), findsOneWidget);
     });
 
+    testWidgets('a USD rounding line says cent, never paisa', (tester) async {
+      await pumpPanel(tester, {
+        'estimated_fare': '17.85',
+        'currency': 'USD',
+        'fare_breakdown': {
+          'base_fare': '2.50',
+          'distance_fare': '9.59',
+          'time_fare': '4.25',
+          'surge_multiplier': '1.00',
+        },
+        'fare_adjustments': [
+          {'code': 'rounding', 'label': 'Rounding', 'amount': '0.01'},
+        ],
+      });
+
+      expect(find.textContaining('nearest cent'), findsOneWidget);
+      expect(find.textContaining('paisa'), findsNothing);
+    });
+
     testWidgets('a minimum-fare uplift is shown with its real amount', (
       tester,
     ) async {
