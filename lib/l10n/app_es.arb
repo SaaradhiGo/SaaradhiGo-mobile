@@ -1339,5 +1339,9 @@
   "receiptSaved": "Recibo guardado.",
   "@receiptSaved": {"description": "needs native review"},
   "receiptSaveFailed": "No se pudo guardar el recibo.",
-  "@receiptSaveFailed": {"description": "needs native review"}
+  "@receiptSaveFailed": {"description": "needs native review"},
+  "tripCancelled": "Cancelado",
+  "@tripCancelled": {"description": "needs native review"},
+  "tripCancellationFee": "Cargo por cancelación {amount}",
+  "@tripCancellationFee": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
 }

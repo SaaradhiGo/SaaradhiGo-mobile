@@ -1338,5 +1338,9 @@
   "receiptSaved": "Receipt saved.",
   "@receiptSaved": {"description": "Receipt viewer."},
   "receiptSaveFailed": "Could not save the receipt.",
-  "@receiptSaveFailed": {"description": "Receipt viewer."}
+  "@receiptSaveFailed": {"description": "Receipt viewer."},
+  "tripCancelled": "Cancelled",
+  "@tripCancelled": {"description": "Your rides: label on a cancelled ride (India spelling)"},
+  "tripCancellationFee": "Cancellation fee {amount}",
+  "@tripCancellationFee": {"description": "Your rides: fee charged on a cancelled ride", "placeholders": {"amount": {"type": "String"}}}
 }

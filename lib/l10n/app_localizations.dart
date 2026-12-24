@@ -4122,6 +4122,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the receipt.'**
   String get receiptSaveFailed;
+
+  /// Your rides: label on a cancelled ride (India spelling)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tripCancelled;
+
+  /// Your rides: fee charged on a cancelled ride
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee {amount}'**
+  String tripCancellationFee(String amount);
 }
 
 class _AppLocalizationsDelegate

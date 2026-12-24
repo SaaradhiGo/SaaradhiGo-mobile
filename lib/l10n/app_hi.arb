@@ -1339,5 +1339,9 @@
   "receiptSaved": "रसीद सेव हो गई।",
   "@receiptSaved": {"description": "needs native review"},
   "receiptSaveFailed": "रसीद सेव नहीं हो सकी।",
-  "@receiptSaveFailed": {"description": "needs native review"}
+  "@receiptSaveFailed": {"description": "needs native review"},
+  "tripCancelled": "रद्द",
+  "@tripCancelled": {"description": "needs native review"},
+  "tripCancellationFee": "रद्दीकरण शुल्क {amount}",
+  "@tripCancellationFee": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
 }

@@ -1339,5 +1339,9 @@
   "receiptSaved": "రసీదు సేవ్ అయింది.",
   "@receiptSaved": {"description": "needs native review"},
   "receiptSaveFailed": "రసీదును సేవ్ చేయలేకపోయాము.",
-  "@receiptSaveFailed": {"description": "needs native review"}
+  "@receiptSaveFailed": {"description": "needs native review"},
+  "tripCancelled": "రద్దు చేయబడింది",
+  "@tripCancelled": {"description": "needs native review"},
+  "tripCancellationFee": "రద్దు రుసుము {amount}",
+  "@tripCancellationFee": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
 }
