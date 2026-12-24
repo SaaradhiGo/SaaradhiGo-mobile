@@ -1331,5 +1331,13 @@
   "cancelFreeNow": "Cancelar ahora es gratis.",
   "@cancelFreeNow": {"description": "needs native review"},
   "cancelFeeApplies": "Se aplica una tarifa de cancelación de {amount}.",
-  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
+  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
+  "receiptTitle": "Recibo",
+  "@receiptTitle": {"description": "needs native review"},
+  "receiptDownload": "Descargar",
+  "@receiptDownload": {"description": "needs native review"},
+  "receiptSaved": "Recibo guardado.",
+  "@receiptSaved": {"description": "needs native review"},
+  "receiptSaveFailed": "No se pudo guardar el recibo.",
+  "@receiptSaveFailed": {"description": "needs native review"}
 }

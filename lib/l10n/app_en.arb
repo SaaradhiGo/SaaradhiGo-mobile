@@ -1330,5 +1330,13 @@
   "cancelFreeNow": "Cancelling now is free.",
   "@cancelFreeNow": {"description": "Cancel confirm: no fee applies. US spelling in app_en_US."},
   "cancelFeeApplies": "A cancellation fee of {amount} applies.",
-  "@cancelFeeApplies": {"description": "Cancel confirm: the fee, already formatted with currency.", "placeholders": {"amount": {"type": "String"}}}
+  "@cancelFeeApplies": {"description": "Cancel confirm: the fee, already formatted with currency.", "placeholders": {"amount": {"type": "String"}}},
+  "receiptTitle": "Receipt",
+  "@receiptTitle": {"description": "Receipt viewer."},
+  "receiptDownload": "Download",
+  "@receiptDownload": {"description": "Receipt viewer."},
+  "receiptSaved": "Receipt saved.",
+  "@receiptSaved": {"description": "Receipt viewer."},
+  "receiptSaveFailed": "Could not save the receipt.",
+  "@receiptSaveFailed": {"description": "Receipt viewer."}
 }

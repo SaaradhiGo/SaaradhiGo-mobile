@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2285,4 +2284,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String cancelFeeApplies(String amount) {
     return '$amount का रद्दीकरण शुल्क लगेगा।';
   }
+
+  @override
+  String get receiptTitle => 'रसीद';
+
+  @override
+  String get receiptDownload => 'डाउनलोड करें';
+
+  @override
+  String get receiptSaved => 'रसीद सेव हो गई।';
+
+  @override
+  String get receiptSaveFailed => 'रसीद सेव नहीं हो सकी।';
 }

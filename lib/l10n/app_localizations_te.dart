@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2294,4 +2293,16 @@ class AppLocalizationsTe extends AppLocalizations {
   String cancelFeeApplies(String amount) {
     return '$amount రద్దు రుసుము వర్తిస్తుంది.';
   }
+
+  @override
+  String get receiptTitle => 'రసీదు';
+
+  @override
+  String get receiptDownload => 'డౌన్‌లోడ్';
+
+  @override
+  String get receiptSaved => 'రసీదు సేవ్ అయింది.';
+
+  @override
+  String get receiptSaveFailed => 'రసీదును సేవ్ చేయలేకపోయాము.';
 }

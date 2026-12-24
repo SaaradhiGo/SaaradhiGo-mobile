@@ -4098,6 +4098,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A cancellation fee of {amount} applies.'**
   String cancelFeeApplies(String amount);
+
+  /// Receipt viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptTitle;
+
+  /// Receipt viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get receiptDownload;
+
+  /// Receipt viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt saved.'**
+  String get receiptSaved;
+
+  /// Receipt viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the receipt.'**
+  String get receiptSaveFailed;
 }
 
 class _AppLocalizationsDelegate

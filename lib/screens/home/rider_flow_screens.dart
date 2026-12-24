@@ -40,6 +40,7 @@ import '../../core/maps/sg_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../services/ride_service.dart';
+import '../receipt/receipt_viewer_screen.dart';
 import '../../services/payment_service.dart';
 import '../../services/wallet_service.dart' show WalletPayOutcome;
 import '../../services/online_payment.dart';
@@ -47,7 +48,6 @@ import '../../services/trip_charge.dart';
 import '../../widgets/trip_charge_card.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart' as p;
 
 import '../../utils/money.dart';
@@ -2460,7 +2460,6 @@ class RateReviewDriverScreen extends StatelessWidget {
     this.detail = '',
     this.vehicleLine,
     this.rideService,
-    this.openUrl,
     this.accessToken,
   });
 
@@ -2470,9 +2469,8 @@ class RateReviewDriverScreen extends StatelessWidget {
   /// "White Maruti Suzuki Dzire · TS09AB1234", when the app knows the car.
   final String? vehicleLine;
 
-  /// Test seams: the HTTP service, the URL opener and the sign-in token.
+  /// Test seams: the HTTP service and the sign-in token.
   final RideService? rideService;
-  final Future<bool> Function(Uri url)? openUrl;
   final Future<String?> Function()? accessToken;
 
   /// What the summary knew, so this screen can show what was paid.
@@ -2516,7 +2514,6 @@ class RateReviewDriverScreen extends StatelessWidget {
                 driverName: driverName,
                 vehicleLine: vehicleLine,
                 rideService: rideService,
-                openUrl: openUrl,
                 accessToken: accessToken,
                 child: RideRatingPanel(
                   tripId: id,
@@ -2545,14 +2542,12 @@ class _TripSummaryBelow extends StatefulWidget {
     this.driverName,
     this.vehicleLine,
     this.rideService,
-    this.openUrl,
     this.accessToken,
   });
 
   final String tripId;
   final String? driverName, vehicleLine;
   final RideService? rideService;
-  final Future<bool> Function(Uri url)? openUrl;
   final Future<String?> Function()? accessToken;
   final Widget child;
 
@@ -2566,28 +2561,34 @@ class _TripSummaryBelowState extends State<_TripSummaryBelow> {
   Future<void> _viewReceipt() async {
     if (_busy) return;
     setState(() => _busy = true);
-    var opened = false;
+    ReceiptFile? file;
+    String? problem;
     try {
       final token = widget.accessToken != null
           ? await widget.accessToken!()
           : (await SharedPreferences.getInstance()).getString('access_token');
-      final url = token == null
-          ? null
-          : await (widget.rideService ?? RideService()).getReceiptPdfUrl(
-              token,
-              widget.tripId,
-            );
-      if (url != null) {
-        final uri = Uri.parse(url);
-        opened = widget.openUrl != null
-            ? await widget.openUrl!(uri)
-            : await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (token != null) {
+        file = await (widget.rideService ?? RideService()).getReceiptFile(
+          token,
+          widget.tripId,
+        );
       }
+    } on ReceiptException catch (e) {
+      problem = e.message;
     } catch (_) {
-      opened = false;
+      file = null;
     }
-    if (!opened && mounted) {
-      showSgBanner(context, sgStrings(context).receiptNotReady);
+    if (!mounted) return;
+    if (file == null) {
+      showSgBanner(context, problem ?? sgStrings(context).receiptNotReady);
+    } else {
+      final f = file;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ReceiptViewerScreen(bytes: f.bytes, fileName: f.fileName),
+        ),
+      );
     }
     if (mounted) setState(() => _busy = false);
   }

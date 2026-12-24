@@ -52,7 +52,8 @@ class _FakeRideService implements RideService {
   }
 
   @override
-  Future<String?> getReceiptPdfUrl(String token, String tripId) async => null;
+  Future<ReceiptFile> getReceiptFile(String token, String tripId) async =>
+      throw const ReceiptException();
 
   @override
   Future<Map<String, dynamic>?> getTripDetails(

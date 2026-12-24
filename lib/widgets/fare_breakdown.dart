@@ -185,19 +185,26 @@ class FareBreakdown extends StatelessWidget {
       );
       add('Taxes and fees', breakdown['taxes']);
 
-      // Surge is disclosed, not hidden. A rider paying a multiplier is entitled
-      // to be told, and India's Motor Vehicles Aggregator Guidelines 2020 both
-      // cap surge and require it to be shown. Only rendered when it is actually
-      // above 1x, so an ordinary trip is not cluttered by "1.0x".
+      // Surge is disclosed, not hidden. A rider paying more for demand is
+      // entitled to be told, and India's Motor Vehicles Aggregator Guidelines
+      // 2020 both cap surge and require it to be shown. The multiplier is never
+      // printed: a rounded "1.3x" would not match the amount (the real factor
+      // is e.g. 1.26). The amount line comes from the server's `surge`
+      // adjustment; this note only stands in when the server sent none.
       final surge = breakdown['surge_multiplier'];
       final surgeValue = surge is num
           ? surge.toDouble()
           : double.tryParse(surge?.toString() ?? '');
-      if (surgeValue != null && surgeValue > 1.0) {
+      final hasSurgeAmount =
+          (fareData?['fare_adjustments'] is List) &&
+          (fareData!['fare_adjustments'] as List).any(
+            (a) => a is Map && a['code'] == 'surge',
+          );
+      if (surgeValue != null && surgeValue > 1.0 && !hasSurgeAmount) {
         lines.add(
           FareLine(
             'Busy-time surcharge',
-            '${surgeValue.toStringAsFixed(1)}x',
+            '',
             note: 'Demand is high right now, so fares are raised',
             color: SgColors.goldText,
           ),

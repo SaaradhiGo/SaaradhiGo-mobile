@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2306,6 +2305,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String cancelFeeApplies(String amount) {
     return 'A cancellation fee of $amount applies.';
   }
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptDownload => 'Download';
+
+  @override
+  String get receiptSaved => 'Receipt saved.';
+
+  @override
+  String get receiptSaveFailed => 'Could not save the receipt.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

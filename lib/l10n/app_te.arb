@@ -1331,5 +1331,13 @@
   "cancelFreeNow": "ఇప్పుడు రద్దు చేయడం ఉచితం.",
   "@cancelFreeNow": {"description": "needs native review"},
   "cancelFeeApplies": "{amount} రద్దు రుసుము వర్తిస్తుంది.",
-  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
+  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
+  "receiptTitle": "రసీదు",
+  "@receiptTitle": {"description": "needs native review"},
+  "receiptDownload": "డౌన్‌లోడ్",
+  "@receiptDownload": {"description": "needs native review"},
+  "receiptSaved": "రసీదు సేవ్ అయింది.",
+  "@receiptSaved": {"description": "needs native review"},
+  "receiptSaveFailed": "రసీదును సేవ్ చేయలేకపోయాము.",
+  "@receiptSaveFailed": {"description": "needs native review"}
 }

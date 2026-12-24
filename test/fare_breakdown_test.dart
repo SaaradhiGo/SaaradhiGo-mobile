@@ -140,12 +140,26 @@ void main() {
       await pumpPanel(tester, quote(surge: '1.4'));
 
       expect(find.text('Busy-time surcharge'), findsOneWidget);
-      expect(find.text('1.4x'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\dx')), findsNothing);
       expect(
         find.textContaining('Demand is high'),
         findsOneWidget,
         reason: 'MVA-2020 requires surge to be disclosed, not just applied',
       );
+    });
+
+    testWidgets('the real factor is never shown rounded', (tester) async {
+      await pumpPanel(tester, {
+        'estimated_fare': '114.00',
+        'fare_breakdown': {'base_fare': '100.00', 'surge_multiplier': '1.26'},
+        'fare_adjustments': [
+          {'code': 'surge', 'label': 'Higher demand', 'amount': '14.00'},
+        ],
+      });
+
+      expect(find.text('Higher demand'), findsOneWidget);
+      expect(find.text('₹14'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'1\.\dx')), findsNothing);
     });
 
     testWidgets('a surge sent as a number is handled', (tester) async {
@@ -154,7 +168,8 @@ void main() {
         'fare_breakdown': {'base_fare': '30.00', 'surge_multiplier': 1.5},
       });
 
-      expect(find.text('1.5x'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\dx')), findsNothing);
+      expect(find.text('Busy-time surcharge'), findsOneWidget);
     });
   });
 
