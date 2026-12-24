@@ -120,6 +120,10 @@ class ApiService implements AuthApiClient {
   String? _accessToken;
   Future<String>? _inflightRefresh;
 
+  /// The session's access token as last loaded, for image loads that must
+  /// carry it (core/api_image.dart); null before the first signed-in call.
+  String? get accessToken => _accessToken;
+
   Future<void> _loadTokens() async {
     _accessToken = await TokenStore.readAccessToken();
   }
