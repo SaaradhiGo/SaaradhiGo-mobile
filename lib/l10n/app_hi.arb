@@ -1331,5 +1331,13 @@
   "cancelFreeNow": "अभी रद्द करना मुफ़्त है।",
   "@cancelFreeNow": {"description": "needs native review"},
   "cancelFeeApplies": "{amount} का रद्दीकरण शुल्क लगेगा।",
-  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
+  "@cancelFeeApplies": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
+  "receiptTitle": "रसीद",
+  "@receiptTitle": {"description": "needs native review"},
+  "receiptDownload": "डाउनलोड करें",
+  "@receiptDownload": {"description": "needs native review"},
+  "receiptSaved": "रसीद सेव हो गई।",
+  "@receiptSaved": {"description": "needs native review"},
+  "receiptSaveFailed": "रसीद सेव नहीं हो सकी।",
+  "@receiptSaveFailed": {"description": "needs native review"}
 }

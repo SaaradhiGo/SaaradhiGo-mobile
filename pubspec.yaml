@@ -55,6 +55,8 @@ dependencies:
   flutter_native_contact_picker: ^0.0.13
   flutter_stripe: ^15.0.0
   timezone: ^0.11.2
+  file_picker: ^11.0.3
+  pdfx: ^2.11.1
 
 dev_dependencies:
   flutter_test:

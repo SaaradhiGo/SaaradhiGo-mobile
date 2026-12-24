@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_layout.dart';
@@ -17,6 +18,19 @@ import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
 import '../../utils/geometry_utils.dart';
 import '../../ui/sg_banner.dart';
+
+/// The points the ticket's map is fitted to. The pickup pin is fixed at the
+/// centre of the map, so the drop's mirror image through the pickup is added:
+/// fitting those keeps the pickup centred and the drop in view.
+@visibleForTesting
+List<LatLng> ticketFitPoints(LatLng pickup, LatLng drop) => [
+  pickup,
+  drop,
+  LatLng(
+    2 * pickup.latitude - drop.latitude,
+    2 * pickup.longitude - drop.longitude,
+  ),
+];
 
 class PrecisePickupScreen extends StatefulWidget {
   const PrecisePickupScreen({super.key});
@@ -90,6 +104,20 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
     });
   }
 
+  /// Zooms out once so the pickup and the drop are both on the map.
+  void _fitToDrop(SgMapController c, MapProvider mapProvider) {
+    final pickup = mapProvider.pickupLocation?.latLng;
+    final drop = mapProvider.dropLocation?.latLng;
+    if (pickup == null || drop == null) return;
+    c.fitPoints(
+      ticketFitPoints(pickup, drop),
+      padding: EdgeInsets.symmetric(
+        horizontal: 40,
+        vertical: MediaQuery.of(context).padding.top + 56,
+      ),
+    );
+  }
+
   /// The new spot's address, if the geocoder answers; else the old one stays.
   ///
   /// A moved pin is re-quoted at once, before the rider can book: the quote
@@ -161,6 +189,21 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
                 mapProvider.pickupLocation?.latLng ??
                 const LatLng(17.385044, 78.4867),
             initialZoom: 17,
+            fitPadding: EdgeInsets.symmetric(
+              horizontal: 40,
+              vertical: MediaQuery.of(context).padding.top + 56,
+            ),
+            onMapCreated: (c) => _fitToDrop(c, mapProvider),
+            markers: [
+              if (mapProvider.dropLocation != null)
+                SgMarker(
+                  id: 'drop',
+                  point: mapProvider.dropLocation!.latLng,
+                  icon: sgDropIcon,
+                  anchor: sgJourneyAnchor,
+                  label: l.dropLabel,
+                ),
+            ],
             onCameraMove: (camera) {
               if (!camera.byGesture) return;
               _dragged = true;

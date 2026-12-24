@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2317,4 +2316,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String cancelFeeApplies(String amount) {
     return 'Se aplica una tarifa de cancelación de $amount.';
   }
+
+  @override
+  String get receiptTitle => 'Recibo';
+
+  @override
+  String get receiptDownload => 'Descargar';
+
+  @override
+  String get receiptSaved => 'Recibo guardado.';
+
+  @override
+  String get receiptSaveFailed => 'No se pudo guardar el recibo.';
 }

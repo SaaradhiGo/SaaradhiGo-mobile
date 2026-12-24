@@ -1,5 +1,5 @@
 // The summary after a trip ends: the fare and how it was paid, the driver and
-// car, "View receipt" (the same PDF the web opens), the rating, and Done.
+// car, "View receipt" (shown inside the app), the rating, and Done.
 
 import 'dart:convert';
 
@@ -9,24 +9,36 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:saaradhigo_rider/screens/home/rider_flow_screens.dart';
+import 'package:saaradhigo_rider/screens/receipt/receipt_viewer_screen.dart';
 import 'package:saaradhigo_rider/services/ride_service.dart';
 
 void main() {
   late List<Uri> requested;
-  late List<Uri> opened;
 
   setUp(() {
     requested = [];
-    opened = [];
   });
 
   Widget host({int receiptStatus = 200}) {
     final client = MockClient((r) async {
       requested.add(r.url);
       return http.Response(
-        jsonEncode({'pdf_url': 'https://files.example/receipt-77.pdf'}),
+        receiptStatus == 200
+            ? String.fromCharCodes([0x25, 0x50, 0x44, 0x46])
+            : jsonEncode({
+                'success': false,
+                'error': {
+                  'code': receiptStatus == 409 ? 'RECEIPT_HELD' : 'NOT_FOUND',
+                  'message': 'Receipt is on hold for review.',
+                },
+              }),
         receiptStatus,
-        headers: {'content-type': 'application/json'},
+        headers: receiptStatus == 200
+            ? {
+                'content-type': 'application/pdf',
+                'content-disposition': 'inline; filename="SG-77.pdf"',
+              }
+            : {'content-type': 'application/json'},
       );
     });
     final router = GoRouter(
@@ -42,10 +54,6 @@ void main() {
             detail: 'Inorbit Mall · 9:41 pm',
             rideService: RideService(client: client),
             accessToken: () async => 'tok',
-            openUrl: (u) async {
-              opened.add(u);
-              return true;
-            },
           ),
         ),
         GoRoute(
@@ -70,13 +78,25 @@ void main() {
     expect(find.text('HOME SCREEN'), findsNothing);
   });
 
-  testWidgets('View receipt opens the PDF the server names', (t) async {
+  testWidgets('View receipt opens the in-app viewer', (t) async {
+    debugReceiptPdfBuilder = (_) => const Text('PDF PAGE');
+    addTearDown(() => debugReceiptPdfBuilder = null);
     await t.pumpWidget(host());
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('view_receipt')));
     await t.pumpAndSettle();
-    expect(requested.single.path, endsWith('/ride/trip/77/receipt/pdf/'));
-    expect(opened.single.toString(), 'https://files.example/receipt-77.pdf');
+    expect(requested.single.path, endsWith('/ride/trip/77/receipt/file/'));
+    expect(find.byType(ReceiptViewerScreen), findsOneWidget);
+    expect(find.text('PDF PAGE'), findsOneWidget);
+  });
+
+  testWidgets('a held receipt shows the server message', (t) async {
+    await t.pumpWidget(host(receiptStatus: 409));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('view_receipt')));
+    await t.pumpAndSettle();
+    expect(find.byType(ReceiptViewerScreen), findsNothing);
+    expect(find.text('Receipt is on hold for review.'), findsOneWidget);
   });
 
   testWidgets('a receipt that is not ready says so, opens nothing', (t) async {
@@ -84,7 +104,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('view_receipt')));
     await t.pumpAndSettle();
-    expect(opened, isEmpty);
+    expect(find.byType(ReceiptViewerScreen), findsNothing);
     expect(find.text('The receipt is not ready yet.'), findsOneWidget);
   });
 
