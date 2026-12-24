@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_layout.dart';
@@ -32,6 +33,18 @@ List<LatLng> ticketFitPoints(LatLng pickup, LatLng drop) => [
   ),
 ];
 
+/// The inset the ticket's map is fitted with. The map is only the strip above
+/// the ticket, which is short on a small phone or with a long US footnote; a
+/// fixed inset of the status bar + 56 on every side (the SDK takes one inset)
+/// left no room there and the map came out blank. The inset now grows with
+/// the strip, never past a fifth of its height.
+@visibleForTesting
+EdgeInsets ticketFitPadding(Size map, double topInset) {
+  final vertical = math.max(8.0, math.min(topInset + 56, map.height * 0.2));
+  final horizontal = math.max(8.0, math.min(40.0, map.width * 0.1));
+  return EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical);
+}
+
 class PrecisePickupScreen extends StatefulWidget {
   const PrecisePickupScreen({super.key});
 
@@ -52,6 +65,9 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
   /// The rider has moved the pin. From then on the ticket's fare is the one
   /// quoted for the pin, re-quoted each time the map stops.
   bool _dragged = false;
+  SgMapController? _map;
+  Size _mapSize = Size.zero;
+  double _fittedHeight = 0;
 
   @override
   void initState() {
@@ -106,16 +122,28 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
 
   /// Zooms out once so the pickup and the drop are both on the map.
   void _fitToDrop(SgMapController c, MapProvider mapProvider) {
+    _map = c;
     final pickup = mapProvider.pickupLocation?.latLng;
     final drop = mapProvider.dropLocation?.latLng;
-    if (pickup == null || drop == null) return;
+    if (pickup == null || drop == null || _mapSize.isEmpty) return;
+    _fittedHeight = _mapSize.height;
     c.fitPoints(
       ticketFitPoints(pickup, drop),
-      padding: EdgeInsets.symmetric(
-        horizontal: 40,
-        vertical: MediaQuery.of(context).padding.top + 56,
-      ),
+      padding: ticketFitPadding(_mapSize, MediaQuery.of(context).padding.top),
     );
+  }
+
+  /// The strip changes height when the ticket below it grows (a notice, the
+  /// fare arriving): fit again, unless the rider has moved the pin.
+  void _noteMapSize(Size size, MapProvider mapProvider) {
+    _mapSize = size;
+    final c = _map;
+    if (c == null || _dragged || (size.height - _fittedHeight).abs() < 24) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_dragged) _fitToDrop(c, mapProvider);
+    });
   }
 
   /// The new spot's address, if the geocoder answers; else the old one stays.
@@ -181,74 +209,79 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
     } else {
       notice = null;
     }
-    final mapStack = Stack(
-      children: [
-        Positioned.fill(
-          child: SgMap(
-            initialCenter:
-                mapProvider.pickupLocation?.latLng ??
-                const LatLng(17.385044, 78.4867),
-            initialZoom: 17,
-            fitPadding: EdgeInsets.symmetric(
-              horizontal: 40,
-              vertical: MediaQuery.of(context).padding.top + 56,
-            ),
-            onMapCreated: (c) => _fitToDrop(c, mapProvider),
-            markers: [
-              if (mapProvider.dropLocation != null)
-                SgMarker(
-                  id: 'drop',
-                  point: mapProvider.dropLocation!.latLng,
-                  icon: sgDropIcon,
-                  anchor: sgJourneyAnchor,
-                  label: l.dropLabel,
+    final mapStack = LayoutBuilder(
+      builder: (context, box) {
+        _noteMapSize(box.biggest, mapProvider);
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: SgMap(
+                initialCenter:
+                    mapProvider.pickupLocation?.latLng ??
+                    const LatLng(17.385044, 78.4867),
+                initialZoom: 17,
+                fitPadding: ticketFitPadding(
+                  box.biggest,
+                  MediaQuery.of(context).padding.top,
                 ),
-            ],
-            onCameraMove: (camera) {
-              if (!camera.byGesture) return;
-              _dragged = true;
-              _updateSnapping(camera.center);
-            },
-            onCameraIdle: _onIdle,
-            polylines: [
-              SgPolyline(
-                id: 'route',
-                points: mapProvider.polylineCoordinates,
-                width: SgColors.routeWidth,
-                color: SgColors.route.withValues(alpha: 0.5),
+                onMapCreated: (c) => _fitToDrop(c, mapProvider),
+                markers: [
+                  if (mapProvider.dropLocation != null)
+                    SgMarker(
+                      id: 'drop',
+                      point: mapProvider.dropLocation!.latLng,
+                      icon: sgDropIcon,
+                      anchor: sgJourneyAnchor,
+                      label: l.dropLabel,
+                    ),
+                ],
+                onCameraMove: (camera) {
+                  if (!camera.byGesture) return;
+                  _dragged = true;
+                  _updateSnapping(camera.center);
+                },
+                onCameraIdle: _onIdle,
+                polylines: [
+                  SgPolyline(
+                    id: 'route',
+                    points: mapProvider.polylineCoordinates,
+                    width: SgColors.routeWidth,
+                    color: SgColors.route.withValues(alpha: 0.5),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        // The pin never moves; the map slides under it.
-        Align(
-          alignment: Alignment.center,
-          child: Transform.translate(
-            offset: const Offset(0, -44),
-            child: const FixedPickupPin(),
-          ),
-        ),
-        // The pickup point's name, over the pin.
-        Align(
-          alignment: Alignment.center,
-          child: Transform.translate(
-            offset: const Offset(0, -112),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 260),
-              child: MapChip(address.split(',').first.trim()),
             ),
-          ),
-        ),
-        Positioned(
-          top: MediaQuery.of(context).padding.top + SgSpace.s2,
-          left: SgSpace.s4,
-          child: SgMapButton(
-            icon: SgIcons.back,
-            label: l.back,
-            onTap: () => context.pop(),
-          ),
-        ),
-      ],
+            // The pin never moves; the map slides under it.
+            Align(
+              alignment: Alignment.center,
+              child: Transform.translate(
+                offset: const Offset(0, -44),
+                child: const FixedPickupPin(),
+              ),
+            ),
+            // The pickup point's name, over the pin.
+            Align(
+              alignment: Alignment.center,
+              child: Transform.translate(
+                offset: const Offset(0, -112),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 260),
+                  child: MapChip(address.split(',').first.trim()),
+                ),
+              ),
+            ),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + SgSpace.s2,
+              left: SgSpace.s4,
+              child: SgMapButton(
+                icon: SgIcons.back,
+                label: l.back,
+                onTap: () => context.pop(),
+              ),
+            ),
+          ],
+        );
+      },
     );
     final sheet = FareTicketSheet(
       buttonLabel: l.confirmAndBook,
