@@ -16,6 +16,9 @@ import '../../providers/unpaid_trips_provider.dart';
 import '../components/payment_pending_banner.dart' show payUnpaidTrip;
 import '../../services/models/trip_model.dart';
 import '../../ui/sg_banner.dart';
+import '../../services/ride_service.dart';
+import '../receipt/receipt_viewer_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -111,7 +114,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             ) {
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16),
-                                child: _HistoryRideCard(trip: trips[tripIndex]),
+                                child: HistoryRideCard(trip: trips[tripIndex]),
                               );
                             }, childCount: trips.length),
                           ),
@@ -210,10 +213,65 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
-class _HistoryRideCard extends StatelessWidget {
+@visibleForTesting
+class HistoryRideCard extends StatefulWidget {
   final Trip trip;
+  final RideService? rideService;
+  final Future<String?> Function()? accessToken;
 
-  const _HistoryRideCard({required this.trip});
+  const HistoryRideCard({
+    super.key,
+    required this.trip,
+    this.rideService,
+    this.accessToken,
+  });
+
+  @override
+  State<HistoryRideCard> createState() => _HistoryRideCardState();
+}
+
+class _HistoryRideCardState extends State<HistoryRideCard> {
+  Trip get trip => widget.trip;
+  bool _opening = false;
+
+  bool get _completed => trip.status == 'completed';
+
+  /// Opens the trip's receipt in the in-app viewer; a held or missing
+  /// receipt shows the server's message instead.
+  Future<void> _openReceipt() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    ReceiptFile? file;
+    String? problem;
+    try {
+      final token = widget.accessToken != null
+          ? await widget.accessToken!()
+          : (await SharedPreferences.getInstance()).getString('access_token');
+      if (token != null) {
+        file = await (widget.rideService ?? RideService()).getReceiptFile(
+          token,
+          '${trip.id}',
+        );
+      }
+    } on ReceiptException catch (e) {
+      problem = e.message;
+    } catch (_) {
+      file = null;
+    }
+    if (!mounted) return;
+    if (file == null) {
+      showSgBanner(context, problem ?? sgStrings(context).receiptNotReady);
+    } else {
+      final f = file;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ReceiptViewerScreen(bytes: f.bytes, fileName: f.fileName),
+        ),
+      );
+    }
+    if (mounted) setState(() => _opening = false);
+  }
 
   /// The same destination from where the rider is now, by the route the
   /// home screen uses for a saved place.
@@ -241,7 +299,7 @@ class _HistoryRideCard extends StatelessWidget {
     final unpaid = context.watch<UnpaidTripsProvider?>();
     final owed = unpaid?.forTrip(trip.id);
 
-    return Container(
+    final card = Container(
       padding: EdgeInsets.all(SgSpace.s4),
       decoration: BoxDecoration(
         color: SgColors.bg100,
@@ -284,6 +342,19 @@ class _HistoryRideCard extends StatelessWidget {
             pickup: trip.pickupAddress,
             destination: trip.destinationAddress,
           ),
+          if (_completed) ...[
+            SizedBox(height: SgSpace.s3),
+            Row(
+              children: [
+                Icon(Icons.receipt_long, size: 18, color: SgColors.gold500),
+                SizedBox(width: SgSpace.s2),
+                Text(
+                  sgStrings(context).receiptTitle,
+                  style: SgText.caption.copyWith(color: SgColors.gold500),
+                ),
+              ],
+            ),
+          ],
           if (owed != null) ...[
             SizedBox(height: SgSpace.s4),
             ElevatedButton(
@@ -329,6 +400,20 @@ class _HistoryRideCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+    if (!_completed) return card;
+    return Semantics(
+      button: true,
+      label: sgStrings(context).ltViewReceipt,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: Key('open_receipt_${trip.id}'),
+          borderRadius: BorderRadius.circular(SgRadius.lg),
+          onTap: _openReceipt,
+          child: card,
+        ),
       ),
     );
   }
