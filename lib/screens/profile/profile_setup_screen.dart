@@ -16,6 +16,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/api_image.dart';
 import '../../core/market/market_config.dart';
 import '../../core/market/market_config_store.dart';
 import '../../providers/auth_provider.dart';
@@ -190,8 +191,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme
-                .copyWith(surface: SgColors.bg200, onSurface: SgColors.ink),
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+              surface: SgColors.bg200,
+              onSurface: SgColors.ink,
+            ),
           ),
           child: child!,
         );
@@ -580,7 +583,17 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               : context.watch<AuthProvider>().avatarUrl != null
                               ? DecorationImage(
                                   image: CachedNetworkImageProvider(
-                                    context.watch<AuthProvider>().avatarUrl!,
+                                    apiImageUrl(
+                                          context
+                                              .watch<AuthProvider>()
+                                              .avatarUrl,
+                                        ) ??
+                                        '',
+                                    headers: apiImageHeaders(
+                                      apiImageUrl(
+                                        context.watch<AuthProvider>().avatarUrl,
+                                      ),
+                                    ),
                                   ),
                                   fit: BoxFit.cover,
                                 )

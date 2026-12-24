@@ -1,3 +1,4 @@
+import '../core/api_image.dart';
 import '../core/guest_session.dart';
 import 'dart:async';
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -557,7 +558,9 @@ class AuthProvider extends ChangeNotifier {
 
     if (previousAvatarUrl != null && previousAvatarUrl != _avatarUrl) {
       Future.microtask(
-        () => CachedNetworkImageProvider(previousAvatarUrl).evict(),
+        () => CachedNetworkImageProvider(
+          apiImageUrl(previousAvatarUrl) ?? previousAvatarUrl,
+        ).evict(),
       );
     }
 

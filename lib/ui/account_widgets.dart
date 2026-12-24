@@ -4,6 +4,7 @@ library;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../core/api_image.dart';
 
 import 'sg_text.dart';
 import 'sg_tokens.dart';
@@ -65,7 +66,8 @@ class SgAvatar extends StatelessWidget {
                   : SgText.label.copyWith(color: SgColors.ink)),
             ),
     );
-    final photo = url?.trim() ?? '';
+    // 24 Dec: the photo comes through the signed-in API (core/api_image.dart).
+    final photo = apiImageUrl(url) ?? '';
     return Container(
       width: size,
       height: size,
@@ -79,6 +81,7 @@ class SgAvatar extends StatelessWidget {
           ? fallback
           : CachedNetworkImage(
               imageUrl: photo,
+              httpHeaders: apiImageHeaders(photo),
               fit: BoxFit.cover,
               placeholder: (_, _) => fallback,
               errorBuilder: (_, _, _) => fallback,
