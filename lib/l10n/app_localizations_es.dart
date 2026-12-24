@@ -2328,4 +2328,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get receiptSaveFailed => 'No se pudo guardar el recibo.';
+
+  @override
+  String get tripCancelled => 'Cancelado';
+
+  @override
+  String tripCancellationFee(String amount) {
+    return 'Cargo por cancelación $amount';
+  }
 }

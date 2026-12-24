@@ -11,6 +11,9 @@ class Trip {
   /// Trip total plus any tip; null unless completed (older servers: absent).
   final String? totalCharged;
   final String? currency;
+
+  /// Fee charged for a rider-cancelled trip; null when none (backend `cancellation_fee`).
+  final String? cancellationFee;
   final String? timezone;
   final DateTime? createdAt;
   final String? vehicleType;
@@ -31,6 +34,7 @@ class Trip {
     this.finalFare,
     this.totalCharged,
     this.currency,
+    this.cancellationFee,
     this.timezone,
     this.createdAt,
     this.vehicleType,
@@ -56,6 +60,7 @@ class Trip {
       finalFare: json['final_fare']?.toString(),
       totalCharged: json['total_charged']?.toString(),
       currency: json['currency']?.toString(),
+      cancellationFee: json['cancellation_fee']?.toString(),
       timezone: json['timezone']?.toString(),
       createdAt: dateStr != null ? DateTime.tryParse(dateStr) : null,
       vehicleType:
@@ -84,6 +89,7 @@ class Trip {
       'final_fare': finalFare,
       'total_charged': totalCharged,
       'currency': currency,
+      'cancellation_fee': cancellationFee,
       'timezone': timezone,
       'created_at': createdAt?.toIso8601String(),
       'vehicle_type': vehicleType,
@@ -103,6 +109,14 @@ class Trip {
   /// The zone this trip reads in: its own, else Asia/Kolkata for an INR trip,
   /// else null (the phone's).
   String? get zone => tripZoneFor(timezone: timezone, currency: currency);
+
+  bool get isCancelled => status == 'cancelled';
+
+  /// The fee actually charged, or null (absent, empty or zero).
+  double? get chargedCancellationFee {
+    final v = double.tryParse(cancellationFee ?? '');
+    return v != null && v > 0 ? v : null;
+  }
 
   MarketDates get dates =>
       MarketDates.forTrip(currency: currency, timezone: timezone);

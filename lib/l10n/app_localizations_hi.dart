@@ -2296,4 +2296,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get receiptSaveFailed => 'रसीद सेव नहीं हो सकी।';
+
+  @override
+  String get tripCancelled => 'रद्द';
+
+  @override
+  String tripCancellationFee(String amount) {
+    return 'रद्दीकरण शुल्क $amount';
+  }
 }

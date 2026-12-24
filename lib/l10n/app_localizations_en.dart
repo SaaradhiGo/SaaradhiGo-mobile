@@ -2317,6 +2317,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptSaveFailed => 'Could not save the receipt.';
+
+  @override
+  String get tripCancelled => 'Cancelled';
+
+  @override
+  String tripCancellationFee(String amount) {
+    return 'Cancellation fee $amount';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -2344,4 +2352,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get cancelFreeNow => 'Canceling now is free.';
+
+  @override
+  String get tripCancelled => 'Canceled';
 }

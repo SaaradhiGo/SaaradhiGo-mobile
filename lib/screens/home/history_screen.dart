@@ -2,14 +2,18 @@ import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../utils/money.dart' show formatMoney;
 import '../../core/vehicle_classes.dart';
 import '../components/market_overlays.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../ui/account_widgets.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../providers/map_provider.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
+
 import '../../providers/history_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/unpaid_trips_provider.dart';
@@ -18,6 +22,7 @@ import '../../services/models/trip_model.dart';
 import '../../ui/sg_banner.dart';
 import '../../services/ride_service.dart';
 import '../receipt/receipt_viewer_screen.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -289,6 +294,23 @@ class _HistoryRideCardState extends State<HistoryRideCard> {
     );
   }
 
+  /// The right-hand cell. A cancelled ride carries no fare: the word
+  /// "Cancelled" ("Canceled" in the US), or the cancellation fee when one was
+  /// charged. Anything else is the amount, in the trip's own currency
+  /// ($ for a Boise trip), never the phone's market.
+  String _amountText(BuildContext context, String fare) {
+    String money(double v) => trip.currency == null
+        ? '${marketOf(context).currencySymbol}$v'
+        : formatMoney(v, trip.currency) ?? '';
+    if (trip.isCancelled) {
+      final l = sgStrings(context);
+      final fee = trip.chargedCancellationFee;
+      if (fee != null) return l.tripCancellationFee(money(fee));
+      return l.tripCancelled;
+    }
+    return money(double.tryParse(fare) ?? 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final dateStr = trip.createdStamp ?? 'Recently';
@@ -328,12 +350,12 @@ class _HistoryRideCardState extends State<HistoryRideCard> {
               // What was charged, in whole rupees for India (23 Nov), cents for USD.
               // In the trip's own currency ($ for a Boise trip), never the phone's market.
               Text(
-                trip.currency == null
-                    ? '${marketOf(context).currencySymbol}$fare'
-                    : formatMoney(double.tryParse(fare) ?? 0, trip.currency) ??
-                          '',
+                _amountText(context, fare),
+                key: const Key('history_amount'),
                 softWrap: false,
-                style: SgText.fare,
+                style: trip.isCancelled && trip.chargedCancellationFee == null
+                    ? SgText.title
+                    : SgText.fare,
               ),
             ],
           ),

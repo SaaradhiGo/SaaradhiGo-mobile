@@ -2305,4 +2305,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get receiptSaveFailed => 'రసీదును సేవ్ చేయలేకపోయాము.';
+
+  @override
+  String get tripCancelled => 'రద్దు చేయబడింది';
+
+  @override
+  String tripCancellationFee(String amount) {
+    return 'రద్దు రుసుము $amount';
+  }
 }
