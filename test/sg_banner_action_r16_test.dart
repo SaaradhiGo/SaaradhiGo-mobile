@@ -73,4 +73,51 @@ void main() {
       expect(banner.height, lessThanOrEqualTo(kSgBannerActionHeight));
     },
   );
+
+  for (final navBar in [0.0, 48.0]) {
+    testWidgets('banners clear the status bar with a ${navBar.toInt()} dp '
+        'navigation bar', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      tester.view.padding = FakeViewPadding(top: 84, bottom: navBar * 3);
+      tester.view.viewPadding = FakeViewPadding(top: 84, bottom: navBar * 3);
+      addTearDown(tester.view.reset);
+      for (final action in [false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showSgBanner(
+                    context,
+                    'Location is off for SaaradhiGo. Turn it on in Settings.',
+                    actionLabel: action ? 'Open settings' : null,
+                    onAction: action ? () {} : null,
+                  ),
+                  child: const Text('go'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('go'));
+        await tester.pumpAndSettle();
+        final card = tester.getRect(
+          find
+              .descendant(
+                of: find.byKey(const Key('sg_banner')),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        // Below the 28 dp status bar, and still near the top of the screen.
+        expect(card.top, greaterThanOrEqualTo(28), reason: 'action=$action');
+        expect(card.top, lessThan(80), reason: 'action=$action');
+        ScaffoldMessenger.of(
+          tester.element(find.text('go')),
+        ).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 }
