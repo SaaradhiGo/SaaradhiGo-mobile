@@ -169,16 +169,23 @@ class _NotificationPreferencesScreenState
     required String channel,
     required String category,
     required String title,
-    required String subtitle,
     required bool fixed,
+    String? subtitle,
   }) {
     final prefs = _prefs!;
     final saving = _saving.contains(PrefKey(channel, category));
+    final on = prefs.value(channel, category);
+    final l = sgStrings(context);
     return SwitchListTile(
       key: Key('pref_${channel}_$category'),
       title: Text(title),
-      subtitle: Text(subtitle),
-      value: prefs.value(channel, category),
+      // The subtitle says what the switch shows (round 17); only the
+      // always-on ride updates keep their own text.
+      subtitle: Text(
+        subtitle ?? (on ? l.prefOn : l.prefOff),
+        key: Key('pref_${channel}_${category}_state'),
+      ),
+      value: on,
       onChanged: fixed || saving ? null : (v) => _toggle(channel, category, v),
     );
   }
@@ -235,7 +242,6 @@ class _NotificationPreferencesScreenState
             channel: channel,
             category: kPromotional,
             title: _channelNames[channel]!,
-            subtitle: sgStrings(context).offUnlessOn,
             fixed: prefs.isLocked(channel, kPromotional),
           ),
     ];
@@ -245,7 +251,6 @@ class _NotificationPreferencesScreenState
           channel: 'whatsapp',
           category: kTransactional,
           title: sgStrings(context).rideUpdatesWhatsapp,
-          subtitle: sgStrings(context).offUnlessOn,
           fixed: prefs.isLocked('whatsapp', kTransactional),
         ),
       if (prefs.has('whatsapp', kPromotional))
@@ -253,7 +258,6 @@ class _NotificationPreferencesScreenState
           channel: 'whatsapp',
           category: kPromotional,
           title: sgStrings(context).offersWhatsapp,
-          subtitle: sgStrings(context).offUnlessOn,
           fixed: prefs.isLocked('whatsapp', kPromotional),
         ),
     ];

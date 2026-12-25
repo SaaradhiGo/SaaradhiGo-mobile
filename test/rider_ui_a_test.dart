@@ -10,6 +10,7 @@ import 'package:saaradhigo_rider/ui/choose_ride_sheet.dart';
 import 'package:saaradhigo_rider/core/vehicle_classes.dart';
 import 'package:saaradhigo_rider/services/models/trip_model.dart';
 import 'package:saaradhigo_rider/ui/home_sheet.dart';
+import 'package:saaradhigo_rider/ui/sg_widgets.dart';
 import 'package:saaradhigo_rider/utils/recent_places.dart';
 
 import 'support/rider_ui_fixtures.dart';
@@ -96,13 +97,96 @@ void main() {
   });
 
   group('choose a ride', () {
-    test('preselects the last-used class, else sedan, else the first', () {
-      expect(preselectVehicle(['auto', 'sedan', 'suv'], 'suv'), 'suv');
-      expect(preselectVehicle(['auto', 'sedan', 'suv'], 'Auto'), 'auto');
-      expect(preselectVehicle(['auto', 'sedan', 'suv'], 'bike'), 'sedan');
-      expect(preselectVehicle(['auto', 'sedan', 'suv'], null), 'sedan');
-      expect(preselectVehicle(['auto', 'suv'], 'bike'), 'auto');
-      expect(preselectVehicle([], 'sedan'), isNull);
+    RideOption opt(String type, double fare, {bool nearby = true}) =>
+        RideOption.fromEstimate(type, {
+          'estimated_fare': '$fare',
+          'currency': 'INR',
+          'drivers_nearby': nearby,
+        })!;
+
+    test('preselects the cheapest class with a driver nearby', () {
+      expect(
+        preselectVehicle([opt('bike', 40), opt('auto', 60), opt('mini', 90)]),
+        'bike',
+      );
+      // Never a class showing "No drivers nearby", however cheap.
+      expect(
+        preselectVehicle([
+          opt('bike', 40, nearby: false),
+          opt('auto', 60),
+          opt('mini', 90),
+        ]),
+        'auto',
+      );
+      expect(
+        preselectVehicle([
+          opt('bike', 40, nearby: false),
+          opt('auto', 60, nearby: false),
+          opt('mini', 90),
+        ]),
+        'mini',
+      );
+      expect(
+        preselectVehicle([
+          opt('bike', 40, nearby: false),
+          opt('auto', 60, nearby: false),
+        ]),
+        isNull,
+      );
+      expect(preselectVehicle([]), isNull);
+    });
+
+    testWidgets('no class with drivers: none selected, button disabled', (
+      tester,
+    ) async {
+      setPhoneSurface(tester);
+      addTearDown(tester.view.reset);
+      final options = [
+        opt('bike', 40, nearby: false),
+        opt('auto', 60, nearby: false),
+      ];
+      String? picked;
+      await tester.pumpWidget(
+        sgApp(
+          ChooseRideSheet(
+            options: options,
+            selectedType: preselectVehicle(options),
+            onSelect: (t) => picked = t,
+            onConfirm: () {},
+            paymentLabel: 'Cash',
+          ),
+        ),
+      );
+      expect(find.text('No drivers nearby right now'), findsOneWidget);
+      final book = tester.widget<SgPrimaryButton>(
+        find.byKey(const Key('choose_book')),
+      );
+      expect(book.onPressed, isNull);
+      await tester.tap(find.byKey(const Key('ride_row_bike')));
+      expect(picked, isNull, reason: 'a class with no driver is not bookable');
+    });
+
+    testWidgets('a stale selection with no drivers is never booked', (
+      tester,
+    ) async {
+      setPhoneSurface(tester);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        sgApp(
+          ChooseRideSheet(
+            options: [opt('bike', 40, nearby: false), opt('auto', 60)],
+            selectedType: 'bike',
+            onSelect: (_) {},
+            onConfirm: () {},
+            paymentLabel: 'Cash',
+          ),
+        ),
+      );
+      final book = tester.widget<SgPrimaryButton>(
+        find.byKey(const Key('choose_book')),
+      );
+      expect(book.onPressed, isNull);
+      expect(find.text('Select a ride'), findsOneWidget);
     });
 
     test('options are cheapest first, whole rupees, with ETA and seats', () {
@@ -122,11 +206,12 @@ void main() {
       final options = RideOption.fromEstimates(fourClasses());
       await tester.pumpWidget(sgApp(_Host(options: options)));
       await tester.pump();
-      expect(find.text('Book Sedan · ₹248'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('ride_row_auto')));
-      await tester.pump();
+      // The cheapest class with a driver nearby is preselected.
       expect(find.text('Book Auto · ₹142'), findsOneWidget);
-      expect(find.text('Book Sedan · ₹248'), findsNothing);
+      await tester.tap(find.byKey(const Key('ride_row_sedan')));
+      await tester.pump();
+      expect(find.text('Book Sedan · ₹248'), findsOneWidget);
+      expect(find.text('Book Auto · ₹142'), findsNothing);
       // The design shows no distance summary.
       expect(find.text('12.4 km · 24 min'), findsNothing);
       expect(find.text('Cash'), findsOneWidget);
@@ -141,6 +226,9 @@ void main() {
       addTearDown(tester.view.reset);
       final options = RideOption.fromEstimates(fourClasses(higher: true));
       await tester.pumpWidget(sgApp(_Host(options: options)));
+      await tester.pump();
+      // The reason is on Sedan; Auto (cheapest) starts selected.
+      await tester.tap(find.byKey(const Key('ride_row_sedan')));
       await tester.pump();
       expect(find.text('Higher demand right now'), findsOneWidget);
       final texts = tester
@@ -269,9 +357,7 @@ class _Host extends StatefulWidget {
 }
 
 class _HostState extends State<_Host> {
-  late String? _selected = preselectVehicle([
-    for (final o in widget.options) o.type,
-  ], null);
+  late String? _selected = preselectVehicle(widget.options);
 
   @override
   Widget build(BuildContext context) => chooseFrame(

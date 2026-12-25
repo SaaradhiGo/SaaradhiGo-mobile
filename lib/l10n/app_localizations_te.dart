@@ -862,6 +862,12 @@ class AppLocalizationsTe extends AppLocalizations {
   String get offUnlessOn => 'మీరు ఆన్ చేస్తేనే.';
 
   @override
+  String get prefOn => 'ఆన్';
+
+  @override
+  String get prefOff => 'ఆఫ్';
+
+  @override
   String get rideUpdatesWhatsapp => 'WhatsAppలో రైడ్ అప్‌డేట్లు';
 
   @override

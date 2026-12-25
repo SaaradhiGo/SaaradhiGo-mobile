@@ -266,6 +266,34 @@ void main() {
       expect(find.byKey(const Key('prefs_error')), findsNothing);
     });
 
+    testWidgets('each subtitle says what its switch shows', (tester) async {
+      final backend = _PrefsBackend(putStatus: 500);
+      await _pumpPrefs(tester, backend);
+      String state(String key) =>
+          tester.widget<Text>(find.byKey(Key('${key}_state'))).data!;
+
+      // Offers start off and say Off; ride updates keep their own text.
+      expect(state('pref_push_promotional'), 'Off');
+      expect(
+        state('pref_push_transactional'),
+        'Always on. Needed for your rides and your safety.',
+      );
+      expect(find.text('Off unless you turn it on.'), findsNothing);
+
+      // A failed save puts the switch back, and the subtitle with it.
+      await tester.tap(find.byKey(const Key('pref_push_promotional')));
+      await tester.pumpAndSettle();
+      expect(_switchOf(tester, 'pref_push_promotional').value, isFalse);
+      expect(state('pref_push_promotional'), 'Off');
+
+      backend.putStatus = 200;
+      await tester.tap(find.byKey(const Key('pref_push_promotional')));
+      await tester.pumpAndSettle();
+      expect(_switchOf(tester, 'pref_push_promotional').value, isTrue);
+      expect(state('pref_push_promotional'), 'On');
+      expect(state('pref_sms_promotional'), 'Off');
+    });
+
     testWidgets('WhatsApp has its own explicit opt-in toggle', (tester) async {
       final backend = _PrefsBackend();
       await _pumpPrefs(tester, backend);

@@ -202,14 +202,20 @@ class RideOption {
   }
 }
 
-/// The class the rider used last if offered, else sedan if offered, else the first.
-String? preselectVehicle(List<String> offered, String? lastUsed) {
-  if (offered.isEmpty) return null;
-  final last = lastUsed?.trim().toLowerCase();
-  if (last != null && offered.contains(last)) return last;
-  if (offered.contains('sedan')) return 'sedan';
-  return offered.first;
+/// The cheapest class with a driver nearby (round 17 ruling), or null when no
+/// class has one. Never a class showing "No drivers nearby".
+String? preselectVehicle(List<RideOption> options) {
+  RideOption? best;
+  for (final o in options) {
+    if (!o.driversNearby) continue;
+    if (best == null || o.fare < best.fare) best = o;
+  }
+  return best?.type;
 }
+
+/// True when the quote has classes but none has a driver nearby.
+bool noDriversAnywhere(List<RideOption> options) =>
+    options.isNotEmpty && options.every((o) => !o.driversNearby);
 
 /// Cheapest and Fastest, each only when one class alone has it.
 ///
@@ -292,8 +298,9 @@ class ChooseRideSheet extends StatelessWidget {
     final l = sgStrings(context);
     RideOption? selected;
     for (final o in options) {
-      if (o.type == selectedType) selected = o;
+      if (o.type == selectedType && o.driversNearby) selected = o;
     }
+    final noDrivers = noDriversAnywhere(options);
     final held = selected == null || !selected.locked
         ? null
         : heldMinutes(selected.quoteExpiresAt);
@@ -319,8 +326,9 @@ class ChooseRideSheet extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: SgSpace.s3),
                     child: _RideRow(
                       option: o,
-                      selected: o.type == selectedType,
-                      onTap: () => onSelect(o.type),
+                      selected: o.type == selectedType && o.driversNearby,
+                      // A class with no driver nearby cannot be booked.
+                      onTap: o.driversNearby ? () => onSelect(o.type) : null,
                     ),
                   ),
                 ?footer,
@@ -399,10 +407,12 @@ class ChooseRideSheet extends StatelessWidget {
           SizedBox(height: SgSpace.s3),
           SgPrimaryButton(
             key: const Key('choose_book'),
-            label: selected == null
+            label: noDrivers
+                ? l.noDriversNearbyNow
+                : selected == null
                 ? l.selectRide
                 : l.bookClass(selected.shortName, selected.fareText),
-            onPressed: selected == null ? null : onConfirm,
+            onPressed: selected == null || noDrivers ? null : onConfirm,
           ),
         ],
       ),
@@ -446,7 +456,7 @@ class _RideRow extends StatelessWidget {
   });
   final RideOption option;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

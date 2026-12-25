@@ -870,6 +870,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get offUnlessOn => 'Desactivado a menos que lo actives.';
 
   @override
+  String get prefOn => 'Activado';
+
+  @override
+  String get prefOff => 'Desactivado';
+
+  @override
   String get rideUpdatesWhatsapp => 'Novedades del viaje por WhatsApp';
 
   @override

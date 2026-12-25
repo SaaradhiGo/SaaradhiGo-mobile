@@ -587,15 +587,19 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
 
     final types = [for (final o in options) o.type];
     final chosen = provider.selectedVehicleType;
-    if (chosen == null || !types.contains(chosen)) {
-      final recents = provider.recentLocations;
-      final pick = preselectVehicle(
-        types,
-        recents.isNotEmpty ? recents.first.vehicleType : null,
-      );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) provider.selectVehicleType(pick);
-      });
+    final bookable = {
+      for (final o in options)
+        if (o.driversNearby) o.type,
+    };
+    // Keep the rider's choice while it can be booked; otherwise the cheapest
+    // class with a driver nearby, or none ("No drivers nearby right now").
+    if (chosen == null || !bookable.contains(chosen)) {
+      final pick = preselectVehicle(options);
+      if (pick != chosen) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) provider.selectVehicleType(pick);
+        });
+      }
     }
     final payment = provider.selectedPaymentMethod;
     final distance = marketOf(context).displayDistance(provider.distance);

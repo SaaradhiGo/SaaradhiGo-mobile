@@ -12,7 +12,7 @@ Map<String, dynamic> quote(String fare, {List<Map<String, dynamic>>? extras}) =>
     {
       'estimated_fare': fare,
       'currency': 'INR',
-      'drivers_nearby': false,
+      'drivers_nearby': true,
       'quote_id': 'q-1',
       'fare_lines': {'extras': extras ?? []},
     };

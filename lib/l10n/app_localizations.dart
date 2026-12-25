@@ -1645,6 +1645,18 @@ abstract class AppLocalizations {
   /// **'Off unless you turn it on.'**
   String get offUnlessOn;
 
+  /// Notification settings: subtitle under a switch that is on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get prefOn;
+
+  /// Notification settings: subtitle under a switch that is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get prefOff;
+
   /// Rider screen text, moved from code: Ride updates on WhatsApp
   ///
   /// In en, this message translates to:
