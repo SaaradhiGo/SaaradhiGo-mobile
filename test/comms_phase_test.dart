@@ -22,6 +22,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:saaradhigo_rider/core/market/booking_refusal.dart';
+import 'package:saaradhigo_rider/core/notifications/notification_permission.dart';
 import 'package:saaradhigo_rider/core/notifications/notification_prefs.dart';
 import 'package:saaradhigo_rider/providers/notification_provider.dart';
 import 'package:saaradhigo_rider/providers/remote_config_provider.dart';
@@ -377,6 +378,33 @@ void main() {
         }
       },
     );
+  });
+
+  group('R16 notifications off on the phone', () {
+    tearDown(() {
+      NotificationPermissionPrompt.osAllows = () async => true;
+    });
+
+    testWidgets('shows the card and opens Settings when the phone says no', (
+      tester,
+    ) async {
+      var opened = 0;
+      NotificationPermissionPrompt.osAllows = () async => false;
+      NotificationPermissionPrompt.openSettings = () async {
+        opened++;
+        return true;
+      };
+      await _pumpPrefs(tester, _PrefsBackend());
+      expect(find.byKey(const Key('phone_notifications_off')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('open_notification_settings')));
+      expect(opened, 1);
+    });
+
+    testWidgets('no card when the phone allows notifications', (tester) async {
+      NotificationPermissionPrompt.osAllows = () async => true;
+      await _pumpPrefs(tester, _PrefsBackend());
+      expect(find.byKey(const Key('phone_notifications_off')), findsNothing);
+    });
   });
 
   group('R8 cash not available', () {

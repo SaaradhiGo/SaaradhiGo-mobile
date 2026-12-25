@@ -580,8 +580,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationDenied => 'Location permissions are denied.';
 
   @override
+  String get phoneNotificationsOff =>
+      'Notifications are off for SaaradhiGo on this phone, so ride updates won\'t ring.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
   String get locationDeniedForever =>
-      'Location permissions are permanently denied, we cannot request permissions.';
+      'Location is off for SaaradhiGo. Turn it on in Settings.';
 
   @override
   String get locationNotFound =>

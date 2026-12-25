@@ -581,6 +581,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get locationDenied => 'లొకేషన్ అనుమతి లేదు.';
 
   @override
+  String get phoneNotificationsOff =>
+      'ఈ ఫోన్‌లో SaaradhiGo నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి, కాబట్టి రైడ్ అప్‌డేట్‌లు మోగవు.';
+
+  @override
+  String get openSettings => 'సెట్టింగ్స్ తెరవండి';
+
+  @override
   String get locationDeniedForever =>
       'లొకేషన్ అనుమతి శాశ్వతంగా నిరాకరించబడింది. సెట్టింగ్స్‌లో ఇవ్వండి.';
 

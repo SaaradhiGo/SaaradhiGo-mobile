@@ -579,6 +579,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get locationDenied => 'लोकेशन की अनुमति नहीं है।';
 
   @override
+  String get phoneNotificationsOff =>
+      'इस फ़ोन पर SaaradhiGo की सूचनाएँ बंद हैं, इसलिए राइड अपडेट नहीं बजेंगे।';
+
+  @override
+  String get openSettings => 'सेटिंग्स खोलें';
+
+  @override
   String get locationDeniedForever =>
       'लोकेशन की अनुमति हमेशा के लिए बंद है। सेटिंग्स में दें।';
 

@@ -5,6 +5,7 @@ library;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/api_service.dart';
@@ -24,6 +25,20 @@ class NotificationPermissionPrompt {
   /// ran before the prompt, so it had no token to send).
   @visibleForTesting
   static Future<void> Function() onGranted = _registerToken;
+
+  /// Does the phone let SaaradhiGo show notifications? (Android 13+ asks;
+  /// a rider who said no can only turn them back on in Settings.)
+  // Swappable in tests.
+  static Future<bool> Function() osAllows = _osAllows;
+
+  /// Opens SaaradhiGo's page in the phone's Settings.
+  // Swappable in tests.
+  static Future<bool> Function() openSettings = Geolocator.openAppSettings;
+
+  static Future<bool> _osAllows() async {
+    final settings = await FirebaseMessaging.instance.getNotificationSettings();
+    return settings.authorizationStatus != AuthorizationStatus.denied;
+  }
 
   static Future<bool> _request() async {
     final settings = await FirebaseMessaging.instance.requestPermission(

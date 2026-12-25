@@ -381,7 +381,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (permission == LocationPermission.deniedForever) {
         if (mounted) {
-          showSgBanner(context, sgStrings(context).locationDeniedForever);
+          showSgBanner(
+            context,
+            sgStrings(context).locationDeniedForever,
+            actionLabel: sgStrings(context).openSettings,
+            onAction: Geolocator.openAppSettings,
+          );
         }
         return;
       }
