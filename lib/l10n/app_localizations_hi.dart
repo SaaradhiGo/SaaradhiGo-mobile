@@ -858,6 +858,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get offUnlessOn => 'आप चालू करें तभी।';
 
   @override
+  String get prefOn => 'चालू';
+
+  @override
+  String get prefOff => 'बंद';
+
+  @override
   String get rideUpdatesWhatsapp => 'WhatsApp पर राइड अपडेट';
 
   @override
