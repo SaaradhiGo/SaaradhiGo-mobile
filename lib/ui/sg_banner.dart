@@ -19,10 +19,18 @@ const kSgBannerActionDuration = Duration(seconds: 8);
 /// Space from the top edge to the banner's top (below the status bar).
 const double kSgBannerTopGap = 8;
 
+/// Height of a banner with an action: up to two lines, the action beside them.
+/// Round 16: an action banner was laid out for one line, the action wrapped
+/// under the text, and the taller banner grew up under the status bar.
+const double kSgBannerActionHeight = 72;
+
 /// The bottom margin that parks a floating SnackBar at the top of a screen
 /// that is [screenHeight] tall with [topInset] of status bar.
-double sgBannerBottomMargin(double screenHeight, double topInset) {
-  const bannerHeight = 48.0;
+double sgBannerBottomMargin(
+  double screenHeight,
+  double topInset, {
+  double bannerHeight = 48,
+}) {
   final m = screenHeight - topInset - kSgBannerTopGap - bannerHeight;
   return m < 0 ? 0 : m;
 }
@@ -39,6 +47,14 @@ void showSgBanner(
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
   final media = MediaQuery.of(context);
+  final action = (onAction == null || actionLabel == null)
+      ? null
+      : SnackBarAction(
+          key: const Key('sg_banner_action'),
+          label: actionLabel,
+          onPressed: onAction,
+        );
+  final withAction = action != null;
   messenger
     ..clearSnackBars()
     ..showSnackBar(
@@ -47,13 +63,9 @@ void showSgBanner(
         duration: onAction == null
             ? kSgBannerDuration
             : kSgBannerActionDuration,
-        action: (onAction == null || actionLabel == null)
-            ? null
-            : SnackBarAction(
-                key: const Key('sg_banner_action'),
-                label: actionLabel,
-                onPressed: onAction,
-              ),
+        action: action,
+        // Keep the action beside the text, never wrapped under it.
+        actionOverflowThreshold: 1,
         behavior: SnackBarBehavior.floating,
         dismissDirection: DismissDirection.up,
         backgroundColor: error
@@ -63,11 +75,15 @@ void showSgBanner(
           16,
           0,
           16,
-          sgBannerBottomMargin(media.size.height, media.padding.top),
+          sgBannerBottomMargin(
+            media.size.height,
+            media.padding.top,
+            bannerHeight: withAction ? kSgBannerActionHeight : 48,
+          ),
         ),
         content: Text(
           text,
-          maxLines: 1,
+          maxLines: withAction ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           style: (error || success)
               ? TextStyle(color: SgColors.onDanger)
