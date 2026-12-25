@@ -194,8 +194,9 @@ class _NotificationPreferencesScreenState
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
               heading,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           if (note != null)

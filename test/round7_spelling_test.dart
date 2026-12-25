@@ -63,9 +63,12 @@ void main() {
     expect(sgStringsNow().cancelWhyTitle, 'Why are you cancelling?');
   });
 
-  test('the app locale is Indian English by default and US English in the US', () {
-    expect(SgAppearance.instance.locale, const Locale('en'));
-    SgAppearance.instance.setMarket('US');
-    expect(SgAppearance.instance.locale, const Locale('en', 'US'));
-  });
+  test(
+    'the app locale is Indian English by default and US English in the US',
+    () {
+      expect(SgAppearance.instance.locale, const Locale('en'));
+      SgAppearance.instance.setMarket('US');
+      expect(SgAppearance.instance.locale, const Locale('en', 'US'));
+    },
+  );
 }

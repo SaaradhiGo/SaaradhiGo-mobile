@@ -1,4 +1,3 @@
-
 import '../ui/sg_appearance.dart';
 import 'app_localizations.dart';
 

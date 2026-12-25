@@ -408,37 +408,40 @@ void main() {
   });
 
   group('R8 cash not available', () {
-    test('a switch to cash refused with CASH_NOT_AVAILABLE is neutral, and sent once', () async {
-      var posts = 0;
-      final service = RideService(
-        client: MockClient((request) async {
-          posts++;
-          return _json(400, {
-            'status': 'error',
-            'error': {
-              'code': 'CASH_NOT_AVAILABLE',
-              'message':
-                  "Cash isn't available for your account. Please pay online.",
-              'field': 'new_method',
-              'issue': 'Cash not available',
-            },
-          });
-        }),
-      );
+    test(
+      'a switch to cash refused with CASH_NOT_AVAILABLE is neutral, and sent once',
+      () async {
+        var posts = 0;
+        final service = RideService(
+          client: MockClient((request) async {
+            posts++;
+            return _json(400, {
+              'status': 'error',
+              'error': {
+                'code': 'CASH_NOT_AVAILABLE',
+                'message':
+                    "Cash isn't available for your account. Please pay online.",
+                'field': 'new_method',
+                'issue': 'Cash not available',
+              },
+            });
+          }),
+        );
 
-      final outcome = await service.selectCashPayment('t', '991');
+        final outcome = await service.selectCashPayment('t', '991');
 
-      expect(outcome.status, CashSwitchStatus.refused);
-      expect(outcome.code, 'CASH_NOT_AVAILABLE');
-      expect(outcome.message, kCashNotAvailableMessage);
-      expect(
-        outcome.message,
-        "Cash isn't available for this ride. Please choose another payment method.",
-      );
-      expect(posts, 1, reason: 'a refusal is not retried');
-      expect(outcome.message!.toLowerCase(), isNot(contains('fraud')));
-      expect(outcome.message!.toLowerCase(), isNot(contains('review')));
-    });
+        expect(outcome.status, CashSwitchStatus.refused);
+        expect(outcome.code, 'CASH_NOT_AVAILABLE');
+        expect(outcome.message, kCashNotAvailableMessage);
+        expect(
+          outcome.message,
+          "Cash isn't available for this ride. Please choose another payment method.",
+        );
+        expect(posts, 1, reason: 'a refusal is not retried');
+        expect(outcome.message!.toLowerCase(), isNot(contains('fraud')));
+        expect(outcome.message!.toLowerCase(), isNot(contains('review')));
+      },
+    );
 
     test(
       'a booking refused on the socket shows the message and leaves searching',
