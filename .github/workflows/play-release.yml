@@ -31,7 +31,7 @@
 # Track and hosts (workflow_dispatch input `track`; tag pushes use `internal`):
 #   internal    -> QA host (https://api.qa.saaradhigo.com), for the Play internal
 #                  testing track until India production exists on AWS.
-#   production  -> https://api.saaradhigo.in (India), for the Play production
+#   production  -> https://api.saaradhigo.com (India), for the Play production
 #                  track. Refused unless the commit is on main.
 # Only those two hosts pass the allowlist. A US build needs its own change.
 #
@@ -57,7 +57,7 @@ on:
   workflow_dispatch:
     inputs:
       track:
-        description: 'internal = QA-host AAB for Play internal testing, talks to QA (api.qa.saaradhigo.com). production = production AAB, talks to api.saaradhigo.in (India); main only.'
+        description: 'internal = QA-host AAB for Play internal testing, talks to QA (api.qa.saaradhigo.com). production = production AAB, talks to api.saaradhigo.com (India); main only.'
         type: choice
         options: [internal, production]
         default: internal
@@ -85,7 +85,7 @@ env:
   PACKAGE_NAME: com.saaradhigo.rider
   # Hosts come from the `track` input (see the header). The app switches market
   # at sign-in via the markets list, which only accepts https hosts on
-  # saaradhigo.in / saaradhigo.com.
+  # saaradhigo.com (round 17: saaradhigo.in was never ours).
   # Rider convention: REST base has no trailing slash, WS base ends in /ws.
   API_SUFFIX: /api/v1
   WS_SUFFIX: /ws
@@ -124,8 +124,8 @@ jobs:
 
       - name: Hosts are the India production hosts
         run: |
-          echo "API=https://api.saaradhigo.in${API_SUFFIX}" >> "$GITHUB_ENV"
-          echo "WS=wss://api.saaradhigo.in${WS_SUFFIX}" >> "$GITHUB_ENV"
+          echo "API=https://api.saaradhigo.com${API_SUFFIX}" >> "$GITHUB_ENV"
+          echo "WS=wss://api.saaradhigo.com${WS_SUFFIX}" >> "$GITHUB_ENV"
 
       - name: Build the AAB with production hosts (debug-signed, never distributed)
         run: |
@@ -203,13 +203,13 @@ jobs:
         run: |
           case "$TRACK" in
             internal) host=api.qa.saaradhigo.com ;;
-            production) host=api.saaradhigo.in ;;
+            production) host=api.saaradhigo.com ;;
             *) echo "::error::Unknown track '$TRACK'."; exit 1 ;;
           esac
           api="https://${host}${API_SUFFIX}"
           ws="wss://${host}${WS_SUFFIX}"
-          case "$api" in https://api.saaradhigo.in/*|https://api.qa.saaradhigo.com/*) ;; *) echo "::error::API host is not on the allowlist."; exit 1;; esac
-          case "$ws" in wss://api.saaradhigo.in/*|wss://api.qa.saaradhigo.com/*) ;; *) echo "::error::WS host is not on the allowlist."; exit 1;; esac
+          case "$api" in https://api.saaradhigo.com/*|https://api.qa.saaradhigo.com/*) ;; *) echo "::error::API host is not on the allowlist."; exit 1;; esac
+          case "$ws" in wss://api.saaradhigo.com/*|wss://api.qa.saaradhigo.com/*) ;; *) echo "::error::WS host is not on the allowlist."; exit 1;; esac
           echo "track=$TRACK api=$api ws=$ws"
           {
             echo "TRACK=$TRACK"

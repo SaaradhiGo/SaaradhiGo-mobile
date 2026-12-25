@@ -10,8 +10,8 @@ import 'package:saaradhigo_rider/core/app_config.dart';
 import 'package:saaradhigo_rider/core/market/market_hosts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _inBase = 'https://api.saaradhigo.in/api/v1/';
-const _usBase = 'https://api.saaradhigo.com/api/v1/';
+const _inBase = 'https://api.saaradhigo.com/api/v1/';
+const _usBase = 'https://api.us.saaradhigo.com/api/v1/';
 
 String _doc({String inBase = _inBase, String usBase = _usBase}) => jsonEncode({
   'version': 1,
@@ -28,7 +28,7 @@ void main() {
   });
 
   group('allowlist', () {
-    test('accepts https saaradhigo.com / .in subdomains', () {
+    test('accepts https saaradhigo.com subdomains', () {
       expect(isAllowedApiBase(_inBase), isTrue);
       expect(isAllowedApiBase('https://api.qa.saaradhigo.com/api/v1/'), isTrue);
     });
@@ -40,6 +40,8 @@ void main() {
         isFalse,
       );
       expect(isAllowedApiBase('https://evilsaaradhigo.com/'), isFalse);
+      // Round 17: saaradhigo.in was never ours.
+      expect(isAllowedApiBase('https://api.saaradhigo.in/api/v1'), isFalse);
       expect(isAllowedApiBase(null), isFalse);
     });
   });
@@ -48,7 +50,7 @@ void main() {
     test('valid document', () {
       final m = parseMarkets(jsonDecode(_doc()))!;
       expect(m.map((e) => e.code), ['IN', 'US']);
-      expect(m.first.apiBase, 'https://api.saaradhigo.in/api/v1');
+      expect(m.first.apiBase, 'https://api.saaradhigo.com/api/v1');
       expect(m.last.callingCode, '1');
     });
     test('drops a disallowed host, keeps the rest', () {
@@ -65,16 +67,19 @@ void main() {
   });
 
   group('fallback', () {
-    test('production builds: IN -> .in, US -> .com', () {
-      expect(
-        MarketHosts.fallbackBase('IN', nonProduction: false, buildBase: 'x'),
-        'https://api.saaradhigo.in/api/v1',
-      );
-      expect(
-        MarketHosts.fallbackBase('us', nonProduction: false, buildBase: 'x'),
-        'https://api.saaradhigo.com/api/v1',
-      );
-    });
+    test(
+      'production builds: IN -> saaradhigo.com, US -> us.saaradhigo.com',
+      () {
+        expect(
+          MarketHosts.fallbackBase('IN', nonProduction: false, buildBase: 'x'),
+          'https://api.saaradhigo.com/api/v1',
+        );
+        expect(
+          MarketHosts.fallbackBase('us', nonProduction: false, buildBase: 'x'),
+          'https://api.us.saaradhigo.com/api/v1',
+        );
+      },
+    );
     test('QA builds: both countries use the build host', () {
       for (final c in ['IN', 'US']) {
         expect(
@@ -105,10 +110,10 @@ void main() {
       );
       await hosts.fetch();
       await hosts.select('US');
-      expect(AppConfig.baseUrl, 'https://api.saaradhigo.com/api/v1');
-      expect(AppConfig.wsBaseUrl, 'wss://api.saaradhigo.com/ws');
+      expect(AppConfig.baseUrl, 'https://api.us.saaradhigo.com/api/v1');
+      expect(AppConfig.wsBaseUrl, 'wss://api.us.saaradhigo.com/ws');
       await hosts.select('IN');
-      expect(AppConfig.baseUrl, 'https://api.saaradhigo.in/api/v1');
+      expect(AppConfig.baseUrl, 'https://api.saaradhigo.com/api/v1');
     });
     test('phone calling code selects the market', () async {
       final hosts = MarketHosts(
@@ -160,7 +165,7 @@ void main() {
       final second = MarketHosts();
       await second.restore();
       expect(second.selectedCode, 'US');
-      expect(AppConfig.baseUrl, 'https://api.saaradhigo.com/api/v1');
+      expect(AppConfig.baseUrl, 'https://api.us.saaradhigo.com/api/v1');
 
       await second.clear();
       expect(AppConfig.baseUrl, AppConfig.buildBaseUrl);
