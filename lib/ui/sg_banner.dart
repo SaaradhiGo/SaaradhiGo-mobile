@@ -26,12 +26,18 @@ const double kSgBannerActionHeight = 72;
 
 /// The bottom margin that parks a floating SnackBar at the top of a screen
 /// that is [screenHeight] tall with [topInset] of status bar.
+///
+/// The Scaffold lifts a floating SnackBar above the system navigation bar
+/// ([bottomInset]), so that much less margin is needed. Round 16: on a phone
+/// with the 3-button bar (48 dp) the banner rose under the status bar.
 double sgBannerBottomMargin(
   double screenHeight,
   double topInset, {
   double bannerHeight = 48,
+  double bottomInset = 0,
 }) {
-  final m = screenHeight - topInset - kSgBannerTopGap - bannerHeight;
+  final m =
+      screenHeight - topInset - bottomInset - kSgBannerTopGap - bannerHeight;
   return m < 0 ? 0 : m;
 }
 
@@ -79,6 +85,7 @@ void showSgBanner(
             media.size.height,
             media.padding.top,
             bannerHeight: withAction ? kSgBannerActionHeight : 48,
+            bottomInset: media.viewPadding.bottom,
           ),
         ),
         content: Text(
