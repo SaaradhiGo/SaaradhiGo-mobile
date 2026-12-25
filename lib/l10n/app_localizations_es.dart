@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -580,8 +581,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get locationDenied => 'Se negaron los permisos de ubicación.';
 
   @override
+  String get phoneNotificationsOff =>
+      'Las notificaciones de SaaradhiGo están desactivadas en este teléfono, así que los avisos del viaje no sonarán.';
+
+  @override
+  String get openSettings => 'Abrir ajustes';
+
+  @override
   String get locationDeniedForever =>
-      'Los permisos de ubicación están negados de forma permanente; no podemos solicitarlos.';
+      'La ubicación está desactivada para SaaradhiGo. Actívala en Ajustes.';
 
   @override
   String get locationNotFound =>

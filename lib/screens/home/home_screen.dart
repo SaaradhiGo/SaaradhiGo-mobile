@@ -180,9 +180,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     String currentRoute = '';
     try {
       // Use the router's state safely. If this fails, we are likely detached.
-      currentRoute = GoRouter.of(
-        context,
-      ).routerDelegate.currentConfiguration.last.matchedLocation;
+      currentRoute = GoRouter.of(context)
+          .routerDelegate
+          .currentConfiguration
+          .last
+          .matchedLocation;
     } catch (e) {
       debugPrint('Guard: Failed to get current route, likely detached: $e');
       return;
@@ -270,9 +272,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Passive guard: only trigger if we are on the Home screen
     String currentRoute = '';
     try {
-      currentRoute = GoRouter.of(
-        context,
-      ).routerDelegate.currentConfiguration.last.matchedLocation;
+      currentRoute = GoRouter.of(context)
+          .routerDelegate
+          .currentConfiguration
+          .last
+          .matchedLocation;
     } catch (_) {
       return;
     }
@@ -381,7 +385,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
       if (permission == LocationPermission.deniedForever) {
         if (mounted) {
-          showSgBanner(context, sgStrings(context).locationDeniedForever);
+          showSgBanner(
+            context,
+            sgStrings(context).locationDeniedForever,
+            actionLabel: sgStrings(context).openSettings,
+            onAction: Geolocator.openAppSettings,
+          );
         }
         return;
       }

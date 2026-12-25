@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -579,6 +580,13 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get locationDenied => 'లొకేషన్ అనుమతి లేదు.';
+
+  @override
+  String get phoneNotificationsOff =>
+      'ఈ ఫోన్‌లో SaaradhiGo నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి, కాబట్టి రైడ్ అప్‌డేట్‌లు మోగవు.';
+
+  @override
+  String get openSettings => 'సెట్టింగ్స్ తెరవండి';
 
   @override
   String get locationDeniedForever =>

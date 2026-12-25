@@ -1093,10 +1093,22 @@ abstract class AppLocalizations {
   /// **'Location permissions are denied.'**
   String get locationDenied;
 
+  /// No description provided for @phoneNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for SaaradhiGo on this phone, so ride updates won\'t ring.'**
+  String get phoneNotificationsOff;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
   /// Rider screen text, moved from code: Location permissions are permanently denied, we cannot request permissions.
   ///
   /// In en, this message translates to:
-  /// **'Location permissions are permanently denied, we cannot request permissions.'**
+  /// **'Location is off for SaaradhiGo. Turn it on in Settings.'**
   String get locationDeniedForever;
 
   /// Rider screen text, moved from code: We couldn't find your location. Enter your pickup point.

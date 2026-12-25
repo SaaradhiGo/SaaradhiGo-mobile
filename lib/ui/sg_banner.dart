@@ -13,6 +13,9 @@ import 'sg_tokens.dart';
 /// How long a banner stays.
 const kSgBannerDuration = Duration(seconds: 3);
 
+/// A banner with an action ("Open settings") stays long enough to reach it.
+const kSgBannerActionDuration = Duration(seconds: 8);
+
 /// Space from the top edge to the banner's top (below the status bar).
 const double kSgBannerTopGap = 8;
 
@@ -30,6 +33,8 @@ void showSgBanner(
   String text, {
   bool error = false,
   bool success = false,
+  String? actionLabel,
+  VoidCallback? onAction,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
@@ -39,7 +44,16 @@ void showSgBanner(
     ..showSnackBar(
       SnackBar(
         key: const Key('sg_banner'),
-        duration: kSgBannerDuration,
+        duration: onAction == null
+            ? kSgBannerDuration
+            : kSgBannerActionDuration,
+        action: (onAction == null || actionLabel == null)
+            ? null
+            : SnackBarAction(
+                key: const Key('sg_banner_action'),
+                label: actionLabel,
+                onPressed: onAction,
+              ),
         behavior: SnackBarBehavior.floating,
         dismissDirection: DismissDirection.up,
         backgroundColor: error

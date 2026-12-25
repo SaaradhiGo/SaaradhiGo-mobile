@@ -1,6 +1,8 @@
 import '../../ui/appearance_settings.dart' show sgStrings;
+
 import 'package:flutter/material.dart';
 
+import '../../core/notifications/notification_permission.dart';
 import '../../core/notifications/notification_prefs.dart';
 import '../../services/notification_preferences_service.dart';
 import '../../services/token_store.dart';
@@ -41,8 +43,10 @@ class NotificationPreferencesScreen extends StatefulWidget {
 }
 
 class _NotificationPreferencesScreenState
-    extends State<NotificationPreferencesScreen> {
+    extends State<NotificationPreferencesScreen>
+    with WidgetsBindingObserver {
   NotificationPrefs? _prefs;
+  bool _phoneOff = false;
   bool _loading = true;
   bool _failed = false;
   String? _error;
@@ -57,7 +61,52 @@ class _NotificationPreferencesScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+    _checkPhone();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Back from Settings: show or hide the "off on this phone" card.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkPhone();
+  }
+
+  Future<void> _checkPhone() async {
+    bool allows = true;
+    try {
+      allows = await NotificationPermissionPrompt.osAllows();
+    } catch (_) {}
+    if (mounted && _phoneOff == allows) setState(() => _phoneOff = !allows);
+  }
+
+  Widget _phoneOffCard() {
+    final s = sgStrings(context);
+    return Card(
+      key: const Key('phone_notifications_off'),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.phoneNotificationsOff),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('open_notification_settings'),
+              onPressed: NotificationPermissionPrompt.openSettings,
+              child: Text(s.openSettings),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -145,9 +194,8 @@ class _NotificationPreferencesScreenState
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
               heading,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           if (note != null)
@@ -266,7 +314,9 @@ class _NotificationPreferencesScreenState
                 ),
               ),
             )
-          : ListView(children: _body(_prefs!)),
+          : ListView(
+              children: [if (_phoneOff) _phoneOffCard(), ..._body(_prefs!)],
+            ),
     );
   }
 }

@@ -330,6 +330,8 @@
   "@locationServicesOff": {"description": "needs native review"},
   "locationDenied": "లొకేషన్ అనుమతి లేదు.",
   "@locationDenied": {"description": "needs native review"},
+  "phoneNotificationsOff": "ఈ ఫోన్‌లో SaaradhiGo నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి, కాబట్టి రైడ్ అప్‌డేట్‌లు మోగవు.",
+  "openSettings": "సెట్టింగ్స్ తెరవండి",
   "locationDeniedForever": "లొకేషన్ అనుమతి శాశ్వతంగా నిరాకరించబడింది. సెట్టింగ్స్‌లో ఇవ్వండి.",
   "@locationDeniedForever": {"description": "needs native review"},
   "locationNotFound": "మీ స్థానం దొరకలేదు. పికప్ నమోదు చేయండి.",
