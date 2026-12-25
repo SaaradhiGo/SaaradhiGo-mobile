@@ -5,7 +5,8 @@
 /// used. QA and dev builds send both countries to the build's own host.
 ///
 /// An `api_base` is accepted only when it is https and its host is
-/// `saaradhigo.com`/`saaradhigo.in` or a subdomain of them; anything else is
+/// `saaradhigo.com` or a subdomain of it (round 17: saaradhigo.in was never
+/// ours); anything else is
 /// ignored and the built-in answer is used. The chosen country is persisted
 /// and kept until sign-out.
 library;
@@ -34,7 +35,7 @@ class MarketHost {
   final String callingCode;
 }
 
-/// True when [url] is https and its host is a saaradhigo.com / .in domain.
+/// True when [url] is https and its host is under saaradhigo.com.
 bool isAllowedApiBase(String? url) {
   if (url == null) return false;
   final uri = Uri.tryParse(url.trim());
@@ -42,7 +43,7 @@ bool isAllowedApiBase(String? url) {
   if (uri.hasPort && uri.port != 443) return false;
   if (uri.userInfo.isNotEmpty) return false;
   final host = uri.host.toLowerCase();
-  return host.endsWith('.saaradhigo.com') || host.endsWith('.saaradhigo.in');
+  return host.endsWith('.saaradhigo.com');
 }
 
 String _trimSlash(String s) => s.trim().replaceAll(RegExp(r'/+$'), '');
@@ -80,8 +81,8 @@ class MarketHosts {
   static const selectedKey = 'market_host_code_v1';
 
   static const productionFallback = <String, String>{
-    'IN': 'https://api.saaradhigo.in/api/v1',
-    'US': 'https://api.saaradhigo.com/api/v1',
+    'IN': 'https://api.saaradhigo.com/api/v1',
+    'US': 'https://api.us.saaradhigo.com/api/v1',
   };
 
   final http.Client? _client;
