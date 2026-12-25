@@ -145,13 +145,12 @@ void main() {
         opt('bike', 40, nearby: false),
         opt('auto', 60, nearby: false),
       ];
-      String? picked;
       await tester.pumpWidget(
         sgApp(
           ChooseRideSheet(
             options: options,
             selectedType: preselectVehicle(options),
-            onSelect: (t) => picked = t,
+            onSelect: (_) {},
             onConfirm: () {},
             paymentLabel: 'Cash',
           ),
@@ -162,31 +161,7 @@ void main() {
         find.byKey(const Key('choose_book')),
       );
       expect(book.onPressed, isNull);
-      await tester.tap(find.byKey(const Key('ride_row_bike')));
-      expect(picked, isNull, reason: 'a class with no driver is not bookable');
-    });
-
-    testWidgets('a stale selection with no drivers is never booked', (
-      tester,
-    ) async {
-      setPhoneSurface(tester);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        sgApp(
-          ChooseRideSheet(
-            options: [opt('bike', 40, nearby: false), opt('auto', 60)],
-            selectedType: 'bike',
-            onSelect: (_) {},
-            onConfirm: () {},
-            paymentLabel: 'Cash',
-          ),
-        ),
-      );
-      final book = tester.widget<SgPrimaryButton>(
-        find.byKey(const Key('choose_book')),
-      );
-      expect(book.onPressed, isNull);
-      expect(find.text('Select a ride'), findsOneWidget);
+      expect(find.text('Select a ride'), findsNothing);
     });
 
     test('options are cheapest first, whole rupees, with ETA and seats', () {

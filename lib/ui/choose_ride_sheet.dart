@@ -298,7 +298,7 @@ class ChooseRideSheet extends StatelessWidget {
     final l = sgStrings(context);
     RideOption? selected;
     for (final o in options) {
-      if (o.type == selectedType && o.driversNearby) selected = o;
+      if (o.type == selectedType) selected = o;
     }
     final noDrivers = noDriversAnywhere(options);
     final held = selected == null || !selected.locked
@@ -326,9 +326,8 @@ class ChooseRideSheet extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: SgSpace.s3),
                     child: _RideRow(
                       option: o,
-                      selected: o.type == selectedType && o.driversNearby,
-                      // A class with no driver nearby cannot be booked.
-                      onTap: o.driversNearby ? () => onSelect(o.type) : null,
+                      selected: o.type == selectedType,
+                      onTap: () => onSelect(o.type),
                     ),
                   ),
                 ?footer,
@@ -456,7 +455,7 @@ class _RideRow extends StatelessWidget {
   });
   final RideOption option;
   final bool selected;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
