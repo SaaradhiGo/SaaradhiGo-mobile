@@ -1075,6 +1075,22 @@ class AuthProvider extends ChangeNotifier {
     return true;
   }
 
+  /// The profile as the server has it now, with no spinner and no error on
+  /// screen: home calls this on arrival, so a photo or name changed elsewhere
+  /// shows without signing in again. A failure keeps what is stored.
+  Future<void> refreshProfileQuietly() async {
+    try {
+      final response = await _apiService.getProfile();
+      if (response == null) return;
+      if (_applyProfileFromUserPayload(_extractUserPayload(response))) {
+        await _persistProfileToPrefs();
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Quiet profile refresh failed: $e');
+    }
+  }
+
   Future<bool> fetchProfile() async {
     _setLoading(true);
     _setError(null);

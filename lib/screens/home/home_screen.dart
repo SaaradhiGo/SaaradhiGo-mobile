@@ -124,6 +124,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     context.read<NotificationProvider>().fetchNotifications();
     // A past trip still to pay shows the "Pay now" banner (17 Dec).
     context.read<UnpaidTripsProvider?>()?.refresh();
+    // Name and photo as the server has them now: a photo changed on another
+    // device or by support shows without signing in again (round 16).
+    unawaited(context.read<AuthProvider>().refreshProfileQuietly());
   }
 
   /// The guest signed in (from the booking or a menu item): load what an
