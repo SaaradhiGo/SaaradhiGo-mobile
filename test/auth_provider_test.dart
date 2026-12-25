@@ -54,8 +54,10 @@ class _FakeAuthApiClient implements AuthApiClient {
     String role,
   ) async => {'status': 'success'};
 
+  Map<String, dynamic>? profileResponse;
+
   @override
-  Future<Map<String, dynamic>?> getProfile() async => null;
+  Future<Map<String, dynamic>?> getProfile() async => profileResponse;
 
   @override
   Future<Map<String, dynamic>?> updateProfile({
@@ -763,4 +765,35 @@ void main() {
       );
     });
   });
+
+  test(
+    'home refresh shows a photo changed on another device (round 16)',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'profile_avatar_url': '/api/v1/auth/users/7/avatar/?v=old',
+      });
+      final api = _FakeAuthApiClient()
+        ..profileResponse = {
+          'data': {
+            'user': {
+              'full_name': 'Ananya Reddy',
+              'avatar': '/api/v1/auth/users/7/avatar/?v=new',
+            },
+          },
+        };
+      final provider = AuthProvider(apiService: api);
+      await provider.initializationFuture;
+      var notified = 0;
+      provider.addListener(() => notified++);
+      await provider.refreshProfileQuietly();
+      expect(provider.avatarUrl, '/api/v1/auth/users/7/avatar/?v=new');
+      expect(notified, greaterThan(0));
+      expect(provider.isLoading, isFalse);
+
+      api.profileResponse = null; // offline: keep what is stored, no error
+      await provider.refreshProfileQuietly();
+      expect(provider.avatarUrl, '/api/v1/auth/users/7/avatar/?v=new');
+      expect(provider.error, isNull);
+    },
+  );
 }
