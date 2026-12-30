@@ -1,0 +1,4 @@
+/* Permission text shown by iOS. Keep in step with Info.plist (English). */
+"NSCameraUsageDescription" = "మీరు ప్రొఫైల్ ఫోటో తీసుకునేందుకు SaaradhiGo కెమెరాను ఉపయోగిస్తుంది.";
+"NSLocationWhenInUseUsageDescription" = "పికప్ పాయింట్‌ను సెట్ చేయడానికి మరియు దగ్గరలోని డ్రైవర్లను చూపించడానికి SaaradhiGo మీ లొకేషన్‌ను ఉపయోగిస్తుంది.";
+"NSPhotoLibraryUsageDescription" = "మీరు ప్రొఫైల్ ఫోటోను ఎంచుకునేందుకు SaaradhiGo మీ ఫోటోలను ఉపయోగిస్తుంది.";

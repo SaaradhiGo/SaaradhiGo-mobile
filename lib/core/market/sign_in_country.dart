@@ -58,8 +58,8 @@ SignInCountry defaultSignInCountry({
 
 /// Looks up the country for a fresh install. The lookups are parameters so a
 /// test can answer without a phone; they default to the platform channel,
-/// which answers null where there is none (tests, iOS, web), so the device
-/// locale decides.
+/// which answers null where there is none (tests, web), so the device locale
+/// decides. On iOS (no SIM access) the SIM answer is the device's Region.
 Future<SignInCountry> resolveSignInCountry({
   Future<String?> Function() sim = readSimCountry,
   Future<String?> Function() network = readNetworkCountry,
@@ -74,7 +74,8 @@ Future<SignInCountry> resolveSignInCountry({
 const _channel = MethodChannel('saaradhigo/sim');
 
 /// The SIM's country (ISO, lower case from Android), or null when there is no
-/// SIM, no permission need, or no platform support (iOS, web, tests).
+/// SIM, no permission need, or no platform support (web, tests). On iOS, the
+/// device's Region setting (ios/Runner/DeviceCountry.swift).
 Future<String?> readSimCountry() => _read('simCountry');
 
 /// The mobile network's country, or null in the same cases.

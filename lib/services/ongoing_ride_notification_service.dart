@@ -15,6 +15,11 @@ class OngoingRideNotificationService {
 
     await NotificationHelper.initialize(channelId, channelName);
 
+    // Android only: this service exists to keep the ongoing-ride notification
+    // in a foreground service. iOS has no foreground services, and configuring
+    // it there would only start a second Flutter engine for nothing.
+    if (!Platform.isAndroid) return;
+
     // Initial setup for the background service
     final service = FlutterBackgroundService();
 
@@ -83,7 +88,7 @@ class OngoingRideNotificationService {
   }
 
   static Future<void> startService() async {
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     final service = FlutterBackgroundService();
     var isRunning = await service.isRunning();
@@ -93,7 +98,7 @@ class OngoingRideNotificationService {
   }
 
   static void stopService() {
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     final service = FlutterBackgroundService();
     service.invoke('stopService');
@@ -103,7 +108,7 @@ class OngoingRideNotificationService {
     required String title,
     required String content,
   }) {
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (kIsWeb || !Platform.isAndroid) return;
 
     final service = FlutterBackgroundService();
     service.invoke('update', {'title': title, 'content': content});

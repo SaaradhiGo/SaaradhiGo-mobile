@@ -443,6 +443,9 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
 
+    // At very large text (iOS accessibility sizes reach ~3x) a pinned footer
+    // fills the screen and hides the form; it scrolls with the form instead.
+    final pinFooter = MediaQuery.textScalerOf(context).scale(16) / 16 <= 1.5;
     return Scaffold(
       backgroundColor: SgColors.bg000,
       resizeToAvoidBottomInset: true,
@@ -699,11 +702,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ],
                         ),
+                        if (!pinFooter) bottomBar,
                       ],
                     ),
                   ),
                 ),
-                bottomBar,
+                if (pinFooter) bottomBar,
               ],
             ),
           ),
