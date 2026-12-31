@@ -33,3 +33,6 @@ Runner/GeneratedPluginRegistrant.*
 !default.pbxuser
 !default.perspectivev3
 Flutter/Maps.xcconfig
+
+# Firebase iOS config: kept out of git like android/app/google-services.json.
+Runner/GoogleService-Info.plist

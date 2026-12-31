@@ -37,7 +37,11 @@ class PushNotificationService {
       });
 
       // When app is launched from terminated state via a notification
-      RemoteMessage? initialMessage = await _messaging.getInitialMessage();
+      // Bounded: main() awaits this before the first frame; on older plugins under
+      // UIScene it never completed and the app sat on the splash (iOS round 1).
+      RemoteMessage? initialMessage = await _messaging
+          .getInitialMessage()
+          .timeout(const Duration(seconds: 3), onTimeout: () => null);
       if (initialMessage != null && initialMessage.data.isNotEmpty) {
         container
             .read(rideNotifierProvider.notifier)
