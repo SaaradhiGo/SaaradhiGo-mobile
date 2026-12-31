@@ -374,6 +374,14 @@ class _HistoryRideCardState extends State<HistoryRideCard> {
                   sgStrings(context).receiptTitle,
                   style: SgText.caption.copyWith(color: SgColors.gold500),
                 ),
+                const Spacer(),
+                // The finished trip's chat, to read.
+                TextButton.icon(
+                  key: Key('history_chat_${trip.id}'),
+                  onPressed: () => context.push('/chat/${trip.id}'),
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: Text(sgStrings(context).tripChatHistory),
+                ),
               ],
             ),
           ],

@@ -156,13 +156,7 @@ class NotificationProvider extends ChangeNotifier {
           );
           if (index != -1) {
             final n = _notifications[index];
-            _notifications[index] = NotificationModel(
-              id: n.id,
-              title: n.title,
-              message: n.message,
-              isRead: true,
-              createdAt: n.createdAt,
-            );
+            _notifications[index] = n.read();
             _updateUnreadCount();
             notifyListeners();
           }
@@ -182,17 +176,7 @@ class NotificationProvider extends ChangeNotifier {
         final success = await _notificationService.markAllAsRead(token);
         if (success) {
           // Update local state
-          _notifications = _notifications
-              .map(
-                (n) => NotificationModel(
-                  id: n.id,
-                  title: n.title,
-                  message: n.message,
-                  isRead: true,
-                  createdAt: n.createdAt,
-                ),
-              )
-              .toList();
+          _notifications = _notifications.map((n) => n.read()).toList();
           _unreadCount = 0;
           notifyListeners();
         }

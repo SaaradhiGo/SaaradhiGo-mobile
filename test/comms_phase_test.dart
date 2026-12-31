@@ -108,6 +108,8 @@ class _PrefsBackend {
 
 Future<void> _pumpPrefs(WidgetTester tester, _PrefsBackend backend) async {
   await _phone(tester);
+  // Tall enough to build every row below the consent wording.
+  await tester.binding.setSurfaceSize(const Size(412, 1300));
   await tester.pumpWidget(
     MaterialApp(
       home: NotificationPreferencesScreen(
@@ -297,6 +299,12 @@ void main() {
     testWidgets('WhatsApp has its own explicit opt-in toggle', (tester) async {
       final backend = _PrefsBackend();
       await _pumpPrefs(tester, backend);
+      // Below the offers and their consent wording (round 19).
+      await tester.scrollUntilVisible(
+        find.text('WhatsApp'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('WhatsApp'), findsOneWidget);
 
       await tester.drag(find.byType(ListView), const Offset(0, -2000));

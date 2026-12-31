@@ -298,6 +298,20 @@ class RideNotifier extends Notifier<RideState> {
 
   bool _disposed = false;
 
+  /// Asks `/ride/active/` again after the server could not be reached.
+  Timer? _recoveryRetry;
+  int _recoveryAttempts = 0;
+  static const _maxRecoveryAttempts = 6;
+
+  void _retryRecovery() {
+    if (_disposed || _recoveryAttempts >= _maxRecoveryAttempts) return;
+    _recoveryAttempts++;
+    _recoveryRetry?.cancel();
+    _recoveryRetry = Timer(Duration(seconds: 2 * _recoveryAttempts), () {
+      if (!_disposed) unawaited(loadInitialState());
+    });
+  }
+
   /// Drivers offered this search, per dispatch wave (`dispatch_progress`).
   /// Each wave offers only drivers not offered before in the same search, so
   /// the total asked is the sum. Keyed by wave so a repeated frame is not
@@ -444,6 +458,7 @@ class RideNotifier extends Notifier<RideState> {
     ref.onDispose(() {
       subscription.cancel();
       _cancelledOverlayTimer?.cancel();
+      _recoveryRetry?.cancel();
       _disposed = true;
     });
 
@@ -480,6 +495,14 @@ class RideNotifier extends Notifier<RideState> {
       return;
     }
 
+    // A booking the server has not acknowledged yet has no trip to ask about;
+    // /ride/active/ would answer "none" and wipe the search on screen.
+    if (state.status == RideStatus.searchingDriver &&
+        state.tripId == null &&
+        prefs.getString(_searchingTripKey) == null) {
+      return;
+    }
+
     // Every answer below is applied only if nothing live happened meanwhile.
     final gen = _generation;
 
@@ -488,6 +511,11 @@ class RideNotifier extends Notifier<RideState> {
       final rideService = ref.read(rideServiceProvider);
       final activeTripResponse = await rideService.fetchActiveTrip(token);
       if (_isStale(gen, 'Active-trip answer')) return;
+      if (activeTripResponse?['status'] == kActiveTripUnreachable) {
+        _retryRecovery();
+        return;
+      }
+      _recoveryAttempts = 0;
 
       // The trip the rider was searching for when the app closed. /ride/active/
       // also answers with the trip COMPLETED in the last hour, so a rider who
@@ -881,6 +909,8 @@ class RideNotifier extends Notifier<RideState> {
     // The on-trip arrival line ("Arriving about HH:MM").
     'started_at',
     'estimated_duration_min',
+    // Booked for someone else: "Riding: <name>".
+    'passenger_name',
   ];
 
   static void _mergeMoney(Map<String, dynamic> into, dynamic trip) {
@@ -938,6 +968,7 @@ class RideNotifier extends Notifier<RideState> {
     String? vehicleType,
     String? distance,
     String? duration,
+    String? passengerName,
   }) {
     _askedByWave.clear();
     _generation++;
@@ -950,7 +981,7 @@ class RideNotifier extends Notifier<RideState> {
       vehicleType: vehicleType,
       distance: distance,
       duration: duration,
-      rawResponse: {},
+      rawResponse: {'passenger_name': ?passengerName},
       clearSearchFailure: true,
       clearTripId: true,
     );

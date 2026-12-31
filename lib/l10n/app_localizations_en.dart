@@ -238,7 +238,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faresFromHere => 'Fares from here, right now';
 
   @override
-  String get fareLockLine => 'The fare you book is the fare you pay.';
+  String get fareLockLine =>
+      'Locked when you book. It changes only if your trip changes.';
 
   @override
   String get tapToSeeFares => 'Tap to see fares';
@@ -2338,6 +2339,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String tripCancellationFee(String amount) {
     return 'Cancellation fee $amount';
   }
+
+  @override
+  String get whosRiding => 'Who\'s riding?';
+
+  @override
+  String get ridingMe => 'Me';
+
+  @override
+  String get ridingSomeoneElse => 'Someone else';
+
+  @override
+  String get passengerNameLabel => 'Their name';
+
+  @override
+  String get passengerPhoneLabel => 'Their mobile number';
+
+  @override
+  String get passengerNameRequired => 'Enter their name.';
+
+  @override
+  String get passengerPhoneInvalid => 'Enter a 10-digit mobile number.';
+
+  @override
+  String ridingName(String name) {
+    return 'Riding: $name';
+  }
+
+  @override
+  String get chatNewMessage => 'New message from your driver';
+
+  @override
+  String get chatOpenAction => 'Open';
+
+  @override
+  String get tripChatHistory => 'Chat';
+
+  @override
+  String get chatReadOnlyNote => 'This trip has ended. You can read the chat.';
+
+  @override
+  String get tripDetailsTitle => 'Trip details';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

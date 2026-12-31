@@ -1,9 +1,10 @@
 /// In-app banners: small, one line, gone in a few seconds, one at a time.
 ///
 /// Round 7 (US tester round): banners were full SnackBars that stacked up and
-/// sat on top of the booking sheet. A banner now replaces the one showing, is
-/// one line with an ellipsis, and floats at the top of the screen, so it never
-/// covers the bottom sheet.
+/// sat on top of the booking sheet. A banner now replaces the one showing and
+/// floats at the top of the screen, so it never covers the bottom sheet.
+/// Round 19: the whole message is shown on as many lines as it needs (it was
+/// cut after one line: "Too many tries. Try again in an ...").
 library;
 
 import 'package:flutter/material.dart';
@@ -19,10 +20,39 @@ const kSgBannerActionDuration = Duration(seconds: 8);
 /// Space from the top edge to the banner's top (below the status bar).
 const double kSgBannerTopGap = 8;
 
-/// Height of a banner with an action: up to two lines, the action beside them.
-/// Round 16: an action banner was laid out for one line, the action wrapped
-/// under the text, and the taller banner grew up under the status bar.
+/// Height of a banner with an action, at least (the action sits beside the
+/// text). Round 16: an action banner was laid out for one line, the action
+/// wrapped under the text, and the taller banner grew up under the status bar.
 const double kSgBannerActionHeight = 72;
+
+/// How tall the banner holding [text] is, so it can be parked at the top and
+/// grow downwards rather than under the status bar.
+double sgBannerHeight(
+  BuildContext context,
+  String text, {
+  String? actionLabel,
+}) {
+  final media = MediaQuery.of(context);
+  final theme = Theme.of(context);
+  final style =
+      theme.snackBarTheme.contentTextStyle ??
+      theme.textTheme.bodyMedium ??
+      const TextStyle();
+  TextPainter paint(String s, double width) => TextPainter(
+    text: TextSpan(text: s, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: media.textScaler,
+  )..layout(maxWidth: width);
+  var width = media.size.width - 2 * 16 - 2 * 16;
+  if (actionLabel != null) {
+    width -= paint(actionLabel, media.size.width / 2).width + 40;
+  }
+  final painter = paint(text, width < 80 ? 80 : width);
+  final height = painter.height + 28;
+  painter.dispose();
+  final floor = actionLabel == null ? 48.0 : kSgBannerActionHeight;
+  return height < floor ? floor : height;
+}
 
 /// The bottom margin that parks a floating SnackBar at the top of a screen
 /// that is [screenHeight] tall with [topInset] of status bar.
@@ -84,14 +114,16 @@ void showSgBanner(
           sgBannerBottomMargin(
             media.size.height,
             media.padding.top,
-            bannerHeight: withAction ? kSgBannerActionHeight : 48,
+            bannerHeight: sgBannerHeight(
+              context,
+              text,
+              actionLabel: withAction ? actionLabel : null,
+            ),
             bottomInset: media.viewPadding.bottom,
           ),
         ),
         content: Text(
           text,
-          maxLines: withAction ? 2 : 1,
-          overflow: TextOverflow.ellipsis,
           style: (error || success)
               ? TextStyle(color: SgColors.onDanger)
               : null,

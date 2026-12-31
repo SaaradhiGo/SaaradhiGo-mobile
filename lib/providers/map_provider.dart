@@ -2,6 +2,8 @@ import 'dart:async';
 
 import '../services/card_hold_service.dart';
 import '../services/card_methods_service.dart';
+import '../core/passenger.dart';
+import '../utils/position.dart';
 import '../core/vehicle_classes.dart';
 
 import 'package:flutter/material.dart';
@@ -333,6 +335,23 @@ class MapProvider extends ChangeNotifier {
   bool get isRequestingRide =>
       container?.read(rideNotifierProvider).status ==
       RideStatus.searchingDriver;
+
+  /// Who the ride is for, when not the rider ("Who's riding?"); null is Me.
+  Passenger? passenger;
+
+  /// Where the phone is now, to tell whether the pickup is somewhere else.
+  Future<LatLng?> Function() riderPosition = () async {
+    try {
+      // The last fix answers at once; only without one is a new one awaited.
+      final p =
+          await Geolocator.getLastKnownPosition() ??
+          await currentOrLastKnownPosition(limit: const Duration(seconds: 4));
+      return p == null ? null : LatLng(p.latitude, p.longitude);
+    } catch (_) {
+      return null;
+    }
+  };
+
   dynamic get rideRequestResponse =>
       container?.read(rideNotifierProvider).rawResponse;
   LatLng? get driverLocation =>
@@ -743,6 +762,7 @@ class MapProvider extends ChangeNotifier {
     _dropLocation = null;
     _precisePickupLocation = null;
     _precisePickupAddress = null;
+    passenger = null;
     _polylineCoordinates = [];
     _distance = null;
     _duration = null;
@@ -942,6 +962,7 @@ class MapProvider extends ChangeNotifier {
           vehicleType: _selectedVehicleType,
           distance: _distance,
           duration: _duration,
+          passengerName: passenger?.name,
         );
 
     final prefs = await SharedPreferences.getInstance();
@@ -967,6 +988,8 @@ class MapProvider extends ChangeNotifier {
           promoCode: PromoSelection.instance.code,
           quoteId: quoteId,
           cardHoldId: cardHoldId,
+          passengerName: passenger?.name,
+          passengerPhone: passenger?.phone,
         );
   }
 

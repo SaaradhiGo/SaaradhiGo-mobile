@@ -12,6 +12,10 @@ import '../utils/log_redaction.dart';
 import 'ws_ticket.dart';
 import '../l10n/current_strings.dart';
 
+/// [RideService.fetchActiveTrip]'s answer when the server could not be asked:
+/// not the same as "no trip", so nothing is cleared on it.
+const kActiveTripUnreachable = 'unreachable';
+
 class RideService {
   /// `client` exists so tests can drive this class's own parsing and request
   /// bodies instead of re-describing them. Passing nothing behaves exactly
@@ -398,10 +402,10 @@ class RideService {
         // No active trip - this is expected
         return null;
       }
-      return null;
+      return const {'status': kActiveTripUnreachable};
     } catch (e) {
       debugPrint('Failed to fetch active trip: $e');
-      return null;
+      return const {'status': kActiveTripUnreachable};
     }
   }
 

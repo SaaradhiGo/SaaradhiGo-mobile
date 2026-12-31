@@ -187,7 +187,7 @@ void main() {
     ) async {
       setPhoneSurface(tester);
       addTearDown(tester.view.reset);
-      final fake = _FakeMap();
+      final fake = _FakeMap()..riderPosition = () async => null;
       final router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (_, _) => const PrecisePickupScreen()),

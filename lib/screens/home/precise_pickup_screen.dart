@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -17,7 +18,9 @@ import '../../widgets/fare_breakdown.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../ui/trip_widgets.dart';
-import '../../utils/geometry_utils.dart';
+import '../../core/market/market_config_store.dart';
+import '../../core/passenger.dart';
+import '../../ui/whos_riding_sheet.dart';
 import '../../ui/sg_banner.dart';
 
 /// The points the ticket's map is fitted to. The pickup pin is fixed at the
@@ -53,8 +56,9 @@ class PrecisePickupScreen extends StatefulWidget {
 }
 
 class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
-  LatLng? _snappedLocation;
-  LatLng? _centerLocation;
+  /// The point under the pin: wherever the rider has dragged the map to.
+  LatLng? _pin;
+  bool _asking = false;
   MapProvider? _mapProvider;
   bool _isNavigated = false;
 
@@ -77,8 +81,7 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       _mapProvider = context.read<MapProvider>();
       _mapProvider?.addListener(_handleStateChange);
 
-      _centerLocation = _mapProvider?.pickupLocation?.latLng;
-      _updateSnapping(_centerLocation);
+      _movePin(_mapProvider?.pickupLocation?.latLng);
 
       _handleStateChange(); // Initial check
     });
@@ -107,17 +110,44 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
     }
   }
 
-  void _updateSnapping(LatLng? center) {
+  void _movePin(LatLng? center) {
     if (center == null) return;
-    final mapProvider = context.read<MapProvider>();
-    final nearest = GeometryUtils.findNearestPointOnPolyline(
-      center,
-      mapProvider.polylineCoordinates,
-    );
-    setState(() {
-      _snappedLocation = nearest;
-      _centerLocation = center;
-    });
+    setState(() => _pin = center);
+  }
+
+  Future<void> _book(MapProvider mapProvider) async {
+    final pin = _pin;
+    if (pin == null || _asking) return;
+    _asking = true;
+    try {
+      // Somewhere other than where the rider is: who is the ride for?
+      // A phone that never answers must not stop the booking.
+      final me = await mapProvider.riderPosition().timeout(
+        const Duration(seconds: 6),
+        onTimeout: () => null,
+      );
+      if (!mounted) return;
+      if (pickupIsAway(pin, me)) {
+        final answer = await showWhosRidingSheet(
+          context,
+          countryCode: MarketConfigStore.instance.current.countryCode,
+        );
+        if (answer == null || !mounted) return;
+        mapProvider.passenger = answer.passenger;
+      } else {
+        mapProvider.passenger = null;
+      }
+      // USA: the locked fare is held on the card before anything is booked.
+      final problem = await mapProvider.holdCardIfNeeded();
+      if (!mounted) return;
+      if (problem == null) {
+        unawaited(context.push('/searching-driver'));
+      } else if (problem.isNotEmpty) {
+        showSgBanner(context, problem);
+      }
+    } finally {
+      _asking = false;
+    }
   }
 
   /// Zooms out once so the pickup and the drop are both on the map.
@@ -152,7 +182,7 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
   /// the booking carries is for exactly this pickup, so the ticket always
   /// shows the fare that will be booked.
   Future<void> _onIdle() async {
-    final at = _snappedLocation;
+    final at = _pin;
     final provider = _mapProvider;
     if (at == null || provider == null) return;
     if (_dragged) provider.setPrecisePickupLocation(at, address: _address);
@@ -195,7 +225,7 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
     final requoting =
         mapProvider.isLoadingRoute ||
         mapProvider.isLoadingFares ||
-        (_dragged && _snappedLocation != mapProvider.precisePickupLocation);
+        (_dragged && _pin != mapProvider.precisePickupLocation);
     final refresh = QuoteLockState.instance.pending;
     final String? notice;
     if (requoting) {
@@ -238,7 +268,7 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
                 onCameraMove: (camera) {
                   if (!camera.byGesture) return;
                   _dragged = true;
-                  _updateSnapping(camera.center);
+                  _movePin(camera.center);
                 },
                 onCameraIdle: _onIdle,
                 polylines: [
@@ -312,18 +342,9 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       ),
       // Only the fare on the ticket can be booked: nothing while
       // it is being re-quoted, or when there is no fare to show.
-      onConfirm: (_snappedLocation == null || requoting || chosen == null)
+      onConfirm: (_pin == null || requoting || chosen == null)
           ? null
-          : () async {
-              // USA: the locked fare is held on the card before anything is booked.
-              final problem = await mapProvider.holdCardIfNeeded();
-              if (!context.mounted) return;
-              if (problem == null) {
-                context.push('/searching-driver');
-              } else if (problem.isNotEmpty) {
-                showSgBanner(context, problem);
-              }
-            },
+          : () => _book(mapProvider),
     );
     // Tablet: the map on the left, the ticket as a 440 panel on the right.
     if (sgIsTablet(context)) {

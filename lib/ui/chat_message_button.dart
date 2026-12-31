@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../navigation/notification_routes.dart';
 import '../services/chat_service.dart';
 import 'sg_widgets.dart' show SgIcons;
 import 'trip_t2_widgets.dart';
@@ -63,7 +64,11 @@ class _ChatMessageButtonState extends State<ChatMessageButton> {
   Future<void> _refresh() async {
     if (_chatOpen || widget.tripId <= 0) return;
     final n = await _read();
-    if (mounted && !_chatOpen && n != _unread) setState(() => _unread = n);
+    if (mounted && !_chatOpen && n != _unread) {
+      // A new message while the chat is closed is also said on screen.
+      if (n > _unread) announceChatMessage(widget.tripId, context: context);
+      setState(() => _unread = n);
+    }
   }
 
   Future<void> _open() async {

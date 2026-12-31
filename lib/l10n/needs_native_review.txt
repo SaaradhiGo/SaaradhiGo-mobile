@@ -65,3 +65,8 @@ receiptTitle, receiptDownload, receiptSaved, receiptSaveFailed
 
 Round 13 (2026-12-24):
 tripCancelled, tripCancellationFee
+
+Round 19 (2026-12-31):
+whosRiding, ridingMe, ridingSomeoneElse, passengerNameLabel, passengerPhoneLabel,
+passengerNameRequired, passengerPhoneInvalid, ridingName, chatNewMessage,
+chatOpenAction, tripChatHistory, chatReadOnlyNote, tripDetailsTitle, fareLockLine

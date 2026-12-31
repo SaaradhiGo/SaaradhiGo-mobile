@@ -146,7 +146,7 @@
   "@searchDestination": {"description": "needs native review"},
   "faresFromHere": "Tarifas desde aquí, ahora mismo",
   "@faresFromHere": {"description": "needs native review"},
-  "fareLockLine": "La tarifa que reservas es la que pagas.",
+  "fareLockLine": "Se fija al reservar. Solo cambia si cambia tu viaje.",
   "@fareLockLine": {"description": "needs native review"},
   "tapToSeeFares": "Toca para ver tarifas",
   "@tapToSeeFares": {"description": "needs native review"},
@@ -1349,5 +1349,18 @@
   "tripCancelled": "Cancelado",
   "@tripCancelled": {"description": "needs native review"},
   "tripCancellationFee": "Cargo por cancelación {amount}",
-  "@tripCancellationFee": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}}
+  "@tripCancellationFee": {"description": "needs native review", "placeholders": {"amount": {"type": "String"}}},
+  "whosRiding": "¿Quién viaja?",
+  "ridingMe": "Yo",
+  "ridingSomeoneElse": "Otra persona",
+  "passengerNameLabel": "Su nombre",
+  "passengerPhoneLabel": "Su número de móvil",
+  "passengerNameRequired": "Escribe su nombre.",
+  "passengerPhoneInvalid": "Escribe un número de móvil de 10 dígitos.",
+  "ridingName": "Viaja: {name}",
+  "chatNewMessage": "Nuevo mensaje de tu conductor",
+  "chatOpenAction": "Abrir",
+  "tripChatHistory": "Chat",
+  "chatReadOnlyNote": "Este viaje terminó. Puedes leer el chat.",
+  "tripDetailsTitle": "Detalles del viaje"
 }

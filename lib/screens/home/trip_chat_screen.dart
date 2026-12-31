@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../navigation/chat_presence.dart';
 import '../../services/chat_log.dart';
 import '../../services/chat_service.dart';
 
@@ -22,7 +23,16 @@ import '../../l10n/current_strings.dart';
 class TripChatScreen extends StatefulWidget {
   final int tripId;
   final String myRole;
-  const TripChatScreen({super.key, required this.tripId, required this.myRole});
+
+  /// A finished trip's chat: the history, with no box to type in.
+  final bool readOnly;
+
+  const TripChatScreen({
+    super.key,
+    required this.tripId,
+    required this.myRole,
+    this.readOnly = false,
+  });
 
   @override
   State<TripChatScreen> createState() => _TripChatScreenState();
@@ -42,6 +52,7 @@ class _TripChatScreenState extends State<TripChatScreen> {
   @override
   void initState() {
     super.initState();
+    ChatPresence.open(widget.tripId);
     _bootstrap();
   }
 
@@ -52,15 +63,21 @@ class _TripChatScreenState extends State<TripChatScreen> {
       setState(() => _loading = false);
       return;
     }
-    final history = await _svc.fetchHistory(
-      tripId: widget.tripId,
-      token: _token!,
-    );
+    var history = const <Map<String, dynamic>>[];
+    try {
+      history = await _svc.fetchHistory(tripId: widget.tripId, token: _token!);
+    } catch (e) {
+      debugPrint('chat history failed: $e');
+    }
     if (!mounted) return;
     setState(() {
       _log.loadHistory(history);
       _loading = false;
     });
+    if (widget.readOnly) {
+      _scrollToBottom();
+      return;
+    }
     _sub = _svc.events.listen(_onEvent);
     _svc.connect(tripId: widget.tripId, token: _token!);
     _scrollToBottom();
@@ -133,6 +150,7 @@ class _TripChatScreenState extends State<TripChatScreen> {
 
   @override
   void dispose() {
+    ChatPresence.close(widget.tripId);
     _expiry?.cancel();
     _sub?.cancel();
     _svc.dispose();
@@ -193,44 +211,61 @@ class _TripChatScreenState extends State<TripChatScreen> {
                     },
                   ),
           ),
-          SafeArea(
-            top: false,
-            child: Container(
-              color: SgColors.bg200,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _ctrl,
-                      style: TextStyle(color: SgColors.ink),
-                      maxLines: 4,
-                      minLines: 1,
-                      decoration: InputDecoration(
-                        hintText: sgStrings(context).messageDriverHint,
-                        hintStyle: TextStyle(color: SgColors.inkMuted),
-                        filled: true,
-                        fillColor: SgColors.bg300,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
+          if (widget.readOnly)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  sgStrings(context).chatReadOnlyNote,
+                  key: const Key('chat_read_only'),
+                  textAlign: TextAlign.center,
+                  style: SgText.caption,
+                ),
+              ),
+            )
+          else
+            SafeArea(
+              top: false,
+              child: Container(
+                color: SgColors.bg200,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _ctrl,
+                        style: TextStyle(color: SgColors.ink),
+                        maxLines: 4,
+                        minLines: 1,
+                        decoration: InputDecoration(
+                          hintText: sgStrings(context).messageDriverHint,
+                          hintStyle: TextStyle(color: SgColors.inkMuted),
+                          filled: true,
+                          fillColor: SgColors.bg300,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(Icons.send, color: SgColors.goldText),
-                    onPressed: _send,
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: Icon(Icons.send, color: SgColors.goldText),
+                      onPressed: _send,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

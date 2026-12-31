@@ -90,6 +90,8 @@ class _Ws implements WebSocketService {
     String? promoCode,
     String? quoteId,
     int? cardHoldId,
+    String? passengerName,
+    String? passengerPhone,
   }) {
     booked++;
     bookedType = vehicleType;

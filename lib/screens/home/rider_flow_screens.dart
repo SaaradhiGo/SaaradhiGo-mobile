@@ -352,7 +352,11 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
   }
 
   void _startSearch() {
-    _mapProvider?.requestRide(context: context);
+    // Restored after a restart or resume: the trip is already booked, and
+    // asking again would book a second one.
+    if (_ride?.status != RideStatus.searchingDriver) {
+      _mapProvider?.requestRide(context: context);
+    }
     _elapsed
       ..reset()
       ..start();
@@ -848,6 +852,7 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
               meetLine: d.meetLine,
               status: arrived ? l.statusArrived : l.statusOnTheWay,
               fareLine: [
+                if (_ridingName(d.ride) case final who?) l.ridingName(who),
                 vehicleClassName(mapProvider.selectedVehicleType),
                 paymentMethodLabel(l, mapProvider.selectedPaymentMethod),
               ].where((s) => s.isNotEmpty).join(' \u00b7 '),
@@ -950,6 +955,12 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
       }
     });
   }
+}
+
+/// The name of the person riding, when the trip was booked for someone else.
+String? _ridingName(dynamic ride) {
+  final name = ride is Map ? ride['passenger_name']?.toString().trim() : null;
+  return name == null || name.isEmpty ? null : name;
 }
 
 /// Where the trip screen goes when the ride state says the trip has ended.
@@ -1255,7 +1266,13 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
                       label: l.viewSummary,
                       onPressed: () => context.push('/ride-summary'),
                     )
-                  : null,
+                  : _ridingName(ride) == null
+                  ? null
+                  : Text(
+                      l.ridingName(_ridingName(ride)!),
+                      key: const Key('riding_name'),
+                      style: SgText.body,
+                    ),
               // Share (the live link) and a masked Call; the safety sheet
               // POSTs /sos/, offers the emergency number and shares too.
               actions: [

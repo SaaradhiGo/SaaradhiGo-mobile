@@ -1,6 +1,8 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../navigation/notification_routes.dart';
 import '../state/ride_notifier.dart';
 import 'api_service.dart';
 
@@ -13,7 +15,9 @@ class PushNotificationService {
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('Got a message whilst in the foreground!');
 
-        if (message.data.isNotEmpty) {
+        if (message.data['event'] == kChatMessageEvent) {
+          announceChatMessage(int.tryParse('${message.data['trip_id']}') ?? 0);
+        } else if (message.data.isNotEmpty) {
           container
               .read(rideNotifierProvider.notifier)
               .updateFromNotification(message.data);
@@ -29,19 +33,16 @@ class PushNotificationService {
       // When app is opened from a notification
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         debugPrint('A new onMessageOpenedApp event was published!');
-        if (message.data.isNotEmpty) {
-          container
-              .read(rideNotifierProvider.notifier)
-              .updateFromNotification(message.data);
-        }
+        _openTapped(container, message.data);
       });
 
       // When app is launched from terminated state via a notification
       RemoteMessage? initialMessage = await _messaging.getInitialMessage();
       if (initialMessage != null && initialMessage.data.isNotEmpty) {
-        container
-            .read(rideNotifierProvider.notifier)
-            .updateFromNotification(initialMessage.data);
+        // The app is still starting: open once its first screen is up.
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _openTapped(container, initialMessage.data),
+        );
       }
 
       // Register the rotation with the server.
@@ -58,6 +59,23 @@ class PushNotificationService {
       });
     } catch (e) {
       debugPrint('Error initializing PushNotificationService: $e');
+    }
+  }
+
+  /// A notification was tapped: bring the ride state up to date, then open
+  /// the screen it is about.
+  static Future<void> _openTapped(
+    ProviderContainer container,
+    Map<String, dynamic> data,
+  ) async {
+    if (data.isEmpty) return;
+    final ride = container.read(rideNotifierProvider);
+    final activeTripId = ride.isActiveRide ? ride.tripId : null;
+    openPushedNotification(data, activeTripId: activeTripId);
+    if (data['event'] != kChatMessageEvent) {
+      await container
+          .read(rideNotifierProvider.notifier)
+          .updateFromNotification(data);
     }
   }
 

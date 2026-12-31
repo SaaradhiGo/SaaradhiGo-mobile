@@ -2,6 +2,8 @@ import '../../ui/appearance_settings.dart' show sgStrings;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
+import '../../navigation/notification_routes.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/models/notification_model.dart';
 
@@ -129,6 +131,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
             showDivider: row.dividerBelow,
             onTap: () {
               if (!notification.isRead) provider.markAsRead(notification.id);
+              final where = notificationLocation(
+                event: notification.event,
+                tripId: notification.tripId,
+              );
+              // Nothing to open: the list is the right screen already.
+              if (where != '/notifications') context.push(where);
             },
           );
         },

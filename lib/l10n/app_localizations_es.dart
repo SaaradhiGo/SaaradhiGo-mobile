@@ -239,7 +239,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get faresFromHere => 'Tarifas desde aquí, ahora mismo';
 
   @override
-  String get fareLockLine => 'La tarifa que reservas es la que pagas.';
+  String get fareLockLine =>
+      'Se fija al reservar. Solo cambia si cambia tu viaje.';
 
   @override
   String get tapToSeeFares => 'Toca para ver tarifas';
@@ -2349,4 +2350,46 @@ class AppLocalizationsEs extends AppLocalizations {
   String tripCancellationFee(String amount) {
     return 'Cargo por cancelación $amount';
   }
+
+  @override
+  String get whosRiding => '¿Quién viaja?';
+
+  @override
+  String get ridingMe => 'Yo';
+
+  @override
+  String get ridingSomeoneElse => 'Otra persona';
+
+  @override
+  String get passengerNameLabel => 'Su nombre';
+
+  @override
+  String get passengerPhoneLabel => 'Su número de móvil';
+
+  @override
+  String get passengerNameRequired => 'Escribe su nombre.';
+
+  @override
+  String get passengerPhoneInvalid =>
+      'Escribe un número de móvil de 10 dígitos.';
+
+  @override
+  String ridingName(String name) {
+    return 'Viaja: $name';
+  }
+
+  @override
+  String get chatNewMessage => 'Nuevo mensaje de tu conductor';
+
+  @override
+  String get chatOpenAction => 'Abrir';
+
+  @override
+  String get tripChatHistory => 'Chat';
+
+  @override
+  String get chatReadOnlyNote => 'Este viaje terminó. Puedes leer el chat.';
+
+  @override
+  String get tripDetailsTitle => 'Detalles del viaje';
 }
