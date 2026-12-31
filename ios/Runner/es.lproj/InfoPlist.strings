@@ -1,0 +1,4 @@
+/* Permission text shown by iOS. Keep in step with Info.plist (English). */
+"NSCameraUsageDescription" = "SaaradhiGo usa la cámara para que puedas tomar una foto de perfil.";
+"NSLocationWhenInUseUsageDescription" = "SaaradhiGo usa tu ubicación para fijar tu punto de recogida y mostrarte los conductores cercanos.";
+"NSPhotoLibraryUsageDescription" = "SaaradhiGo usa tus fotos para que puedas elegir una foto de perfil.";

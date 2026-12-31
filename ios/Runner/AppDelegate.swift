@@ -37,5 +37,17 @@ import UIKit
     channel.setMethodCallHandler { [weak self] call, result in
       if call.method == "hasKey" { result(self?.hasMapsKey ?? false) } else { result(FlutterMethodNotImplemented) }
     }
+    // Sign-in country hints (lib/core/market/sign_in_country.dart). iOS has no
+    // SIM country: "simCountry" answers with the device's Region setting.
+    FlutterMethodChannel(
+      name: "saaradhigo/sim",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler { call, result in
+      switch call.method {
+      case "simCountry": result(DeviceCountry.region())
+      case "networkCountry": result(DeviceCountry.network())
+      default: result(FlutterMethodNotImplemented)
+      }
+    }
   }
 }

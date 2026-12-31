@@ -83,6 +83,14 @@ class PushNotificationService {
       final settings = await _messaging.getNotificationSettings();
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
+        // iOS: FCM has no token until APNs has handed one to the app, and
+        // getToken() throws until then. Wait briefly for it.
+        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+          for (var i = 0; i < 20; i++) {
+            if (await _messaging.getAPNSToken() != null) break;
+            await Future<void>.delayed(const Duration(milliseconds: 250));
+          }
+        }
         String? token = await _messaging.getToken();
         // NOT the token. A push token is a credential: anyone holding it can
         // send this device notifications, and logcat is readable by adb and

@@ -9,10 +9,12 @@ class NotificationHelper {
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@drawable/ic_stat_notify');
     const DarwinInitializationSettings initializationSettingsDarwin =
+        // iOS: no prompt here. This runs at app start, before sign-in; the
+        // one notifications prompt is NotificationPermissionPrompt.askOnce.
         DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
         );
     const InitializationSettings initializationSettings =
         InitializationSettings(

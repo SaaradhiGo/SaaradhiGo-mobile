@@ -15,6 +15,8 @@
 //
 // Deleting them is a reasonable future change; doing it silently as part of a
 // lint cleanup is not, which is why this comment exists instead.
+import 'dart:math' as math;
+
 import '../../widgets/card_paid_panel.dart';
 import '../../ui/sg_layout.dart';
 import '../../core/pricing/quote_lock.dart';
@@ -2970,6 +2972,8 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
           // Tablet: the map on the left, the sheet as a 440 panel beside it.
           final tablet = sgIsTablet(context);
           final mapBottom = tablet ? 0.0 : widget.mapBottom;
+          // Clear of the top bar, which sits below the status bar / Dynamic Island.
+          final mapTop = math.max(96.0, MediaQuery.paddingOf(context).top + 72);
           final mapStack = Stack(
             children: [
               SgMap(
@@ -2978,7 +2982,7 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
                 markers: markers,
                 polylines: polylines,
                 // The sheet covers the lower part of the map.
-                padding: EdgeInsets.only(bottom: mapBottom, top: 96),
+                padding: EdgeInsets.only(bottom: mapBottom, top: mapTop),
                 onMapCreated: (c) {
                   _mapController = c;
                   _centredOn = null;
@@ -2989,7 +2993,7 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
               ),
               if (widget.pulse)
                 Positioned(
-                  top: 96,
+                  top: mapTop,
                   bottom: mapBottom,
                   left: 0,
                   right: 0,
