@@ -15,6 +15,7 @@
 //
 // Deleting them is a reasonable future change; doing it silently as part of a
 // lint cleanup is not, which is why this comment exists instead.
+import '../../core/passenger.dart';
 import 'dart:math' as math;
 
 import '../../widgets/card_paid_panel.dart';
@@ -218,6 +219,15 @@ SgLockedFareCard _lockedFare(MapProvider mp) {
   final fallback = raw is Map
       ? (raw['total_fare'] ?? raw['estimated_fare'])
       : null;
+  // The booked trip as the server has it (a restart or resume): its fare is
+  // the locked one; a quote asked for again since is not.
+  final booked = raw is Map && raw['estimated_fare'] != null
+      ? formatMoney(
+          raw['rider_payable'] ?? raw['estimated_fare'],
+          raw['currency'] as String?,
+          decimals: 0,
+        )
+      : null;
   return SgLockedFareCard(
     vehicleType: type,
     className: opt?.name ?? 'Saaradhi ${vehicleClassName(type)}',
@@ -226,6 +236,7 @@ SgLockedFareCard _lockedFare(MapProvider mp) {
       mp.destinationAddress,
     ),
     fareText:
+        booked ??
         opt?.fareText ??
         formatMoney(
           fallback,
@@ -852,7 +863,7 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
               meetLine: d.meetLine,
               status: arrived ? l.statusArrived : l.statusOnTheWay,
               fareLine: [
-                if (_ridingName(d.ride) case final who?) l.ridingName(who),
+                if (ridingNameOf(d.ride) case final who?) l.ridingName(who),
                 vehicleClassName(mapProvider.selectedVehicleType),
                 paymentMethodLabel(l, mapProvider.selectedPaymentMethod),
               ].where((s) => s.isNotEmpty).join(' \u00b7 '),
@@ -955,12 +966,6 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
       }
     });
   }
-}
-
-/// The name of the person riding, when the trip was booked for someone else.
-String? _ridingName(dynamic ride) {
-  final name = ride is Map ? ride['passenger_name']?.toString().trim() : null;
-  return name == null || name.isEmpty ? null : name;
 }
 
 /// Where the trip screen goes when the ride state says the trip has ended.
@@ -1266,10 +1271,10 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
                       label: l.viewSummary,
                       onPressed: () => context.push('/ride-summary'),
                     )
-                  : _ridingName(ride) == null
+                  : ridingNameOf(ride) == null
                   ? null
                   : Text(
-                      l.ridingName(_ridingName(ride)!),
+                      l.ridingName(ridingNameOf(ride)!),
                       key: const Key('riding_name'),
                       style: SgText.body,
                     ),
@@ -2759,6 +2764,9 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
     if (!mounted) return;
     final mapProvider = _mapProvider;
     if (mapProvider == null) return;
+    // A screen opened by a restart or resume takes the trip's places and
+    // class from the restored ride, or the map has nothing to fit.
+    if (!widget.searching) mapProvider.adoptRestoredTrip();
     _centreOnPickup();
 
     if (mapProvider.driverLocation != null && _animatedDriverLocation == null) {
@@ -2839,8 +2847,15 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final driver = mapProvider.driverLocation!;
+      // Driver and target on one spot (arrived): fitting them zoomed past the
+      // last map tiles and the map went blank.
+      if (const Distance().as(LengthUnit.Meter, driver, targetLocation) < 150) {
+        _mapController?.moveTo(targetLocation, zoom: 16);
+        return;
+      }
       _mapController?.fitPoints([
-        mapProvider.driverLocation!,
+        driver,
         targetLocation,
       ], padding: const EdgeInsets.symmetric(horizontal: 70, vertical: 180));
     });

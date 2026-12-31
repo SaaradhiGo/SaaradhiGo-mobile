@@ -911,6 +911,7 @@ class RideNotifier extends Notifier<RideState> {
     'estimated_duration_min',
     // Booked for someone else: "Riding: <name>".
     'passenger_name',
+    'passenger',
   ];
 
   static void _mergeMoney(Map<String, dynamic> into, dynamic trip) {

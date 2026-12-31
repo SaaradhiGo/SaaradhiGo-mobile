@@ -39,3 +39,16 @@ String? passengerPhoneE164(String input, String countryCode) {
   final ok = RegExp(india ? r'^[6-9]\d{9}$' : r'^[2-9]\d{9}$').hasMatch(digits);
   return ok ? '+$prefix$digits' : null;
 }
+
+/// The name of the person riding, when the trip was booked for someone else.
+/// Trip payloads carry `passenger: {name, has_phone}` (the number is never sent
+/// to an app); the app's own booking keeps `passenger_name`.
+String? ridingNameOf(dynamic trip) {
+  if (trip is! Map) return null;
+  final passenger = trip['passenger'];
+  final name =
+      ((passenger is Map ? passenger['name'] : null) ?? trip['passenger_name'])
+          ?.toString()
+          .trim();
+  return name == null || name.isEmpty ? null : name;
+}

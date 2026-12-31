@@ -96,6 +96,18 @@ class ChatService {
     return true;
   }
 
+  /// "I am on the chat screen": while these arrive the server sends no push for
+  /// this chat. Its presence lapses after 90 s without a frame.
+  void ping() => _action('ping');
+
+  /// The chat screen went to the background or was left.
+  void away() => _action('away');
+
+  void _action(String action) {
+    if (_channel == null || !_connected) return;
+    _channel!.sink.add(jsonEncode({'action': action}));
+  }
+
   void markRead() {
     if (_channel == null || !_connected) return;
     _channel!.sink.add(jsonEncode({'action': 'read_all'}));

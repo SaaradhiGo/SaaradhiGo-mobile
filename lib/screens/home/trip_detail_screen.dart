@@ -2,6 +2,7 @@
 /// chat (round 19: where a notification about a trip goes).
 library;
 
+import '../../core/passenger.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -191,8 +192,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         Text(text('destination_address'), style: SgText.body),
         const SizedBox(height: 16),
         if (driver.isNotEmpty) Text(driver, style: SgText.body),
-        if (text('passenger_name').isNotEmpty)
-          Text(l.ridingName(text('passenger_name')), style: SgText.body),
+        if (ridingNameOf(trip) case final name?)
+          Text(l.ridingName(name), style: SgText.body),
         const SizedBox(height: 24),
         if (status == 'completed') ...[
           SgPrimaryButton(
