@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:ui';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'notification_helper.dart';
 
 // The service isolate starts [onStart] from native code, which needs the class
@@ -12,6 +13,32 @@ class OngoingRideNotificationService {
   static const String channelId = 'ongoing_ride_channel';
   static const String channelName = 'Ongoing Ride Updates';
   static const int notificationId = 888;
+
+  /// The text to show, kept so the service isolate can put it up when it
+  /// starts: a message sent before it listens is lost (round 21).
+  static const titleKey = 'ride_notif_title';
+  static const contentKey = 'ride_notif_content';
+
+  static Future<void> _keep(String? title, String? content) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (title == null || content == null) {
+      await prefs.remove(titleKey);
+      await prefs.remove(contentKey);
+      return;
+    }
+    await prefs.setString(titleKey, title);
+    await prefs.setString(contentKey, content);
+  }
+
+  /// The kept text, or null when no ride is on.
+  @visibleForTesting
+  static Future<(String, String)?> keptText() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final title = prefs.getString(titleKey);
+    final content = prefs.getString(contentKey);
+    return title == null || content == null ? null : (title, content);
+  }
 
   static Future<void> initialize() async {
     if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
@@ -88,29 +115,54 @@ class OngoingRideNotificationService {
         }
       }
     });
+
+    // Put up the ride's text now; a service with no ride (restarted by
+    // Android after the ride ended) goes away instead of "Connecting...".
+    final kept = await keptText();
+    if (kept == null) {
+      await service.stopSelf();
+      return;
+    }
+    if (service is AndroidServiceInstance) {
+      await NotificationHelper.showNotification(
+        notificationId,
+        kept.$1,
+        kept.$2,
+        channelId,
+        channelName,
+      );
+    }
   }
 
-  static Future<void> startService() async {
+  static Future<void> startService({
+    required String title,
+    required String content,
+  }) async {
+    await _keep(title, content);
     if (kIsWeb || !Platform.isAndroid) return;
 
     final service = FlutterBackgroundService();
     var isRunning = await service.isRunning();
     if (!isRunning) {
       await service.startService();
+    } else {
+      service.invoke('update', {'title': title, 'content': content});
     }
   }
 
-  static void stopService() {
+  static Future<void> stopService() async {
+    await _keep(null, null);
     if (kIsWeb || !Platform.isAndroid) return;
 
     final service = FlutterBackgroundService();
     service.invoke('stopService');
   }
 
-  static void updateNotification({
+  static Future<void> updateNotification({
     required String title,
     required String content,
-  }) {
+  }) async {
+    await _keep(title, content);
     if (kIsWeb || !Platform.isAndroid) return;
 
     final service = FlutterBackgroundService();

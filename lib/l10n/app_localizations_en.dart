@@ -2401,6 +2401,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingLine => 'Waiting';
+
+  @override
+  String get cancelledByDriverNotice =>
+      'Your driver cancelled. We\'re not charging you.';
+
+  @override
+  String get cancelledNoShowNotice =>
+      'The driver marked you as a no-show. We\'re not charging you.';
+
+  @override
+  String cancelledNoShowFee(String fee) {
+    return 'The driver marked you as a no-show. A $fee fee applies.';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -2431,4 +2444,8 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get tripCancelled => 'Canceled';
+
+  @override
+  String get cancelledByDriverNotice =>
+      'Your driver canceled. We\'re not charging you.';
 }

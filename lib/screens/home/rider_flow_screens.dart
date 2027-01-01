@@ -815,12 +815,7 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
         _isNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && context.mounted) {
-            showSgBanner(
-              context,
-              isOpsCancelled(response)
-                  ? sgStringsNow().opsCancelledNotice
-                  : sgStringsNow().msgRideCancelledByDriver,
-            );
+            // Who cancelled is said by the notice that stays up (main).
             context.go('/home');
           }
         });
@@ -890,7 +885,7 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
               fareLine: [
                 if (ridingNameOf(d.ride) case final who?) l.ridingName(who),
                 vehicleClassName(mapProvider.selectedVehicleType),
-                paymentMethodLabel(l, mapProvider.selectedPaymentMethod),
+                paymentMethodLabel(l, mapProvider.tripPaymentMethod),
               ].where((s) => s.isNotEmpty).join(' \u00b7 '),
               fareText: fare.fareText,
               lockedLabel: locked ? l.locked : null,
@@ -1146,12 +1141,7 @@ class _FullMapTrackingScreenState extends State<FullMapTrackingScreen> {
         _isNavigated = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && context.mounted) {
-            showSgBanner(
-              context,
-              isOpsCancelled(response)
-                  ? sgStringsNow().opsCancelledNotice
-                  : sgStringsNow().msgRideCancelled,
-            );
+            // Who cancelled is said by the notice that stays up (main).
             context.go('/home');
           }
         });
@@ -1548,7 +1538,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     super.initState();
     // The method chosen at booking, never a wallet that may be empty.
     _selectedPaymentMethod =
-        context.read<MapProvider>().selectedPaymentMethod == 'cash'
+        context.read<MapProvider>().tripPaymentMethod == 'cash'
         ? 'cash'
         : 'upi_card';
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1569,7 +1559,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       _durationText = null;
       _payMethod =
           (raw is Map ? raw['payment_method'] : null)?.toString() ??
-          mp.selectedPaymentMethod;
+          mp.tripPaymentMethod;
       _cashSub = mp.container?.listen<RideState>(rideNotifierProvider, (
         _,
         next,
@@ -2472,7 +2462,16 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
           ),
           iconColor: SgColors.goldText,
           collapsedIconColor: SgColors.goldText,
-          children: [breakdown],
+          // The issued receipt's own lines; the total card until there are any.
+          children: [
+            if (_invoice != null && _invoice!.lines.isNotEmpty)
+              InvoiceLines(
+                key: const Key('receipt_how_lines'),
+                invoice: _invoice!,
+              )
+            else
+              breakdown,
+          ],
         ),
       ),
     ];

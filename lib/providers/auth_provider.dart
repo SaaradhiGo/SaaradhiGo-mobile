@@ -1,5 +1,6 @@
 import '../core/api_image.dart';
 import '../core/guest_session.dart';
+import '../services/session_events.dart';
 import 'dart:async';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -1117,6 +1118,7 @@ class AuthProvider extends ChangeNotifier {
     _setLoading(true);
     _setError(null);
     GuestSession.instance.leave();
+    SessionEvents.emitSignedOut();
     _signUpSessionPhone = null;
     _signUpProof = null;
     _accountCreated = null;

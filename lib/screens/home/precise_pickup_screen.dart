@@ -10,6 +10,7 @@ import '../../core/pricing/quote_lock.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../providers/map_provider.dart';
+import '../../services/fare_service.dart' show outsideAreaName;
 import '../../core/vehicle_classes.dart';
 import '../../ui/appearance_settings.dart' show sgStrings;
 import '../../ui/booking_widgets.dart';
@@ -236,6 +237,15 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       notice = refresh.reason == QuoteChangeReason.moved
           ? l.fareUpdatedPickupChanged(chosen.fareText)
           : l.fareUpdatedTimePassed(chosen.fareText);
+    } else if (options.isEmpty && mapProvider.pickupLocation != null) {
+      // No fare to show: say why, never a blank ticket (round 21).
+      final outside = mapProvider.outsideArea;
+      final area = outsideAreaName(outside);
+      notice = outside == null
+          ? l.faresUnavailable
+          : area == null
+          ? l.pickupOutsideArea
+          : '${l.pickupOutsideArea} ($area)';
     } else {
       notice = null;
     }

@@ -2413,4 +2413,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get waitingLine => 'Espera';
+
+  @override
+  String get cancelledByDriverNotice =>
+      'Tu conductor canceló. No te cobramos nada.';
+
+  @override
+  String get cancelledNoShowNotice =>
+      'El conductor indicó que no te presentaste. No te cobramos nada.';
+
+  @override
+  String cancelledNoShowFee(String fee) {
+    return 'El conductor indicó que no te presentaste. Se aplica un cargo de $fee.';
+  }
 }

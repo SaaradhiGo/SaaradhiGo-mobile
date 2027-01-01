@@ -1,3 +1,4 @@
+import 'core/cancel_notice.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
@@ -545,14 +546,21 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                               // the home header's theme and language buttons).
                               // Not on the receipt itself, which says the same.
                               ListenableBuilder(
-                                listenable: router.routerDelegate,
+                                listenable: Listenable.merge([
+                                  router.routerDelegate,
+                                  CancelNoticeState.instance,
+                                ]),
                                 // One shape always (a Column), so the router's
                                 // navigator never moves in the tree.
                                 builder: (context, _) {
                                   final show = pending && !_onReceipt(router);
                                   final showOwed = !show && owed != null;
+                                  final cancel =
+                                      CancelNoticeState.instance.value;
                                   return Column(
                                     children: [
+                                      if (cancel != null)
+                                        CancelNoticeBanner(cancel),
                                       if (show)
                                         PaymentPendingBanner(
                                           onOpen: () =>
@@ -575,7 +583,10 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
                                       Expanded(
                                         child: MediaQuery.removePadding(
                                           context: context,
-                                          removeTop: show || showOwed,
+                                          removeTop:
+                                              show ||
+                                              showOwed ||
+                                              cancel != null,
                                           child: child,
                                         ),
                                       ),

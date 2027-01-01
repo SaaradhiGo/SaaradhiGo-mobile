@@ -729,7 +729,8 @@ class _HomeTab extends StatelessWidget {
         pickupName: pickupController.text.isNotEmpty
             ? pickupController.text
             : sgStrings(context).currentLocation,
-        presetPickup: currentPosition,
+        // A pickup the rider chose stays; the phone's position only when none.
+        presetPickup: provider.pickupLocation?.latLng ?? currentPosition,
         dropPlaceId: dropPlaceId,
         dropName: dropName,
       );

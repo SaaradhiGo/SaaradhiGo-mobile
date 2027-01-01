@@ -24,4 +24,12 @@ class SessionEvents {
   static Stream<void> get expired => _expired.stream;
 
   static void emitExpired() => _expired.add(null);
+
+  static final StreamController<void> _signedOut =
+      StreamController<void>.broadcast(sync: true);
+
+  /// Fired when the account signs out, so screens drop what they hold of it.
+  static Stream<void> get signedOut => _signedOut.stream;
+
+  static void emitSignedOut() => _signedOut.add(null);
 }
