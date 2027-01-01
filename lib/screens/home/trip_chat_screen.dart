@@ -62,6 +62,13 @@ class _TripChatScreenState extends State<TripChatScreen>
   void initState() {
     super.initState();
     ChatPresence.open(widget.tripId);
+    // Round 21: a "New message" banner shown just before this chat opened
+    // (a push tap) must not stay over it.
+    if (ChatPresence.recentlyAnnounced(widget.tripId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      });
+    }
     WidgetsBinding.instance.addObserver(this);
     _bootstrap();
   }
