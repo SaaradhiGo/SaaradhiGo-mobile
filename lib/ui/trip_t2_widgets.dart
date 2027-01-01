@@ -597,6 +597,9 @@ class ArrivalEstimate {
     final elapsed = now.difference(startedAt);
     final ratio = elapsed.inSeconds / total.inSeconds;
     final left = at.difference(now);
+    // More than a day either way is a wrong clock or stale data: no estimate
+    // rather than "32248 min left".
+    if (left.inHours.abs() >= 24) return null;
     return ArrivalEstimate(
       at: at,
       minutesLeft: left.isNegative ? null : (left.inSeconds / 60).ceil(),

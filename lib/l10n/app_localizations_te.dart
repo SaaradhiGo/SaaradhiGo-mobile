@@ -2402,4 +2402,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String cancelledNoShowFee(String fee) {
     return 'మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. $fee ఛార్జీ వర్తిస్తుంది.';
   }
+
+  @override
+  String earlierCancelFee(String amount) {
+    return 'మునుపటి ట్రిప్ రద్దు రుసుము $amount అదనం';
+  }
 }

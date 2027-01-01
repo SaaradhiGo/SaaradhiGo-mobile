@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../ui/cancel_confirm.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_layout.dart';
 import 'package:latlong2/latlong.dart';
@@ -327,9 +328,14 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       buttonLabel: l.confirmAndBook,
       notice: notice,
       // USA: Stripe's sheet saves the card next (18 Dec, owner).
-      footnote: mapProvider.needsCardHold
-          ? '${l.cardSetupNotCharged} ${l.savedCardMayBeCharged}'
-          : null,
+      footnote: switch ([
+        ?cancellationDueLine(estimate, l),
+        if (mapProvider.needsCardHold)
+          '${l.cardSetupNotCharged} ${l.savedCardMayBeCharged}',
+      ]) {
+        [] => null,
+        final lines => lines.join('\n'),
+      },
       ticket: FareTicket(
         eyebrow: l.fareTicket,
         vehicleType: mapProvider.selectedVehicleType,

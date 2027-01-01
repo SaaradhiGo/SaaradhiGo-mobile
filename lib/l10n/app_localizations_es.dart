@@ -2426,4 +2426,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String cancelledNoShowFee(String fee) {
     return 'El conductor indicó que no te presentaste. Se aplica un cargo de $fee.';
   }
+
+  @override
+  String earlierCancelFee(String amount) {
+    return 'Más $amount de cargo por cancelación de un viaje anterior';
+  }
 }

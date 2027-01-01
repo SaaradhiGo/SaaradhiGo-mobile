@@ -1378,5 +1378,6 @@
   "cancelledNoShowNotice": "El conductor indicó que no te presentaste. No te cobramos nada.",
   "@cancelledNoShowNotice": {"description": "needs native review"},
   "cancelledNoShowFee": "El conductor indicó que no te presentaste. Se aplica un cargo de {fee}.",
-  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}}
+  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}},
+  "earlierCancelFee": "Más {amount} de cargo por cancelación de un viaje anterior"
 }

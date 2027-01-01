@@ -2414,6 +2414,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String cancelledNoShowFee(String fee) {
     return 'The driver marked you as a no-show. A $fee fee applies.';
   }
+
+  @override
+  String earlierCancelFee(String amount) {
+    return 'Plus $amount cancellation fee from an earlier trip';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).

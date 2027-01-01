@@ -1393,5 +1393,7 @@
   "cancelledNoShowNotice": "ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। आपसे कोई शुल्क नहीं लिया जा रहा।",
   "@cancelledNoShowNotice": {"description": "needs native review"},
   "cancelledNoShowFee": "ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। {fee} शुल्क लागू है।",
-  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}}
+  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}},
+  "earlierCancelFee": "साथ में पिछली यात्रा का {amount} रद्दीकरण शुल्क",
+  "@earlierCancelFee": {"description": "needs native review"}
 }

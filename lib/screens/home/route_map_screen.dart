@@ -5,6 +5,7 @@ import '../../navigation/auth_gate.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../ui/cancel_confirm.dart';
 import '../../ui/sg_layout.dart';
 
 import 'package:latlong2/latlong.dart';
@@ -28,7 +29,6 @@ import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
 import '../../services/fare_service.dart' show outsideAreaName;
-import '../../l10n/current_strings.dart';
 
 class RouteMapScreen extends StatefulWidget {
   const RouteMapScreen({super.key});
@@ -324,9 +324,6 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
           final initialCenter = tempCenter ?? const LatLng(17.385044, 78.4867);
           final initialZoom = (tempCenter != null) ? 14.0 : 2.0;
 
-          final bool hasTripDetails =
-              mapProvider.distance != null && mapProvider.duration != null;
-
           if (mapProvider.isLoadingRoute) {
             return Scaffold(
               backgroundColor: SgColors.bg000,
@@ -346,149 +343,122 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             );
           }
 
-          return PopScope(
-            canPop: true,
-            onPopInvokedWithResult: (didPop, result) async {
-              if (didPop) return;
-              if (hasTripDetails) {
-                final shouldPop = await _showCancelConfirmation(context);
-                if (!shouldPop && context.mounted) {
-                  // User cancelled, prevent navigation
-                  return;
-                }
-              }
-              // Allow navigation to proceed
-              if (context.mounted) {
-                context.pop();
-              }
-            },
-            child: _splitOrColumn(
-              context,
-              strip: (tablet) => SizedBox(
-                // A short route strip; the fares are the screen.
-                height: tablet
-                    ? null
-                    : MediaQuery.of(context).size.height * 0.32,
-                child: Stack(
-                  children: [
-                    // Ensure FlutterMap has explicit constraints to prevent "render box with no size" errors
-                    Positioned.fill(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          // Provide fallback if constraints are zero (shouldn't happen but defensive)
-                          if (constraints.maxWidth <= 0 ||
-                              constraints.maxHeight <= 0) {
-                            return Container(
-                              color: SgColors.bg000,
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: SgColors.gold500,
-                                ),
+          // Nothing is booked yet, so Back just goes back.
+          return _splitOrColumn(
+            context,
+            strip: (tablet) => SizedBox(
+              // A short route strip; the fares are the screen.
+              height: tablet ? null : MediaQuery.of(context).size.height * 0.32,
+              child: Stack(
+                children: [
+                  // Ensure FlutterMap has explicit constraints to prevent "render box with no size" errors
+                  Positioned.fill(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Provide fallback if constraints are zero (shouldn't happen but defensive)
+                        if (constraints.maxWidth <= 0 ||
+                            constraints.maxHeight <= 0) {
+                          return Container(
+                            color: SgColors.bg000,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: SgColors.gold500,
                               ),
-                            );
-                          }
+                            ),
+                          );
+                        }
 
-                          try {
-                            return SgMap(
-                              initialCenter: initialCenter,
-                              initialZoom: initialZoom,
-                              markers: markers,
-                              polylines: polylines,
-                              // 17 Nov: the SDK pads every side by the largest inset, so a
-                              // 96dp top inset left the short strip ~27dp for the route and
-                              // the pins nearly touched. Keep the insets small.
-                              fitPadding: EdgeInsets.fromLTRB(
-                                24,
-                                MediaQuery.of(context).padding.top + 16,
-                                24,
-                                24,
+                        try {
+                          return SgMap(
+                            initialCenter: initialCenter,
+                            initialZoom: initialZoom,
+                            markers: markers,
+                            polylines: polylines,
+                            // 17 Nov: the SDK pads every side by the largest inset, so a
+                            // 96dp top inset left the short strip ~27dp for the route and
+                            // the pins nearly touched. Keep the insets small.
+                            fitPadding: EdgeInsets.fromLTRB(
+                              24,
+                              MediaQuery.of(context).padding.top + 16,
+                              24,
+                              24,
+                            ),
+                            onMapCreated: (c) {
+                              _mapController = c;
+                              _fitBoundsIfNeeded(mapProvider);
+                            },
+                          );
+                        } catch (e, stackTrace) {
+                          debugPrint('FlutterMap rendering error: $e');
+                          debugPrint('Stack trace: $stackTrace');
+                          // Fallback UI when map fails to render
+                          return Container(
+                            color: SgColors.bg000,
+                            child: Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    color: SgColors.goldText,
+                                    size: 64,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    sgStrings(context).mapUnavailable,
+                                    style: TextStyle(
+                                      color: SgColors.ink,
+                                      fontSize: SgText.sizeTitle,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    sgStrings(context).checkConnection,
+                                    style: TextStyle(
+                                      color: SgColors.inkMuted,
+                                      fontSize: SgText.sizeSmall,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      // Try to reload the map
+                                      if (mounted) {
+                                        setState(() {});
+                                      }
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: SgColors.gold500,
+                                      foregroundColor: SgColors.onGold,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                        vertical: 12,
+                                      ),
+                                    ),
+                                    child: Text(sgStrings(context).retry),
+                                  ),
+                                ],
                               ),
-                              onMapCreated: (c) {
-                                _mapController = c;
-                                _fitBoundsIfNeeded(mapProvider);
-                              },
-                            );
-                          } catch (e, stackTrace) {
-                            debugPrint('FlutterMap rendering error: $e');
-                            debugPrint('Stack trace: $stackTrace');
-                            // Fallback UI when map fails to render
-                            return Container(
-                              color: SgColors.bg000,
-                              child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.error_outline,
-                                      color: SgColors.goldText,
-                                      size: 64,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      sgStrings(context).mapUnavailable,
-                                      style: TextStyle(
-                                        color: SgColors.ink,
-                                        fontSize: SgText.sizeTitle,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      sgStrings(context).checkConnection,
-                                      style: TextStyle(
-                                        color: SgColors.inkMuted,
-                                        fontSize: SgText.sizeSmall,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        // Try to reload the map
-                                        if (mounted) {
-                                          setState(() {});
-                                        }
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: SgColors.gold500,
-                                        foregroundColor: SgColors.onGold,
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 24,
-                                          vertical: 12,
-                                        ),
-                                      ),
-                                      child: Text(sgStrings(context).retry),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
+                            ),
+                          );
+                        }
+                      },
                     ),
-                    Positioned(
-                      top: MediaQuery.of(context).padding.top + SgSpace.s2,
-                      left: SgSpace.s4,
-                      child: SgMapButton(
-                        icon: SgIcons.back,
-                        label: sgStrings(context).back,
-                        onTap: () async {
-                          if (hasTripDetails) {
-                            final shouldPop = await _showCancelConfirmation(
-                              context,
-                            );
-                            if (shouldPop && context.mounted) context.pop();
-                          } else {
-                            context.pop();
-                          }
-                        },
-                      ),
+                  ),
+                  Positioned(
+                    top: MediaQuery.of(context).padding.top + SgSpace.s2,
+                    left: SgSpace.s4,
+                    child: SgMapButton(
+                      icon: SgIcons.back,
+                      label: sgStrings(context).back,
+                      onTap: () => context.pop(),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              sheet: _buildSheet(mapProvider),
             ),
+            sheet: _buildSheet(mapProvider),
           );
         },
       ),
@@ -573,12 +543,7 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
             SizedBox(height: SgSpace.s4),
             SgPrimaryButton(
               label: sgStrings(context).retry,
-              onPressed: () {
-                if (provider.pickupLocation != null &&
-                    provider.dropLocation != null) {
-                  provider.fetchFareEstimates();
-                }
-              },
+              onPressed: provider.retryFares,
             ),
           ],
         ),
@@ -612,6 +577,10 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
         provider.destinationAddress,
       ),
       paymentLabel: bookingPaymentLabel(sgStrings(context), payment),
+      dueLine: cancellationDueLine(
+        provider.fareEstimates[chosen],
+        sgStrings(context),
+      ),
       onChangePayment: () => showPaymentPicker(context, provider),
       onPriceDetails: () =>
           showFareBreakdownSheet(context, provider.fareEstimates[chosen]),
@@ -664,43 +633,5 @@ class _RouteMapScreenState extends State<RouteMapScreen> {
         ],
       ),
     );
-  }
-
-  Future<bool> _showCancelConfirmation(BuildContext context) async {
-    return await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: SgColors.bg200,
-            title: Text(
-              sgStringsNow().ltCancelTripQ,
-              style: TextStyle(
-                fontSize: SgText.sizeTitle,
-                color: SgColors.ink,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            content: Text(
-              sgStrings(context).cancelGoBack,
-              style: TextStyle(color: SgColors.inkMuted),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(
-                  sgStringsNow().ltKeepGoing,
-                  style: TextStyle(color: SgColors.goldText),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(
-                  sgStrings(context).cancel,
-                  style: TextStyle(color: SgColors.danger),
-                ),
-              ),
-            ],
-          ),
-        ) ??
-        false;
   }
 }

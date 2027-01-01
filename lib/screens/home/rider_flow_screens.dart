@@ -101,7 +101,14 @@ Future<bool> _cancelRideAndReport(BuildContext context) async {
     // 16 Nov: a booked trip is never cancelled on one tap; the rider sees what it costs first.
     final cost = await fetchCancelCost(provider.tripId!);
     if (!context.mounted) return false;
-    if (!await confirmCancelTrip(context, cost)) return false;
+    if (!await confirmCancelTrip(
+      context,
+      cost,
+      reason: reason,
+      reachedPickup: provider.driverReachedPickup,
+    )) {
+      return false;
+    }
     if (!context.mounted) return false;
   }
   final confirmed = await provider.cancelRideRequest(reason: reason);

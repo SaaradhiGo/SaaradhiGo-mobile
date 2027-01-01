@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../services/notification_service.dart';
+import '../services/session_events.dart';
 import '../services/token_store.dart';
 import '../services/models/notification_model.dart';
 import '../l10n/current_strings.dart';
@@ -13,7 +16,31 @@ class NotificationProvider extends ChangeNotifier {
     NotificationService? notificationService,
     ApiService? apiService,
   }) : _notificationService = notificationService ?? NotificationService(),
-       _apiService = apiService ?? ApiService();
+       _apiService = apiService ?? ApiService() {
+    _signedOut = SessionEvents.signedOut.listen((_) => clear());
+  }
+
+  StreamSubscription<void>? _signedOut;
+
+  /// Bumped on sign-out, so a fetch still in flight is dropped.
+  int _generation = 0;
+
+  /// Forgets the signed-out account's notifications and badge.
+  void clear() {
+    _generation++;
+    _notifications = [];
+    _unreadCount = 0;
+    _currentPage = 1;
+    _hasNextPage = false;
+    _error = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _signedOut?.cancel();
+    super.dispose();
+  }
 
   final ApiService _apiService;
 
@@ -59,6 +86,7 @@ class NotificationProvider extends ChangeNotifier {
       _isFetchingMore = true;
     }
     notifyListeners();
+    final generation = _generation;
 
     try {
       // TokenStore, not a raw SharedPreferences read. The prefs copy is a
@@ -96,6 +124,7 @@ class NotificationProvider extends ChangeNotifier {
         }
       }
 
+      if (generation != _generation) return;
       final status = _statusOf(result);
       if (status != 200) {
         _error = status == 0

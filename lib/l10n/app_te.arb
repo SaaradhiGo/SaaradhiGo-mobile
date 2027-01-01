@@ -1393,5 +1393,7 @@
   "cancelledNoShowNotice": "మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.",
   "@cancelledNoShowNotice": {"description": "needs native review"},
   "cancelledNoShowFee": "మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. {fee} ఛార్జీ వర్తిస్తుంది.",
-  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}}
+  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}},
+  "earlierCancelFee": "మునుపటి ట్రిప్ రద్దు రుసుము {amount} అదనం",
+  "@earlierCancelFee": {"description": "needs native review"}
 }
