@@ -144,7 +144,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(const Key('wallet_balance'))).data,
-      '₹0.00',
+      '₹0',
     );
     expect(find.text('No transactions yet'), findsOneWidget);
     expect(find.byKey(const Key('wallet_balance_loading')), findsNothing);
@@ -246,7 +246,7 @@ void main() {
     expect(find.text("We couldn't load your wallet."), findsNothing);
     expect(
       tester.widget<Text>(find.byKey(const Key('wallet_balance'))).data,
-      '₹0.00',
+      '₹0',
     );
   });
 
