@@ -27,11 +27,15 @@ void openPushedNotification(
   String? activeTripId,
   GoRouter? router,
 }) {
+  final event = data['event']?.toString();
+  final tripId = data['trip_id']?.toString();
+  // Round 21: the chat is about to open, so its message is not announced too.
+  final chatTrip = int.tryParse(tripId ?? '') ?? 0;
+  if (event == kChatMessageEvent && chatTrip > 0)
+    ChatPresence.opening(chatTrip);
   final context = rootNavigatorKey.currentContext;
   final go = router ?? (context == null ? null : GoRouter.of(context));
   if (go == null) return;
-  final event = data['event']?.toString();
-  final tripId = data['trip_id']?.toString();
   if (event != kChatMessageEvent && tripId != null && tripId == activeTripId) {
     return;
   }

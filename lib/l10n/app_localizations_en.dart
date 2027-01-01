@@ -1232,6 +1232,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifTapOpen => 'Tap to open SaaradhiGo';
 
   @override
+  String get notifYourRide => 'Your ride';
+
+  @override
+  String notifRideToDest(String dest) {
+    return 'To $dest';
+  }
+
+  @override
   String get setDestinationTitle => 'Set Destination';
 
   @override

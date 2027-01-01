@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/ride_notifier.dart';
@@ -35,8 +36,8 @@ void wireRideForegroundService(WidgetRef ref) {
       // Just entered an active ride: launch the sticky notification.
       OngoingRideNotificationService.startService();
       OngoingRideNotificationService.updateNotification(
-        title: _titleFor(nextStatus),
-        content: _contentFor(next),
+        title: rideNotificationTitle(nextStatus),
+        content: rideNotificationContent(next),
       );
       return;
     }
@@ -53,44 +54,36 @@ void wireRideForegroundService(WidgetRef ref) {
       // the notification text so the rider can see progress from the
       // shade without unlocking.
       OngoingRideNotificationService.updateNotification(
-        title: _titleFor(nextStatus),
-        content: _contentFor(next),
+        title: rideNotificationTitle(nextStatus),
+        content: rideNotificationContent(next),
       );
     }
   });
 }
 
-String _titleFor(RideStatus status) {
+// Round 21 (owner: one notification per event). Once a driver has the ride,
+// each event (accepted, arrived, started) comes as its own push; this sticky
+// notification then only says a ride is on, so it never repeats the event.
+// Searching has no push, so it still says so.
+@visibleForTesting
+String rideNotificationTitle(RideStatus status) {
   switch (status) {
     case RideStatus.searchingDriver:
       return sgStringsNow().notifSearchingTitle;
-    case RideStatus.driverAccepted:
-      return sgStringsNow().notifDriverAssigned;
-    case RideStatus.driverArrived:
-      return sgStringsNow().notifDriverArrived;
-    case RideStatus.rideStarted:
-      return sgStringsNow().notifRideInProgress;
     default:
-      return 'SaaradhiGo';
+      return sgStringsNow().notifYourRide;
   }
 }
 
-String _contentFor(RideState s) {
+@visibleForTesting
+String rideNotificationContent(RideState s) {
   final dest = s.destinationAddress ?? s.dropLocation?.name;
-  switch (s.status) {
-    case RideStatus.searchingDriver:
-      return dest != null
-          ? sgStringsNow().notifFindingDriverTo(dest)
-          : sgStringsNow().notifFindingDriver;
-    case RideStatus.driverAccepted:
-      return sgStringsNow().notifDriverOnWay;
-    case RideStatus.driverArrived:
-      return sgStringsNow().notifDriverAtPickup;
-    case RideStatus.rideStarted:
-      return dest != null
-          ? sgStringsNow().notifOnTheWayTo(dest)
-          : sgStringsNow().notifOnTheWay;
-    default:
-      return sgStringsNow().notifTapOpen;
+  if (s.status == RideStatus.searchingDriver) {
+    return dest != null
+        ? sgStringsNow().notifFindingDriverTo(dest)
+        : sgStringsNow().notifFindingDriver;
   }
+  return dest != null
+      ? sgStringsNow().notifRideToDest(dest)
+      : sgStringsNow().notifTapOpen;
 }

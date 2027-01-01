@@ -2293,6 +2293,18 @@ abstract class AppLocalizations {
   /// **'Tap to open SaaradhiGo'**
   String get notifTapOpen;
 
+  /// Round 21: the ongoing-ride notification; events come as their own push
+  ///
+  /// In en, this message translates to:
+  /// **'Your ride'**
+  String get notifYourRide;
+
+  /// Round 21: the ongoing-ride notification; events come as their own push
+  ///
+  /// In en, this message translates to:
+  /// **'To {dest}'**
+  String notifRideToDest(String dest);
+
   /// Moved out of code (adaptive sweep)
   ///
   /// In en, this message translates to:

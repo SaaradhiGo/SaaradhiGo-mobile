@@ -63,8 +63,12 @@ class NotificationHelper {
           channelId,
           channelName,
           ongoing: true,
-          importance: Importance.max,
-          priority: Priority.high,
+          // Round 21: a quiet status line. The push is the one alert per
+          // event; updating this never sounds or pops up again.
+          importance: Importance.low,
+          priority: Priority.low,
+          onlyAlertOnce: true,
+          silent: true,
           icon: '@drawable/ic_stat_notify',
         ),
       ),
