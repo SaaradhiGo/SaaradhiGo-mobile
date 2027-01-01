@@ -1232,6 +1232,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notifTapOpen => 'SaaradhiGo తెరవడానికి నొక్కండి';
 
   @override
+  String get notifYourRide => 'మీ రైడ్';
+
+  @override
+  String notifRideToDest(String dest) {
+    return '$dest వరకు';
+  }
+
+  @override
   String get setDestinationTitle => 'గమ్యస్థానాన్ని సెట్ చేయండి';
 
   @override

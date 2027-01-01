@@ -1221,6 +1221,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifTapOpen => 'SaaradhiGo खोलने के लिए टैप करें';
 
   @override
+  String get notifYourRide => 'आपकी राइड';
+
+  @override
+  String notifRideToDest(String dest) {
+    return '$dest तक';
+  }
+
+  @override
   String get setDestinationTitle => 'गंतव्य सेट करें';
 
   @override
