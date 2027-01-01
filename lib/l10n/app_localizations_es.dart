@@ -2392,4 +2392,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tripDetailsTitle => 'Detalles del viaje';
+
+  @override
+  String waitingFreeLeft(String time) {
+    return 'Espera gratis: quedan $time';
+  }
+
+  @override
+  String waitingChargeStarted(String rate) {
+    return 'Ya empezó el cargo por espera: $rate/min';
+  }
+
+  @override
+  String get waitingLine => 'Espera';
 }

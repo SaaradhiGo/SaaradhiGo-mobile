@@ -2368,4 +2368,17 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get tripDetailsTitle => 'ట్రిప్ వివరాలు';
+
+  @override
+  String waitingFreeLeft(String time) {
+    return 'ఉచిత వెయిటింగ్: ఇంకా $time';
+  }
+
+  @override
+  String waitingChargeStarted(String rate) {
+    return 'వెయిటింగ్ ఛార్జ్ మొదలైంది: $rate/నిమిషం';
+  }
+
+  @override
+  String get waitingLine => 'వెయిటింగ్';
 }

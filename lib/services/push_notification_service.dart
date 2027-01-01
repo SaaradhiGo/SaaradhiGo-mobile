@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../navigation/notification_routes.dart';
+import 'waiting_push.dart';
 import '../state/ride_notifier.dart';
 import 'api_service.dart';
 
@@ -17,6 +18,11 @@ class PushNotificationService {
 
         if (message.data['event'] == kChatMessageEvent) {
           announceChatMessage(int.tryParse('${message.data['trip_id']}') ?? 0);
+        } else if (message.data['type'] == kWaitingStartedPush) {
+          onWaitingStartedPush(
+            message.data,
+            ride: container.read(rideNotifierProvider),
+          );
         } else if (message.data.isNotEmpty) {
           container
               .read(rideNotifierProvider.notifier)
@@ -76,7 +82,9 @@ class PushNotificationService {
     final ride = container.read(rideNotifierProvider);
     final activeTripId = ride.isActiveRide ? ride.tripId : null;
     openPushedNotification(data, activeTripId: activeTripId);
-    if (data['event'] != kChatMessageEvent) {
+    // The waiting push moves no ride state; the screen it opens reads the trip.
+    if (data['event'] != kChatMessageEvent &&
+        data['type'] != kWaitingStartedPush) {
       await container
           .read(rideNotifierProvider.notifier)
           .updateFromNotification(data);

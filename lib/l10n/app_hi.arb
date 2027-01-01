@@ -1377,5 +1377,11 @@
   "chatReadOnlyNote": "यह ट्रिप खत्म हो चुकी है। आप चैट पढ़ सकते हैं।",
   "@chatReadOnlyNote": {"description": "needs native review"},
   "tripDetailsTitle": "ट्रिप का विवरण",
-  "@tripDetailsTitle": {"description": "needs native review"}
+  "@tripDetailsTitle": {"description": "needs native review"},
+  "waitingFreeLeft": "मुफ़्त इंतज़ार: {time} बाकी",
+  "@waitingFreeLeft": {"description": "needs native review"},
+  "waitingChargeStarted": "इंतज़ार शुल्क शुरू हो गया है: {rate}/मिनट",
+  "@waitingChargeStarted": {"description": "needs native review"},
+  "waitingLine": "इंतज़ार",
+  "@waitingLine": {"description": "needs native review"}
 }

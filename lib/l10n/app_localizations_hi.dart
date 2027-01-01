@@ -2360,4 +2360,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tripDetailsTitle => 'ट्रिप का विवरण';
+
+  @override
+  String waitingFreeLeft(String time) {
+    return 'मुफ़्त इंतज़ार: $time बाकी';
+  }
+
+  @override
+  String waitingChargeStarted(String rate) {
+    return 'इंतज़ार शुल्क शुरू हो गया है: $rate/मिनट';
+  }
+
+  @override
+  String get waitingLine => 'इंतज़ार';
 }
