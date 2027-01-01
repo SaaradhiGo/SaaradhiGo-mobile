@@ -208,6 +208,15 @@ int _askedDrivers(MapProvider mp) {
   return n is num ? n.toInt() : 0;
 }
 
+/// A fare on the searching screen, written like the fare ticket: whole rupees,
+/// cents everywhere else ($20.53 read "$21" here).
+@visibleForTesting
+String? searchingFareText(dynamic amount, String? currency) => formatMoney(
+  amount,
+  currency,
+  decimals: normaliseCurrency(currency) == 'INR' ? 0 : null,
+);
+
 /// The quote the rider accepted, shown while we look for a driver.
 SgLockedFareCard _lockedFare(MapProvider mp) {
   final type = mp.selectedVehicleType;
@@ -222,10 +231,9 @@ SgLockedFareCard _lockedFare(MapProvider mp) {
   // The booked trip as the server has it (a restart or resume): its fare is
   // the locked one; a quote asked for again since is not.
   final booked = raw is Map && raw['estimated_fare'] != null
-      ? formatMoney(
+      ? searchingFareText(
           raw['rider_payable'] ?? raw['estimated_fare'],
           raw['currency'] as String?,
-          decimals: 0,
         )
       : null;
   return SgLockedFareCard(
@@ -238,10 +246,9 @@ SgLockedFareCard _lockedFare(MapProvider mp) {
     fareText:
         booked ??
         opt?.fareText ??
-        formatMoney(
+        searchingFareText(
           fallback,
           raw is Map ? raw['currency'] as String? : null,
-          decimals: 0,
         ) ??
         '',
   );
