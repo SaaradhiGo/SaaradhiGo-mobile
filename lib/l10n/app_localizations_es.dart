@@ -2419,6 +2419,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu conductor canceló. No te cobramos nada.';
 
   @override
+  String get cancelledByDriverVehicle =>
+      'Tu conductor canceló por un problema con el auto. No te cobramos nada.';
+
+  @override
+  String get cancelledByDriverPersonal =>
+      'Tu conductor canceló por un motivo personal. No te cobramos nada.';
+
+  @override
   String get cancelledNoShowNotice =>
       'El conductor indicó que no te presentaste. No te cobramos nada.';
 

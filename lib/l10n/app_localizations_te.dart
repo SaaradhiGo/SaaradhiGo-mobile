@@ -2395,6 +2395,14 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీ డ్రైవర్ రైడ్ రద్దు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.';
 
   @override
+  String get cancelledByDriverVehicle =>
+      'వాహనంలో సమస్య వల్ల మీ డ్రైవర్ రైడ్ రద్దు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.';
+
+  @override
+  String get cancelledByDriverPersonal =>
+      'వ్యక్తిగత కారణంతో మీ డ్రైవర్ రైడ్ రద్దు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.';
+
+  @override
   String get cancelledNoShowNotice =>
       'మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.';
 

@@ -54,7 +54,8 @@ class TripCharge {
     return TripCharge(
       promoCode: (code == null || code.isEmpty) ? null : code,
       discount: discount,
-      payable: discount == null ? null : payable,
+      // Round 21: kept without a promo too: a carried cancellation fee raises it.
+      payable: payable,
       notCharged: discount != null && _isZero(payable),
     );
   }
@@ -72,7 +73,8 @@ class TripCharge {
     final zeroFinal = status == 'completed' && _isZero(trip['final_fare']);
     return TripCharge(
       discount: discount,
-      payable: discount == null ? null : payable,
+      // Round 21: kept without a promo too: a carried cancellation fee raises it.
+      payable: payable,
       notCharged: waived || zeroFinal || (discount != null && _isZero(payable)),
     );
   }

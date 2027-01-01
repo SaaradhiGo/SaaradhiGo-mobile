@@ -8,5 +8,7 @@
   "opsCancelledNotice": "SaaradhiGo support canceled this ride. You have not been charged.",
   "cancelFreeNow": "Canceling now is free.",
   "tripCancelled": "Canceled",
-  "cancelledByDriverNotice": "Your driver canceled. We're not charging you."
+  "cancelledByDriverNotice": "Your driver canceled. We're not charging you.",
+  "cancelledByDriverVehicle": "Your driver canceled because of a problem with the car. We're not charging you.",
+  "cancelledByDriverPersonal": "Your driver canceled for a personal reason. We're not charging you."
 }

@@ -2387,6 +2387,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके ड्राइवर ने राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
 
   @override
+  String get cancelledByDriverVehicle =>
+      'गाड़ी में समस्या के कारण आपके ड्राइवर ने राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
+
+  @override
+  String get cancelledByDriverPersonal =>
+      'आपके ड्राइवर ने निजी कारण से राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
+
+  @override
   String get cancelledNoShowNotice =>
       'ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। आपसे कोई शुल्क नहीं लिया जा रहा।';
 

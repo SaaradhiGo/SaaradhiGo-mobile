@@ -2407,6 +2407,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your driver cancelled. We\'re not charging you.';
 
   @override
+  String get cancelledByDriverVehicle =>
+      'Your driver cancelled because of a problem with the car. We\'re not charging you.';
+
+  @override
+  String get cancelledByDriverPersonal =>
+      'Your driver cancelled for a personal reason. We\'re not charging you.';
+
+  @override
   String get cancelledNoShowNotice =>
       'The driver marked you as a no-show. We\'re not charging you.';
 
@@ -2453,4 +2461,12 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   @override
   String get cancelledByDriverNotice =>
       'Your driver canceled. We\'re not charging you.';
+
+  @override
+  String get cancelledByDriverVehicle =>
+      'Your driver canceled because of a problem with the car. We\'re not charging you.';
+
+  @override
+  String get cancelledByDriverPersonal =>
+      'Your driver canceled for a personal reason. We\'re not charging you.';
 }
