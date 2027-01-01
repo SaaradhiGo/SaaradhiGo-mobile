@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saaradhigo_rider/ui/sg_banner.dart';
 
@@ -28,6 +29,31 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sg_banner_action')));
     expect(tapped, 1);
+  });
+
+  testWidgets('an action banner leaves by itself', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showSgBanner(
+                context,
+                'New message from your driver',
+                actionLabel: 'Open',
+                onAction: () {},
+              ),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.pump(kSgBannerActionDuration + const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sg_banner')), findsNothing);
   });
 
   testWidgets(
@@ -70,9 +96,42 @@ void main() {
       final action = tester.getRect(find.byKey(const Key('sg_banner_action')));
       // The action sits beside the text, not on a line of its own under it.
       expect(action.bottom, lessThanOrEqualTo(banner.bottom));
-      expect(banner.height, lessThanOrEqualTo(kSgBannerActionHeight));
     },
   );
+
+  testWidgets('a long error is read whole, below the status bar (round 19)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    tester.view.padding = const FakeViewPadding(top: 72);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const message =
+        'Too many tries. Try again in an hour, or contact support from the '
+        'Help screen if you still cannot sign in.';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showSgBanner(context, message, error: true),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    final text = tester.renderObject<RenderParagraph>(find.text(message));
+    expect(text.didExceedMaxLines, isFalse);
+    expect(
+      tester.getRect(find.text(message)).top,
+      greaterThanOrEqualTo(24),
+    );
+  });
 
   for (final navBar in [0.0, 48.0]) {
     testWidgets('banners clear the status bar with a ${navBar.toInt()} dp '

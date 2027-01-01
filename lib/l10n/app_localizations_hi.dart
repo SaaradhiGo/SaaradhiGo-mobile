@@ -238,7 +238,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get faresFromHere => 'यहाँ से अभी के किराए';
 
   @override
-  String get fareLockLine => 'जो किराया बुक करें, वही चुकाएँ।';
+  String get fareLockLine =>
+      'बुक करते ही तय। यह तभी बदलेगा जब आपकी ट्रिप बदलेगी।';
 
   @override
   String get tapToSeeFares => 'किराए देखने के लिए टैप करें';
@@ -2317,4 +2318,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String tripCancellationFee(String amount) {
     return 'रद्दीकरण शुल्क $amount';
   }
+
+  @override
+  String get whosRiding => 'कौन यात्रा करेगा?';
+
+  @override
+  String get ridingMe => 'मैं';
+
+  @override
+  String get ridingSomeoneElse => 'कोई और';
+
+  @override
+  String get passengerNameLabel => 'उनका नाम';
+
+  @override
+  String get passengerPhoneLabel => 'उनका मोबाइल नंबर';
+
+  @override
+  String get passengerNameRequired => 'उनका नाम लिखें।';
+
+  @override
+  String get passengerPhoneInvalid => '10 अंकों का मोबाइल नंबर लिखें।';
+
+  @override
+  String ridingName(String name) {
+    return 'यात्री: $name';
+  }
+
+  @override
+  String get chatNewMessage => 'आपके ड्राइवर का नया संदेश';
+
+  @override
+  String get chatOpenAction => 'खोलें';
+
+  @override
+  String get tripChatHistory => 'चैट';
+
+  @override
+  String get chatReadOnlyNote =>
+      'यह ट्रिप खत्म हो चुकी है। आप चैट पढ़ सकते हैं।';
+
+  @override
+  String get tripDetailsTitle => 'ट्रिप का विवरण';
 }

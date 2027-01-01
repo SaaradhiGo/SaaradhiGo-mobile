@@ -20,7 +20,6 @@ class _LifecycleObserverState extends ConsumerState<LifecycleObserver>
   static const String _wasInBackgroundKey = 'was_in_background';
   static const String _lastRouteKey = 'last_route';
   static const String _lastRouteTimestampKey = 'last_route_timestamp';
-  static const String _lastDataFetchTimestampKey = 'last_data_fetch_timestamp';
   static const String _activeTripIdKey = 'active_trip_id';
 
   @override
@@ -75,26 +74,13 @@ class _LifecycleObserverState extends ConsumerState<LifecycleObserver>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_wasInBackgroundKey, false);
 
-    // Check if we need to refresh data based on staleness
-    final shouldRefresh = await _shouldRefreshData();
-    // A ride in progress is always checked on resume, however short the
-    // absence: the driver may have cancelled while the socket was down. The
+    // Every resume asks the server where the ride is (round 19): a driver may
+    // have accepted, arrived or cancelled while the socket was down. The
     // notifier drops the answer if a live frame lands first.
-    final rideActive = ref.read(rideNotifierProvider).isActiveRide;
-    if (rideActive) {
+    if (ref.read(rideNotifierProvider).isActiveRide) {
       ref.read(webSocketServiceProvider).reconnectTripIfDown();
     }
-
-    if (shouldRefresh || rideActive) {
-      // Trigger state refresh on resume
-      ref.read(rideNotifierProvider.notifier).loadInitialState();
-    }
-
-    // Update last data fetch timestamp
-    await prefs.setInt(
-      _lastDataFetchTimestampKey,
-      DateTime.now().millisecondsSinceEpoch,
-    );
+    ref.read(rideNotifierProvider.notifier).loadInitialState();
   }
 
   Future<void> _onAppTerminated() async {
@@ -196,22 +182,6 @@ class _LifecycleObserverState extends ConsumerState<LifecycleObserver>
       // Silently fail - this is non-critical functionality
       debugPrint('Error restoring app state: $e');
     }
-  }
-
-  Future<bool> _shouldRefreshData() async {
-    final prefs = await SharedPreferences.getInstance();
-    final lastFetchTimestamp = prefs.getInt(_lastDataFetchTimestampKey);
-
-    if (lastFetchTimestamp == null) {
-      // No previous fetch timestamp - refresh
-      return true;
-    }
-
-    final timeSinceLastFetch =
-        DateTime.now().millisecondsSinceEpoch - lastFetchTimestamp;
-
-    // Refresh if data is stale (more than 30 seconds old)
-    return timeSinceLastFetch > 30000; // 30 seconds
   }
 
   @override

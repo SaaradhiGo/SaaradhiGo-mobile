@@ -146,8 +146,9 @@ void main() {
       expect(find.text('second'), findsOneWidget);
       expect(find.textContaining('first'), findsNothing);
       final text = t.widget<Text>(find.text('second'));
-      expect(text.maxLines, 1);
-      expect(text.overflow, TextOverflow.ellipsis);
+      // Round 19: never cut off.
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNull);
       // Parked at the top, clear of the bottom sheet.
       expect(t.getTopLeft(find.byKey(const Key('sg_banner'))).dy, lessThan(80));
       // Gone by itself.

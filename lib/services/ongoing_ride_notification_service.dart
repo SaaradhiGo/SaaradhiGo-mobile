@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'notification_helper.dart';
 
+// The service isolate starts [onStart] from native code, which needs the class
+// marked too, or the ride notification stays on "Connecting...".
+@pragma('vm:entry-point')
 class OngoingRideNotificationService {
   static const String channelId = 'ongoing_ride_channel';
   static const String channelName = 'Ongoing Ride Updates';

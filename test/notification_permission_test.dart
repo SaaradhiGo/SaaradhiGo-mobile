@@ -46,12 +46,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late int asked;
   late int registered;
+  late int refreshed;
 
   setUp(() {
     stubStartupPluginChannels();
     SharedPreferences.setMockInitialValues({});
     asked = 0;
     registered = 0;
+    refreshed = 0;
+    NotificationPermissionPrompt.onReturn = () async => refreshed++;
     NotificationPermissionPrompt.requester = () async {
       asked++;
       return true;
@@ -129,6 +132,7 @@ void main() {
     await pumpApp(tester, const HomeScreen());
     await tester.pump(const Duration(seconds: 1));
     expect(asked, 1, reason: 'home again');
+    expect(refreshed, 1, reason: 'the token is registered again on return');
   });
 
   testWidgets('a denied prompt registers no token and is not repeated', (

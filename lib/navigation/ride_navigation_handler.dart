@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -149,10 +151,16 @@ class RideNavigationHandler extends ConsumerWidget {
                 StateRecoveryDecisionService.tripStatusReached ||
             decisionServiceStatus ==
                 StateRecoveryDecisionService.tripStatusInProgress)) {
-      // For active rides, stay on home screen and show banner
-      // The banner will be shown by the UI layer (main.dart) based on ride state
-      // We need to ensure we're on the home screen
-      if (!_isOnHomeScreen(context)) {
+      // Home and the ride screens follow the ride: the screen for where the
+      // ride is now, over Home. Anywhere else goes Home first.
+      final screen = rideScreenFor(tripStatus)!;
+      if (_isOnHomeScreen(context)) {
+        unawaited(_r(context).push(screen));
+      } else if (_rideScreens.contains(_location(context))) {
+        if (!_isOn(context, screen)) {
+          unawaited(_r(context).pushReplacement(screen));
+        }
+      } else {
         _r(context).go('/home');
       }
 
@@ -161,7 +169,7 @@ class RideNavigationHandler extends ConsumerWidget {
         _startWebSocketListening(ref, tripId);
       }
 
-      return; // Don't navigate to ride screens
+      return;
     }
 
     // Get the route path for the screen type
@@ -189,15 +197,30 @@ class RideNavigationHandler extends ConsumerWidget {
     }
   }
 
-  bool _isOn(BuildContext context, String path) {
+  static const _rideScreens = {
+    '/searching-driver',
+    '/driver-found',
+    '/tracking',
+  };
+
+  /// The screen an active ride is shown on; null when no ride is on.
+  static String? rideScreenFor(RideStatus status) => switch (status) {
+    RideStatus.searchingDriver => '/searching-driver',
+    RideStatus.driverAccepted || RideStatus.driverArrived => '/driver-found',
+    RideStatus.rideStarted => '/tracking',
+    _ => null,
+  };
+
+  String _location(BuildContext context) {
     final c = _r(context).routerDelegate.currentConfiguration;
-    return c.isNotEmpty && c.last.matchedLocation == path;
+    return c.isEmpty ? '' : c.last.matchedLocation;
   }
+
+  bool _isOn(BuildContext context, String path) => _location(context) == path;
 
   /// Checks if the current route is the home screen
   bool _isOnHomeScreen(BuildContext context) {
-    final c = _r(context).routerDelegate.currentConfiguration;
-    final route = c.isEmpty ? '' : c.last.matchedLocation;
+    final route = _location(context);
     return route == '/home' || route == '/';
   }
 

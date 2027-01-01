@@ -230,6 +230,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     // ONLY redirect if we are moving TO a ride screen FROM a non-ride screen (like home)
     // or if we are clearly on the wrong ride screen.
+    // The route may have changed while the server was being asked (the
+    // navigator already opened the ride).
+    currentRoute = GoRouter.of(
+      context,
+    ).routerDelegate.currentConfiguration.last.matchedLocation;
     final rideScreens = ['/searching-driver', '/driver-found', '/tracking'];
     bool onRideScreen = rideScreens.contains(currentRoute);
 

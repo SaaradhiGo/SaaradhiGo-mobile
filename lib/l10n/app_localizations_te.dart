@@ -238,7 +238,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get faresFromHere => 'ఇక్కడి నుండి ఇప్పటి ఛార్జీలు';
 
   @override
-  String get fareLockLine => 'బుక్ చేసిన ఛార్జీయే మీరు చెల్లించేది.';
+  String get fareLockLine =>
+      'బుక్ చేసినప్పుడు లాక్ అవుతుంది. మీ ట్రిప్ మారితేనే ఇది మారుతుంది.';
 
   @override
   String get tapToSeeFares => 'ఛార్జీలు చూడటానికి నొక్కండి';
@@ -2326,4 +2327,45 @@ class AppLocalizationsTe extends AppLocalizations {
   String tripCancellationFee(String amount) {
     return 'రద్దు రుసుము $amount';
   }
+
+  @override
+  String get whosRiding => 'ఎవరు ప్రయాణిస్తున్నారు?';
+
+  @override
+  String get ridingMe => 'నేను';
+
+  @override
+  String get ridingSomeoneElse => 'వేరొకరు';
+
+  @override
+  String get passengerNameLabel => 'వారి పేరు';
+
+  @override
+  String get passengerPhoneLabel => 'వారి మొబైల్ నంబర్';
+
+  @override
+  String get passengerNameRequired => 'వారి పేరు నమోదు చేయండి.';
+
+  @override
+  String get passengerPhoneInvalid => '10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.';
+
+  @override
+  String ridingName(String name) {
+    return 'ప్రయాణికులు: $name';
+  }
+
+  @override
+  String get chatNewMessage => 'మీ డ్రైవర్ నుండి కొత్త సందేశం';
+
+  @override
+  String get chatOpenAction => 'తెరవండి';
+
+  @override
+  String get tripChatHistory => 'చాట్';
+
+  @override
+  String get chatReadOnlyNote => 'ఈ ట్రిప్ ముగిసింది. మీరు చాట్ చదవవచ్చు.';
+
+  @override
+  String get tripDetailsTitle => 'ట్రిప్ వివరాలు';
 }

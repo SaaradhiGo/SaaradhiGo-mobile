@@ -5,14 +5,22 @@
 /// `data.effective` is `{channel: {category: bool}}` for every channel the
 /// platform sends on (sms, whatsapp, email, push, in_app) and both categories
 /// (transactional, promotional). `data.locked` lists the rows nobody can
-/// switch off (in-app transactional). The API carries no consent wording of
-/// its own, so the screen uses neutral text.
+/// switch off (in-app transactional).
 library;
 
 import 'package:flutter/foundation.dart';
 
 const String kTransactional = 'transactional';
 const String kPromotional = 'promotional';
+
+/// The consent wording a text-message offers opt-in is given under. The server
+/// stores the version and the time (servers/notifications/preferences.py
+/// `CONSENT_WORDING`); the words must be the ones shown here. New words mean a
+/// new version, never an edit.
+const String kSmsMarketingVersion = 'sms-marketing-v1';
+const String kSmsMarketingWording =
+    'Send me offers and news from SaaradhiGo by text message. Message frequency '
+    'varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.';
 
 @immutable
 class PrefKey {

@@ -181,9 +181,24 @@ class _NotificationPreferencesScreenState
       title: Text(title),
       // The subtitle says what the switch shows (round 17); only the
       // always-on ride updates keep their own text.
-      subtitle: Text(
-        subtitle ?? (on ? l.prefOn : l.prefOff),
-        key: Key('pref_${channel}_${category}_state'),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            subtitle ?? (on ? l.prefOn : l.prefOff),
+            key: Key('pref_${channel}_${category}_state'),
+          ),
+          // What the rider agrees to by switching text offers on.
+          if (channel == 'sms' && category == kPromotional)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                kSmsMarketingWording,
+                key: const Key('sms_consent_wording'),
+                style: TextStyle(fontSize: SgText.sizeSmall),
+              ),
+            ),
+        ],
       ),
       value: on,
       onChanged: fixed || saving ? null : (v) => _toggle(channel, category, v),

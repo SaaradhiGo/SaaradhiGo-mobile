@@ -544,7 +544,7 @@ abstract class AppLocalizations {
   /// Home: the lock-icon promise line.
   ///
   /// In en, this message translates to:
-  /// **'The fare you book is the fare you pay.'**
+  /// **'Locked when you book. It changes only if your trip changes.'**
   String get fareLockLine;
 
   /// Home: fare card when quoting failed.
@@ -4158,6 +4158,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancellation fee {amount}'**
   String tripCancellationFee(String amount);
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s riding?'**
+  String get whosRiding;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get ridingMe;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else'**
+  String get ridingSomeoneElse;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Their name'**
+  String get passengerNameLabel;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Their mobile number'**
+  String get passengerPhoneLabel;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter their name.'**
+  String get passengerNameRequired;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit mobile number.'**
+  String get passengerPhoneInvalid;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding: {name}'**
+  String ridingName(String name);
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'New message from your driver'**
+  String get chatNewMessage;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get chatOpenAction;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get tripChatHistory;
+
+  /// Round 19 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has ended. You can read the chat.'**
+  String get chatReadOnlyNote;
+
+  /// Round 19: title of one trip's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details'**
+  String get tripDetailsTitle;
 }
 
 class _AppLocalizationsDelegate

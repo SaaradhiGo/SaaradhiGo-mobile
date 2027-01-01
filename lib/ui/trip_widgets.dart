@@ -955,8 +955,6 @@ class LiveTripSheet extends StatelessWidget {
       children: [
         Text(
           headline,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: SgText.heading.copyWith(
             fontSize: SgText.sizeTitle,
             height: 28 / 22,

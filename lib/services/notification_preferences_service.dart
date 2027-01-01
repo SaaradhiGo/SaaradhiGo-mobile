@@ -59,7 +59,14 @@ class NotificationPreferencesService {
             headers: _headers(token),
             body: jsonEncode({
               'preferences': [
-                {'channel': channel, 'category': category, 'opted_in': optedIn},
+                {
+                  'channel': channel,
+                  'category': category,
+                  'opted_in': optedIn,
+                  // Required for a text-message offers opt-in.
+                  if (optedIn && channel == 'sms' && category == kPromotional)
+                    'wording_version': kSmsMarketingVersion,
+                },
               ],
             }),
           )

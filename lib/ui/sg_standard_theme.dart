@@ -92,6 +92,8 @@ ThemeData sgStandardTheme([SgStandardPalette p = SgStandardPalette.light]) {
       constraints: const BoxConstraints(minHeight: SgStandard.buttonHeight),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       hintStyle: TextStyle(color: p.text3),
+      // An error is read whole, never cut with "..." (round 19).
+      errorMaxLines: 8,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(SgStandard.radius),
         borderSide: BorderSide(color: p.lineStrong),

@@ -35,6 +35,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' as riverpod;
 import 'navigation/ride_navigation_handler.dart';
 import 'state/lifecycle_observer.dart';
+import 'navigation/notification_routes.dart';
+import 'screens/home/trip_detail_screen.dart';
 import 'state/ride_notifier.dart';
 import 'state/ride_state.dart';
 
@@ -269,6 +271,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
 
   GoRouter _buildRouter() {
     return GoRouter(
+      navigatorKey: rootNavigatorKey,
       initialLocation:
           widget.initialLocation ??
           (isFirstLaunch ? '/splash' : (isLoggedIn ? '/home' : '/login')),
@@ -327,6 +330,19 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
           path: '/notifications',
           builder: (BuildContext context, GoRouterState state) =>
               const NotificationScreen(),
+        ),
+        GoRoute(
+          path: '/trip/:id',
+          builder: (BuildContext context, GoRouterState state) =>
+              TripDetailScreen(
+                tripId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+              ),
+        ),
+        GoRoute(
+          path: '/chat/:id',
+          builder: (BuildContext context, GoRouterState state) => TripChatRoute(
+            tripId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+          ),
         ),
         GoRoute(
           path: '/privacy-security',

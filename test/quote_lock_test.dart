@@ -98,6 +98,8 @@ class _Socket extends WebSocketService {
     String? promoCode,
     String? quoteId,
     int? cardHoldId,
+    String? passengerName,
+    String? passengerPhone,
   }) {
     quoteIds.add(quoteId);
     cardHoldIds.add(cardHoldId);
@@ -310,7 +312,7 @@ void main() {
     Future<_TicketMap> pumpTicket(WidgetTester tester) async {
       setPhoneSurface(tester);
       addTearDown(tester.view.reset);
-      final fake = _TicketMap();
+      final fake = _TicketMap()..riderPosition = () async => null;
       final router = GoRouter(
         routes: [
           GoRoute(path: '/', builder: (_, _) => const PrecisePickupScreen()),

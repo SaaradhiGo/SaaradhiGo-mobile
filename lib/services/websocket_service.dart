@@ -69,6 +69,8 @@ class WebSocketService {
     String? clientRequestId,
     String? quoteId,
     int? cardHoldId,
+    String? passengerName,
+    String? passengerPhone,
   }) => {
     'action': 'request',
     'type': 'ride_request',
@@ -89,6 +91,11 @@ class WebSocketService {
     if (quoteId != null && quoteId.isNotEmpty) 'quote_id': quoteId,
     // USA: the card held for this fare in Stripe's sheet (card_hold_service.dart).
     if (cardHoldId != null) 'card_hold_id': cardHoldId,
+    // Booked for someone else; both are left out when the rider is riding.
+    if (passengerName != null && passengerName.isNotEmpty)
+      'passenger_name': passengerName,
+    if (passengerPhone != null && passengerPhone.isNotEmpty)
+      'passenger_phone': passengerPhone,
   };
 
   /// Frames after which the booking must not be sent again on a reconnect:
@@ -116,6 +123,8 @@ class WebSocketService {
     String? promoCode,
     String? quoteId,
     int? cardHoldId,
+    String? passengerName,
+    String? passengerPhone,
   }) {
     debugPrint("WebSocketService: requestRide invoked.");
     _isIntentionalDisconnect = false;
@@ -143,6 +152,8 @@ class WebSocketService {
       clientRequestId: const Uuid().v4(),
       quoteId: quoteId,
       cardHoldId: cardHoldId,
+      passengerName: passengerName,
+      passengerPhone: passengerPhone,
     );
 
     debugPrint("WebSocketService: Payload prepared. Connecting to ride WS.");
