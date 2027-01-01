@@ -2148,8 +2148,9 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         final distanceDriven = (endedBySupport && km != null)
             ? marketOf(context).formatDistanceKm(km)
             : null;
-        // With a promo the rider pays the server's `rider_payable`, not the fare.
-        final payTotal = (charge.hasPromo && !charge.notCharged)
+        // The rider pays the server's `rider_payable` when it sends one: a promo lowers
+        // it, a cancellation fee carried from an earlier trip raises it (round 21).
+        final payTotal = (charge.payable != null && !charge.notCharged)
             ? (double.tryParse(charge.payable ?? '') ?? totalFare)
             : totalFare;
 
