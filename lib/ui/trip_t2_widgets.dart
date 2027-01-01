@@ -413,7 +413,11 @@ class ArrivingT2Sheet extends StatelessWidget {
     this.cancelLabel,
     this.onCancel,
     this.cancelNote,
+    this.waiting,
   });
+
+  /// The pickup waiting countdown or charge notice, once the driver is there.
+  final Widget? waiting;
 
   /// "Arriving in 4 min", or null when there is no pickup ETA.
   final String? eta;
@@ -466,6 +470,7 @@ class ArrivingT2Sheet extends StatelessWidget {
           ),
           SizedBox(height: SgSpace.s3),
           driver,
+          if (waiting != null) waiting!,
           if (pinPanel != null) ...[SizedBox(height: SgSpace.s3), pinPanel!],
           if (fareText != null && fareText!.isNotEmpty) ...[
             SizedBox(height: SgSpace.s3),
@@ -726,17 +731,18 @@ class ReceiptLine {
   final double amount;
 }
 
-enum ReceiptLineKind { promotion, unexplained }
+enum ReceiptLineKind { promotion, waiting, unexplained }
 
 /// How the trip cost differs from the ticket.
 ///
 /// Empty when they are equal ("Exactly what you were quoted"). Otherwise the
-/// promotion the server sent, then any remainder nobody has explained, so a
-/// difference is never hidden.
+/// promotion and pickup waiting the server sent, then any remainder nobody has
+/// explained, so a difference is never hidden.
 List<ReceiptLine> receiptLines({
   required double quoted,
   required double cost,
   double? promoDiscount,
+  double? waiting,
 }) {
   const eps = 0.005;
   if ((cost - quoted).abs() < eps) return const [];
@@ -745,6 +751,10 @@ List<ReceiptLine> receiptLines({
   if (promoDiscount != null && promoDiscount.abs() >= eps) {
     out.add(ReceiptLine(ReceiptLineKind.promotion, -promoDiscount.abs()));
     explained -= promoDiscount.abs();
+  }
+  if (waiting != null && waiting >= eps) {
+    out.add(ReceiptLine(ReceiptLineKind.waiting, waiting));
+    explained += waiting;
   }
   final rest = cost - explained;
   if (rest.abs() >= eps) {

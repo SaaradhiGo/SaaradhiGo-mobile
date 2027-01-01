@@ -13,7 +13,8 @@ import '../../ui/sg_banner.dart';
 import '../../ui/sg_text.dart';
 import '../../ui/sg_tokens.dart';
 import '../../ui/sg_widgets.dart';
-import '../../utils/money.dart' show formatMoney;
+import '../../services/models/waiting_charge.dart';
+import '../../ui/trip_widgets.dart' show receiptMoney;
 import '../receipt/receipt_viewer_screen.dart';
 import 'trip_chat_screen.dart';
 
@@ -29,6 +30,33 @@ Future<Map<String, dynamic>?> _loadTrip(RideService service, int tripId) async {
   final answer = await service.getTripDetails(token, '$tripId');
   final data = answer?['data'];
   return data is Map ? Map<String, dynamic>.from(data) : null;
+}
+
+/// [_loadTrip], with the charged total and the billed waiting from the trip
+/// record laid over a completed trip (the details answer has only the quote's
+/// side of it). Shown as before when that cannot be read.
+Future<Map<String, dynamic>?> _loadTripWithCharges(
+  RideService service,
+  int tripId,
+) async {
+  final trip = await _loadTrip(service, tripId);
+  if (trip == null || trip['status']?.toString() != 'completed') return trip;
+  final token = (await SharedPreferences.getInstance()).getString(
+    'access_token',
+  );
+  if (token == null) return trip;
+  final record = (await service.getTripStatus(token, '$tripId'))?['data'];
+  if (record is! Map) return trip;
+  return {
+    ...trip,
+    for (final k in const [
+      'total_charged',
+      'final_fare',
+      'currency',
+      'waiting',
+    ])
+      if (record[k] != null) k: record[k],
+  };
 }
 
 /// `/chat/<id>`: the trip's chat, read only once the trip is over (also when
@@ -81,7 +109,10 @@ class TripDetailScreen extends StatefulWidget {
 
 class _TripDetailScreenState extends State<TripDetailScreen> {
   late final RideService _service = widget.rideService ?? RideService();
-  late Future<Map<String, dynamic>?> _trip = _loadTrip(_service, widget.tripId);
+  late Future<Map<String, dynamic>?> _trip = _loadTripWithCharges(
+    _service,
+    widget.tripId,
+  );
 
   Future<void> _receipt() async {
     final token = (await SharedPreferences.getInstance()).getString(
@@ -146,7 +177,10 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                     const SizedBox(height: 16),
                     OutlinedButton(
                       onPressed: () => setState(
-                        () => _trip = _loadTrip(_service, widget.tripId),
+                        () => _trip = _loadTripWithCharges(
+                          _service,
+                          widget.tripId,
+                        ),
                       ),
                       child: Text(l.tryAgain),
                     ),
@@ -172,7 +206,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
     final fare = status == 'cancelled' || amount == null
         ? null
-        : formatMoney(amount, text('currency'));
+        : receiptMoney(amount, text('currency'));
     final driver = [
       text('driver_name'),
       text('vehicle_line'),
@@ -184,6 +218,21 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
           Text(text('public_ref'), style: SgText.caption),
         if (status == 'cancelled') Text(l.tripCancelled, style: SgText.title),
         if (fare != null) Text(fare, style: SgText.fare),
+        if (status == 'completed')
+          if (WaitingCharge.fromTrip(trip) case final w? when w.billed != null)
+            Padding(
+              key: const Key('trip_waiting_line'),
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l.waitingLine, style: SgText.body)),
+                  Text(
+                    w.amountWords ?? receiptMoney(w.billed!, text('currency')),
+                    style: SgText.body,
+                  ),
+                ],
+              ),
+            ),
         const SizedBox(height: 16),
         Text(l.pickupLabel, style: SgText.eyebrow),
         Text(text('pickup_address'), style: SgText.body),

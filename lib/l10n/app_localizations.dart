@@ -4236,6 +4236,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trip details'**
   String get tripDetailsTitle;
+
+  /// Driver arriving: free pickup waiting countdown
+  ///
+  /// In en, this message translates to:
+  /// **'Free waiting: {time} left'**
+  String waitingFreeLeft(String time);
+
+  /// Driver arriving: the waiting charge is now running
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting charge has started: {rate}/min'**
+  String waitingChargeStarted(String rate);
+
+  /// Receipt: pickup waiting charge line
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get waitingLine;
 }
 
 class _AppLocalizationsDelegate

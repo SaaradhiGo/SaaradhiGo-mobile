@@ -67,6 +67,8 @@ import '../../ui/choose_ride_sheet.dart';
 import '../../ui/cancel_reasons.dart';
 import '../../ui/cancel_confirm.dart';
 import '../../services/models/trip_invoice.dart';
+import '../../services/models/waiting_charge.dart';
+import '../../widgets/waiting_notice.dart';
 import '../../widgets/invoice_card.dart';
 import '../../ui/ride_rating_panel.dart';
 import '../../ui/sg_text.dart';
@@ -738,8 +740,24 @@ class _AlternativeRow extends StatelessWidget {
   );
 }
 
+/// The trip detail's `data`, or null when it cannot be read.
+Future<Map<dynamic, dynamic>?> _readTripDetail(
+  RideService service,
+  String tripId,
+) async {
+  final token = (await SharedPreferences.getInstance()).getString(
+    'access_token',
+  );
+  if (token == null) return null;
+  final data = (await service.getTripStatus(token, tripId))?['data'];
+  return data is Map ? data : null;
+}
+
 class DriverFoundScreen extends StatefulWidget {
-  const DriverFoundScreen({super.key});
+  const DriverFoundScreen({super.key, this.rideService});
+
+  /// Test seam for the waiting notice's trip read.
+  final RideService? rideService;
 
   @override
   State<DriverFoundScreen> createState() => _DriverFoundScreenState();
@@ -876,6 +894,15 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
               ].where((s) => s.isNotEmpty).join(' \u00b7 '),
               fareText: fare.fareText,
               lockedLabel: locked ? l.locked : null,
+              waiting: arrived && mapProvider.tripId != null
+                  ? WaitingNotice(
+                      tripId: mapProvider.tripId!,
+                      loadTrip: () => _readTripDetail(
+                        widget.rideService ?? RideService(),
+                        mapProvider.tripId!,
+                      ),
+                    )
+                  : null,
               driver: SgDriverRow(
                 name: d.card.name,
                 rating: d.card.rating,
@@ -1337,6 +1364,22 @@ String? receiptFareRaw(Map<dynamic, dynamic>? ride) {
   }
   return null;
 }
+
+/// [ride] with the trip record's money fields laid over it.
+Map<dynamic, dynamic> withTripMoney(
+  Map<dynamic, dynamic> ride,
+  Map<dynamic, dynamic>? trip,
+) => {
+  ...ride,
+  for (final k in const [
+    'final_fare',
+    'rider_payable',
+    'promo_discount',
+    'promo_code',
+    'currency',
+  ])
+    if (trip?[k] != null) k: trip![k],
+};
 
 /// Decodes an encoded polyline (Google's format, as the server stores
 /// `planned_route_polyline`). Null for nothing usable.
@@ -2067,14 +2110,18 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     return Consumer2<MapProvider, WalletProvider>(
       builder: (context, mapProvider, walletProvider, child) {
         final rideData = mapProvider.rideRequestResponse;
-        final rideMap = rideData is Map ? rideData : null;
+        // The trip record's money over whatever the frames left behind: the
+        // ride state can still hold the quote after waiting was added.
+        final rideMap = rideData is Map
+            ? withTripMoney(rideData, _tripData)
+            : null;
         final endedBySupport = isOpsEnded(rideMap);
         // A trip support ended is charged for the distance driven, capped at the
         // quote: its own final fare, from the trip detail, not the quote.
         final Object? totalFareStr =
             (endedBySupport && _receipt?['final_fare'] != null)
             ? _receipt!['final_fare']
-            : receiptFareRaw(rideMap);
+            : (_invoice?.total ?? receiptFareRaw(rideMap));
         // No fare in anything the app holds: the receipt shows no amount
         // rather than ₹0, and only cash is offered.
         final fareKnown = totalFareStr != null;
@@ -2156,6 +2203,10 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                       promo: charge.notCharged
                           ? null
                           : double.tryParse(charge.discount ?? ''),
+                      waiting: WaitingCharge.fromTrip(_tripData)?.billed,
+                      waitingWords: WaitingCharge.fromTrip(
+                        _tripData,
+                      )?.amountWords,
                       breakdown: TripChargeCard(
                         fare: totalFareStr.toString(),
                         currencyCode: currencyCode,
@@ -2332,6 +2383,8 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     required double cost,
     required String? currencyCode,
     required double? promo,
+    required double? waiting,
+    required String? waitingWords,
     required Widget breakdown,
     required bool plain,
   }) {
@@ -2344,6 +2397,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       quoted: quoted,
       cost: cost,
       promoDiscount: promo,
+      waiting: waiting,
     );
     String signed(double v) =>
         '${v < 0 ? '−' : '+'}${exactMoney(v.abs(), currencyCode)}';
@@ -2377,11 +2431,25 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
         for (final line in lines)
           Padding(
             padding: EdgeInsets.only(bottom: SgSpace.s1),
-            child: line.kind == ReceiptLineKind.promotion
+            child: line.kind != ReceiptLineKind.unexplained
                 ? Row(
+                    key: Key('receipt_${line.kind.name}'),
                     children: [
-                      Expanded(child: Text(l.promotion, style: SgText.body)),
-                      Text(signed(line.amount), style: SgText.body),
+                      Expanded(
+                        child: Text(
+                          line.kind == ReceiptLineKind.waiting
+                              ? l.waitingLine
+                              : l.promotion,
+                          style: SgText.body,
+                        ),
+                      ),
+                      Text(
+                        line.kind == ReceiptLineKind.waiting &&
+                                waitingWords != null
+                            ? '+$waitingWords'
+                            : signed(line.amount),
+                        style: SgText.body,
+                      ),
                     ],
                   )
                 : Text(

@@ -1362,5 +1362,11 @@
   "chatOpenAction": "Abrir",
   "tripChatHistory": "Chat",
   "chatReadOnlyNote": "Este viaje terminó. Puedes leer el chat.",
-  "tripDetailsTitle": "Detalles del viaje"
+  "tripDetailsTitle": "Detalles del viaje",
+  "waitingFreeLeft": "Espera gratis: quedan {time}",
+  "@waitingFreeLeft": {"description": "needs native review"},
+  "waitingChargeStarted": "Ya empezó el cargo por espera: {rate}/min",
+  "@waitingChargeStarted": {"description": "needs native review"},
+  "waitingLine": "Espera",
+  "@waitingLine": {"description": "needs native review"}
 }

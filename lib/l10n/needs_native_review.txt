@@ -70,3 +70,6 @@ Round 19 (2026-12-31):
 whosRiding, ridingMe, ridingSomeoneElse, passengerNameLabel, passengerPhoneLabel,
 passengerNameRequired, passengerPhoneInvalid, ridingName, chatNewMessage,
 chatOpenAction, tripChatHistory, chatReadOnlyNote, tripDetailsTitle, fareLockLine
+
+QA round 20, pickup waiting (te, hi, es):
+waitingFreeLeft, waitingChargeStarted, waitingLine

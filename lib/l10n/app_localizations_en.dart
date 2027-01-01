@@ -2380,6 +2380,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripDetailsTitle => 'Trip details';
+
+  @override
+  String waitingFreeLeft(String time) {
+    return 'Free waiting: $time left';
+  }
+
+  @override
+  String waitingChargeStarted(String rate) {
+    return 'Waiting charge has started: $rate/min';
+  }
+
+  @override
+  String get waitingLine => 'Waiting';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

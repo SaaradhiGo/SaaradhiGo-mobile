@@ -1374,5 +1374,11 @@
   "chatReadOnlyNote": "This trip has ended. You can read the chat.",
   "@chatReadOnlyNote": {"description": "Round 19 rider strings."},
   "tripDetailsTitle": "Trip details",
-  "@tripDetailsTitle": {"description": "Round 19: title of one trip's page."}
+  "@tripDetailsTitle": {"description": "Round 19: title of one trip's page."},
+  "waitingFreeLeft": "Free waiting: {time} left",
+  "@waitingFreeLeft": {"description": "Driver arriving: free pickup waiting countdown", "placeholders": {"time": {"type": "String"}}},
+  "waitingChargeStarted": "Waiting charge has started: {rate}/min",
+  "@waitingChargeStarted": {"description": "Driver arriving: the waiting charge is now running", "placeholders": {"rate": {"type": "String"}}},
+  "waitingLine": "Waiting",
+  "@waitingLine": {"description": "Receipt: pickup waiting charge line"}
 }

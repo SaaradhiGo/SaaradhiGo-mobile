@@ -694,6 +694,43 @@ void main() {
       return container;
     }
 
+    testWidgets('pickup waiting is its own line and the total is what was '
+        'charged, not the quote', (t) async {
+      await pumpSummary(
+        t,
+        frames: [tripCreatedPlain()],
+        backend: FakeBackend(
+          tripDetail: json(200, {
+            'status': 'success',
+            'data': {
+              'id': 991,
+              'status': 'completed',
+              'currency': 'INR',
+              'final_fare': '171.02',
+              'waiting': {
+                'free_minutes': 3,
+                'per_minute': '2',
+                'currency': 'INR',
+                'minutes': 1,
+                'amount': '2.00',
+                'amount_words': '₹2',
+              },
+            },
+          }),
+        ),
+      );
+      await t.pumpAndSettle();
+      // The quote stays on the ticket; cost and pay button are the charge.
+      expect(find.text('₹169.02'), findsOneWidget);
+      expect(find.text('₹171.02'), findsOneWidget);
+      expect(find.byKey(const Key('receipt_waiting')), findsOneWidget);
+      expect(find.text('Waiting'), findsOneWidget);
+      expect(find.text('+₹2'), findsOneWidget);
+      expect(find.byKey(const Key('receipt_unexplained')), findsNothing);
+      await t.scrollUntilVisible(find.byKey(const Key('pay_button')), 200);
+      expect(find.text('Pay ₹171.02 by Cash'), findsOneWidget);
+    });
+
     testWidgets('India, no promo: exactly the card it always was', (t) async {
       await pumpSummary(t, frames: [tripCreatedPlain()]);
       // Tier 2 receipt: the ticket and the cost side by side, equal.

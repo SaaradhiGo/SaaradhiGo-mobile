@@ -1377,5 +1377,11 @@
   "chatReadOnlyNote": "ఈ ట్రిప్ ముగిసింది. మీరు చాట్ చదవవచ్చు.",
   "@chatReadOnlyNote": {"description": "needs native review"},
   "tripDetailsTitle": "ట్రిప్ వివరాలు",
-  "@tripDetailsTitle": {"description": "needs native review"}
+  "@tripDetailsTitle": {"description": "needs native review"},
+  "waitingFreeLeft": "ఉచిత వెయిటింగ్: ఇంకా {time}",
+  "@waitingFreeLeft": {"description": "needs native review"},
+  "waitingChargeStarted": "వెయిటింగ్ ఛార్జ్ మొదలైంది: {rate}/నిమిషం",
+  "@waitingChargeStarted": {"description": "needs native review"},
+  "waitingLine": "వెయిటింగ్",
+  "@waitingLine": {"description": "needs native review"}
 }
