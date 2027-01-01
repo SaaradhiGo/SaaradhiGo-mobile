@@ -51,6 +51,7 @@ class TripInvoice {
     this.currency,
     this.refunds = const [],
     this.netCharged,
+    this.charges = const [],
   });
 
   /// "Receipt" while GST is off, "Tax invoice" when on.
@@ -87,6 +88,10 @@ class TripInvoice {
   /// Refunds that went through, then what the card paid net of them.
   final List<InvoiceRefund> refunds;
   final String? netCharged;
+
+  /// Round 22: each card charge when there was more than one (the waiting
+  /// above the card hold is a second charge). Empty for a single charge.
+  final List<InvoiceLine> charges;
 
   /// Null when the trip has no usable invoice.
   static TripInvoice? fromTrip(Object? trip) {
@@ -155,6 +160,7 @@ class TripInvoice {
       ],
       netCharged: (breakdown is Map ? breakdown['net_charged'] : null)
           ?.toString(),
+      charges: list(breakdown is Map ? breakdown['charges'] : null),
     );
   }
 }
