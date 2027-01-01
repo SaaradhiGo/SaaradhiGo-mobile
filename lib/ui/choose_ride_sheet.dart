@@ -271,7 +271,11 @@ class ChooseRideSheet extends StatelessWidget {
     this.onChangePayment,
     this.footer,
     this.onPriceDetails,
+    this.dueLine,
   });
+
+  /// A fee from an earlier trip that this booking will add.
+  final String? dueLine;
 
   /// Opens the selected class's full breakdown (29 Nov review): each toll,
   /// the airport fee, the waiting terms and the total, before booking.
@@ -352,6 +356,15 @@ class ChooseRideSheet extends StatelessWidget {
                     decoration: TextDecoration.underline,
                   ),
                 ),
+              ),
+            ),
+          if (dueLine != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: SgSpace.s2),
+              child: Text(
+                dueLine!,
+                key: const Key('choose_cancel_due'),
+                style: SgText.caption.copyWith(color: SgColors.goldText),
               ),
             ),
           // The demand line: the server's reason verbatim, or "Higher demand

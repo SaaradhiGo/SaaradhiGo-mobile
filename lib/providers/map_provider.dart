@@ -474,6 +474,12 @@ class MapProvider extends ChangeNotifier {
         status == RideStatus.driverArrived;
   }
 
+  bool get driverReachedPickup {
+    final status = container?.read(rideNotifierProvider).status;
+    return status == RideStatus.driverArrived ||
+        status == RideStatus.rideStarted;
+  }
+
   /// The address of a map point, for the pickup the rider dragged to.
   Future<String?> addressFor(LatLng point) => _locationService
       .getAddressFromCoordinates(point.latitude, point.longitude);
@@ -727,11 +733,18 @@ class MapProvider extends ChangeNotifier {
         return;
       }
 
+      _failedDrop = null;
       final dropDetails = await _locationService.getPlaceDetails(
         dropPlaceId,
         _sessionToken,
       );
-      if (dropDetails != null) {
+      if (dropDetails == null) {
+        // Kept for Retry. The previous drop's route and fares must not stay up.
+        _failedDrop = (placeId: dropPlaceId, name: dropName);
+        _dropLocation = null;
+        _fareEstimates = {};
+        _beginRoute();
+      } else {
         // A saved or recent place arrives as bare coordinates; keep its name.
         final named =
             dropName != null &&
@@ -791,6 +804,7 @@ class MapProvider extends ChangeNotifier {
   void resetBooking() {
     _dropAddress = null;
     _pickupAddress = null;
+    _failedDrop = null;
     _fareEstimates = {};
     _selectedVehicleType = null;
     _isLoadingFares = false;
@@ -1187,6 +1201,20 @@ class MapProvider extends ChangeNotifier {
   void dismissComingSoonOverlay() {
     _showComingSoonOverlay = false;
     notifyListeners();
+  }
+
+  /// A drop whose place details could not be read.
+  ({String placeId, String? name})? _failedDrop;
+
+  /// "Retry" on the fares screen: asks again for whatever failed.
+  Future<void> retryFares() async {
+    final drop = _failedDrop;
+    if (drop == null || _pickupLocation == null) return fetchFareEstimates();
+    await prepareAndCalculateRoute(
+      pickupName: _pickupLocation!.name,
+      dropPlaceId: drop.placeId,
+      dropName: drop.name,
+    );
   }
 
   /// Public method to fetch fare estimates manually

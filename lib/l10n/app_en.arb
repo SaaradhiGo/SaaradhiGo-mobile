@@ -1390,5 +1390,7 @@
   "cancelledNoShowNotice": "The driver marked you as a no-show. We're not charging you.",
   "@cancelledNoShowNotice": {"description": "Rider notice after a no-show with no fee"},
   "cancelledNoShowFee": "The driver marked you as a no-show. A {fee} fee applies.",
-  "@cancelledNoShowFee": {"description": "Rider notice after a no-show with a fee", "placeholders": {"fee": {"type": "String"}}}
+  "@cancelledNoShowFee": {"description": "Rider notice after a no-show with a fee", "placeholders": {"fee": {"type": "String"}}},
+  "earlierCancelFee": "Plus {amount} cancellation fee from an earlier trip",
+  "@earlierCancelFee": {"placeholders": {"amount": {"type": "String"}}}
 }

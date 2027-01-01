@@ -13,10 +13,26 @@ import '../l10n/current_strings.dart';
 
 /// What cancelling now costs (`GET /ride/trip/<id>/cancel-preview/`): free, or the fee.
 class CancelCost {
-  const CancelCost({required this.free, this.fee, this.currency});
+  const CancelCost({
+    required this.free,
+    this.fee,
+    this.currency,
+    this.freeReasons,
+  });
   final bool free;
   final String? fee;
   final String? currency;
+
+  /// Reason codes that cost nothing right now; null from an older server.
+  final List<String>? freeReasons;
+
+  /// True when [reason] costs nothing. Without `free_reasons` (older server):
+  /// 'safety' always, 'no_show' while the driver has not reached the pickup.
+  bool freeFor(String? reason, {required bool reachedPickup}) =>
+      free ||
+      (freeReasons ?? ['safety', if (!reachedPickup) 'no_show']).contains(
+        reason,
+      );
 
   /// "Cancelling now is free." (India; "Canceling" in the US) or
   /// "A cancellation fee of ₹50 applies."; null when unknown.
@@ -51,15 +67,41 @@ Future<CancelCost?> fetchCancelCost(
       free: d['free'] == true,
       fee: d['fee']?.toString(),
       currency: d['currency']?.toString(),
+      freeReasons: d['free_reasons'] is List
+          ? [for (final r in d['free_reasons'] as List) '$r']
+          : null,
     );
   } catch (_) {
     return null;
   }
 }
 
+/// The fee still owed from an earlier cancel, which this booking will add to
+/// the fare (`cancellation_due` of estimate-fare); null when there is none.
+String? cancellationDueLine(
+  Map<String, dynamic>? estimate, [
+  AppLocalizations? strings,
+]) {
+  final due = estimate?['cancellation_due'];
+  if (due is! Map) return null;
+  final amount = double.tryParse('${due['amount'] ?? ''}');
+  if (amount == null || amount <= 0) return null;
+  return (strings ?? sgStringsNow()).earlierCancelFee(
+    exactMoney(amount, due['currency']?.toString()),
+  );
+}
+
 /// "Cancel this trip?" with what it costs: nothing is cancelled until the rider confirms.
-Future<bool> confirmCancelTrip(BuildContext context, CancelCost? cost) async {
-  final line = cost?.line();
+Future<bool> confirmCancelTrip(
+  BuildContext context,
+  CancelCost? cost, {
+  String? reason,
+  bool reachedPickup = false,
+}) async {
+  final line =
+      cost != null && cost.freeFor(reason, reachedPickup: reachedPickup)
+      ? sgStringsNow().cancelFreeNow
+      : cost?.line();
   return await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(

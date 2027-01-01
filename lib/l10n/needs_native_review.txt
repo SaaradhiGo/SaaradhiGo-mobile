@@ -76,3 +76,6 @@ waitingFreeLeft, waitingChargeStarted, waitingLine
 
 Round 21, cancel notices (te, hi, es):
 cancelledByDriverNotice, cancelledNoShowNotice, cancelledNoShowFee
+
+Round 21, earlier cancellation fee (te, hi, es):
+earlierCancelFee

@@ -4284,6 +4284,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The driver marked you as a no-show. A {fee} fee applies.'**
   String cancelledNoShowFee(String fee);
+
+  /// No description provided for @earlierCancelFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus {amount} cancellation fee from an earlier trip'**
+  String earlierCancelFee(String amount);
 }
 
 class _AppLocalizationsDelegate

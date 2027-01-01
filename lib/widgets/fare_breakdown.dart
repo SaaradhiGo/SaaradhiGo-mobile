@@ -17,6 +17,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../ui/cancel_confirm.dart';
 import '../utils/money.dart';
 
 import '../ui/sg_tokens.dart';
@@ -370,6 +371,19 @@ class FareBreakdown extends StatelessWidget {
           total ?? '—',
           bold: true,
         ),
+        if (cancellationDueLine(fareData) case final due?)
+          Padding(
+            key: const Key('fare_cancel_due'),
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              due,
+              style: TextStyle(
+                color: SgColors.ink,
+                fontSize: SgText.sizeSmall,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         if (_waitingWords(fareData, currencyCode) case final words?)
           Padding(
             key: const Key('fare_waiting_terms'),

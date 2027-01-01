@@ -2394,4 +2394,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String cancelledNoShowFee(String fee) {
     return 'ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। $fee शुल्क लागू है।';
   }
+
+  @override
+  String earlierCancelFee(String amount) {
+    return 'साथ में पिछली यात्रा का $amount रद्दीकरण शुल्क';
+  }
 }

@@ -38,6 +38,12 @@ class TripEta {
   static int? _int(Object? v) =>
       v is int ? v : (v is num ? v.round() : int.tryParse('${v ?? ''}'));
 
+  /// Minutes between 0 and a day; anything else is not an ETA.
+  static int? _minutes(Object? v) {
+    final m = _int(v);
+    return m == null || m < 0 || m > 24 * 60 ? null : m;
+  }
+
   /// "2026-11-09T09:41:00+05:30" -> 9:41.
   static ({int hour, int minute})? wallClock(Object? iso) {
     final m = RegExp(r'T(\d{2}):(\d{2})').firstMatch('${iso ?? ''}');
@@ -53,12 +59,16 @@ class TripEta {
     final phase = raw['phase']?.toString() ?? '';
     if (phase.isEmpty) return null;
     final km = raw['pickup_distance_km']?.toString().trim() ?? '';
+    final drop = _minutes(raw['drop_eta_min']);
     return TripEta(
       phase: phase,
-      pickupEtaMin: _int(raw['pickup_eta_min']),
+      pickupEtaMin: _minutes(raw['pickup_eta_min']),
       pickupDistanceKm: km.isEmpty ? null : km,
-      dropEtaMin: _int(raw['drop_eta_min']),
-      arriveAt: wallClock(raw['arrive_at']),
+      dropEtaMin: drop,
+      // A clock that goes with unreadable minutes is not shown either.
+      arriveAt: raw['drop_eta_min'] != null && drop == null
+          ? null
+          : wallClock(raw['arrive_at']),
     );
   }
 
