@@ -136,6 +136,12 @@ class InvoiceLines extends StatelessWidget {
         if ((double.tryParse(i.tip ?? '') ?? 0) > 0) row('Tip', i.tip),
         if (i.totalCharged != null && i.totalCharged != i.total)
           row('Total charged', i.totalCharged, bold: true),
+        // Round 22: the waiting above the card hold was a second charge.
+        for (final (n, c) in i.charges.indexed)
+          KeyedSubtree(
+            key: ValueKey('invoice_charge_$n'),
+            child: row(c.label, c.amount),
+          ),
         for (final r in i.refunds)
           Padding(
             key: const Key('invoice_refund'),
