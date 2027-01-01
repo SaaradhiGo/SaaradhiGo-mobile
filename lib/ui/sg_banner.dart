@@ -100,6 +100,9 @@ void showSgBanner(
             ? kSgBannerDuration
             : kSgBannerActionDuration,
         action: action,
+        // A SnackBar with an action stays until tapped unless told otherwise;
+        // it then covers the next screen's title and back button.
+        persist: false,
         // Keep the action beside the text, never wrapped under it.
         actionOverflowThreshold: 1,
         behavior: SnackBarBehavior.floating,

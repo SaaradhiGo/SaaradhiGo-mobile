@@ -26,6 +26,12 @@ class NotificationPermissionPrompt {
   @visibleForTesting
   static Future<void> Function() onGranted = _registerToken;
 
+  /// Every later arrival on home registers the token again: the server keeps
+  /// one per account, and a sign-in or sign-out on another phone drops it, so
+  /// this phone got no more pushes until the next sign-in. A test counts it.
+  @visibleForTesting
+  static Future<void> Function() onReturn = _registerToken;
+
   /// Does the phone let SaaradhiGo show notifications? (Android 13+ asks;
   /// a rider who said no can only turn them back on in Settings.)
   // Swappable in tests.
@@ -60,7 +66,14 @@ class NotificationPermissionPrompt {
   /// Asks if it never has on this device; returns whether it asked now.
   static Future<bool> askOnce() async {
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(askedKey) ?? false) return false;
+    if (prefs.getBool(askedKey) ?? false) {
+      try {
+        await onReturn();
+      } catch (e) {
+        debugPrint('Push token refresh failed: $e');
+      }
+      return false;
+    }
     // Marked first: a crash or a second home mount must not ask twice.
     await prefs.setBool(askedKey, true);
     try {

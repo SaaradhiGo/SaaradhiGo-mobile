@@ -31,6 +31,31 @@ void main() {
     expect(tapped, 1);
   });
 
+  testWidgets('an action banner leaves by itself', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showSgBanner(
+                context,
+                'New message from your driver',
+                actionLabel: 'Open',
+                onAction: () {},
+              ),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.pump(kSgBannerActionDuration + const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sg_banner')), findsNothing);
+  });
+
   testWidgets(
     'an action banner with long text stays below the status bar (round 16)',
     (tester) async {
