@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2385,6 +2386,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get cancelledByDriverNotice =>
       'आपके ड्राइवर ने राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
+
+  @override
+  String get cancelledByDriverVehicle =>
+      'गाड़ी में समस्या के कारण आपके ड्राइवर ने राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
+
+  @override
+  String get cancelledByDriverPersonal =>
+      'आपके ड्राइवर ने निजी कारण से राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
 
   @override
   String get cancelledNoShowNotice =>

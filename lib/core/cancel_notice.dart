@@ -7,7 +7,14 @@ import 'package:flutter/foundation.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/money.dart';
 
-enum CancelKind { driver, noShow, support, unknown }
+enum CancelKind {
+  driver,
+  driverVehicle,
+  driverPersonal,
+  noShow,
+  support,
+  unknown,
+}
 
 @immutable
 class CancelNotice {
@@ -30,6 +37,10 @@ CancelNotice? cancelNoticeFrom(String tripId, Map? data) {
   final message = data?['message']?.toString().toLowerCase() ?? '';
   final kind = switch (by) {
     'driver' when reason.startsWith('no_show') => CancelKind.noShow,
+    // Round 21: the server now sends the driver's reason code (never their note).
+    'driver' when reason.startsWith('vehicle_issue') =>
+      CancelKind.driverVehicle,
+    'driver' when reason.startsWith('personal') => CancelKind.driverPersonal,
     'driver' => CancelKind.driver,
     'admin' => CancelKind.support,
     _ when message.contains('cancelled by support') => CancelKind.support,
@@ -47,6 +58,8 @@ CancelNotice? cancelNoticeFrom(String tripId, Map? data) {
 
 String cancelNoticeText(AppLocalizations l, CancelNotice n) => switch (n.kind) {
   CancelKind.driver => l.cancelledByDriverNotice,
+  CancelKind.driverVehicle => l.cancelledByDriverVehicle,
+  CancelKind.driverPersonal => l.cancelledByDriverPersonal,
   CancelKind.noShow =>
     n.fee == null ? l.cancelledNoShowNotice : l.cancelledNoShowFee(n.fee!),
   CancelKind.support => l.opsCancelledNotice,

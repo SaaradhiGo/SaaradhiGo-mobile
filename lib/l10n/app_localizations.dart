@@ -4273,6 +4273,18 @@ abstract class AppLocalizations {
   /// **'Your driver cancelled. We\'re not charging you.'**
   String get cancelledByDriverNotice;
 
+  /// Rider notice after a driver cancel for a vehicle problem
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver cancelled because of a problem with the car. We\'re not charging you.'**
+  String get cancelledByDriverVehicle;
+
+  /// Rider notice after a driver cancel for a personal reason
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver cancelled for a personal reason. We\'re not charging you.'**
+  String get cancelledByDriverPersonal;
+
   /// Rider notice after a no-show with no fee
   ///
   /// In en, this message translates to:

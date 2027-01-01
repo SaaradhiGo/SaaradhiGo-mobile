@@ -1226,6 +1226,9 @@ class MapProvider extends ChangeNotifier {
       );
       return;
     }
+    // Round 21: the rider has moved on to a new booking; the cancel notice above the
+    // screen pushed "Confirm pickup and book" off a small screen.
+    CancelNoticeState.instance.clear();
 
     // Check if we have distance and duration from route calculation
     final kmMatch = RegExp(r'(\d+\.?\d*)').firstMatch(_distance ?? '');
