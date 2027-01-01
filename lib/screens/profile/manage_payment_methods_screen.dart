@@ -1,5 +1,6 @@
 import '../home/home_screen.dart' show goHomeTab;
 import '../../ui/appearance_settings.dart' show sgStrings;
+import '../../ui/trip_widgets.dart' show receiptMoney;
 import '../components/market_overlays.dart';
 
 import 'package:flutter/material.dart';
@@ -7,8 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../utils/money.dart' show minusStyle;
-
-import 'package:intl/intl.dart';
 
 import '../../services/card_methods_service.dart';
 
@@ -148,11 +147,6 @@ class _ManagePaymentMethodsScreenState
       ),
       body: Consumer<WalletProvider>(
         builder: (context, provider, child) {
-          final formatter = NumberFormat.currency(
-            symbol: marketOf(context).currencySymbol,
-            decimalDigits: 2,
-          );
-
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
@@ -169,7 +163,12 @@ class _ManagePaymentMethodsScreenState
                 _PaymentTile(
                   title: sgStrings(context).saaradhiWallet,
                   subtitle: sgStringsNow().ltBalance(
-                    minusStyle(formatter.format(provider.balance)),
+                    minusStyle(
+                      receiptMoney(
+                        provider.balance,
+                        marketOf(context).currencyCode,
+                      ),
+                    ),
                   ),
                   icon: Icons.account_balance_wallet,
                   isWallet: true,

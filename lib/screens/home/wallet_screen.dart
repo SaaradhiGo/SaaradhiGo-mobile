@@ -1,4 +1,5 @@
 import '../../ui/appearance_settings.dart' show sgStrings;
+import '../../ui/trip_widgets.dart' show receiptMoney;
 import '../components/market_overlays.dart';
 import 'package:flutter/material.dart';
 import '../../ui/account_widgets.dart';
@@ -266,13 +267,6 @@ class _WalletBalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatter = NumberFormat.currency(
-      symbol: currency == null
-          ? marketOf(context).currencySymbol
-          : currencySymbol(currency),
-      decimalDigits: 2,
-    );
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -330,7 +324,12 @@ class _WalletBalanceCard extends StatelessWidget {
             )
           else
             Text(
-              minusStyle(formatter.format(balance)),
+              minusStyle(
+                receiptMoney(
+                  balance,
+                  currency ?? marketOf(context).currencyCode,
+                ),
+              ),
               key: const Key('wallet_balance'),
               style: SgText.fare.copyWith(
                 fontSize: SgText.sizeDisplay,

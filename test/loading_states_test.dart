@@ -137,7 +137,7 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('new account: wallet ₹0.00 and the empty message', (
+  testWidgets('new account: wallet ₹0 and the empty message', (
     tester,
   ) async {
     await pumpScreen(tester, const WalletScreen());

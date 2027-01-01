@@ -1,12 +1,12 @@
 import '../components/market_overlays.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import '../../utils/money.dart' show minusStyle;
 import 'package:provider/provider.dart';
 import '../../providers/wallet_provider.dart';
 
 import '../../ui/sg_tokens.dart';
+import '../../ui/trip_widgets.dart' show receiptMoney;
 import '../../ui/sg_text.dart';
 import '../../l10n/current_strings.dart';
 import '../../ui/sg_banner.dart';
@@ -87,11 +87,6 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final formatter = NumberFormat.currency(
-      symbol: marketOf(context).currencySymbol,
-      decimalDigits: 2,
-    );
-
     return Scaffold(
       backgroundColor: SgColors.bg000,
       appBar: AppBar(
@@ -131,7 +126,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    minusStyle(formatter.format(provider.balance)),
+                    minusStyle(
+                      receiptMoney(
+                        provider.balance,
+                        marketOf(context).currencyCode,
+                      ),
+                    ),
                     style: TextStyle(
                       color: SgColors.ink,
                       fontSize: SgText.sizeDisplay,
