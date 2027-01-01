@@ -73,3 +73,6 @@ chatOpenAction, tripChatHistory, chatReadOnlyNote, tripDetailsTitle, fareLockLin
 
 QA round 20, pickup waiting (te, hi, es):
 waitingFreeLeft, waitingChargeStarted, waitingLine
+
+Round 21, cancel notices (te, hi, es):
+cancelledByDriverNotice, cancelledNoShowNotice, cancelledNoShowFee

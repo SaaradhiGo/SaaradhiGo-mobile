@@ -1384,5 +1384,11 @@
   "waitingChargeStarted": "Waiting charge has started: {rate}/min",
   "@waitingChargeStarted": {"description": "Driver arriving: the waiting charge is now running", "placeholders": {"rate": {"type": "String"}}},
   "waitingLine": "Waiting",
-  "@waitingLine": {"description": "Receipt: pickup waiting charge line"}
+  "@waitingLine": {"description": "Receipt: pickup waiting charge line"},
+  "cancelledByDriverNotice": "Your driver cancelled. We're not charging you.",
+  "@cancelledByDriverNotice": {"description": "Rider notice after a driver cancel"},
+  "cancelledNoShowNotice": "The driver marked you as a no-show. We're not charging you.",
+  "@cancelledNoShowNotice": {"description": "Rider notice after a no-show with no fee"},
+  "cancelledNoShowFee": "The driver marked you as a no-show. A {fee} fee applies.",
+  "@cancelledNoShowFee": {"description": "Rider notice after a no-show with a fee", "placeholders": {"fee": {"type": "String"}}}
 }

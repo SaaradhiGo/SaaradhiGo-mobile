@@ -6,6 +6,21 @@ import '../state/ride_state.dart';
 import 'ongoing_ride_notification_service.dart';
 import '../l10n/current_strings.dart';
 
+/// Makes the quiet notification match the ride once recovery has answered:
+/// the ride's text, or no notification when no ride is on. Covers what the
+/// listener cannot: a service Android restarted ("Connecting...") while the
+/// state stayed "none".
+void syncRideNotification(RideState s) {
+  if (!s.isActiveRide) {
+    OngoingRideNotificationService.stopService();
+    return;
+  }
+  OngoingRideNotificationService.startService(
+    title: rideNotificationTitle(s.status),
+    content: rideNotificationContent(s),
+  );
+}
+
 /// Wires the Riverpod RideState into the persistent foreground-service
 /// notification.
 ///
@@ -34,8 +49,7 @@ void wireRideForegroundService(WidgetRef ref) {
 
     if (!wasActive && isActive) {
       // Just entered an active ride: launch the sticky notification.
-      OngoingRideNotificationService.startService();
-      OngoingRideNotificationService.updateNotification(
+      OngoingRideNotificationService.startService(
         title: rideNotificationTitle(nextStatus),
         content: rideNotificationContent(next),
       );

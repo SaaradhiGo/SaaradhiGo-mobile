@@ -1387,5 +1387,11 @@
   "waitingChargeStarted": "వెయిటింగ్ ఛార్జ్ మొదలైంది: {rate}/నిమిషం",
   "@waitingChargeStarted": {"description": "needs native review"},
   "waitingLine": "వెయిటింగ్",
-  "@waitingLine": {"description": "needs native review"}
+  "@waitingLine": {"description": "needs native review"},
+  "cancelledByDriverNotice": "మీ డ్రైవర్ రైడ్ రద్దు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.",
+  "@cancelledByDriverNotice": {"description": "needs native review"},
+  "cancelledNoShowNotice": "మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.",
+  "@cancelledNoShowNotice": {"description": "needs native review"},
+  "cancelledNoShowFee": "మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. {fee} ఛార్జీ వర్తిస్తుంది.",
+  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}}
 }

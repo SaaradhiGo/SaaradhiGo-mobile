@@ -1387,5 +1387,11 @@
   "waitingChargeStarted": "इंतज़ार शुल्क शुरू हो गया है: {rate}/मिनट",
   "@waitingChargeStarted": {"description": "needs native review"},
   "waitingLine": "इंतज़ार",
-  "@waitingLine": {"description": "needs native review"}
+  "@waitingLine": {"description": "needs native review"},
+  "cancelledByDriverNotice": "आपके ड्राइवर ने राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।",
+  "@cancelledByDriverNotice": {"description": "needs native review"},
+  "cancelledNoShowNotice": "ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। आपसे कोई शुल्क नहीं लिया जा रहा।",
+  "@cancelledNoShowNotice": {"description": "needs native review"},
+  "cancelledNoShowFee": "ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। {fee} शुल्क लागू है।",
+  "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}}
 }

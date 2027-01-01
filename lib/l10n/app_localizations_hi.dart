@@ -2381,4 +2381,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get waitingLine => 'इंतज़ार';
+
+  @override
+  String get cancelledByDriverNotice =>
+      'आपके ड्राइवर ने राइड रद्द कर दी। आपसे कोई शुल्क नहीं लिया जा रहा।';
+
+  @override
+  String get cancelledNoShowNotice =>
+      'ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। आपसे कोई शुल्क नहीं लिया जा रहा।';
+
+  @override
+  String cancelledNoShowFee(String fee) {
+    return 'ड्राइवर ने आपको \"नहीं पहुँचे\" दर्ज किया। $fee शुल्क लागू है।';
+  }
 }

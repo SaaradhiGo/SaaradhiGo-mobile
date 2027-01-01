@@ -18,6 +18,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/websocket_service.dart';
 import '../services/ride_service.dart';
 import '../l10n/current_strings.dart';
+import '../core/cancel_notice.dart';
+import '../services/ride_foreground_link.dart';
 
 /// Injection seam for the ride API.
 ///
@@ -30,6 +32,11 @@ import '../l10n/current_strings.dart';
 /// Overriding this provider is the supported way to do that:
 ///   ProviderContainer(overrides: [rideServiceProvider.overrideWithValue(fake)])
 final rideServiceProvider = Provider<RideService>((ref) => RideService());
+
+/// Told the outcome of every launch and resume recovery.
+final rideRecoveredProvider = Provider<void Function(RideState)>(
+  (ref) => syncRideNotification,
+);
 
 final rideNotifierProvider = NotifierProvider<RideNotifier, RideState>(
   RideNotifier.new,
@@ -396,12 +403,58 @@ class RideNotifier extends Notifier<RideState> {
   /// live cancel frame (the trip socket's greeting, the FCM push).
   void _endByCancel(String tripId) {
     _cancelledTrips.add(tripId);
+    _noticeCancel(tripId, null);
     _generation++;
     state = state.copyWith(
       status: RideStatus.cancelled,
       rawResponse: {...?state.rawResponse, 'status': 'cancel'},
     );
     _saveState();
+  }
+
+  /// Trips already told (or the rider's own cancel): said once only.
+  final Set<String> _noticed = {};
+
+  /// The rider is cancelling [tripId] themselves: nothing to tell them.
+  void ownCancel(String tripId) => _noticed.add(tripId);
+
+  /// Says who ended the ride. [hint] is the frame or trip record in hand; the
+  /// trip record is then asked for the reason and any fee.
+  void _noticeCancel(String tripId, Map? hint) {
+    if (!_noticed.add(tripId)) return;
+    final known = (hint?['cancelled_by']?.toString() ?? '').isNotEmpty;
+    final first = cancelNoticeFrom(tripId, hint);
+    if (known) {
+      if (first == null) return;
+      CancelNoticeState.instance.value = first;
+    }
+    unawaited(_readCancel(tripId, known ? null : first));
+  }
+
+  Future<void> _readCancel(String tripId, CancelNotice? fallback) async {
+    Map? record;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      if (token != null && !_disposed) {
+        final answer = await ref
+            .read(rideServiceProvider)
+            .getTripStatus(token, tripId);
+        final data = answer?['data'];
+        if (data is Map && data['cancelled_by'] != null) record = data;
+      }
+    } catch (e) {
+      debugPrint('Cancel details lookup failed: $e');
+    }
+    final notice = record == null ? fallback : cancelNoticeFrom(tripId, record);
+    final shown = CancelNoticeState.instance.value;
+    if (fallback != null) {
+      // Nothing shown yet: the record (or the bare fact) is the notice.
+      if (notice != null) CancelNoticeState.instance.value = notice;
+    } else if (record != null && shown?.tripId == tripId) {
+      // Only refine what is still on screen; a closed notice stays closed.
+      CancelNoticeState.instance.value = notice;
+    }
   }
 
   /// The trip socket's greeting (`connection_established`) carries the
@@ -476,6 +529,15 @@ class RideNotifier extends Notifier<RideState> {
   }
 
   Future<void> loadInitialState() async {
+    await _recover();
+    // A definitive answer (not "server unreachable, asking again"): the quiet
+    // ride notification now matches it (round 21: stuck on "Connecting...").
+    if (!_disposed && _recoveryAttempts == 0) {
+      ref.read(rideRecoveredProvider)(state);
+    }
+  }
+
+  Future<void> _recover() async {
     // Implementation based on FLUTTER_STATE_RECOVERY.md app launch flow
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
@@ -668,6 +730,7 @@ class RideNotifier extends Notifier<RideState> {
       }
       await clearState();
       _showCancelledOverlayBriefly();
+      _noticeCancel(tripId, statusData['data'] as Map?);
       return;
     }
     final settled = isSettledCompletedTrip(statusData['data']);
@@ -775,6 +838,7 @@ class RideNotifier extends Notifier<RideState> {
       }
       await clearState();
       _showCancelledOverlayBriefly();
+      _noticeCancel(tripId, tripData);
       return;
     }
     final settled = isSettledCompletedTrip(tripData);
@@ -971,6 +1035,7 @@ class RideNotifier extends Notifier<RideState> {
     String? duration,
     String? passengerName,
   }) {
+    CancelNoticeState.instance.clear();
     _askedByWave.clear();
     _generation++;
     state = state.copyWith(
@@ -1325,6 +1390,7 @@ class RideNotifier extends Notifier<RideState> {
     if (newStatus != state.status) _generation++;
     if (newStatus == RideStatus.cancelled && tripId != null) {
       _cancelledTrips.add(tripId);
+      if (_postAccept.contains(state.status)) _noticeCancel(tripId, data);
     }
     state = state.copyWith(
       status: newStatus,

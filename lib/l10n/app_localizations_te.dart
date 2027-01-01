@@ -2389,4 +2389,17 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get waitingLine => 'వెయిటింగ్';
+
+  @override
+  String get cancelledByDriverNotice =>
+      'మీ డ్రైవర్ రైడ్ రద్దు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.';
+
+  @override
+  String get cancelledNoShowNotice =>
+      'మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. మీ నుంచి ఏ ఛార్జీ తీసుకోవడం లేదు.';
+
+  @override
+  String cancelledNoShowFee(String fee) {
+    return 'మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. $fee ఛార్జీ వర్తిస్తుంది.';
+  }
 }

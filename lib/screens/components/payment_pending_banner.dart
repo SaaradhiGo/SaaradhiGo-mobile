@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/cancel_notice.dart';
+import '../../l10n/current_strings.dart';
 
 import '../../providers/unpaid_trips_provider.dart';
 import '../../ui/sg_tokens.dart';
@@ -19,7 +21,10 @@ class PaymentPendingBanner extends StatelessWidget {
     required this.onOpen,
     this.message = 'Your last ride is waiting for payment',
     this.actionLabel = 'Pay now',
+    this.icon = Icons.payment,
   });
+
+  final IconData icon;
 
   /// Null while a payment is in progress.
   final VoidCallback? onOpen;
@@ -43,7 +48,7 @@ class PaymentPendingBanner extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.payment, color: SgColors.onGold),
+              Icon(icon, color: SgColors.onGold),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -84,4 +89,20 @@ Future<void> payUnpaidTrip(
   if (message != null && context.mounted) {
     showSgBanner(context, message);
   }
+}
+
+/// "Your driver cancelled...", until the rider taps OK.
+class CancelNoticeBanner extends StatelessWidget {
+  const CancelNoticeBanner(this.notice, {super.key});
+
+  final CancelNotice notice;
+
+  @override
+  Widget build(BuildContext context) => PaymentPendingBanner(
+    key: const Key('cancel_notice'),
+    icon: Icons.cancel_outlined,
+    message: cancelNoticeText(sgStringsNow(), notice),
+    actionLabel: sgStringsNow().dismiss,
+    onOpen: CancelNoticeState.instance.clear,
+  );
 }

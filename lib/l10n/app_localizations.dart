@@ -4266,6 +4266,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting'**
   String get waitingLine;
+
+  /// Rider notice after a driver cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver cancelled. We\'re not charging you.'**
+  String get cancelledByDriverNotice;
+
+  /// Rider notice after a no-show with no fee
+  ///
+  /// In en, this message translates to:
+  /// **'The driver marked you as a no-show. We\'re not charging you.'**
+  String get cancelledNoShowNotice;
+
+  /// Rider notice after a no-show with a fee
+  ///
+  /// In en, this message translates to:
+  /// **'The driver marked you as a no-show. A {fee} fee applies.'**
+  String cancelledNoShowFee(String fee);
 }
 
 class _AppLocalizationsDelegate

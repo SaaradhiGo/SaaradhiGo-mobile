@@ -9,6 +9,7 @@ import '../core/vehicle_classes.dart';
 import 'package:flutter/material.dart';
 
 import '../utils/recent_places.dart';
+import '../core/cancel_notice.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -85,6 +86,27 @@ class MapProvider extends ChangeNotifier {
       notifyListeners();
     });
     _quoteLock.addListener(_applyFreshQuote);
+    _signedOutSub = SessionEvents.signedOut.listen((_) => clearAccountData());
+  }
+
+  StreamSubscription<void>? _signedOutSub;
+
+  /// Bumped on sign-out, so a load still in flight cannot bring the old
+  /// account's places back.
+  int _accountGeneration = 0;
+
+  /// Nothing of the signed-out account stays on Home for a guest or the next
+  /// rider.
+  void clearAccountData() {
+    _accountGeneration++;
+    _favoriteLocations = [];
+    _recentLocations = [];
+    _savedPlacesLoaded = false;
+    _homeDataFailed = false;
+    _isLoadingHomeData = false;
+    passenger = null;
+    CancelNoticeState.instance.clear();
+    notifyListeners();
   }
 
   final QuoteLockState _quoteLock;
@@ -173,6 +195,7 @@ class MapProvider extends ChangeNotifier {
   @override
   void dispose() {
     _quoteLock.removeListener(_applyFreshQuote);
+    _signedOutSub?.cancel();
     super.dispose();
   }
 
@@ -370,6 +393,21 @@ class MapProvider extends ChangeNotifier {
   String get selectedPaymentMethod => _paymentMethod;
   List<String> get paymentMethods => List.unmodifiable(_paymentMethods);
 
+  /// How the trip on screen is paid: the server's record first, else the
+  /// booking choice. After a restart the choice is only the default, and a
+  /// card trip read "Cash" (round 21).
+  String get tripPaymentMethod {
+    final raw = container?.read(rideNotifierProvider).rawResponse;
+    if (raw != null) {
+      if (paidByCardOnServer(raw)) return 'card';
+      final m = raw['payment_method']?.toString().trim().toLowerCase();
+      if (const {'cash', 'card', 'upi', 'online', 'wallet'}.contains(m)) {
+        return m!;
+      }
+    }
+    return _paymentMethod;
+  }
+
   /// Set when the server says this pickup has no online payment because none
   /// is configured (`online_unavailable_reason`, servers/ride/rider_booking.py):
   /// the Pay by sheet says so instead of silently listing only cash.
@@ -505,6 +543,7 @@ class MapProvider extends ChangeNotifier {
 
     _isLoadingHomeData = true;
     _homeDataFailed = false;
+    final account = _accountGeneration;
     notifyListeners();
 
     await Future.wait([
@@ -512,6 +551,7 @@ class MapProvider extends ChangeNotifier {
           .fetchFavoriteLocations()
           .timeout(kLoadTimeout)
           .then((f) {
+            if (account != _accountGeneration) return f;
             _savedPlacesLoaded = true;
             return _favoriteLocations = f;
           })
@@ -522,6 +562,7 @@ class MapProvider extends ChangeNotifier {
       _rideService
           .loadRideHistory()
           .then((all) {
+            if (account != _accountGeneration) return all;
             _recentLocations = distinctRecentTrips(
               all.where((t) => t.status.toLowerCase() == 'completed'),
             );
@@ -853,6 +894,8 @@ class MapProvider extends ChangeNotifier {
         ) ??
         kFallbackVehicleTypes;
     if (token != _routeToken) return;
+    // An empty list is the server saying nothing is priced here.
+    if (types.isEmpty) _outsideArea = '';
 
     final results = await Future.wait([
       for (final type in types)
@@ -874,7 +917,9 @@ class MapProvider extends ChangeNotifier {
           .round();
       _fareEstimates[types[i]] = estimate;
     }
-    if (_fareEstimates.isEmpty) _outsideArea = _fareService.lastOutsideArea;
+    if (_fareEstimates.isEmpty && types.isNotEmpty) {
+      _outsideArea = _fareService.lastOutsideArea;
+    }
     // A class chosen for the previous route may not be priced on this one.
     if (_selectedVehicleType != null &&
         !_fareEstimates.containsKey(_selectedVehicleType)) {
@@ -1045,6 +1090,10 @@ class MapProvider extends ChangeNotifier {
   /// nothing to confirm and the local teardown is the whole operation.
   Future<bool> cancelRideRequest({String? reason}) async {
     final currentTripId = tripId;
+    // The rider's own cancel never raises the "who cancelled" notice.
+    if (currentTripId != null) {
+      container?.read(rideNotifierProvider.notifier).ownCancel(currentTripId);
+    }
     cancelMayNotHaveReachedServer = false;
 
     if (currentTripId != null) {
