@@ -2479,6 +2479,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payNetbanking => 'Netbanking';
+
+  @override
+  String get invTaxableValue => 'Taxable value';
+
+  @override
+  String invIncluded(String label) {
+    return '$label (included)';
+  }
+
+  @override
+  String get invRideTotal => 'Ride total';
+
+  @override
+  String get invTip => 'Tip';
+
+  @override
+  String get invTotalCharged => 'Total charged';
+
+  @override
+  String get invNetCharged => 'Net charged';
+
+  @override
+  String get receiptCarriedFee => 'Cancellation fee from an earlier trip';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

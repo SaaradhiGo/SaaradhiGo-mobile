@@ -4380,6 +4380,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Netbanking'**
   String get payNetbanking;
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable value'**
+  String get invTaxableValue;
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (included)'**
+  String invIncluded(String label);
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'Ride total'**
+  String get invRideTotal;
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get invTip;
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'Total charged'**
+  String get invTotalCharged;
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'Net charged'**
+  String get invNetCharged;
+
+  /// Receipt label (round 22)
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation fee from an earlier trip'**
+  String get receiptCarriedFee;
 }
 
 class _AppLocalizationsDelegate

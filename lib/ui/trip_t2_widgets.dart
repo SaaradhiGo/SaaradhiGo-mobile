@@ -734,7 +734,7 @@ class ReceiptLine {
   final double amount;
 }
 
-enum ReceiptLineKind { promotion, waiting, unexplained }
+enum ReceiptLineKind { promotion, waiting, carriedFee, unexplained }
 
 /// How the trip cost differs from the ticket.
 ///
@@ -746,6 +746,7 @@ List<ReceiptLine> receiptLines({
   required double cost,
   double? promoDiscount,
   double? waiting,
+  double? carriedFee,
 }) {
   const eps = 0.005;
   if ((cost - quoted).abs() < eps) return const [];
@@ -758,6 +759,11 @@ List<ReceiptLine> receiptLines({
   if (waiting != null && waiting >= eps) {
     out.add(ReceiptLine(ReceiptLineKind.waiting, waiting));
     explained += waiting;
+  }
+  // Round 22 re-run: a cancellation fee from an earlier trip rides on this one.
+  if (carriedFee != null && carriedFee >= eps) {
+    out.add(ReceiptLine(ReceiptLineKind.carriedFee, carriedFee));
+    explained += carriedFee;
   }
   final rest = cost - explained;
   if (rest.abs() >= eps) {

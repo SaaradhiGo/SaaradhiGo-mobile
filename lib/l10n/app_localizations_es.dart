@@ -2491,4 +2491,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get payNetbanking => 'Banca en línea';
+
+  @override
+  String get invTaxableValue => 'Valor imponible';
+
+  @override
+  String invIncluded(String label) {
+    return '$label (incluido)';
+  }
+
+  @override
+  String get invRideTotal => 'Total del viaje';
+
+  @override
+  String get invTip => 'Propina';
+
+  @override
+  String get invTotalCharged => 'Total cobrado';
+
+  @override
+  String get invNetCharged => 'Neto cobrado';
+
+  @override
+  String get receiptCarriedFee => 'Cargo por cancelación de un viaje anterior';
 }

@@ -85,3 +85,6 @@ howWasRideWith, tipPrompt, tipThanks, mapClose, errEmailUnverified, psDataSubDel
 
 Round 22 batch 2 (te, hi, es):
 accountDeleted, cancelDriverTold, onBehalfPermit, onBehalfToll, onBehalfVenue, onBehalfAirport, payNetbanking
+
+Round 22 re-run (te, hi, es):
+invTaxableValue, invIncluded, invRideTotal, invTip, invTotalCharged, invNetCharged, receiptCarriedFee

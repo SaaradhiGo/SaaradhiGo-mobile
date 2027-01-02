@@ -76,6 +76,14 @@ void main() {
       ]);
       expect(m.last.amount, closeTo(-10, 1e-9));
     });
+
+    test('a cancellation fee carried from an earlier trip is named', () {
+      // Round 22 re-run (TV-270101-RCFV): $28.99 quoted, $33.74 charged with a
+      // $4.75 fee from an earlier cancel; it said "the reason is not available yet".
+      final l = receiptLines(quoted: 28.99, cost: 33.74, carriedFee: 4.75);
+      expect(l.single.kind, ReceiptLineKind.carriedFee);
+      expect(l.single.amount, closeTo(4.75, 1e-9));
+    });
   });
 
   testWidgets('Indian plate in India, a plain one elsewhere; every PIN digit', (
