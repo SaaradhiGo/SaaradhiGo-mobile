@@ -889,8 +889,11 @@ class _DriverFoundScreenState extends State<DriverFoundScreen> {
               headline: headline,
               meetLine: d.meetLine,
               status: arrived ? l.statusArrived : l.statusOnTheWay,
+              ridingLine: switch (ridingNameOf(d.ride)) {
+                final who? => l.ridingName(who),
+                null => null,
+              },
               fareLine: [
-                if (ridingNameOf(d.ride) case final who?) l.ridingName(who),
                 vehicleClassName(mapProvider.selectedVehicleType),
                 paymentMethodLabel(l, mapProvider.tripPaymentMethod),
               ].where((s) => s.isNotEmpty).join(' \u00b7 '),
