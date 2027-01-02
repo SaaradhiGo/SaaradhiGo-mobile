@@ -10,5 +10,6 @@
   "tripCancelled": "Canceled",
   "cancelledByDriverNotice": "Your driver canceled. We're not charging you.",
   "cancelledByDriverVehicle": "Your driver canceled because of a problem with the car. We're not charging you.",
-  "cancelledByDriverPersonal": "Your driver canceled for a personal reason. We're not charging you."
+  "cancelledByDriverPersonal": "Your driver canceled for a personal reason. We're not charging you.",
+  "cancelDriverTold": "Your driver will be told the trip is canceled."
 }

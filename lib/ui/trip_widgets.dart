@@ -40,8 +40,15 @@ const _dot = '·';
 
 /// "Ravi Kumar" -> "Ravi"; "RK" for the avatar.
 String firstNameOf(String? full) {
-  final t = (full ?? '').trim();
+  final t = knownDriverName(full);
   return t.isEmpty ? '' : t.split(RegExp(r'\s+')).first;
+}
+
+/// The server's "Your driver" stands in for a name it no longer has (a deleted
+/// account): that is no name, so the app says it in the rider's language.
+String knownDriverName(String? full) {
+  final t = (full ?? '').trim();
+  return t.toLowerCase() == 'your driver' ? '' : t;
 }
 
 String initialsOf(String? full) {

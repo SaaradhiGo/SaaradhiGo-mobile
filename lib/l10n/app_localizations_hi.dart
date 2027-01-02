@@ -2432,4 +2432,31 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get psDataSubDelete => 'अपना खाता और निजी जानकारी हटाएँ।';
+
+  @override
+  String get accountDeleted => 'आपका खाता हटा दिया गया है';
+
+  @override
+  String get cancelDriverTold =>
+      'आपके ड्राइवर को बताया जाएगा कि ट्रिप रद्द हो गई है।';
+
+  @override
+  String onBehalfPermit(String name) {
+    return '$name की ओर से लिया गया। SaaradhiGo इसका भुगतान करता है।';
+  }
+
+  @override
+  String get onBehalfToll =>
+      'टोल संचालक की ओर से लिया गया। आपका ड्राइवर इसे टोल प्लाज़ा पर चुकाता है।';
+
+  @override
+  String get onBehalfVenue =>
+      'स्थल की ओर से लिया गया। आपका ड्राइवर इसे गेट पर चुकाता है।';
+
+  @override
+  String get onBehalfAirport =>
+      'एयरपोर्ट की ओर से लिया गया। आपका ड्राइवर इसे गेट पर चुकाता है।';
+
+  @override
+  String get payNetbanking => 'नेटबैंकिंग';
 }

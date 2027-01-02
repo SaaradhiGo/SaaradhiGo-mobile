@@ -401,7 +401,14 @@ class MapProvider extends ChangeNotifier {
     if (raw != null) {
       if (paidByCardOnServer(raw)) return 'card';
       final m = raw['payment_method']?.toString().trim().toLowerCase();
-      if (const {'cash', 'card', 'upi', 'online', 'wallet'}.contains(m)) {
+      if (const {
+        'cash',
+        'card',
+        'upi',
+        'netbanking',
+        'online',
+        'wallet',
+      }.contains(m)) {
         return m!;
       }
     }

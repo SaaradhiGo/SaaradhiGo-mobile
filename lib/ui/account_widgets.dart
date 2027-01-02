@@ -411,19 +411,19 @@ class AccountView extends StatelessWidget {
             ),
           ),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: InkWell(
-            key: const Key('account_delete'),
-            onTap: onDelete,
-            child: Padding(
-              padding: EdgeInsets.only(top: SgSpace.s1, bottom: SgSpace.s2),
-              child: Text(
-                deleteLabel,
-                style: SgText.caption.copyWith(
-                  color: SgColors.danger,
-                  fontWeight: FontWeight.w600,
-                ),
+        // The whole row takes the tap, not only the words.
+        InkWell(
+          key: const Key('account_delete'),
+          onTap: onDelete,
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              deleteLabel,
+              style: SgText.caption.copyWith(
+                color: SgColors.danger,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

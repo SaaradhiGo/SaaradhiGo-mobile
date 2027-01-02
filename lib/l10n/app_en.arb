@@ -1408,5 +1408,19 @@
   "errEmailUnverified": "Confirm your email address before signing in. We sent you a link when you registered.",
   "@errEmailUnverified": {"description": "Round 22"},
   "psDataSubDelete": "Delete your account and personal data.",
-  "@psDataSubDelete": {"description": "Round 22"}
+  "@psDataSubDelete": {"description": "Round 22"},
+  "accountDeleted": "Your account has been deleted",
+  "@accountDeleted": {"description": "Round 22"},
+  "cancelDriverTold": "Your driver will be told the trip is cancelled.",
+  "@cancelDriverTold": {"description": "Round 22"},
+  "onBehalfPermit": "Collected on behalf of {name}. SaaradhiGo pays it.",
+  "@onBehalfPermit": {"description": "Round 22", "placeholders": {"name": {"type": "String"}}},
+  "onBehalfToll": "Collected on behalf of the toll operator. Your driver pays it at the plaza.",
+  "@onBehalfToll": {"description": "Round 22"},
+  "onBehalfVenue": "Collected on behalf of the venue. Your driver pays it at the gate.",
+  "@onBehalfVenue": {"description": "Round 22"},
+  "onBehalfAirport": "Collected on behalf of the airport. Your driver pays it at the gate.",
+  "@onBehalfAirport": {"description": "Round 22"},
+  "payNetbanking": "Netbanking",
+  "@payNetbanking": {"description": "Round 22"}
 }

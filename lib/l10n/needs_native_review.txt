@@ -82,3 +82,6 @@ earlierCancelFee
 
 Round 22 (ride rating, tip, map close, email sign-in, account data):
 howWasRideWith, tipPrompt, tipThanks, mapClose, errEmailUnverified, psDataSubDelete
+
+Round 22 batch 2 (te, hi, es):
+accountDeleted, cancelDriverTold, onBehalfPermit, onBehalfToll, onBehalfVenue, onBehalfAirport, payNetbanking

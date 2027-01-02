@@ -2440,4 +2440,31 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get psDataSubDelete => 'మీ ఖాతా, వ్యక్తిగత వివరాలను తొలగించండి.';
+
+  @override
+  String get accountDeleted => 'మీ ఖాతా తొలగించబడింది';
+
+  @override
+  String get cancelDriverTold =>
+      'ట్రిప్ రద్దయిందని మీ డ్రైవర్‌కు తెలియజేస్తాము.';
+
+  @override
+  String onBehalfPermit(String name) {
+    return '$name తరఫున వసూలు చేస్తాం. SaaradhiGo చెల్లిస్తుంది.';
+  }
+
+  @override
+  String get onBehalfToll =>
+      'టోల్ నిర్వాహకుడి తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ టోల్ ప్లాజాలో చెల్లిస్తారు.';
+
+  @override
+  String get onBehalfVenue =>
+      'వేదిక తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ గేటు వద్ద చెల్లిస్తారు.';
+
+  @override
+  String get onBehalfAirport =>
+      'విమానాశ్రయం తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ గేటు వద్ద చెల్లిస్తారు.';
+
+  @override
+  String get payNetbanking => 'నెట్‌బ్యాంకింగ్';
 }

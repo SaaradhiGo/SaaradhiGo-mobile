@@ -1395,5 +1395,19 @@
   "errEmailUnverified": "Confirma tu correo antes de iniciar sesión. Te enviamos un enlace al registrarte.",
   "@errEmailUnverified": {"description": "needs native review"},
   "psDataSubDelete": "Elimina tu cuenta y tus datos personales.",
-  "@psDataSubDelete": {"description": "needs native review"}
+  "@psDataSubDelete": {"description": "needs native review"},
+  "accountDeleted": "Tu cuenta se ha eliminado",
+  "@accountDeleted": {"description": "needs native review"},
+  "cancelDriverTold": "Avisaremos a tu conductor de que el viaje se canceló.",
+  "@cancelDriverTold": {"description": "needs native review"},
+  "onBehalfPermit": "Cobrado en nombre de {name}. SaaradhiGo lo paga.",
+  "@onBehalfPermit": {"description": "needs native review"},
+  "onBehalfToll": "Cobrado en nombre del operador del peaje. Tu conductor lo paga en la caseta.",
+  "@onBehalfToll": {"description": "needs native review"},
+  "onBehalfVenue": "Cobrado en nombre del recinto. Tu conductor lo paga en la entrada.",
+  "@onBehalfVenue": {"description": "needs native review"},
+  "onBehalfAirport": "Cobrado en nombre del aeropuerto. Tu conductor lo paga en la entrada.",
+  "@onBehalfAirport": {"description": "needs native review"},
+  "payNetbanking": "Banca en línea",
+  "@payNetbanking": {"description": "needs native review"}
 }

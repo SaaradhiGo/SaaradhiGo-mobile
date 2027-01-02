@@ -56,15 +56,15 @@ String _onBehalfNote(Map raw, Map<String, dynamic>? fareData) {
       raw['collection'] == 'platform_remits' ||
       (kind == 'permit' && (raw['collection'] ?? '') == '');
   if (permit && remitTo.isNotEmpty) {
-    return 'Collected on behalf of $remitTo. SaaradhiGo pays it.';
+    return sgStringsNow().onBehalfPermit(remitTo);
   }
   if (kind == 'toll_plaza' || kind == 'tolled_road') {
-    return 'Collected on behalf of the toll operator. Your driver pays it at the plaza.';
+    return sgStringsNow().onBehalfToll;
   }
   if (kind == 'venue') {
-    return 'Collected on behalf of the venue. Your driver pays it at the gate.';
+    return sgStringsNow().onBehalfVenue;
   }
-  return 'Collected on behalf of the airport. Your driver pays it at the gate.';
+  return sgStringsNow().onBehalfAirport;
 }
 
 /// True only when [raw] parses to a number strictly greater than zero.
