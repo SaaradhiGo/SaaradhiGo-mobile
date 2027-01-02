@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/models/trip_invoice.dart';
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
+import '../ui/appearance_settings.dart' show sgStrings;
 import '../ui/trip_widgets.dart' show receiptMoney;
 
 /// The receipt (or tax invoice) for a finished trip, issued by the market's
@@ -98,10 +99,13 @@ class InvoiceLines extends StatelessWidget {
       children: [
         for (final l in i.lines) row(l.label, l.amount),
         if (i.taxShown) ...[
-          if (i.taxable != null) row('Taxable value', i.taxable),
+          if (i.taxable != null)
+            row(sgStrings(context).invTaxableValue, i.taxable),
           if (i.taxAmount != null)
             row(
-              i.taxIncluded ? '${i.taxLabel} (included)' : i.taxLabel,
+              i.taxIncluded
+                  ? sgStrings(context).invIncluded(i.taxLabel)
+                  : i.taxLabel,
               i.taxAmount,
             ),
         ],
@@ -132,10 +136,12 @@ class InvoiceLines extends StatelessWidget {
               ),
           ],
         ],
-        if (i.total != null) row('Ride total', i.total, bold: true),
-        if ((double.tryParse(i.tip ?? '') ?? 0) > 0) row('Tip', i.tip),
+        if (i.total != null)
+          row(sgStrings(context).invRideTotal, i.total, bold: true),
+        if ((double.tryParse(i.tip ?? '') ?? 0) > 0)
+          row(sgStrings(context).invTip, i.tip),
         if (i.totalCharged != null && i.totalCharged != i.total)
-          row('Total charged', i.totalCharged, bold: true),
+          row(sgStrings(context).invTotalCharged, i.totalCharged, bold: true),
         // Round 22: the waiting above the card hold was a second charge.
         for (final (n, c) in i.charges.indexed)
           KeyedSubtree(
@@ -165,7 +171,11 @@ class InvoiceLines extends StatelessWidget {
         if (i.netCharged != null && i.refunds.isNotEmpty)
           KeyedSubtree(
             key: const Key('invoice_net_charged'),
-            child: row('Net charged', i.netCharged, bold: true),
+            child: row(
+              sgStrings(context).invNetCharged,
+              i.netCharged,
+              bold: true,
+            ),
           ),
       ],
     );

@@ -2202,6 +2202,9 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                           ? null
                           : double.tryParse(charge.discount ?? ''),
                       waiting: WaitingCharge.fromTrip(_tripData)?.billed,
+                      carriedFee: double.tryParse(
+                        '${_tripData?['carried_cancellation_fee'] ?? ''}',
+                      ),
                       waitingWords: WaitingCharge.fromTrip(
                         _tripData,
                       )?.amountWords,
@@ -2382,6 +2385,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
     required String? currencyCode,
     required double? promo,
     required double? waiting,
+    double? carriedFee,
     required String? waitingWords,
     required Widget breakdown,
     required bool plain,
@@ -2396,6 +2400,7 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
       cost: cost,
       promoDiscount: promo,
       waiting: waiting,
+      carriedFee: carriedFee,
     );
     String signed(double v) =>
         '${v < 0 ? '−' : '+'}${exactMoney(v.abs(), currencyCode)}';
@@ -2434,12 +2439,11 @@ class _RidePaymentSummaryScreenState extends State<RidePaymentSummaryScreen> {
                     key: Key('receipt_${line.kind.name}'),
                     children: [
                       Expanded(
-                        child: Text(
-                          line.kind == ReceiptLineKind.waiting
-                              ? l.waitingLine
-                              : l.promotion,
-                          style: SgText.body,
-                        ),
+                        child: Text(switch (line.kind) {
+                          ReceiptLineKind.waiting => l.waitingLine,
+                          ReceiptLineKind.carriedFee => l.receiptCarriedFee,
+                          _ => l.promotion,
+                        }, style: SgText.body),
                       ),
                       Text(
                         line.kind == ReceiptLineKind.waiting &&

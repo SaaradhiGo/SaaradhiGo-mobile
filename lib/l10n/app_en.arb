@@ -1422,5 +1422,19 @@
   "onBehalfAirport": "Collected on behalf of the airport. Your driver pays it at the gate.",
   "@onBehalfAirport": {"description": "Round 22"},
   "payNetbanking": "Netbanking",
-  "@payNetbanking": {"description": "Round 22"}
+  "@payNetbanking": {"description": "Round 22"},
+  "invTaxableValue": "Taxable value",
+  "@invTaxableValue": {"description": "Receipt label (round 22)"},
+  "invIncluded": "{label} (included)",
+  "@invIncluded": {"description": "Receipt label (round 22)", "placeholders": {"label": {"type": "String"}}},
+  "invRideTotal": "Ride total",
+  "@invRideTotal": {"description": "Receipt label (round 22)"},
+  "invTip": "Tip",
+  "@invTip": {"description": "Receipt label (round 22)"},
+  "invTotalCharged": "Total charged",
+  "@invTotalCharged": {"description": "Receipt label (round 22)"},
+  "invNetCharged": "Net charged",
+  "@invNetCharged": {"description": "Receipt label (round 22)"},
+  "receiptCarriedFee": "Cancellation fee from an earlier trip",
+  "@receiptCarriedFee": {"description": "Receipt label (round 22)"}
 }

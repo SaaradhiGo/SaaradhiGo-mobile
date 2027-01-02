@@ -1409,5 +1409,19 @@
   "onBehalfAirport": "Cobrado en nombre del aeropuerto. Tu conductor lo paga en la entrada.",
   "@onBehalfAirport": {"description": "needs native review"},
   "payNetbanking": "Banca en línea",
-  "@payNetbanking": {"description": "needs native review"}
+  "@payNetbanking": {"description": "needs native review"},
+  "invTaxableValue": "Valor imponible",
+  "@invTaxableValue": {"description": "needs native review"},
+  "invIncluded": "{label} (incluido)",
+  "@invIncluded": {"description": "needs native review", "placeholders": {"label": {"type": "String"}}},
+  "invRideTotal": "Total del viaje",
+  "@invRideTotal": {"description": "needs native review"},
+  "invTip": "Propina",
+  "@invTip": {"description": "needs native review"},
+  "invTotalCharged": "Total cobrado",
+  "@invTotalCharged": {"description": "needs native review"},
+  "invNetCharged": "Neto cobrado",
+  "@invNetCharged": {"description": "needs native review"},
+  "receiptCarriedFee": "Cargo por cancelación de un viaje anterior",
+  "@receiptCarriedFee": {"description": "needs native review"}
 }

@@ -1425,5 +1425,19 @@
   "onBehalfAirport": "एयरपोर्ट की ओर से लिया गया। आपका ड्राइवर इसे गेट पर चुकाता है।",
   "@onBehalfAirport": {"description": "needs native review"},
   "payNetbanking": "नेटबैंकिंग",
-  "@payNetbanking": {"description": "needs native review"}
+  "@payNetbanking": {"description": "needs native review"},
+  "invTaxableValue": "कर योग्य मूल्य",
+  "@invTaxableValue": {"description": "needs native review"},
+  "invIncluded": "{label} (शामिल)",
+  "@invIncluded": {"description": "needs native review", "placeholders": {"label": {"type": "String"}}},
+  "invRideTotal": "राइड का कुल",
+  "@invRideTotal": {"description": "needs native review"},
+  "invTip": "टिप",
+  "@invTip": {"description": "needs native review"},
+  "invTotalCharged": "कुल शुल्क लिया गया",
+  "@invTotalCharged": {"description": "needs native review"},
+  "invNetCharged": "शुद्ध शुल्क",
+  "@invNetCharged": {"description": "needs native review"},
+  "receiptCarriedFee": "पिछली ट्रिप का रद्दीकरण शुल्क",
+  "@receiptCarriedFee": {"description": "needs native review"}
 }

@@ -1425,5 +1425,19 @@
   "onBehalfAirport": "విమానాశ్రయం తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ గేటు వద్ద చెల్లిస్తారు.",
   "@onBehalfAirport": {"description": "needs native review"},
   "payNetbanking": "నెట్‌బ్యాంకింగ్",
-  "@payNetbanking": {"description": "needs native review"}
+  "@payNetbanking": {"description": "needs native review"},
+  "invTaxableValue": "పన్ను విధించదగిన విలువ",
+  "@invTaxableValue": {"description": "needs native review"},
+  "invIncluded": "{label} (కలిపి)",
+  "@invIncluded": {"description": "needs native review", "placeholders": {"label": {"type": "String"}}},
+  "invRideTotal": "రైడ్ మొత్తం",
+  "@invRideTotal": {"description": "needs native review"},
+  "invTip": "టిప్",
+  "@invTip": {"description": "needs native review"},
+  "invTotalCharged": "మొత్తం వసూలు",
+  "@invTotalCharged": {"description": "needs native review"},
+  "invNetCharged": "నికర వసూలు",
+  "@invNetCharged": {"description": "needs native review"},
+  "receiptCarriedFee": "మునుపటి ట్రిప్ రద్దు రుసుము",
+  "@receiptCarriedFee": {"description": "needs native review"}
 }

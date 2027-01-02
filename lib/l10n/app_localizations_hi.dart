@@ -2459,4 +2459,27 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get payNetbanking => 'नेटबैंकिंग';
+
+  @override
+  String get invTaxableValue => 'कर योग्य मूल्य';
+
+  @override
+  String invIncluded(String label) {
+    return '$label (शामिल)';
+  }
+
+  @override
+  String get invRideTotal => 'राइड का कुल';
+
+  @override
+  String get invTip => 'टिप';
+
+  @override
+  String get invTotalCharged => 'कुल शुल्क लिया गया';
+
+  @override
+  String get invNetCharged => 'शुद्ध शुल्क';
+
+  @override
+  String get receiptCarriedFee => 'पिछली ट्रिप का रद्दीकरण शुल्क';
 }

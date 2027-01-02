@@ -2467,4 +2467,27 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get payNetbanking => 'నెట్‌బ్యాంకింగ్';
+
+  @override
+  String get invTaxableValue => 'పన్ను విధించదగిన విలువ';
+
+  @override
+  String invIncluded(String label) {
+    return '$label (కలిపి)';
+  }
+
+  @override
+  String get invRideTotal => 'రైడ్ మొత్తం';
+
+  @override
+  String get invTip => 'టిప్';
+
+  @override
+  String get invTotalCharged => 'మొత్తం వసూలు';
+
+  @override
+  String get invNetCharged => 'నికర వసూలు';
+
+  @override
+  String get receiptCarriedFee => 'మునుపటి ట్రిప్ రద్దు రుసుము';
 }
