@@ -337,6 +337,16 @@ void main() {
         'contact': '+910000000001',
         'email': 'rider@example.test',
       });
+      // Round 22: UPI is offered with the UPI ID entry even with no UPI app installed.
+      final display = (options['config'] as Map)['display'] as Map;
+      final upi =
+          ((display['blocks'] as Map)['upi'] as Map)['instruments'] as List;
+      expect(
+        (upi.single as Map)['flows'],
+        containsAll(['collect', 'intent', 'qr']),
+      );
+      expect(display['sequence'], ['block.upi']);
+      expect((display['preferences'] as Map)['show_default_blocks'], isTrue);
     });
 
     test(
