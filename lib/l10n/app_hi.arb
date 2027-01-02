@@ -1439,5 +1439,9 @@
   "invNetCharged": "शुद्ध शुल्क",
   "@invNetCharged": {"description": "needs native review"},
   "receiptCarriedFee": "पिछली ट्रिप का रद्दीकरण शुल्क",
-  "@receiptCarriedFee": {"description": "needs native review"}
+  "@receiptCarriedFee": {"description": "needs native review"},
+  "passengerOwnNumber": "यह आपका अपना नंबर है। \"मैं\" चुनें।",
+  "@passengerOwnNumber": {"description": "needs native review"},
+  "passengerRemove": "{name} को हटाएँ",
+  "@passengerRemove": {"description": "needs native review"}
 }

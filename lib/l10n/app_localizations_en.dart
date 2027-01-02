@@ -2502,6 +2502,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptCarriedFee => 'Cancellation fee from an earlier trip';
+
+  @override
+  String get passengerOwnNumber => 'That is your own number. Choose Me.';
+
+  @override
+  String passengerRemove(String name) {
+    return 'Remove $name';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).

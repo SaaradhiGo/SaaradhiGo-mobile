@@ -3,6 +3,7 @@ import 'dart:async';
 import '../services/card_hold_service.dart';
 import '../services/card_methods_service.dart';
 import '../core/passenger.dart';
+import '../core/recent_passengers.dart';
 import '../utils/position.dart';
 import '../core/vehicle_classes.dart';
 
@@ -105,6 +106,8 @@ class MapProvider extends ChangeNotifier {
     _homeDataFailed = false;
     _isLoadingHomeData = false;
     passenger = null;
+    ridingChosen = false;
+    unawaited(RecentPassengers.clear());
     CancelNoticeState.instance.clear();
     notifyListeners();
   }
@@ -361,6 +364,16 @@ class MapProvider extends ChangeNotifier {
 
   /// Who the ride is for, when not the rider ("Who's riding?"); null is Me.
   Passenger? passenger;
+
+  /// The rider answered "Who's riding?" for this booking, so Confirm does not
+  /// ask again, even for a pickup away from them.
+  bool ridingChosen = false;
+
+  void chooseRider(Passenger? who) {
+    passenger = who;
+    ridingChosen = true;
+    notifyListeners();
+  }
 
   /// Where the phone is now, to tell whether the pickup is somewhere else.
   Future<LatLng?> Function() riderPosition = () async {
@@ -825,6 +838,7 @@ class MapProvider extends ChangeNotifier {
     _precisePickupLocation = null;
     _precisePickupAddress = null;
     passenger = null;
+    ridingChosen = false;
     _polylineCoordinates = [];
     _distance = null;
     _duration = null;

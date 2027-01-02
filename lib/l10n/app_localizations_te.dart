@@ -2490,4 +2490,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get receiptCarriedFee => 'మునుపటి ట్రిప్ రద్దు రుసుము';
+
+  @override
+  String get passengerOwnNumber => 'ఇది మీ సొంత నంబర్. \"నేను\" ఎంచుకోండి.';
+
+  @override
+  String passengerRemove(String name) {
+    return '$nameను తీసివేయండి';
+  }
 }
