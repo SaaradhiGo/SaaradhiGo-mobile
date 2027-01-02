@@ -314,6 +314,26 @@ Map<String, dynamic> razorpayOptions(RazorpayOrder order) => {
       if (order.prefill['email'] != null) 'email': order.prefill['email'],
     },
   'theme': {'color': sgHex(SgColors.gold500)},
+  // Round 22: on a phone with no UPI app Checkout showed no UPI at all, so UPI could not
+  // be paid (or tested). Offer every UPI flow: the UPI ID entry, the QR and the apps,
+  // first, with Razorpay's other methods after it.
+  'config': {
+    'display': {
+      'blocks': {
+        'upi': {
+          'name': 'UPI',
+          'instruments': [
+            {
+              'method': 'upi',
+              'flows': ['collect', 'intent', 'qr'],
+            },
+          ],
+        },
+      },
+      'sequence': ['block.upi'],
+      'preferences': {'show_default_blocks': true},
+    },
+  },
 };
 
 /// Runs the Cashfree checkout and returns its order id on success.
