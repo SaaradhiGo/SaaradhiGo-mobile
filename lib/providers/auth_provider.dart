@@ -775,11 +775,14 @@ class AuthProvider extends ChangeNotifier {
     final error = response['_error'];
     if (error is Map) {
       final code = (error['code'] ?? 'AUTH_FAILED').toString();
-      _setError(
-        code == 'AUTH_MFA_REQUIRED' || code == 'AUTH_MFA_INVALID'
-            ? (error['message'] ?? sgStringsNow().errCodeNotAccepted).toString()
-            : sgStringsNow().errInvalidLogin,
-      );
+      final served = (error['message'] ?? '').toString().trim();
+      _setError(switch (code) {
+        'AUTH_MFA_REQUIRED' || 'AUTH_MFA_INVALID' =>
+          served.isEmpty ? sgStringsNow().errCodeNotAccepted : served,
+        'AUTH_INVALID_CREDENTIALS' => sgStringsNow().errInvalidLogin,
+        'AUTH_EMAIL_UNVERIFIED' => sgStringsNow().errEmailUnverified,
+        _ => served.isEmpty ? sgStringsNow().signInFailed : served,
+      });
       _setLoading(false);
       return code;
     }

@@ -287,6 +287,34 @@ void main() {
     expect(find.byKey(const Key('login_mfa_field')), findsOneWidget);
   });
 
+  testWidgets('a driver account refused by the server says why', (
+    tester,
+  ) async {
+    api.emailLoginResponse = {
+      '_error': {
+        'code': 'AUTH_EMAIL_UNVERIFIED',
+        'message': 'Confirm your email address before signing in.',
+      },
+    };
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('login_tab_email')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('login_email_field')),
+      'driver@example.test',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login_password_field')),
+      'whatever',
+    );
+    await tester.tap(find.byKey(const Key('login_submit')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.textContaining('Confirm your email address'), findsOneWidget);
+    expect(find.byKey(const Key('login_error')), findsOneWidget);
+    expect(find.text('HOME'), findsNothing);
+  });
+
   testWidgets('a credential failure shows one generic message', (tester) async {
     api.emailLoginResponse = {
       '_error': {
@@ -310,10 +338,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Invalid email or password.'), findsOneWidget);
-    // Round 7: the error is the one-line banner, not a stock SnackBar.
+    // Round 22: it stays on the screen (a banner could go unseen).
     expect(
       find.descendant(
-        of: find.byKey(const Key('sg_banner')),
+        of: find.byType(LoginScreen),
         matching: find.text('Invalid email or password.'),
       ),
       findsOneWidget,

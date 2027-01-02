@@ -294,6 +294,8 @@ class _HistoryRideCardState extends State<HistoryRideCard> {
     );
   }
 
+  bool get _feeLine => trip.isCancelled && trip.chargedCancellationFee != null;
+
   /// The right-hand cell. A cancelled ride carries no fare: the word
   /// "Cancelled" ("Canceled" in the US), or the cancellation fee when one was
   /// charged. Anything else is the amount, in the trip's own currency
@@ -344,19 +346,28 @@ class _HistoryRideCardState extends State<HistoryRideCard> {
                     ),
                     const SizedBox(height: 2),
                     Text(dateStr, style: SgText.caption),
+                    // A fee sentence is too long to sit beside the class and
+                    // date (es wraps it to one letter a line): under them.
+                    if (_feeLine) ...[
+                      SizedBox(height: SgSpace.s1),
+                      Text(
+                        _amountText(context, fare),
+                        key: const Key('history_amount'),
+                        style: SgText.title,
+                      ),
+                    ],
                   ],
                 ),
               ),
               // What was charged, in whole rupees for India (23 Nov), cents for USD.
               // In the trip's own currency ($ for a Boise trip), never the phone's market.
-              Text(
-                _amountText(context, fare),
-                key: const Key('history_amount'),
-                softWrap: false,
-                style: trip.isCancelled && trip.chargedCancellationFee == null
-                    ? SgText.title
-                    : SgText.fare,
-              ),
+              if (!_feeLine)
+                Text(
+                  _amountText(context, fare),
+                  key: const Key('history_amount'),
+                  softWrap: false,
+                  style: trip.isCancelled ? SgText.title : SgText.fare,
+                ),
             ],
           ),
           SizedBox(height: SgSpace.s4),

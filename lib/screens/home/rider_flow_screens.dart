@@ -3118,7 +3118,9 @@ class _DarkMapScaffoldState extends State<_DarkMapScaffold>
                 left: SgSpace.s4,
                 child: SgMapButton(
                   icon: widget.close ? SgIcons.close : SgIcons.back,
-                  label: widget.close ? 'Close' : sgStrings(context).back,
+                  label: widget.close
+                      ? sgStrings(context).mapClose
+                      : sgStrings(context).back,
                   onTap: widget.onBack ?? () => context.pop(),
                 ),
               ),

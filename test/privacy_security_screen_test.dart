@@ -204,13 +204,19 @@ void main() {
         find.text('Location Permissions will be available soon.'),
         findsOneWidget,
       );
+    });
 
+    testWidgets('Manage My Data opens account deletion, not "coming soon"', (
+      tester,
+    ) async {
+      usePhoneSurface(tester);
+      final provider = await _buildProvider({});
+      await _pumpScreen(tester, provider);
       await tester.tap(find.byKey(const Key('privacy-row-manage-data')));
-      await tester.pump();
-      expect(
-        find.text('Manage My Data will be available soon.'),
-        findsOneWidget,
-      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('will be available soon'), findsNothing);
+      expect(find.text('Delete your account?'), findsOneWidget);
+      expect(find.byKey(const Key('account_delete_confirm')), findsOneWidget);
     });
 
     testWidgets('bottom nav routes to /home?tab=0..3', (tester) async {

@@ -2439,4 +2439,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String earlierCancelFee(String amount) {
     return 'Más $amount de cargo por cancelación de un viaje anterior';
   }
+
+  @override
+  String howWasRideWith(String name) {
+    return '¿Qué tal tu viaje con $name?';
+  }
+
+  @override
+  String tipPrompt(String name) {
+    return '¿Quieres dejar propina a $name? El 100% es para tu conductor.';
+  }
+
+  @override
+  String tipThanks(String name, int percent) {
+    return '¡Gracias! Tu propina del $percent% es para $name.';
+  }
+
+  @override
+  String get mapClose => 'Cerrar';
+
+  @override
+  String get errEmailUnverified =>
+      'Confirma tu correo antes de iniciar sesión. Te enviamos un enlace al registrarte.';
+
+  @override
+  String get psDataSubDelete => 'Elimina tu cuenta y tus datos personales.';
 }
