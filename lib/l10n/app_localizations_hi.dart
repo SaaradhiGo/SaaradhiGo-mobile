@@ -2407,4 +2407,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String earlierCancelFee(String amount) {
     return 'साथ में पिछली यात्रा का $amount रद्दीकरण शुल्क';
   }
+
+  @override
+  String howWasRideWith(String name) {
+    return '$name के साथ आपकी राइड कैसी रही?';
+  }
+
+  @override
+  String tipPrompt(String name) {
+    return '$name को टिप दें? 100% आपके ड्राइवर को मिलती है।';
+  }
+
+  @override
+  String tipThanks(String name, int percent) {
+    return 'धन्यवाद! आपकी $percent% टिप $name को मिलेगी।';
+  }
+
+  @override
+  String get mapClose => 'बंद करें';
+
+  @override
+  String get errEmailUnverified =>
+      'साइन इन करने से पहले अपना ईमेल कन्फ़र्म करें। रजिस्टर करते समय हमने आपको लिंक भेजा था।';
+
+  @override
+  String get psDataSubDelete => 'अपना खाता और निजी जानकारी हटाएँ।';
 }

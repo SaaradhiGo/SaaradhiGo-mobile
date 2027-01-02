@@ -191,6 +191,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Why the last email sign-in failed; stays on screen until the next try.
+  String? _signInError;
+
   Future<void> _signInWithEmail() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -204,6 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    setState(() => _signInError = null);
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final code = await auth.loginWithEmail(
       email: email,
@@ -220,14 +224,12 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    if (code == 'AUTH_MFA_REQUIRED' || code == 'AUTH_MFA_INVALID') {
-      setState(() => _needsMfa = true);
-    }
-    showSgBanner(
-      context,
-      auth.error ?? sgStrings(context).signInFailed,
-      error: true,
-    );
+    setState(() {
+      if (code == 'AUTH_MFA_REQUIRED' || code == 'AUTH_MFA_INVALID') {
+        _needsMfa = true;
+      }
+      _signInError = auth.error ?? sgStrings(context).signInFailed;
+    });
   }
 
   Future<void> _forgotPassword() async {
@@ -596,6 +598,19 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                         SizedBox(height: SgSpace.s3),
+                        if (!mobile && _signInError != null) ...[
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              _signInError!,
+                              key: const Key('login_error'),
+                              style: SgText.body.copyWith(
+                                color: SgColors.danger,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: SgSpace.s3),
+                        ],
                         if (auth.isLoading)
                           SizedBox(
                             height: layout.buttonHeight,

@@ -2427,6 +2427,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String earlierCancelFee(String amount) {
     return 'Plus $amount cancellation fee from an earlier trip';
   }
+
+  @override
+  String howWasRideWith(String name) {
+    return 'How was your ride with $name?';
+  }
+
+  @override
+  String tipPrompt(String name) {
+    return 'Add a tip for $name? 100% goes to your driver.';
+  }
+
+  @override
+  String tipThanks(String name, int percent) {
+    return 'Thanks! Your $percent% tip goes to $name.';
+  }
+
+  @override
+  String get mapClose => 'Close';
+
+  @override
+  String get errEmailUnverified =>
+      'Confirm your email address before signing in. We sent you a link when you registered.';
+
+  @override
+  String get psDataSubDelete => 'Delete your account and personal data.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).

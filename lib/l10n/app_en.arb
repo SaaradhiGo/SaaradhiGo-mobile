@@ -1396,5 +1396,17 @@
   "cancelledNoShowFee": "The driver marked you as a no-show. A {fee} fee applies.",
   "@cancelledNoShowFee": {"description": "Rider notice after a no-show with a fee", "placeholders": {"fee": {"type": "String"}}},
   "earlierCancelFee": "Plus {amount} cancellation fee from an earlier trip",
-  "@earlierCancelFee": {"placeholders": {"amount": {"type": "String"}}}
+  "@earlierCancelFee": {"placeholders": {"amount": {"type": "String"}}},
+  "howWasRideWith": "How was your ride with {name}?",
+  "@howWasRideWith": {"description": "Round 22", "placeholders": {"name": {"type": "String"}}},
+  "tipPrompt": "Add a tip for {name}? 100% goes to your driver.",
+  "@tipPrompt": {"description": "Round 22", "placeholders": {"name": {"type": "String"}}},
+  "tipThanks": "Thanks! Your {percent}% tip goes to {name}.",
+  "@tipThanks": {"description": "Round 22", "placeholders": {"name": {"type": "String"}, "percent": {"type": "int"}}},
+  "mapClose": "Close",
+  "@mapClose": {"description": "Round 22"},
+  "errEmailUnverified": "Confirm your email address before signing in. We sent you a link when you registered.",
+  "@errEmailUnverified": {"description": "Round 22"},
+  "psDataSubDelete": "Delete your account and personal data.",
+  "@psDataSubDelete": {"description": "Round 22"}
 }

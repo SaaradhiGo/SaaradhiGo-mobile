@@ -4302,6 +4302,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plus {amount} cancellation fee from an earlier trip'**
   String earlierCancelFee(String amount);
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'How was your ride with {name}?'**
+  String howWasRideWith(String name);
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tip for {name}? 100% goes to your driver.'**
+  String tipPrompt(String name);
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Your {percent}% tip goes to {name}.'**
+  String tipThanks(String name, int percent);
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get mapClose;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email address before signing in. We sent you a link when you registered.'**
+  String get errEmailUnverified;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account and personal data.'**
+  String get psDataSubDelete;
 }
 
 class _AppLocalizationsDelegate

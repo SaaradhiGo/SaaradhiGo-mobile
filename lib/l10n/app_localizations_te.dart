@@ -2415,4 +2415,29 @@ class AppLocalizationsTe extends AppLocalizations {
   String earlierCancelFee(String amount) {
     return 'మునుపటి ట్రిప్ రద్దు రుసుము $amount అదనం';
   }
+
+  @override
+  String howWasRideWith(String name) {
+    return '$nameతో మీ ప్రయాణం ఎలా ఉంది?';
+  }
+
+  @override
+  String tipPrompt(String name) {
+    return '$nameకు టిప్ ఇవ్వాలా? 100% మీ డ్రైవర్‌కే చేరుతుంది.';
+  }
+
+  @override
+  String tipThanks(String name, int percent) {
+    return 'ధన్యవాదాలు! మీ $percent% టిప్ $nameకు చేరుతుంది.';
+  }
+
+  @override
+  String get mapClose => 'మూసివేయండి';
+
+  @override
+  String get errEmailUnverified =>
+      'సైన్ ఇన్ చేసే ముందు మీ ఇమెయిల్‌ను నిర్ధారించండి. మీరు నమోదు చేసుకున్నప్పుడు లింక్ పంపాము.';
+
+  @override
+  String get psDataSubDelete => 'మీ ఖాతా, వ్యక్తిగత వివరాలను తొలగించండి.';
 }

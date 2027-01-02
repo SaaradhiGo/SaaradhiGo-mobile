@@ -1,4 +1,5 @@
 import '../home/home_screen.dart' show goHomeTab;
+import '../../ui/delete_account.dart';
 import '../../ui/appearance_settings.dart' show sgStrings;
 import 'package:flutter/material.dart';
 
@@ -201,9 +202,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                         _PrivacyActionRow(
                           key: const Key('privacy-row-manage-data'),
                           title: sgStrings(context).manageMyData,
-                          subtitle: sgStringsNow().psDataSub,
-                          onTap: () =>
-                              _showComingSoon(sgStrings(context).manageMyData),
+                          subtitle: sgStringsNow().psDataSubDelete,
+                          onTap: () => confirmDeleteAccount(context),
                         ),
                       ],
                     ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/appearance_settings.dart' show sgStrings;
 import '../services/tip_service.dart';
 import '../ui/sg_text.dart';
 import '../ui/sg_tokens.dart';
@@ -79,8 +80,10 @@ class _CardPaidPanelState extends State<CardPaidPanel> {
           SizedBox(height: SgSpace.s4),
           Text(
             _sentPercent == null
-                ? 'Add a tip for ${widget.driverFirst}? 100% goes to your driver.'
-                : 'Thanks! Your $_sentPercent% tip goes to ${widget.driverFirst}.',
+                ? sgStrings(context).tipPrompt(widget.driverFirst)
+                : sgStrings(
+                    context,
+                  ).tipThanks(widget.driverFirst, _sentPercent!),
             key: const Key('tip_prompt'),
             style: SgText.body,
           ),

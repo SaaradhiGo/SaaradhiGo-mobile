@@ -1383,5 +1383,17 @@
   "@cancelledNoShowNotice": {"description": "needs native review"},
   "cancelledNoShowFee": "El conductor indicó que no te presentaste. Se aplica un cargo de {fee}.",
   "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}},
-  "earlierCancelFee": "Más {amount} de cargo por cancelación de un viaje anterior"
+  "earlierCancelFee": "Más {amount} de cargo por cancelación de un viaje anterior",
+  "howWasRideWith": "¿Qué tal tu viaje con {name}?",
+  "@howWasRideWith": {"description": "needs native review", "placeholders": {"name": {"type": "String"}}},
+  "tipPrompt": "¿Quieres dejar propina a {name}? El 100% es para tu conductor.",
+  "@tipPrompt": {"description": "needs native review", "placeholders": {"name": {"type": "String"}}},
+  "tipThanks": "¡Gracias! Tu propina del {percent}% es para {name}.",
+  "@tipThanks": {"description": "needs native review", "placeholders": {"name": {"type": "String"}, "percent": {"type": "int"}}},
+  "mapClose": "Cerrar",
+  "@mapClose": {"description": "needs native review"},
+  "errEmailUnverified": "Confirma tu correo antes de iniciar sesión. Te enviamos un enlace al registrarte.",
+  "@errEmailUnverified": {"description": "needs native review"},
+  "psDataSubDelete": "Elimina tu cuenta y tus datos personales.",
+  "@psDataSubDelete": {"description": "needs native review"}
 }

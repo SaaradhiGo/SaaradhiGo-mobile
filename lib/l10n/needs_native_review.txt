@@ -79,3 +79,6 @@ cancelledByDriverNotice, cancelledNoShowNotice, cancelledNoShowFee
 
 Round 21, earlier cancellation fee (te, hi, es):
 earlierCancelFee
+
+Round 22 (ride rating, tip, map close, email sign-in, account data):
+howWasRideWith, tipPrompt, tipThanks, mapClose, errEmailUnverified, psDataSubDelete

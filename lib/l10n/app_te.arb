@@ -1399,5 +1399,17 @@
   "cancelledNoShowFee": "మీరు రాలేదని డ్రైవర్ నమోదు చేశారు. {fee} ఛార్జీ వర్తిస్తుంది.",
   "@cancelledNoShowFee": {"description": "needs native review", "placeholders": {"fee": {"type": "String"}}},
   "earlierCancelFee": "మునుపటి ట్రిప్ రద్దు రుసుము {amount} అదనం",
-  "@earlierCancelFee": {"description": "needs native review"}
+  "@earlierCancelFee": {"description": "needs native review"},
+  "howWasRideWith": "{name}తో మీ ప్రయాణం ఎలా ఉంది?",
+  "@howWasRideWith": {"description": "needs native review", "placeholders": {"name": {"type": "String"}}},
+  "tipPrompt": "{name}కు టిప్ ఇవ్వాలా? 100% మీ డ్రైవర్‌కే చేరుతుంది.",
+  "@tipPrompt": {"description": "needs native review", "placeholders": {"name": {"type": "String"}}},
+  "tipThanks": "ధన్యవాదాలు! మీ {percent}% టిప్ {name}కు చేరుతుంది.",
+  "@tipThanks": {"description": "needs native review", "placeholders": {"name": {"type": "String"}, "percent": {"type": "int"}}},
+  "mapClose": "మూసివేయండి",
+  "@mapClose": {"description": "needs native review"},
+  "errEmailUnverified": "సైన్ ఇన్ చేసే ముందు మీ ఇమెయిల్‌ను నిర్ధారించండి. మీరు నమోదు చేసుకున్నప్పుడు లింక్ పంపాము.",
+  "@errEmailUnverified": {"description": "needs native review"},
+  "psDataSubDelete": "మీ ఖాతా, వ్యక్తిగత వివరాలను తొలగించండి.",
+  "@psDataSubDelete": {"description": "needs native review"}
 }

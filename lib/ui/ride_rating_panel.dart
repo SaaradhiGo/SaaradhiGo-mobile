@@ -64,7 +64,7 @@ class _RideRatingPanelState extends State<RideRatingPanel> {
         Text(
           who.isEmpty
               ? sgStrings(context).howWasRide
-              : 'How was your ride with $who?',
+              : sgStrings(context).howWasRideWith(who),
           textAlign: TextAlign.center,
           style: SgText.body.copyWith(color: SgColors.inkMuted),
         ),
