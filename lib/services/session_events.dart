@@ -23,7 +23,13 @@ class SessionEvents {
 
   static Stream<void> get expired => _expired.stream;
 
-  static void emitExpired() => _expired.add(null);
+  /// True while the rider deletes their own account: the refusals that follow
+  /// are expected, so nothing says the session expired.
+  static bool muteExpired = false;
+
+  static void emitExpired() {
+    if (!muteExpired) _expired.add(null);
+  }
 
   static final StreamController<void> _signedOut =
       StreamController<void>.broadcast(sync: true);

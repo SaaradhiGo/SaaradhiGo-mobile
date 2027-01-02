@@ -1411,5 +1411,19 @@
   "errEmailUnverified": "साइन इन करने से पहले अपना ईमेल कन्फ़र्म करें। रजिस्टर करते समय हमने आपको लिंक भेजा था।",
   "@errEmailUnverified": {"description": "needs native review"},
   "psDataSubDelete": "अपना खाता और निजी जानकारी हटाएँ।",
-  "@psDataSubDelete": {"description": "needs native review"}
+  "@psDataSubDelete": {"description": "needs native review"},
+  "accountDeleted": "आपका खाता हटा दिया गया है",
+  "@accountDeleted": {"description": "needs native review"},
+  "cancelDriverTold": "आपके ड्राइवर को बताया जाएगा कि ट्रिप रद्द हो गई है।",
+  "@cancelDriverTold": {"description": "needs native review"},
+  "onBehalfPermit": "{name} की ओर से लिया गया। SaaradhiGo इसका भुगतान करता है।",
+  "@onBehalfPermit": {"description": "needs native review"},
+  "onBehalfToll": "टोल संचालक की ओर से लिया गया। आपका ड्राइवर इसे टोल प्लाज़ा पर चुकाता है।",
+  "@onBehalfToll": {"description": "needs native review"},
+  "onBehalfVenue": "स्थल की ओर से लिया गया। आपका ड्राइवर इसे गेट पर चुकाता है।",
+  "@onBehalfVenue": {"description": "needs native review"},
+  "onBehalfAirport": "एयरपोर्ट की ओर से लिया गया। आपका ड्राइवर इसे गेट पर चुकाता है।",
+  "@onBehalfAirport": {"description": "needs native review"},
+  "payNetbanking": "नेटबैंकिंग",
+  "@payNetbanking": {"description": "needs native review"}
 }

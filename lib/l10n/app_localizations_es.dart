@@ -2464,4 +2464,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get psDataSubDelete => 'Elimina tu cuenta y tus datos personales.';
+
+  @override
+  String get accountDeleted => 'Tu cuenta se ha eliminado';
+
+  @override
+  String get cancelDriverTold =>
+      'Avisaremos a tu conductor de que el viaje se canceló.';
+
+  @override
+  String onBehalfPermit(String name) {
+    return 'Cobrado en nombre de $name. SaaradhiGo lo paga.';
+  }
+
+  @override
+  String get onBehalfToll =>
+      'Cobrado en nombre del operador del peaje. Tu conductor lo paga en la caseta.';
+
+  @override
+  String get onBehalfVenue =>
+      'Cobrado en nombre del recinto. Tu conductor lo paga en la entrada.';
+
+  @override
+  String get onBehalfAirport =>
+      'Cobrado en nombre del aeropuerto. Tu conductor lo paga en la entrada.';
+
+  @override
+  String get payNetbanking => 'Banca en línea';
 }

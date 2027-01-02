@@ -4338,6 +4338,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete your account and personal data.'**
   String get psDataSubDelete;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted'**
+  String get accountDeleted;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver will be told the trip is cancelled.'**
+  String get cancelDriverTold;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Collected on behalf of {name}. SaaradhiGo pays it.'**
+  String onBehalfPermit(String name);
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Collected on behalf of the toll operator. Your driver pays it at the plaza.'**
+  String get onBehalfToll;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Collected on behalf of the venue. Your driver pays it at the gate.'**
+  String get onBehalfVenue;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Collected on behalf of the airport. Your driver pays it at the gate.'**
+  String get onBehalfAirport;
+
+  /// Round 22
+  ///
+  /// In en, this message translates to:
+  /// **'Netbanking'**
+  String get payNetbanking;
 }
 
 class _AppLocalizationsDelegate

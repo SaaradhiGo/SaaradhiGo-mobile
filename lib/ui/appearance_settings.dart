@@ -100,6 +100,7 @@ String paymentMethodLabel(AppLocalizations l, String method) =>
       'cash' => l.payCash,
       'wallet' => l.payWallet,
       'online' || 'upi' || 'upi_card' => l.payOnline,
+      'netbanking' => l.payNetbanking,
       // USA: a card only; "UPI" is India's and never shown there.
       'card' => l.payCardName,
       '' => l.payCash,

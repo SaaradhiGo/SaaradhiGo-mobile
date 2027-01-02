@@ -112,7 +112,7 @@ Future<bool> confirmCancelTrip(
             style: TextStyle(color: SgColors.ink, fontWeight: FontWeight.w600),
           ),
           content: Text(
-            line ?? 'Your driver will be told the trip is canceled.',
+            line ?? sgStringsNow().cancelDriverTold,
             key: const Key('cancel_confirm_cost'),
             style: SgText.body.copyWith(color: SgColors.inkMuted),
           ),

@@ -148,7 +148,7 @@ class _DriverView {
   final Map vehicle;
 
   String get name =>
-      (info['name'] ?? ride['driver_name'] ?? '').toString().trim();
+      knownDriverName((info['name'] ?? ride['driver_name'] ?? '').toString());
   String get first => firstNameOf(name);
   String get plate =>
       (vehicle['vehicle_number'] ?? ride['vehicle_number'] ?? '')
@@ -180,7 +180,7 @@ class _DriverView {
   }
 
   DriverCardData get card => DriverCardData(
-    name: name.isEmpty ? 'Your driver' : name,
+    name: name.isEmpty ? sgStringsNow().yourDriver : name,
     rating: ratingText(
       info['stars'] ?? info['rating'] ?? ride['driver_rating'],
     ),

@@ -2452,6 +2452,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get psDataSubDelete => 'Delete your account and personal data.';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted';
+
+  @override
+  String get cancelDriverTold =>
+      'Your driver will be told the trip is cancelled.';
+
+  @override
+  String onBehalfPermit(String name) {
+    return 'Collected on behalf of $name. SaaradhiGo pays it.';
+  }
+
+  @override
+  String get onBehalfToll =>
+      'Collected on behalf of the toll operator. Your driver pays it at the plaza.';
+
+  @override
+  String get onBehalfVenue =>
+      'Collected on behalf of the venue. Your driver pays it at the gate.';
+
+  @override
+  String get onBehalfAirport =>
+      'Collected on behalf of the airport. Your driver pays it at the gate.';
+
+  @override
+  String get payNetbanking => 'Netbanking';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -2494,4 +2521,8 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   @override
   String get cancelledByDriverPersonal =>
       'Your driver canceled for a personal reason. We\'re not charging you.';
+
+  @override
+  String get cancelDriverTold =>
+      'Your driver will be told the trip is canceled.';
 }

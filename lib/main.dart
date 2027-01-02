@@ -288,6 +288,7 @@ class _SaaradhiGoAppState extends State<SaaradhiGoApp> {
           path: '/login',
           builder: (BuildContext context, GoRouterState state) => LoginScreen(
             sessionExpired: state.uri.queryParameters['expired'] == '1',
+            accountDeleted: state.uri.queryParameters['deleted'] == '1',
             returnReason: SignInReason.values
                 .where((r) => r.name == state.uri.queryParameters['return'])
                 .firstOrNull,

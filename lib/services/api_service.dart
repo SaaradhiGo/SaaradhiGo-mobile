@@ -676,9 +676,17 @@ class ApiService implements AuthApiClient {
         body: jsonEncode({'confirm': 'DELETE'}),
       ),
     );
-    return response != null &&
+    final ok =
+        response != null &&
         response.statusCode >= 200 &&
         response.statusCode < 300;
+    if (ok) {
+      // The account and its session are gone on the server: drop the tokens
+      // now, so signing out does not call it and get a 401.
+      await TokenStore.clear();
+      _accessToken = null;
+    }
+    return ok;
   }
 
   /// End the session on the server, then locally.

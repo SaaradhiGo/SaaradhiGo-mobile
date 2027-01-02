@@ -1411,5 +1411,19 @@
   "errEmailUnverified": "సైన్ ఇన్ చేసే ముందు మీ ఇమెయిల్‌ను నిర్ధారించండి. మీరు నమోదు చేసుకున్నప్పుడు లింక్ పంపాము.",
   "@errEmailUnverified": {"description": "needs native review"},
   "psDataSubDelete": "మీ ఖాతా, వ్యక్తిగత వివరాలను తొలగించండి.",
-  "@psDataSubDelete": {"description": "needs native review"}
+  "@psDataSubDelete": {"description": "needs native review"},
+  "accountDeleted": "మీ ఖాతా తొలగించబడింది",
+  "@accountDeleted": {"description": "needs native review"},
+  "cancelDriverTold": "ట్రిప్ రద్దయిందని మీ డ్రైవర్‌కు తెలియజేస్తాము.",
+  "@cancelDriverTold": {"description": "needs native review"},
+  "onBehalfPermit": "{name} తరఫున వసూలు చేస్తాం. SaaradhiGo చెల్లిస్తుంది.",
+  "@onBehalfPermit": {"description": "needs native review"},
+  "onBehalfToll": "టోల్ నిర్వాహకుడి తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ టోల్ ప్లాజాలో చెల్లిస్తారు.",
+  "@onBehalfToll": {"description": "needs native review"},
+  "onBehalfVenue": "వేదిక తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ గేటు వద్ద చెల్లిస్తారు.",
+  "@onBehalfVenue": {"description": "needs native review"},
+  "onBehalfAirport": "విమానాశ్రయం తరఫున వసూలు చేస్తాం. మీ డ్రైవర్ గేటు వద్ద చెల్లిస్తారు.",
+  "@onBehalfAirport": {"description": "needs native review"},
+  "payNetbanking": "నెట్‌బ్యాంకింగ్",
+  "@payNetbanking": {"description": "needs native review"}
 }

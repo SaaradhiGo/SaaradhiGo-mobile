@@ -28,6 +28,7 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     this.sessionExpired = false,
+    this.accountDeleted = false,
     this.countryResolver = resolveSignInCountry,
     this.returnReason,
     this.next,
@@ -37,6 +38,9 @@ class LoginScreen extends StatefulWidget {
 
   /// Arrived here because the session ended: says to log in again.
   final bool sessionExpired;
+
+  /// The rider has just deleted their account: say so.
+  final bool accountDeleted;
 
   /// Opened from inside the app by a guest (Book, or a menu item that needs an
   /// account): says why, offers "Skip for now", and signing in returns there.
@@ -504,9 +508,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                         SizedBox(height: SgSpace.s6),
-                        if (widget.sessionExpired) ...[
+                        if (widget.sessionExpired || widget.accountDeleted) ...[
                           Container(
-                            key: const Key('login_session_expired'),
+                            key: Key(
+                              widget.accountDeleted
+                                  ? 'login_account_deleted'
+                                  : 'login_session_expired',
+                            ),
                             padding: EdgeInsets.all(SgSpace.s3),
                             decoration: BoxDecoration(
                               color: SgColors.bg100,
@@ -514,7 +522,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               border: Border.all(color: SgColors.line),
                             ),
                             child: Text(
-                              l.authSessionExpired,
+                              widget.accountDeleted
+                                  ? l.accountDeleted
+                                  : l.authSessionExpired,
                               style: SgText.body,
                             ),
                           ),
