@@ -158,6 +158,8 @@ class FareTicket extends StatelessWidget {
     required this.onEditPickup,
     this.breakdownLabel,
     this.onBreakdown,
+    this.ridingLabel,
+    this.onRiding,
   });
 
   final String eyebrow;
@@ -173,6 +175,10 @@ class FareTicket extends StatelessWidget {
   final VoidCallback onEditPickup;
   final String? breakdownLabel;
   final VoidCallback? onBreakdown;
+
+  /// "Riding: Me": who the ride is for, tappable to change.
+  final String? ridingLabel;
+  final VoidCallback? onRiding;
 
   /// The tear line sits under the class row, the fare and the lock note,
   /// wherever they end at this type scale and text size: the part above it is
@@ -284,6 +290,42 @@ class FareTicket extends StatelessWidget {
                       square: true,
                       label: dropLabel,
                       text: drop!,
+                    ),
+                  if (ridingLabel != null && onRiding != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        key: const Key('riding_chip'),
+                        onPressed: onRiding,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(0, kSgTouch),
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                ridingLabel!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: SgText.body.copyWith(
+                                  color: SgColors.goldText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            ExcludeSemantics(
+                              child: Text(
+                                ' \u25BE',
+                                style: SgText.body.copyWith(
+                                  color: SgColors.goldText,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   if (breakdownLabel != null && onBreakdown != null)
                     Align(

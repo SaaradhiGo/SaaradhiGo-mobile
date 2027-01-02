@@ -2482,4 +2482,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get receiptCarriedFee => 'पिछली ट्रिप का रद्दीकरण शुल्क';
+
+  @override
+  String get passengerOwnNumber => 'यह आपका अपना नंबर है। \"मैं\" चुनें।';
+
+  @override
+  String passengerRemove(String name) {
+    return '$name को हटाएँ';
+  }
 }

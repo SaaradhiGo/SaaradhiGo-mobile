@@ -10,6 +10,7 @@ import '../../core/maps/sg_map.dart';
 import '../../core/pricing/quote_lock.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/map_provider.dart';
 import '../../services/fare_service.dart' show outsideAreaName;
 import '../../core/vehicle_classes.dart';
@@ -122,22 +123,22 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
     if (pin == null || _asking) return;
     _asking = true;
     try {
-      // Somewhere other than where the rider is: who is the ride for?
-      // A phone that never answers must not stop the booking.
-      final me = await mapProvider.riderPosition().timeout(
-        const Duration(seconds: 6),
-        onTimeout: () => null,
-      );
-      if (!mounted) return;
-      if (pickupIsAway(pin, me)) {
-        final answer = await showWhosRidingSheet(
-          context,
-          countryCode: MarketConfigStore.instance.current.countryCode,
+      // Somewhere other than where the rider is: who is the ride for? Not
+      // asked again once the rider has chosen on the ticket.
+      if (!mapProvider.ridingChosen) {
+        // A phone that never answers must not stop the booking.
+        final me = await mapProvider.riderPosition().timeout(
+          const Duration(seconds: 6),
+          onTimeout: () => null,
         );
-        if (answer == null || !mounted) return;
-        mapProvider.passenger = answer.passenger;
-      } else {
-        mapProvider.passenger = null;
+        if (!mounted) return;
+        if (pickupIsAway(pin, me)) {
+          final answer = await _askWhosRiding();
+          if (answer == null || !mounted) return;
+          mapProvider.chooseRider(answer.passenger);
+        } else {
+          mapProvider.passenger = null;
+        }
       }
       // USA: the locked fare is held on the card before anything is booked.
       final problem = await mapProvider.holdCardIfNeeded();
@@ -147,6 +148,28 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
       } else if (problem.isNotEmpty) {
         showSgBanner(context, problem);
       }
+    } finally {
+      _asking = false;
+    }
+  }
+
+  Future<RidingAnswer?> _askWhosRiding() {
+    final auth = Provider.of<AuthProvider?>(context, listen: false);
+    final own = auth?.phoneNumber;
+    return showWhosRidingSheet(
+      context,
+      countryCode: MarketConfigStore.instance.current.countryCode,
+      ownPhone: own == null ? null : '${auth?.countryCode ?? ''}$own',
+    );
+  }
+
+  /// "Riding: Me" on the ticket: choose before booking.
+  Future<void> _chooseRider(MapProvider mapProvider) async {
+    if (_asking) return;
+    _asking = true;
+    try {
+      final answer = await _askWhosRiding();
+      if (answer != null && mounted) mapProvider.chooseRider(answer.passenger);
     } finally {
       _asking = false;
     }
@@ -347,6 +370,8 @@ class _PrecisePickupScreenState extends State<PrecisePickupScreen> {
         dropLabel: l.dropLabel,
         drop: mapProvider.destinationAddress,
         editLabel: l.edit,
+        ridingLabel: l.ridingName(mapProvider.passenger?.name ?? l.ridingMe),
+        onRiding: () => _chooseRider(mapProvider),
         // The pin is already draggable: Edit says so.
         onEditPickup: () => showSgBanner(context, l.dragToMove),
         breakdownLabel: (chosen == null || estimate == null)

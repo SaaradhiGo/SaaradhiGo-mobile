@@ -2514,4 +2514,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get receiptCarriedFee => 'Cargo por cancelación de un viaje anterior';
+
+  @override
+  String get passengerOwnNumber => 'Ese es tu propio número. Elige Yo.';
+
+  @override
+  String passengerRemove(String name) {
+    return 'Quitar a $name';
+  }
 }

@@ -1436,5 +1436,9 @@
   "invNetCharged": "Net charged",
   "@invNetCharged": {"description": "Receipt label (round 22)"},
   "receiptCarriedFee": "Cancellation fee from an earlier trip",
-  "@receiptCarriedFee": {"description": "Receipt label (round 22)"}
+  "@receiptCarriedFee": {"description": "Receipt label (round 22)"},
+  "passengerOwnNumber": "That is your own number. Choose Me.",
+  "@passengerOwnNumber": {"description": "Round 23 rider strings."},
+  "passengerRemove": "Remove {name}",
+  "@passengerRemove": {"description": "Round 23 rider strings.", "placeholders": {"name": {"type": "String"}}}
 }

@@ -1439,5 +1439,9 @@
   "invNetCharged": "నికర వసూలు",
   "@invNetCharged": {"description": "needs native review"},
   "receiptCarriedFee": "మునుపటి ట్రిప్ రద్దు రుసుము",
-  "@receiptCarriedFee": {"description": "needs native review"}
+  "@receiptCarriedFee": {"description": "needs native review"},
+  "passengerOwnNumber": "ఇది మీ సొంత నంబర్. \"నేను\" ఎంచుకోండి.",
+  "@passengerOwnNumber": {"description": "needs native review"},
+  "passengerRemove": "{name}ను తీసివేయండి",
+  "@passengerRemove": {"description": "needs native review"}
 }

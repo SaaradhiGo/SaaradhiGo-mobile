@@ -4422,6 +4422,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancellation fee from an earlier trip'**
   String get receiptCarriedFee;
+
+  /// Round 23 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your own number. Choose Me.'**
+  String get passengerOwnNumber;
+
+  /// Round 23 rider strings.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String passengerRemove(String name);
 }
 
 class _AppLocalizationsDelegate

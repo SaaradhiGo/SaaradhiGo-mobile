@@ -1423,5 +1423,7 @@
   "invNetCharged": "Neto cobrado",
   "@invNetCharged": {"description": "needs native review"},
   "receiptCarriedFee": "Cargo por cancelación de un viaje anterior",
-  "@receiptCarriedFee": {"description": "needs native review"}
+  "@receiptCarriedFee": {"description": "needs native review"},
+  "passengerOwnNumber": "Ese es tu propio número. Elige Yo.",
+  "passengerRemove": "Quitar a {name}"
 }
