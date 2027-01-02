@@ -408,6 +408,7 @@ class ArrivingT2Sheet extends StatelessWidget {
     this.meetLine,
     this.status,
     this.fareLine,
+    this.ridingLine,
     this.fareText,
     this.lockedLabel,
     this.cancelLabel,
@@ -433,6 +434,9 @@ class ArrivingT2Sheet extends StatelessWidget {
 
   /// "Mini · Cash" and the fare the rider booked at.
   final String? fareLine;
+
+  /// "Riding: Asha" on its own line above the fare, so neither is cut (round 23).
+  final String? ridingLine;
   final String? fareText;
 
   /// "Locked", only when the booking used a quote.
@@ -472,6 +476,14 @@ class ArrivingT2Sheet extends StatelessWidget {
           driver,
           if (waiting != null) waiting!,
           if (pinPanel != null) ...[SizedBox(height: SgSpace.s3), pinPanel!],
+          if (ridingLine != null && ridingLine!.isNotEmpty) ...[
+            SizedBox(height: SgSpace.s3),
+            Text(
+              ridingLine!,
+              key: const Key('arriving_riding'),
+              style: SgText.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
           if (fareText != null && fareText!.isNotEmpty) ...[
             SizedBox(height: SgSpace.s3),
             Container(
